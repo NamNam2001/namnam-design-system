@@ -1,30 +1,34 @@
 #!/usr/bin/env node
 /**
- * Web <-> LVGL parity for Button (PLAYBOOK §15.2).
+ * Web <-> LVGL parity (PLAYBOOK §15.2).
  *
- * `npm run sim` renders Button cases with the real LVGL code and measures them from the RGB565 frame
- * (ui-embedded/sim/out/parity-<theme>.json). This script renders the same cases with NN.button() on the web
- * specimen at embedded-7in, takes a screenshot, and compares: position, height, the width of icon-only buttons,
- * radius, border width, focus ring width and offset, and the pixel colors of the fill, the edge, the focus ring and
- * the text (composited from the computed color and opacity). Web pixels go through the same RGB565 quantization
- * as the panel first.
+ * `npm run sim` renders each widget's cases with the real LVGL code and measures them from the RGB565 frame
+ * (ui-embedded/sim/out/parity-<widget>-<theme>.json, written by ui-embedded/sim/sim_parity.c). This script renders
+ * the same cases with the web factories (NN.*) on the widget's specimen at embedded-7in, at the same positions,
+ * takes a screenshot and compares, per part (BEM element): position, size, radius, border and focus ring; then
+ * the pixel colors at the sample points the simulator chose, and text colors composited from color and opacity.
+ * Web pixels go through the same RGB565 quantization as the panel first.
  *
  *   npm run test:parity        needs a previous `npm run sim` and Chrome (NN_BROWSER_CHANNEL to pick another)
  *
- * Text button widths are not compared: the platforms use different placeholder fonts until PLAYBOOK §18 Q5.
+ * A new widget needs its cases in sim_parity.c and an adapter in WIDGETS below. Widths that depend on text are
+ * not compared (null in the JSON): the platforms use different placeholder fonts until PLAYBOOK §18 Q5.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'ui-embedded', 'sim', 'out');
-const PAGE = join(ROOT, 'design', 'specimen', 'button.html');
-const THEMES = ['dark', 'light'];
+const SPECIMENS = join(ROOT, 'design', 'specimen');
 const PANEL = { width: 1024, height: 600 };
 const BITS = [5, 6, 5]; // RGB565
-const TOLERANCE = [8, 4, 8]; // one RGB565 step per channel: the two blends may round to neighbouring steps
+// Colors match within one RGB565 step per channel: the two blends may round to neighbouring steps (LVGL also
+// blends some layers already quantized to the panel format, e.g. opa_layered). Compared as 5/6-bit codes, because
+// expanded steps are 8 or 9 apart (4 or 5 for green).
+const STEPS = 1;
+const code = (v, bits) => v >> (8 - bits);
 
 let chromium;
 try {
@@ -97,11 +101,73 @@ function parseCss(color) {
   return { rgb: [m[1], m[2], m[3]].map((v) => Math.round(Number(v))), alpha: m[4] === undefined ? 1 : Number(m[4]) };
 }
 
+// ---------------------------------------------------------------- widgets on the web
+
+/**
+ * How each widget is built on the web for a case's props, and where its parts are (BEM element selectors; null is
+ * the block itself). The case lists come from the simulator (ui-embedded/sim/sim_parity.c).
+ */
+const WIDGETS = {
+  button: {
+    page: 'button.html',
+    create: (p, label) => window.NN.button({
+      variant: p.variant, size: p.size, state: p.state,
+      label: p.shape === 'icon' ? undefined : label, ariaLabel: p.shape === 'icon' ? 'Settings' : undefined,
+      icon: p.shape === 'icon' ? 'settings' : 'power_settings_new',
+    }),
+    parts: { root: null, label: '.nn-button__label' },
+  },
+  toggle: {
+    page: 'toggle.html',
+    create: (p) => window.NN.toggle({ checked: p.checked, state: p.state, label: 'Toggle' }),
+    parts: { root: null, track: '.nn-toggle__track', thumb: '.nn-toggle__thumb' },
+  },
+};
+
+/** Renders the cases at the simulator's positions and measures their parts (runs in the page). */
+async function measure({ widget, cases, label, panel, factory, parts }) {
+  const create = new Function('p', 'label', `return (${factory})(p, label);`); // eslint-disable-line no-new-func
+  const host = document.createElement('div');
+  host.style.cssText = `position:fixed;left:0;top:0;width:${panel.width}px;height:${panel.height}px;` +
+    'overflow:hidden;z-index:2147483647;background:var(--nn-bg-canvas)';
+  document.body.append(host);
+  const roots = cases.map((c) => {
+    const root = create(c.props, label);
+    const first = c.parts.root;
+    Object.assign(root.style, { position: 'absolute', left: `${first.x}px`, top: `${first.y}px` });
+    host.append(root);
+    return root;
+  });
+  await document.fonts.ready;
+  await new Promise((done) => setTimeout(done, 400)); // transitions (motion.duration.*) settle
+  const alpha = (color) => (/rgba\(.*,\s*([\d.]+)\)$/.exec(color)?.[1] ?? 1) * 1;
+  return roots.map((root) => {
+    const found = {};
+    for (const [name, selector] of Object.entries(parts)) {
+      const el = selector ? root.querySelector(selector) : root;
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      let opacity = 1;
+      for (let n = el; n !== host; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
+      found[name] = {
+        x: r.left, y: r.top, w: r.width, h: r.height,
+        radius: parseFloat(cs.borderTopLeftRadius) || 0,
+        border: alpha(cs.borderLeftColor) === 0 ? 0 : parseFloat(cs.borderLeftWidth) || 0,
+        ring: cs.outlineStyle === 'none' || !parseFloat(cs.outlineWidth) ? null
+          : [parseFloat(cs.outlineWidth), parseFloat(cs.outlineOffset) || 0],
+        color: cs.color, opacity, shown: cs.display !== 'none' && cs.visibility !== 'hidden',
+      };
+    }
+    return found;
+  });
+}
+
 // ---------------------------------------------------------------- run
 
-const missing = THEMES.filter((t) => !existsSync(join(OUT, `parity-${t}.json`)));
-if (missing.length) {
-  console.error(`ERR  ui-embedded/sim/out/parity-${missing[0]}.json not found. Run "npm run sim" first.`);
+const files = existsSync(OUT) ? readdirSync(OUT).filter((f) => /^parity-[a-z-]+-(dark|light)\.json$/.test(f)).sort() : [];
+if (!files.length) {
+  console.error('ERR  no ui-embedded/sim/out/parity-<widget>-<theme>.json. Run "npm run sim" first.');
   process.exit(1);
 }
 
@@ -115,83 +181,67 @@ try {
 }
 
 const differences = [];
-let compared = 0;
+const counted = {};
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
-  for (const theme of THEMES) {
-    const lvgl = JSON.parse(readFileSync(join(OUT, `parity-${theme}.json`), 'utf8'));
-    await page.goto(`${pathToFileURL(PAGE).href}?theme=${theme}&platform=embedded-7in&locale=en`, { waitUntil: 'load' });
-    const web = await page.evaluate(async ({ cases, label, panel }) => {
-      const host = document.createElement('div');
-      host.style.cssText = `position:fixed;left:0;top:0;width:${panel.width}px;height:${panel.height}px;` +
-        'overflow:hidden;z-index:2147483647;background:var(--nn-bg-canvas)';
-      document.body.append(host);
-      const buttons = cases.map((c) => {
-        const icon = c.shape === 'icon';
-        const b = window.NN.button({
-          variant: c.variant, size: c.size, state: c.state,
-          label: icon ? undefined : label, ariaLabel: icon ? 'Settings' : undefined,
-          icon: icon ? 'settings' : 'power_settings_new',
-        });
-        Object.assign(b.style, { position: 'absolute', left: `${c.x}px`, top: `${c.y}px` });
-        host.append(b);
-        return b;
-      });
-      await document.fonts.ready;
-      await new Promise((done) => setTimeout(done, 400)); // transitions (motion.duration.*) settle
-      return buttons.map((b) => {
-        const r = b.getBoundingClientRect();
-        const cs = getComputedStyle(b);
-        const text = b.querySelector('.nn-button__label');
-        let ink = null;
-        if (text && b.getAttribute('aria-busy') !== 'true') {
-          let opacity = 1;
-          for (let n = text; n !== host; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
-          ink = { color: getComputedStyle(text).color, opacity };
-        }
-        return {
-          x: r.left, y: r.top, w: r.width, h: r.height,
-          radius: parseFloat(cs.borderTopLeftRadius), border: parseFloat(cs.borderLeftWidth),
-          borderColor: cs.borderLeftColor, ringOffset: parseFloat(cs.outlineOffset) || 0,
-          ringWidth: cs.outlineStyle === 'none' ? 0 : parseFloat(cs.outlineWidth) || 0, ink,
-        };
-      });
-    }, { cases: lvgl.cases, label: lvgl.label, panel: PANEL });
-
+  for (const file of files) {
+    const lvgl = JSON.parse(readFileSync(join(OUT, file), 'utf8'));
+    const adapter = WIDGETS[lvgl.widget];
+    if (!adapter) {
+      differences.push(`${file}: no web adapter for widget "${lvgl.widget}" in tools/sim/parity.mjs`);
+      continue;
+    }
+    const url = `${pathToFileURL(join(SPECIMENS, adapter.page)).href}?theme=${lvgl.theme}&platform=embedded-7in&locale=en`;
+    await page.goto(url, { waitUntil: 'load' });
+    const web = await page.evaluate(measure, {
+      widget: lvgl.widget, cases: lvgl.cases, label: lvgl.label, panel: PANEL,
+      factory: adapter.create.toString(), parts: adapter.parts,
+    });
     const pixel = decodePng(await page.screenshot({ clip: { x: 0, y: 0, ...PANEL } }));
+
     lvgl.cases.forEach((c, i) => {
       const w = web[i];
-      const id = `[${theme}] ${c.variant}/${c.size}/${c.shape}/${c.state}`;
+      const id = `[${lvgl.theme}] ${lvgl.widget} ${Object.values(c.props).join('/')}`;
       const differ = (what, expected, actual) => differences.push(`${id} ${what}: LVGL ${expected}, web ${actual}`);
-      compared++;
+      const round = (v) => Math.round(v * 100) / 100;
+      counted[lvgl.widget] = (counted[lvgl.widget] ?? 0) + 1;
 
-      if (Math.abs(w.x - c.x) > 0.5 || Math.abs(w.y - c.y) > 0.5) differ('position', `${c.x},${c.y}`, `${w.x},${w.y}`);
-      if (Math.abs(w.h - c.h) > 0.5) differ('height', c.h, w.h);
-      if (c.shape === 'icon' && Math.abs(w.w - c.w) > 1) differ('width', c.w, Math.round(w.w * 100) / 100);
-      if (w.radius !== c.radius) differ('radius', c.radius, w.radius);
-      if (w.border !== c.border) differ('border', c.border, w.border);
-      if (c.state === 'focused' && (w.ringWidth !== c.ringWidth || w.ringOffset !== c.ringPad)) {
-        differ('focus ring width/offset', `${c.ringWidth}/${c.ringPad}`, `${w.ringWidth}/${w.ringOffset}`);
+      /* A radius of at least half the short side is a pill: LVGL stores LV_RADIUS_CIRCLE, CSS a large px value. */
+      const radius = (r, width, height) => (r >= Math.min(width, height) / 2 ? 'pill' : r);
+      for (const [name, part] of Object.entries(c.parts)) {
+        const got = w[name];
+        if (!got) { differ(name, 'present', 'missing'); continue; }
+        // LVGL lays out in whole pixels, the web in fractions: less than 1 px apart is the same place.
+        const off = (a, b) => Math.abs(a - b) >= 1;
+        if (off(got.x, part.x) || off(got.y, part.y)) differ(`${name} position`, `${part.x},${part.y}`, `${round(got.x)},${round(got.y)}`);
+        if (off(got.h, part.h)) differ(`${name} height`, part.h, round(got.h));
+        if (part.w !== null && off(got.w, part.w)) differ(`${name} width`, part.w, round(got.w));
+        const [lvRadius, webRadius] = [radius(part.radius, part.w ?? got.w, part.h), radius(got.radius, got.w, got.h)];
+        if (lvRadius !== webRadius) differ(`${name} radius`, lvRadius, webRadius);
+        if (got.border !== part.border) differ(`${name} border`, part.border, got.border);
+        if (JSON.stringify(got.ring) !== JSON.stringify(part.ring)) differ(`${name} focus ring [width, offset]`, JSON.stringify(part.ring), JSON.stringify(got.ring));
       }
 
-      const x1 = Math.round(w.x);
-      const mid = Math.round(w.y) + Math.floor((Math.round(w.h) - 1) / 2);
-      const webFill = pixel(x1 + w.border + 2, mid);
-      const samples = {
-        fill: webFill,
-        edge: w.border > 0 && parseCss(w.borderColor).alpha > 0 ? pixel(x1, mid) : null,
-        ring: c.state === 'focused' ? pixel(x1 - w.ringOffset - 1, mid) : null,
-        ink: w.ink ? (({ rgb, alpha }) => blend(rgb, webFill, alpha * w.ink.opacity))(parseCss(w.ink.color)) : null,
-      };
-      for (const [key, rgb] of Object.entries(samples)) {
-        if ((rgb === null) !== (c[key] === null)) {
-          differ(key, c[key] ?? 'none', rgb ? hex(rgb) : 'none');
-          continue;
-        }
-        if (rgb === null) continue;
+      const webSamples = {};
+      for (const [name, s] of Object.entries(c.samples)) {
+        if (s === null) continue;
+        webSamples[name] = pixel(s.x, s.y);
+        compare(name, s.color, webSamples[name]);
+      }
+      for (const [name, inkCase] of Object.entries(c.inks)) {
+        const got = w[name];
+        const under = webSamples[inkCase.over];
+        if (!got || !under) { differ(`${name} text`, inkCase.color, 'not measured'); continue; }
+        const { rgb, alpha } = parseCss(got.color);
+        compare(`${name} text`, inkCase.color, blend(rgb, under, alpha * got.opacity));
+      }
+
+      function compare(what, expectedHex, rgb) {
         const panel = to565(rgb);
-        const expected = fromHex(c[key]);
-        if (panel.some((v, k) => Math.abs(v - expected[k]) > TOLERANCE[k])) differ(key, c[key], `${hex(panel)} (${hex(rgb)} before RGB565)`);
+        const expected = fromHex(expectedHex);
+        if (panel.some((v, k) => Math.abs(code(v, BITS[k]) - code(expected[k], BITS[k])) > STEPS)) {
+          differ(what, expectedHex, `${hex(panel)} (${hex(rgb)} before RGB565)`);
+        }
       }
     });
   }
@@ -200,5 +250,6 @@ try {
 }
 
 for (const d of differences) console.log(`     ${d}`);
-console.log(`${differences.length ? 'FAIL' : 'ok  '} parity: Button, ${compared} cases (web embedded-7in vs LVGL), ${differences.length} difference(s)`);
+const summary = Object.entries(counted).map(([widget, n]) => `${widget} ${n}`).join(', ');
+console.log(`${differences.length ? 'FAIL' : 'ok  '} parity: ${summary} cases (web embedded-7in vs LVGL), ${differences.length} difference(s)`);
 process.exit(differences.length ? 1 : 0);

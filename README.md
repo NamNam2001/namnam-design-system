@@ -16,7 +16,7 @@ npm run tokens          # build tokens + contrast audit
 npm run check           # strict token build + static design lint
 npm run test:browser    # geometry audit of every specimen (hit areas, containment, line boxes)
 npm run sim             # LVGL: build the PC simulator, run widget behaviour tests + geometry audit, render specimens to PNG
-npm run test:parity     # after sim: LVGL Button vs the web specimen, pixel by pixel where fonts allow
+npm run test:parity     # after sim: LVGL widgets vs their web specimens, pixel by pixel where fonts allow
 npm run verify          # everything above; CI runs the same (.github/workflows/check.yml)
 ```
 
@@ -83,8 +83,8 @@ tools/sim/sim.mjs            builds and runs the LVGL simulator with the install
 ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt + idf_component.yml)
   core/nn_ui.{c,h}           runtime: active token table, run-time theme switch, fonts, pre-blended state colors
   widgets/<block>/           nn_<block>.{c,h}; the contract is the same <block>.spec.json as the web
-  specimen/                  one LVGL screen per widget: every modifier x state at 1024x600
-  sim/                       PC simulator: behaviour tests + deterministic PNG renders (window on Windows)
+  specimen/                  one LVGL screen per widget: every modifier x state at 1024x600 (shared parts: nn_specimen_kit)
+  sim/                       PC simulator: behaviour tests + deterministic PNG renders + parity cases (window on Windows)
 ```
 
 ## Widgets so far
@@ -92,7 +92,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Widget | Block(s) | Specimen | LVGL | Notes |
 |---|---|---|---|---|
 | Button | `nn-button` | `button.html` | `nn_button` (sim, not on board yet) | 4 variants, icon-only, loading keeps width |
-| Toggle | `nn-toggle` | `toggle.html` | planned | role=switch, pending state, desired/reported demo |
+| Toggle | `nn-toggle` | `toggle.html` | `nn_toggle` (sim, not on board yet) | role=switch, pending state, desired/reported demo |
 | Slider, Setpoint | `nn-slider`, `nn-setpoint` | `slider.html` | planned | normal-range band, current reading, debounced commit |
 | List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | planned | interactive / with control / read-only |
 | DeviceCard | `nn-device-card` | `device-card.html` | planned | ok/warning/critical/offline/pending, 7" dashboard |
@@ -130,8 +130,9 @@ Code that only needs one fixed theme can use the macros instead: `#include "nn_t
 `npm run sim` builds the PC simulator (CMake + MSVC on Windows, gcc/clang elsewhere; LVGL v9.6.0 is downloaded on
 the first run), runs the widget behaviour tests, audits every specimen screen with `nn_audit` (hit area, overlapping
 touch areas, containment, overflow; the same call works on the board) and writes `ui-embedded/sim/out/<widget>-<theme>.png`.
-It also measures a set of Button cases (`out/parity-<theme>.json|png`); `npm run test:parity` renders the same cases
-on the web specimen and compares them (needs Chrome).
+It also measures a set of cases for each widget with LVGL code (`out/parity-<widget>-<theme>.json|png`, listed in
+`ui-embedded/sim/sim_parity.c`); `npm run test:parity` renders the same cases on the web specimen and compares them
+(needs Chrome).
 `npm run sim -- --window` opens an interactive 1024x600 window on Windows. The simulator also writes
 `ui-embedded/sim/out/fonts.json`: every font face (role, size, weight) the LVGL code asks for, i.e. what the product
 font must be converted to; `node tools/fonts/glyphs.mjs` prints the glyph ranges (playbook §13.1).

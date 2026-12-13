@@ -33,7 +33,7 @@ endif()
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/.. ${CMAKE_BINARY_DIR}/namnam_ui)
 
-add_executable(nn_sim main.c sim_png.c)
+add_executable(nn_sim main.c sim_parity.c sim_png.c)
 add_executable(nn_test test_widgets.c)
 foreach(target nn_sim nn_test)
     target_link_libraries(${target} PRIVATE namnam_ui)

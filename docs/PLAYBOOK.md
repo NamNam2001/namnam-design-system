@@ -399,7 +399,7 @@ Accessibility: touch target ≥ 60px (7"), disabled still ≥ 3:1
 
 Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted; none reviewed on the board yet):
 - [~] Button / IconButton: web specimen (2026-11-15); LVGL widget, simulator specimen and behaviour tests (2026-12-13); board review pending
-- [~] Toggle: specimen done; Checkbox / Radio not started
+- [~] Toggle: web specimen; LVGL widget, simulator specimen, behaviour tests and parity (2026-12-13); board review pending; Checkbox / Radio not started
 - [~] Slider + Setpoint: specimen done; Arc not started
 - [~] ListItem + List header: specimen done
 - [~] DeviceCard: specimen done; StatTile not started
@@ -562,7 +562,7 @@ tools/
   sim/sim.mjs              ← builds and runs the PC simulator with the installed CMake + compiler (`npm run sim`)
   sim/parity.mjs           ← web ↔ LVGL parity of the cases the simulator measured (`npm run test:parity`, §15.2)
   fonts/glyphs.mjs         ← the embedded font's glyph subset (§13.1)
-ui-embedded/               ← LVGL 9 (exists for Button); an ESP-IDF component (CMakeLists.txt + idf_component.yml)
+ui-embedded/               ← LVGL 9 (exists for Button, Toggle); an ESP-IDF component (CMakeLists.txt + idf_component.yml)
   core/nn_ui.c|h           ← runtime: active token table, run-time theme switch, fonts, pre-blended state colors
   core/nn_audit.c|h        ← geometry audit of an LVGL tree: hit area, overlap, containment, overflow (§15.1)
   widgets/<name>/          nn_<name>.c  nn_<name>.h (the contract stays design/specimen/components/<name>.spec.json)
@@ -570,7 +570,10 @@ ui-embedded/               ← LVGL 9 (exists for Button); an ESP-IDF component 
   screens/
   mock/                    ← fake device data for demo/PoC
   specimen/                ← one screen per widget: every modifier × state at the panel's real size
+    nn_specimen_kit.c|h    ← shared page parts: header + theme switch, sections, forced states, simulated device
+                             command (ack / error / timeout, same timing as NN.command() on the web)
   sim/                     ← PC simulator: headless PNG renders + behaviour tests; a window on Windows
+    sim_parity.c           ← the parity cases of every widget with LVGL code (§15.2)
 ui-web/
   tokens.css  components/  (same BEM names)
 ```
@@ -586,9 +589,9 @@ ui-web/
 
 - [x] No raw hex / px / ms / em in widget CSS; in LVGL C (`ui-embedded/`) no hex colors, `lv_color_hex(literal)`, or number literals in size/style setters and animation times (`lint: raw-value`). Web-app code is not covered yet.
 - [x] LVGL widget headers export only `nn_<block>_*` names; a spec with `lvgl.source` matches the C code: create function, one enumerator per modifier, a hook per state (`lint: naming`, `lint: spec`)
-- [x] LVGL widget behaviour (taps, loading blocks activation, pre-blended pressed colors, disabled, run-time theme switch, hit area, ellipsis) is tested headless with a scripted finger (`npm run sim`: `ui-embedded/sim/test_widgets.c`)
-- [x] **Geometry audit on LVGL** (`ui-embedded/core/nn_audit`): every specimen screen, both themes, is checked for hit area (size + extended click area ≥ `hit-area.min`), overlapping touch areas, containment (parts inside the content box) and overflow (nothing, focus ring included, past a parent that clips it). Runs in `npm run sim`; the same call runs on the board
-- [x] **Web ↔ LVGL parity** (`npm run test:parity`): the same Button cases rendered on both platforms match in position, height, icon-only width, radius, border, focus ring, and the RGB565 colors of fill, edge, ring and text
+- [x] LVGL widget behaviour (taps, loading and pending block activation, a toggle set from code sends no change and does not slide before its first draw, pre-blended pressed colors, disabled, run-time theme switch, hit area, ellipsis) is tested headless with a scripted finger (`npm run sim`: `ui-embedded/sim/test_widgets.c`)
+- [x] **Geometry audit on LVGL** (`ui-embedded/core/nn_audit`): every specimen screen, both themes, is checked for hit area (size + extended click area ≥ `hit-area.min`), overlapping touch areas, containment (parts inside the content box) and overflow (nothing, focus ring included, past an ancestor that clips it, or past the redraw area an overflow-visible ancestor reports with `LV_EVENT_REFR_EXT_DRAW_SIZE`). Runs in `npm run sim`; the same call runs on the board
+- [x] **Web ↔ LVGL parity** (`npm run test:parity`): the same cases of every widget with LVGL code (Button, Toggle) rendered on both platforms match per part (BEM element) in position, size (widths that depend on text excepted), radius, border and focus ring, and within one RGB565 step in the colors at sample points (fill, edge, ring, thumb) and of text
 - [x] Every `var(--nn-*)` in `design/` exists in the built tokens (`lint: token-ref`)
 - [x] BEM with the `nn-` prefix; no state words in class names (`lint: naming`)
 - [ ] Radius only from the §5 scale; check the concentric radius rule
@@ -614,9 +617,13 @@ ui-web/
   (simulated time, RGB565 like the panel); CI keeps them as the `lvgl-specimens` artifact. Stored baselines are not
   kept: renders are not guaranteed bit-identical across compilers, so a baseline diff would flake.
 - Instead, **parity between the platforms** is the regression check: `npm run test:parity` renders the cases the
-  simulator measured (`out/parity-<theme>.json`) with the web factory and compares geometry and pixel colors after
-  RGB565 quantization. Text button widths wait for a shared font (§18 Q5). Known accepted difference: a pressed ghost
-  button tints its 1 px transparent border on LVGL (LVGL has no background clip), the web tints only inside it.
+  simulator measured (`out/parity-<widget>-<theme>.json`, cases in `ui-embedded/sim/sim_parity.c`) with the web
+  factory and compares geometry and pixel colors after RGB565 quantization, allowing one RGB565 step per channel
+  (LVGL blends some layers, e.g. `opa_layered`, already in RGB565). Text button widths wait for a shared font
+  (§18 Q5). Known accepted difference: a pressed ghost button tints its 1 px transparent border on LVGL (LVGL has no
+  background clip), the web tints only inside it.
+  A widget joins by adding its cases to `sim_parity.c` and an adapter (factory + BEM part selectors) to
+  `tools/sim/parity.mjs`.
 - Web: same approach with Playwright.
 
 ### 15.2.1 On the board
@@ -1069,6 +1076,10 @@ General principles when assigning work:
 | 2026-12-13 | Stage 2 scope: **no new tokens without a consumer** (§16.8). Pre-blended state colors stay computed in C (no tokens); text3, divider, tints, chart colors and layout chrome come with the widgets and modules that use them (Stage 4: AppShell, Banner, charts); stale / pending data quality comes with the ConnectionState pattern (statechart first, §16.12); no brand axis (one brand) | Keeps the token set honest: each token has a place it is used and audited | Proposed by Claude, pending Nam's review |
 | 2026-12-13 | **Touch minimum wins over looking square**: a button is at least `max(height / display.pixel-aspect, hit-area.min)` wide | Found by the new LVGL audit: icon-only sm became 46 px wide on the 7" panel, below the 48 px minimum. A 2 px wider sm button is barely visible; a missed tap is not | Proposed by Claude, pending Nam's review |
 | 2026-12-13 | Embedded verification = **geometry audit on the LVGL tree** (`nn_audit`, also usable on the board) + **web ↔ LVGL parity** for each widget with LVGL code; no stored screenshot baselines | Same rules on both platforms catch real bugs (the audit found two on its first run); pixel baselines would flake across compilers | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | **Toggle on LVGL is not `lv_switch`**: an `lv_button` with no look is the hit area, `max(toggle.hit-area, track)`, with the track and thumb as plain children and states passed down (state trickle) | Mirrors the web's DOM: the hit area is bigger than the drawn track, the focus ring belongs to the track and the pending spinner to the thumb, so `nn_audit` and parity measure the same parts on both platforms. `lv_switch` draws all of it in one object | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | **Toggle thumb = `toggle.thumb-size / display.pixel-aspect` wide** on both platforms, travel shortened so the gap to both ends stays equal | Follows the pixel-aspect rule for round shapes; no change on the web (aspect 1). Parity catches a travel that forgets the correction | Follows the pixel-aspect decision, pending §18 Q9 |
+| 2026-12-13 | `nn_audit` overflow walks **every ancestor up to the first scrollable one**: past a clipping ancestor, or past the redraw area an overflow-visible ancestor reports (`LV_EVENT_REFR_EXT_DRAW_SIZE`), is a problem | LVGL only redraws an object's own area plus that margin: a focus ring drawn further out (the toggle's, on its track) leaves stale pixels or is cut. A widget whose parts draw outside it must report the reach | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | LVGL specimens share **`nn_specimen_kit`** (header + theme switch, sections, forced states, simulated device command at 900 ms, timeout ×3 like `NN.command()`); parity takes a case list per widget and compares colors within one RGB565 step | Every widget page shows desired vs reported the same way, and adding a widget to parity is a case list plus an adapter. One step: LVGL blends `opa_layered` in RGB565, the web in RGB888 | Proposed by Claude, pending Nam's review |
 
 ---
 

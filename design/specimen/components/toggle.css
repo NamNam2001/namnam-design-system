@@ -9,7 +9,10 @@
   --_track: var(--nn-toggle-off-track-bg);
   --_border: var(--nn-toggle-off-track-border);
   --_thumb: var(--nn-toggle-off-thumb);
-  --_travel: calc(var(--nn-toggle-width) - var(--nn-toggle-height));
+  /* Round on the panel, where pixels may not be square (display.pixel-aspect; 1 on the web). The thumb travels so
+     that its gap to the track's end is the same on both sides. */
+  --_thumb-w: calc(var(--nn-toggle-thumb-size) / var(--nn-display-pixel-aspect));
+  --_travel: calc(var(--nn-toggle-width) - var(--nn-toggle-height) + var(--nn-toggle-thumb-size) - var(--_thumb-w));
 
   position: relative;
   display: inline-flex;
@@ -61,7 +64,7 @@
   position: absolute;
   top: 50%;
   left: calc((var(--nn-toggle-height) - var(--nn-toggle-thumb-size)) / 2 - var(--nn-stroke-border));
-  width: var(--nn-toggle-thumb-size);
+  width: var(--_thumb-w);
   height: var(--nn-toggle-thumb-size);
   border-radius: var(--nn-toggle-radius);
   background: var(--_thumb);

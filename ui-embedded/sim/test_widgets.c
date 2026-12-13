@@ -9,6 +9,7 @@
 #include "lvgl.h"
 #include "nn_audit.h"
 #include "nn_button.h"
+#include "nn_toggle.h"
 #include "nn_ui.h"
 
 static int failures;
@@ -225,6 +226,127 @@ static void test_button(lv_obj_t * parent)
 
 /* ---------------------------------------------------------------- audit: each rule fires on a broken layout */
 
+/* ---------------------------------------------------------------- toggle */
+
+/* After a transition's duration: input is read and animations step once per refresh period, so allow two more. */
+#define SETTLE_MS 100
+
+static int changes;
+
+static void on_change(lv_event_t * e)
+{
+    LV_UNUSED(e);
+    changes++;
+}
+
+static lv_obj_t * track_of(lv_obj_t * toggle)
+{
+    return lv_obj_get_child(toggle, 0);
+}
+
+static lv_obj_t * thumb_of(lv_obj_t * toggle)
+{
+    return lv_obj_get_child(track_of(toggle), 0);
+}
+
+static void test_toggle(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    int32_t gap = (t->toggle_height - t->toggle_thumb_size) / 2;
+    int32_t travel = t->toggle_width - t->toggle_height + t->toggle_thumb_size - nn_square_width(t, t->toggle_thumb_size);
+
+    lv_obj_t * toggle = nn_toggle_create(parent);
+    lv_obj_center(toggle);
+    lv_obj_add_event_cb(toggle, on_change, LV_EVENT_VALUE_CHANGED, NULL);
+    lv_obj_add_event_cb(toggle, on_click, LV_EVENT_CLICKED, NULL);
+    wait_ms(50);
+    lv_obj_t * track = track_of(toggle);
+    lv_obj_t * thumb = thumb_of(toggle);
+
+    lv_area_t root;
+    lv_area_t touch;
+    lv_obj_get_coords(toggle, &root);
+    lv_obj_get_click_area(toggle, &touch);
+    check(nn_toggle_is(toggle) && !nn_toggle_get_checked(toggle), "toggle: created off");
+    check(lv_area_get_width(&root) >= t->toggle_hit_area && lv_area_get_height(&root) >= t->toggle_hit_area &&
+          lv_area_get_width(&touch) >= t->hit_area_min && lv_area_get_height(&touch) >= t->hit_area_min,
+          "toggle: the whole object is the hit area (>= toggle.hit-area, >= hit-area.min)");
+
+    /* Above the track, inside the hit area. */
+    clicks = 0;
+    changes = 0;
+    parent_clicks = 0;
+    lv_area_t box;
+    lv_obj_get_coords(track, &box);
+    tap_at((root.x1 + root.x2) / 2, (root.y1 + box.y1) / 2);
+    check(nn_toggle_get_checked(toggle) && changes == 1 && clicks == 1 && parent_clicks == 0,
+          "toggle: a tap beside the track turns it on, sends VALUE_CHANGED, does not reach the parent");
+
+    wait_ms(t->toggle_duration + SETTLE_MS);
+    lv_area_t knob;
+    lv_obj_get_coords(track, &box);
+    lv_obj_get_coords(thumb, &knob);
+    check(box.x2 - knob.x2 == gap && knob.y1 - box.y1 == gap,
+          "toggle: on, the thumb rests at the right end with the same gap as off");
+    check(bg_is(track, nn_color(t->toggle_on_track_bg)) && bg_is(thumb, nn_color(t->toggle_on_thumb)),
+          "toggle: on colors on track and thumb");
+
+    nn_toggle_set_pending(toggle, true);
+    lv_obj_t * spinner = lv_obj_get_child(thumb, 0);
+    clicks = 0;
+    changes = 0;
+    tap(toggle);
+    check(nn_toggle_get_checked(toggle) && changes == 0 && clicks == 0 && spinner != NULL && !lv_obj_is_hidden(spinner),
+          "toggle: pending shows the spinner and ignores taps (no flip, no click, no VALUE_CHANGED)");
+
+    nn_toggle_set_checked(toggle, false);
+    nn_toggle_set_pending(toggle, false);
+    check(!nn_toggle_get_checked(toggle) && changes == 0 && lv_obj_is_hidden(spinner),
+          "toggle: a revert from code sends no VALUE_CHANGED; pending off hides the spinner");
+    wait_ms(t->toggle_duration + SETTLE_MS);
+    lv_obj_get_coords(track, &box);
+    lv_obj_get_coords(thumb, &knob);
+    check(knob.x1 - box.x1 == gap, "toggle: off, the thumb slides back to the left end");
+
+    finger.x = (root.x1 + root.x2) / 2;
+    finger.y = (root.y1 + root.y2) / 2;
+    finger_down = true;
+    wait_ms(t->motion_duration_micro + SETTLE_MS);
+    check(bg_is(track, nn_color_over(t->toggle_off_thumb, t->toggle_off_track_bg, t->opacity_state_pressed)),
+          "toggle: pressed, the state layer is pre-blended into the track");
+    finger_down = false;
+    wait_ms(100);
+    nn_toggle_set_checked(toggle, false); /* the release was a click: back to off */
+    wait_ms(t->toggle_duration + SETTLE_MS);
+
+    lv_obj_add_state(toggle, LV_STATE_DISABLED);
+    changes = 0;
+    tap(toggle);
+    check(!nn_toggle_get_checked(toggle) && changes == 0 &&
+          lv_obj_get_style_opa_layered(track, LV_PART_MAIN) == t->toggle_disabled_opacity,
+          "toggle: disabled ignores taps; track and thumb fade together (opa_layered)");
+    lv_obj_remove_state(toggle, LV_STATE_DISABLED);
+
+    nn_ui_set_tokens(&nn_tokens_light_7in);
+    check(bg_is(track, nn_color(nn_tokens_light_7in.toggle_off_track_bg)), "toggle: a theme switch restyles the track");
+    nn_ui_set_tokens(t);
+
+    lv_obj_t * fresh = nn_toggle_create(parent);
+    nn_toggle_set_checked(fresh, true);
+    check(lv_obj_get_style_translate_x(thumb_of(fresh), LV_PART_MAIN) == travel,
+          "toggle: a new toggle shows its state at once (no slide before the first draw)");
+    wait_ms(50);
+    nn_toggle_set_checked(fresh, false);
+    wait_ms(10);
+    int32_t moving = lv_obj_get_style_translate_x(thumb_of(fresh), LV_PART_MAIN);
+    wait_ms(t->toggle_duration + SETTLE_MS);
+    check(moving > 0 && moving < travel && lv_obj_get_style_translate_x(thumb_of(fresh), LV_PART_MAIN) == 0,
+          "toggle: once drawn, changes slide (toggle.duration)");
+
+    lv_obj_delete(fresh);
+    lv_obj_delete(toggle);
+}
+
 static int rule_hits[NN_AUDIT_RULE_COUNT];
 
 static void count_rule(nn_audit_rule_t rule, const char * message, void * user_data)
@@ -294,6 +416,25 @@ static void test_audit(lv_obj_t * screen)
     check(rule_hits[NN_AUDIT_CONTAINMENT] == 1, "audit: containment fires on a part in the padding");
     lv_obj_delete(holder);
 
+    /* A part's ring (like a toggle's focus ring on its track) reaching past its control. */
+    lv_obj_t * control = nn_button_create(area);
+    nn_button_set_text(control, "Ring");
+    lv_obj_center(control);
+    lv_obj_t * ringed = plain_box(control, t->space_md, t->space_md);
+    lv_obj_set_style_outline_width(ringed, t->stroke_focus, LV_PART_MAIN);
+    lv_obj_set_style_outline_pad(ringed, t->button_height_md, LV_PART_MAIN);
+    lv_obj_set_style_outline_opa(ringed, LV_OPA_COVER, LV_PART_MAIN);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_OVERFLOW] == 1 && rule_hits[NN_AUDIT_CONTAINMENT] == 0,
+          "audit: overflow fires on a part's ring clipped by its control");
+    lv_obj_set_overflow_visible(control, true);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_OVERFLOW] == 1, "audit: overflow fires on a ring past the redraw area of its control");
+    lv_obj_set_ext_draw_size(control, 2 * t->button_height_md);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_OVERFLOW] == 0, "audit: a ring inside the redraw area of its control passes");
+    lv_obj_delete(control);
+
     /* A box wider than the frame that clips it. */
     lv_obj_t * frame = plain_box(area, t->button_height_md * 2, t->button_height_md);
     plain_box(frame, t->button_height_md * 3, t->space_md);
@@ -328,6 +469,7 @@ int main(void)
     lv_obj_add_event_cb(parent, on_parent_click, LV_EVENT_CLICKED, NULL);
 
     test_button(parent);
+    test_toggle(parent);
     test_audit(lv_screen_active());
 
     printf("%s %d checks, %d failed\n", failures ? "FAIL" : "ok  ", checks, failures);

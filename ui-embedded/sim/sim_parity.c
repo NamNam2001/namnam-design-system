@@ -1,0 +1,316 @@
+/**
+ * Web <-> LVGL parity cases (see sim_parity.h). The case lists live here only: parity.mjs reads them from the JSON.
+ */
+#include "sim_parity.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "nn_button.h"
+#include "nn_toggle.h"
+#include "nn_ui.h"
+#include "sim_png.h"
+
+#define CELL_W 200
+#define CELL_H 110
+#define COLUMNS 5
+#define MARGIN 16
+#define MAX_CASES 25 /* COLUMNS x 5 rows fit the 1024x600 panel */
+#define LABEL "Turn on"
+
+typedef enum { STATE_DEFAULT, STATE_PRESSED, STATE_FOCUSED, STATE_DISABLED, STATE_BUSY, STATE_COUNT } state_t;
+
+static const char * const state_names[STATE_COUNT] = { "default", "pressed", "focused", "disabled", "busy" };
+
+typedef struct {
+    state_t state;
+    nn_button_variant_t variant; /* button */
+    nn_button_size_t size;       /* button */
+    bool icon_only;              /* button */
+    bool checked;                /* toggle */
+    lv_obj_t * obj;
+} case_t;
+
+typedef struct {
+    const sim_parity_target_t * target;
+    FILE * f;
+    bool first; /* first entry of the current JSON object */
+} writer_t;
+
+/* ---------------------------------------------------------------- frame and colors */
+
+/** The frame pixel as 0xRRGGBB, expanding RGB565 by bit replication. */
+static uint32_t pixel_at(const sim_parity_target_t * target, int32_t x, int32_t y)
+{
+    if(x < 0 || y < 0 || x >= target->width || y >= target->height) return 0;
+    uint32_t v = target->frame[(size_t)y * (size_t)target->width + (size_t)x];
+    uint32_t r = (v >> 11) & 0x1F;
+    uint32_t g = (v >> 5) & 0x3F;
+    uint32_t b = v & 0x1F;
+    return (((r << 3) | (r >> 2)) << 16) | (((g << 2) | (g >> 4)) << 8) | ((b << 3) | (b >> 2));
+}
+
+/** `color` at `opa` over `base` (0xRRGGBB). */
+static uint32_t mix_over(lv_color_t color, uint32_t base, uint32_t opa)
+{
+    uint32_t channels[3] = { color.red, color.green, color.blue };
+    uint32_t out = 0;
+    for(int i = 0; i < 3; i++) {
+        uint32_t under = (base >> (16 - 8 * i)) & 0xFF;
+        out = (out << 8) | ((channels[i] * opa + under * (255 - opa) + 127) / 255);
+    }
+    return out;
+}
+
+/* ---------------------------------------------------------------- JSON */
+
+static void key(writer_t * w, const char * name)
+{
+    fprintf(w->f, "%s\"%s\": ", w->first ? "" : ", ", name);
+    w->first = false;
+}
+
+/** A part: its box (width null when the platforms' fonts make it differ), radius, border and focus ring. */
+static void part(writer_t * w, const char * name, lv_obj_t * obj, bool with_width)
+{
+    lv_area_t a;
+    lv_obj_get_coords(obj, &a);
+    key(w, name);
+    fprintf(w->f, "{ \"x\": %d, \"y\": %d, \"w\": ", (int)a.x1, (int)a.y1);
+    if(with_width) fprintf(w->f, "%d", (int)lv_area_get_width(&a));
+    else fprintf(w->f, "null");
+    int32_t border = lv_obj_get_style_border_width(obj, LV_PART_MAIN);
+    if(lv_obj_get_style_border_opa(obj, LV_PART_MAIN) == LV_OPA_TRANSP) border = 0;
+    fprintf(w->f, ", \"h\": %d, \"radius\": %d, \"border\": %d, \"ring\": ", (int)lv_area_get_height(&a),
+            (int)lv_obj_get_style_radius(obj, LV_PART_MAIN), (int)border);
+    int32_t ring = lv_obj_get_style_outline_width(obj, LV_PART_MAIN);
+    if(ring > 0 && lv_obj_get_style_outline_opa(obj, LV_PART_MAIN) > LV_OPA_TRANSP) {
+        fprintf(w->f, "[%d, %d] }", (int)ring, (int)lv_obj_get_style_outline_pad(obj, LV_PART_MAIN));
+    }
+    else {
+        fprintf(w->f, "null }");
+    }
+}
+
+/** A color sample at an absolute position, or null when the case has nothing there to compare. */
+static uint32_t sample(writer_t * w, const char * name, bool present, int32_t x, int32_t y)
+{
+    key(w, name);
+    if(!present) {
+        fprintf(w->f, "null");
+        return 0;
+    }
+    uint32_t rgb = pixel_at(w->target, x, y);
+    fprintf(w->f, "{ \"x\": %d, \"y\": %d, \"color\": \"#%06X\" }", (int)x, (int)y, (unsigned)rgb);
+    return rgb;
+}
+
+/** Text color: the label's color at its opacity over the sample `over`, as the web computes it. */
+static void ink(writer_t * w, const char * part_name, const char * over, lv_obj_t * label, uint32_t under)
+{
+    uint32_t opa = (uint32_t)lv_obj_get_style_text_opa(label, LV_PART_MAIN) *
+                   (uint32_t)lv_obj_get_style_opa(label, LV_PART_MAIN) / 255;
+    key(w, part_name);
+    fprintf(w->f, "{ \"over\": \"%s\", \"color\": \"#%06X\" }", over,
+            (unsigned)mix_over(lv_obj_get_style_text_color(label, LV_PART_MAIN), under, opa));
+}
+
+/* ---------------------------------------------------------------- widgets */
+
+static void force(lv_obj_t * obj, state_t state)
+{
+    lv_obj_set_clickable(obj, false);
+    if(state == STATE_PRESSED) lv_obj_add_state(obj, LV_STATE_PRESSED);
+    if(state == STATE_FOCUSED) lv_obj_add_state(obj, LV_STATE_FOCUSED | LV_STATE_FOCUS_KEY);
+    if(state == STATE_DISABLED) lv_obj_add_state(obj, LV_STATE_DISABLED);
+}
+
+/* Button: every variant x state at md, the other text sizes, and icon-only at every size. */
+static const char * const variant_names[NN_BUTTON_VARIANT_COUNT] = { "primary", "secondary", "ghost", "danger" };
+static const char * const size_names[NN_BUTTON_SIZE_COUNT] = { "sm", "md", "lg" };
+
+static size_t button_cases(case_t * cases)
+{
+    size_t n = 0;
+    for(int v = 0; v < NN_BUTTON_VARIANT_COUNT; v++) {
+        for(int s = 0; s < STATE_COUNT; s++) {
+            cases[n++] = (case_t){ (state_t)s, (nn_button_variant_t)v, NN_BUTTON_SIZE_MD, false, false, NULL };
+        }
+    }
+    cases[n++] = (case_t){ STATE_DEFAULT, NN_BUTTON_VARIANT_PRIMARY, NN_BUTTON_SIZE_SM, false, false, NULL };
+    cases[n++] = (case_t){ STATE_DEFAULT, NN_BUTTON_VARIANT_PRIMARY, NN_BUTTON_SIZE_LG, false, false, NULL };
+    for(int s = 0; s < NN_BUTTON_SIZE_COUNT; s++) {
+        cases[n++] = (case_t){ STATE_DEFAULT, NN_BUTTON_VARIANT_SECONDARY, (nn_button_size_t)s, true, false, NULL };
+    }
+    return n;
+}
+
+static lv_obj_t * button_create(lv_obj_t * parent, const case_t * c)
+{
+    lv_obj_t * b = nn_button_create(parent);
+    nn_button_set_variant(b, c->variant);
+    nn_button_set_size(b, c->size);
+    nn_button_set_icon(b, c->icon_only ? LV_SYMBOL_SETTINGS : LV_SYMBOL_POWER);
+    if(!c->icon_only) nn_button_set_text(b, LABEL);
+    force(b, c->state);
+    if(c->state == STATE_BUSY) nn_button_set_loading(b, true);
+    return b;
+}
+
+static lv_obj_t * text_label(lv_obj_t * button)
+{
+    uint32_t count = lv_obj_get_child_count(button);
+    for(uint32_t i = 0; i < count; i++) {
+        lv_obj_t * child = lv_obj_get_child(button, (int32_t)i);
+        if(lv_obj_check_type(child, &lv_label_class) && strcmp(lv_label_get_text(child), LABEL) == 0) return child;
+    }
+    return NULL;
+}
+
+static void button_write(writer_t * w, const case_t * c)
+{
+    lv_obj_t * b = c->obj;
+    fprintf(w->f, "\"props\": { \"variant\": \"%s\", \"size\": \"%s\", \"shape\": \"%s\", \"state\": \"%s\" }, ",
+            variant_names[c->variant], size_names[c->size], c->icon_only ? "icon" : "text",
+            c->state == STATE_BUSY ? "loading" : state_names[c->state]);
+
+    fprintf(w->f, "\"parts\": { ");
+    w->first = true;
+    part(w, "root", b, c->icon_only); /* text widths wait for a shared font (PLAYBOOK §18 Q5) */
+    fprintf(w->f, " }, \"samples\": { ");
+
+    lv_area_t a;
+    lv_obj_get_coords(b, &a);
+    int32_t mid = a.y1 + (a.y2 - a.y1) / 2;
+    int32_t border = lv_obj_get_style_border_width(b, LV_PART_MAIN);
+    bool edge = border > 0 && lv_obj_get_style_border_opa(b, LV_PART_MAIN) > LV_OPA_TRANSP;
+    w->first = true;
+    uint32_t fill = sample(w, "fill", true, a.x1 + border + 2, mid);
+    sample(w, "edge", edge, a.x1, mid);
+    sample(w, "ring", c->state == STATE_FOCUSED, a.x1 - lv_obj_get_style_outline_pad(b, LV_PART_MAIN) - 1, mid);
+    fprintf(w->f, " }, \"inks\": { ");
+
+    w->first = true;
+    lv_obj_t * label = c->state == STATE_BUSY ? NULL : text_label(b);
+    if(label != NULL) ink(w, "label", "fill", label, fill);
+    fprintf(w->f, " }");
+}
+
+/* Toggle: off and on x every state. */
+static size_t toggle_cases(case_t * cases)
+{
+    size_t n = 0;
+    for(int on = 0; on < 2; on++) {
+        for(int s = 0; s < STATE_COUNT; s++) {
+            cases[n++] = (case_t){ (state_t)s, NN_BUTTON_VARIANT_PRIMARY, NN_BUTTON_SIZE_MD, false, on == 1, NULL };
+        }
+    }
+    return n;
+}
+
+static lv_obj_t * toggle_create(lv_obj_t * parent, const case_t * c)
+{
+    lv_obj_t * t = nn_toggle_create(parent);
+    nn_toggle_set_checked(t, c->checked);
+    force(t, c->state);
+    if(c->state == STATE_BUSY) nn_toggle_set_pending(t, true);
+    return t;
+}
+
+static void toggle_write(writer_t * w, const case_t * c)
+{
+    lv_obj_t * track = lv_obj_get_child(c->obj, 0);
+    lv_obj_t * thumb = lv_obj_get_child(track, 0);
+    fprintf(w->f, "\"props\": { \"checked\": %s, \"state\": \"%s\" }, ", c->checked ? "true" : "false",
+            c->state == STATE_BUSY ? "pending" : state_names[c->state]);
+
+    fprintf(w->f, "\"parts\": { ");
+    w->first = true;
+    part(w, "root", c->obj, true);
+    part(w, "track", track, true);
+    part(w, "thumb", thumb, true);
+    fprintf(w->f, " }, \"samples\": { ");
+
+    lv_area_t t;
+    lv_area_t k;
+    lv_obj_get_coords(track, &t);
+    lv_obj_get_coords(thumb, &k);
+    int32_t mid = t.y1 + (t.y2 - t.y1) / 2;
+    int32_t cap = lv_area_get_height(&t) / 2; /* the free end of the track, away from the thumb */
+    int32_t free_x = c->checked ? t.x1 + cap : t.x2 - cap;
+    int32_t straight_x = t.x1 + lv_area_get_width(&t) / 2; /* the top edge, where it is a straight line */
+    w->first = true;
+    sample(w, "track", true, free_x, mid);
+    sample(w, "edge", true, straight_x, t.y1);
+    sample(w, "thumb", true, k.x1 + lv_area_get_width(&k) / 2, k.y1 + lv_area_get_height(&k) / 2);
+    sample(w, "ring", c->state == STATE_FOCUSED, straight_x, t.y1 - lv_obj_get_style_outline_pad(track, LV_PART_MAIN) - 1);
+    fprintf(w->f, " }, \"inks\": { }");
+}
+
+typedef struct {
+    const char * name;
+    size_t (*cases)(case_t * cases);
+    lv_obj_t * (*create)(lv_obj_t * parent, const case_t * c);
+    void (*write)(writer_t * w, const case_t * c);
+} widget_t;
+
+static const widget_t widgets[] = {
+    { "button", button_cases, button_create, button_write },
+    { "toggle", toggle_cases, toggle_create, toggle_write },
+};
+
+/* ---------------------------------------------------------------- run */
+
+static int run_widget(const sim_parity_target_t * target, const widget_t * widget, const char * out_dir,
+                      const char * theme)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    case_t cases[MAX_CASES];
+    size_t count = widget->cases(cases);
+
+    lv_obj_t * previous = lv_screen_active();
+    lv_obj_t * screen = lv_obj_create(NULL);
+    lv_obj_remove_style_all(screen);
+    lv_obj_set_scrollable(screen, false);
+    lv_obj_set_style_bg_color(screen, nn_color(t->bg_canvas), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
+    for(size_t i = 0; i < count; i++) {
+        cases[i].obj = widget->create(screen, &cases[i]);
+        lv_obj_set_pos(cases[i].obj, MARGIN + (int32_t)(i % COLUMNS) * CELL_W, MARGIN + (int32_t)(i / COLUMNS) * CELL_H);
+    }
+    lv_screen_load(screen);
+    if(previous != NULL) lv_obj_delete(previous);
+    target->render();
+
+    char path[512];
+    snprintf(path, sizeof(path), "%s/parity-%s-%s.json", out_dir, widget->name, theme);
+    writer_t w = { target, fopen(path, "w"), true };
+    if(w.f == NULL) return 1;
+    fprintf(w.f, "{\n  \"widget\": \"%s\",\n  \"theme\": \"%s\",\n  \"label\": \"%s\",\n  \"cases\": [\n", widget->name,
+            theme, LABEL);
+    for(size_t i = 0; i < count; i++) {
+        fprintf(w.f, "    { ");
+        widget->write(&w, &cases[i]);
+        fprintf(w.f, " }%s\n", i + 1 < count ? "," : "");
+    }
+    fprintf(w.f, "  ]\n}\n");
+    if(fclose(w.f) != 0) return 1;
+
+    snprintf(path, sizeof(path), "%s/parity-%s-%s.png", out_dir, widget->name, theme);
+    if(sim_png_write_rgb565(path, target->frame, target->width, target->height) != 0) return 1;
+    printf("ok   parity cases: %u %s cases (%s) -> %s/parity-%s-%s.json\n", (unsigned)count, widget->name, theme,
+           out_dir, widget->name, theme);
+    return 0;
+}
+
+int sim_parity_run(const sim_parity_target_t * target, const char * out_dir, const char * theme)
+{
+    int failures = 0;
+    for(size_t i = 0; i < sizeof(widgets) / sizeof(widgets[0]); i++) {
+        if(run_widget(target, &widgets[i], out_dir, theme) != 0) {
+            fprintf(stderr, "FAIL could not write the %s parity cases (%s)\n", widgets[i].name, theme);
+            failures++;
+        }
+    }
+    return failures;
+}

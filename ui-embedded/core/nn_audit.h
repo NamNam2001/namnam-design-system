@@ -6,7 +6,9 @@
  *   hit-area     a control's touch area (its size plus the extended click area) is at least hit-area.min on both axes
  *   overlap      the touch areas of two controls do not overlap (a tap between them would be ambiguous)
  *   containment  the visible parts of a control stay inside its content box, clear of padding and border
- *   overflow     nothing visible, focus ring included, extends past a parent that does not scroll (it would be clipped)
+ *   overflow     nothing visible, focus ring included, extends past an ancestor that clips it, or past the redraw
+ *                area of one that shows overflow (it would leave stale pixels); checked up to the first ancestor
+ *                that scrolls
  *
  * Controls are LVGL's interactive classes (button, switch, slider, checkbox, dropdown, roller, textarea, button
  * matrix; arc when clickable). Hidden objects and their children are skipped.

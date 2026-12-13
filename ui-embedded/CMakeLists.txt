@@ -14,12 +14,16 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/core/nn_ui.c
     ${NN_UI_ROOT}/core/nn_audit.c
     ${NN_UI_ROOT}/widgets/button/nn_button.c
+    ${NN_UI_ROOT}/widgets/toggle/nn_toggle.c
+    ${NN_UI_ROOT}/specimen/nn_specimen_kit.c
     ${NN_UI_ROOT}/specimen/nn_specimen_button.c
+    ${NN_UI_ROOT}/specimen/nn_specimen_toggle.c
     ${NN_TOKEN_TABLES})
 
 set(NN_UI_INCLUDES
     ${NN_UI_ROOT}/core
     ${NN_UI_ROOT}/widgets/button
+    ${NN_UI_ROOT}/widgets/toggle
     ${NN_UI_ROOT}/specimen
     ${NN_TOKENS_DIR})
 

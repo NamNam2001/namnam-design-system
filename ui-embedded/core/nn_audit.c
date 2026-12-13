@@ -200,7 +200,59 @@ static void check_hit_area(audit_t * audit, lv_obj_t * control)
     problem(audit, NN_AUDIT_HIT_AREA, message);
 }
 
-/** Every visible part below `obj` stays inside the control's content box. */
+/** The extra area around `obj` that LVGL redraws (shadow, outline, overflowing children), asked the way LVGL asks. */
+static int32_t redraw_margin(lv_obj_t * obj)
+{
+    int32_t size = 0;
+    lv_obj_send_event(obj, LV_EVENT_REFR_EXT_DRAW_SIZE, &size);
+    return size;
+}
+
+/**
+ * Every ancestor limits where `obj` can paint, up to the first one that scrolls (content past a scrolling box can
+ * be scrolled into view): one that clips draws nothing past its box; one that shows overflow still redraws only its
+ * box plus its redraw margin, so pixels past that go stale when they change (a focus ring that never goes away).
+ */
+static void check_overflow(audit_t * audit, lv_obj_t * obj)
+{
+    lv_area_t box;
+    painted_area(obj, &box);
+    if(width_of(&box) <= 0 || height_of(&box) <= 0) return;
+    for(lv_obj_t * p = lv_obj_get_parent(obj); p != NULL; p = lv_obj_get_parent(p)) {
+        if(lv_obj_is_scrollable(p)) return;
+        bool shows_overflow = lv_obj_is_overflow_visible(p);
+        lv_area_t limit;
+        lv_obj_get_coords(p, &limit);
+        if(shows_overflow) {
+            int32_t margin = redraw_margin(p);
+            limit.x1 -= margin;
+            limit.y1 -= margin;
+            limit.x2 += margin;
+            limit.y2 += margin;
+        }
+        int32_t over = overshoot(&box, &limit);
+        if(over <= 0) continue;
+        char who[96];
+        char owner[96];
+        char message[224];
+        describe(obj, who, sizeof(who));
+        describe(p, owner, sizeof(owner));
+        if(shows_overflow) {
+            lv_snprintf(message, sizeof(message), "%s extends %d px past the redraw area of %s (LV_EVENT_REFR_EXT_DRAW_SIZE)",
+                        who, (int)over, owner);
+        }
+        else {
+            lv_snprintf(message, sizeof(message), "%s extends %d px past %s, which clips it", who, (int)over, owner);
+        }
+        problem(audit, NN_AUDIT_OVERFLOW, message);
+        return;
+    }
+}
+
+/**
+ * Every visible part below `obj` stays inside the control's content box (its focus ring may not: rings sit outside
+ * by design), and nothing it paints, ring included, is clipped or left out of a redraw.
+ */
 static void check_parts(audit_t * audit, const lv_obj_t * control, const lv_obj_t * obj, const lv_area_t * content)
 {
     uint32_t count = lv_obj_get_child_count(obj);
@@ -208,7 +260,7 @@ static void check_parts(audit_t * audit, const lv_obj_t * control, const lv_obj_
         lv_obj_t * part = lv_obj_get_child(obj, (int32_t)i);
         if(lv_obj_is_hidden(part)) continue;
         lv_area_t box;
-        painted_area(part, &box);
+        lv_obj_get_coords(part, &box);
         int32_t over = overshoot(&box, content);
         if(width_of(&box) > 0 && height_of(&box) > 0 && over > 0) {
             char who[96];
@@ -219,29 +271,9 @@ static void check_parts(audit_t * audit, const lv_obj_t * control, const lv_obj_
             lv_snprintf(message, sizeof(message), "%s overflows the content box of %s by %d px", who, owner, (int)over);
             problem(audit, NN_AUDIT_CONTAINMENT, message);
         }
+        check_overflow(audit, part);
         check_parts(audit, control, part, content);
     }
-}
-
-/** A parent that neither scrolls nor shows overflow clips whatever extends past it. */
-static void check_overflow(audit_t * audit, lv_obj_t * obj)
-{
-    lv_obj_t * parent = lv_obj_get_parent(obj);
-    if(parent == NULL || lv_obj_is_scrollable(parent) || lv_obj_is_overflow_visible(parent)) return;
-    lv_area_t box;
-    lv_area_t limit;
-    painted_area(obj, &box);
-    if(width_of(&box) <= 0 || height_of(&box) <= 0) return;
-    lv_obj_get_coords(parent, &limit);
-    int32_t over = overshoot(&box, &limit);
-    if(over <= 0) return;
-    char who[96];
-    char owner[96];
-    char message[224];
-    describe(obj, who, sizeof(who));
-    describe(parent, owner, sizeof(owner));
-    lv_snprintf(message, sizeof(message), "%s extends %d px past %s, which clips it", who, (int)over, owner);
-    problem(audit, NN_AUDIT_OVERFLOW, message);
 }
 
 static lv_obj_tree_walk_res_t visit(lv_obj_t * obj, void * user_data)
