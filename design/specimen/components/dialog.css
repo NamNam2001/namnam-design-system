@@ -1,0 +1,93 @@
+/*
+ * Dialog widget (BEM block: dialog). Playbook §9 (critical alarms) and confirmations; RFC 001.
+ *   Elements:  dialog__header, dialog__icon, dialog__title, dialog__body, dialog__meta, dialog__actions
+ *   States (never in class names):
+ *     data-status = info | warning | critical   (the icon's color only: the surface stays neutral, ISA-101)
+ *     [open]                                   (shown; a modal one covers the screen with its ::backdrop scrim)
+ *   A native <dialog>: a closed one keeps the user agent's display: none, so the layout is set on [open] only.
+ *   Flat surface + 1 px border, no shadow (embedded-first, AGENTS rule 7).
+ */
+.nn-dialog {
+  --_icon: var(--nn-dialog-fg);
+
+  box-sizing: border-box;
+  width: min(var(--nn-dialog-width), 100% - 2 * var(--nn-dialog-margin));
+  max-width: none;
+  max-height: calc(100% - 2 * var(--nn-dialog-margin));
+  margin: auto;
+  padding: var(--nn-dialog-padding);
+  overflow: auto;
+  border: var(--nn-stroke-border) solid var(--nn-dialog-border);
+  border-radius: var(--nn-dialog-radius);
+  background: var(--nn-dialog-bg);
+  color: var(--nn-dialog-fg);
+  font-family: var(--nn-font-family);
+}
+
+.nn-dialog[open] {
+  display: grid;
+  gap: var(--nn-dialog-gap);
+  animation: nn-dialog-enter var(--nn-motion-duration-enter) var(--nn-motion-easing-standard);
+}
+
+/* The scrim: the screen behind stays visible but reads as covered. */
+.nn-dialog::backdrop {
+  background: var(--nn-dialog-scrim);
+  opacity: var(--nn-dialog-scrim-opacity);
+  animation: nn-dialog-enter var(--nn-motion-duration-enter) var(--nn-motion-easing-standard);
+}
+
+.nn-dialog[data-status='info'] { --_icon: var(--nn-dialog-status-info); }
+.nn-dialog[data-status='warning'] { --_icon: var(--nn-dialog-status-warning); }
+.nn-dialog[data-status='critical'] { --_icon: var(--nn-dialog-status-critical); }
+
+/* Icon by the first line of the title, also when the title wraps. */
+.nn-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nn-dialog-header-gap);
+}
+
+.nn-dialog__icon {
+  flex: none;
+  width: var(--nn-dialog-icon-size);
+  height: var(--nn-dialog-icon-size);
+  color: var(--_icon);
+  font-size: var(--nn-dialog-icon-size);
+}
+
+.nn-dialog__title {
+  margin: 0;
+  font-size: var(--nn-dialog-title-size);
+  font-weight: var(--nn-font-weight-semibold);
+  line-height: var(--nn-dialog-title-line);
+}
+
+.nn-dialog__body {
+  margin: 0;
+  font-size: var(--nn-dialog-body-size);
+  line-height: var(--nn-dialog-body-line);
+}
+
+.nn-dialog__meta {
+  margin: 0;
+  color: var(--nn-dialog-meta-fg);
+  font-size: var(--nn-dialog-meta-size);
+  line-height: var(--nn-dialog-meta-line);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dismissive action first, confirming one last, at the end; long labels wrap to the next line. */
+.nn-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--nn-dialog-actions-gap);
+}
+
+/* Opacity only (playbook §10): cheap on the panel, no layout animation. */
+@keyframes nn-dialog-enter {
+  from {
+    opacity: 0;
+  }
+}

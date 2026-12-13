@@ -295,8 +295,9 @@ for (const file of englishTargets) {
     if (/^\s*vi:\s*\{\s*$/.test(text)) inViCatalog = true; // locale catalog block in widgets.js
     else if (inViCatalog && /^\s*\},?\s*$/.test(text)) inViCatalog = false;
     if (inViCatalog || !VIETNAMESE.test(text)) return;
-    // allowed: sample copy passed as the vi entry of DS.L({ en, vi })
-    const withoutViCopy = text.replace(/vi:\s*'(?:[^'\\]|\\.)*'/g, '');
+    // allowed: sample copy passed as the vi entry of DS.L({ en, vi }): a string, or a one-line template literal
+    // (copy with numbers through NN.num, AGENTS rule 9)
+    const withoutViCopy = text.replace(/vi:\s*'(?:[^'\\]|\\.)*'/g, '').replace(/vi:\s*`(?:[^`\\]|\\.)*`/g, '');
     if (VIETNAMESE.test(withoutViCopy)) report('english', file, 'Vietnamese text outside a locale catalog / DS.L({ vi })', i + 1);
   });
 }

@@ -35,6 +35,8 @@
       'status.critical': 'Fault',
       'status.info': 'Info',
       'status.offline': 'Offline',
+      cancel: 'Cancel',
+      acknowledge: 'Acknowledge',
     },
     vi: {
       decrease: 'Giảm {label}',
@@ -56,6 +58,8 @@
       'status.critical': 'Lỗi',
       'status.info': 'Thông tin',
       'status.offline': 'Mất kết nối',
+      cancel: 'Hủy',
+      acknowledge: 'Xác nhận',
     },
   };
   const locale = () => document.documentElement.lang || 'en';
@@ -324,6 +328,57 @@
     return root;
   }
 
+  // ------------------------------------------------------------- Dialog (RFC 001)
+  /**
+   * A modal surface for a critical alarm or a confirmation. Open it with .showModal(); it closes itself when an
+   * action is picked, with returnValue = the action's value. actions: [{ label, variant, value, dismiss, onClick }],
+   * the dismissive one first; `dismiss` marks the one Esc picks and gets the focus. Without one (an alarm), Esc
+   * does nothing (closedby="none") and the focus goes to the first action. A tap on the scrim never closes it.
+   */
+  let dialogCount = 0;
+  function dialog({ status, icon: glyph, title, body, meta, actions = [] } = {}) {
+    const id = `nn-dialog-${++dialogCount}`;
+    const dismissal = actions.find((a) => a.dismiss);
+    const root = el('dialog', {
+      class: 'nn-dialog',
+      role: status === 'warning' || status === 'critical' ? 'alertdialog' : null,
+      'data-status': status || null,
+      // An alarm closes only through its action: no close request (Esc), even repeated, which a cancel handler cannot
+      // stop (the browser lets a second Esc through). Confirmations take Esc as their dismissive action.
+      closedby: dismissal ? 'closerequest' : 'none',
+      'aria-labelledby': `${id}-title`,
+      'aria-describedby': body ? `${id}-body` : null,
+    });
+    const buttons = actions.map((a) => {
+      const b = button({
+        variant: a.variant ?? 'secondary',
+        label: a.label,
+        onClick: (e) => {
+          if (a.onClick) a.onClick(e);
+          root.close(a.value ?? a.label);
+        },
+      });
+      // showModal() focuses the first action, the dismissive one by the order rule; autofocus only when it is not
+      // first (an autofocus attribute would also take the page's focus wherever the dialog is shown in place).
+      if (a === dismissal && a !== actions[0]) b.autofocus = true;
+      return b;
+    });
+    root.append(
+      el('div', { class: 'nn-dialog__header' },
+        glyph ? icon(glyph, 'nn-dialog__icon') : '',
+        el('h2', { class: 'nn-dialog__title', id: `${id}-title`, text: title })),
+      body ? el('p', { class: 'nn-dialog__body', id: `${id}-body`, text: body }) : '',
+      meta ? el('p', { class: 'nn-dialog__meta', text: meta }) : '',
+      el('div', { class: 'nn-dialog__actions' }, ...buttons));
+    // Esc: the dismissive action, closed here so returnValue is its value (the browser's own close empties it); an
+    // alarm has none and stays open where closedby is not supported.
+    root.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      if (dismissal) root.close(dismissal.value ?? dismissal.label);
+    });
+    return root;
+  }
+
   // ------------------------------------------------------------- Device command (stands in for a Module)
   /**
    * Simulated device round-trip. outcome: 'ack' | 'error' | 'timeout'.
@@ -371,5 +426,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, slider, setpoint, list, listItem, deviceCard, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, slider, setpoint, list, listItem, deviceCard, dialog, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
 })();

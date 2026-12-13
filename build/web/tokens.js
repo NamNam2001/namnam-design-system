@@ -286,6 +286,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-bg-surface-3",
         "c": "NN_TK_BG_SURFACE_3"
       },
+      "bg.scrim": {
+        "type": "color",
+        "layer": "semantic",
+        "css": "#0E1013",
+        "cssVar": "--nn-bg-scrim",
+        "c": "NN_TK_BG_SCRIM"
+      },
       "text.primary": {
         "type": "color",
         "layer": "semantic",
@@ -404,6 +411,13 @@ window.DS_TOKENS = {
         "css": "0.38",
         "cssVar": "--nn-opacity-state-disabled",
         "c": "NN_TK_OPACITY_STATE_DISABLED"
+      },
+      "opacity.scrim": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.6",
+        "cssVar": "--nn-opacity-scrim",
+        "c": "NN_TK_OPACITY_SCRIM"
       },
       "type.caption.size": {
         "type": "dimension",
@@ -642,6 +656,13 @@ window.DS_TOKENS = {
         "css": "24px",
         "cssVar": "--nn-hit-area-min",
         "c": "NN_TK_HIT_AREA_MIN"
+      },
+      "layout.dialog-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "480px",
+        "cssVar": "--nn-layout-dialog-width",
+        "c": "NN_TK_LAYOUT_DIALOG_WIDTH"
       },
       "display.pixel-aspect": {
         "type": "number",
@@ -1062,6 +1083,167 @@ window.DS_TOKENS = {
         "css": "20px",
         "cssVar": "--nn-device-card-compact-icon-size",
         "c": "NN_TK_DEVICE_CARD_COMPACT_ICON_SIZE"
+      },
+      "dialog.width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "480px",
+        "cssVar": "--nn-dialog-width",
+        "c": "NN_TK_DIALOG_WIDTH"
+      },
+      "dialog.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1D2126",
+        "cssVar": "--nn-dialog-bg",
+        "c": "NN_TK_DIALOG_BG"
+      },
+      "dialog.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-dialog-fg",
+        "c": "NN_TK_DIALOG_FG"
+      },
+      "dialog.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-dialog-border",
+        "c": "NN_TK_DIALOG_BORDER"
+      },
+      "dialog.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-dialog-radius",
+        "c": "NN_TK_DIALOG_RADIUS"
+      },
+      "dialog.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-padding",
+        "c": "NN_TK_DIALOG_PADDING"
+      },
+      "dialog.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-dialog-gap",
+        "c": "NN_TK_DIALOG_GAP"
+      },
+      "dialog.header-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-dialog-header-gap",
+        "c": "NN_TK_DIALOG_HEADER_GAP"
+      },
+      "dialog.actions-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-dialog-actions-gap",
+        "c": "NN_TK_DIALOG_ACTIONS_GAP"
+      },
+      "dialog.margin": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-margin",
+        "c": "NN_TK_DIALOG_MARGIN"
+      },
+      "dialog.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-icon-size",
+        "c": "NN_TK_DIALOG_ICON_SIZE"
+      },
+      "dialog.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-dialog-title-size",
+        "c": "NN_TK_DIALOG_TITLE_SIZE"
+      },
+      "dialog.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "26px",
+        "cssVar": "--nn-dialog-title-line",
+        "c": "NN_TK_DIALOG_TITLE_LINE"
+      },
+      "dialog.body-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-dialog-body-size",
+        "c": "NN_TK_DIALOG_BODY_SIZE"
+      },
+      "dialog.body-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-dialog-body-line",
+        "c": "NN_TK_DIALOG_BODY_LINE"
+      },
+      "dialog.meta-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-dialog-meta-size",
+        "c": "NN_TK_DIALOG_META_SIZE"
+      },
+      "dialog.meta-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-dialog-meta-line",
+        "c": "NN_TK_DIALOG_META_LINE"
+      },
+      "dialog.meta-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-dialog-meta-fg",
+        "c": "NN_TK_DIALOG_META_FG"
+      },
+      "dialog.scrim": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-dialog-scrim",
+        "c": "NN_TK_DIALOG_SCRIM"
+      },
+      "dialog.scrim-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-dialog-scrim-opacity",
+        "c": "NN_TK_DIALOG_SCRIM_OPACITY"
+      },
+      "dialog.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-dialog-status-info",
+        "c": "NN_TK_DIALOG_STATUS_INFO"
+      },
+      "dialog.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-dialog-status-warning",
+        "c": "NN_TK_DIALOG_STATUS_WARNING"
+      },
+      "dialog.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-dialog-status-critical",
+        "c": "NN_TK_DIALOG_STATUS_CRITICAL"
       },
       "list.bg": {
         "type": "color",
@@ -1744,6 +1926,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-bg-surface-3",
         "c": "NN_TK_BG_SURFACE_3"
       },
+      "bg.scrim": {
+        "type": "color",
+        "layer": "semantic",
+        "css": "#0E1013",
+        "cssVar": "--nn-bg-scrim",
+        "c": "NN_TK_BG_SCRIM"
+      },
       "text.primary": {
         "type": "color",
         "layer": "semantic",
@@ -1862,6 +2051,13 @@ window.DS_TOKENS = {
         "css": "0.38",
         "cssVar": "--nn-opacity-state-disabled",
         "c": "NN_TK_OPACITY_STATE_DISABLED"
+      },
+      "opacity.scrim": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.6",
+        "cssVar": "--nn-opacity-scrim",
+        "c": "NN_TK_OPACITY_SCRIM"
       },
       "type.caption.size": {
         "type": "dimension",
@@ -2100,6 +2296,13 @@ window.DS_TOKENS = {
         "css": "48px",
         "cssVar": "--nn-hit-area-min",
         "c": "NN_TK_HIT_AREA_MIN"
+      },
+      "layout.dialog-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "560px",
+        "cssVar": "--nn-layout-dialog-width",
+        "c": "NN_TK_LAYOUT_DIALOG_WIDTH"
       },
       "display.pixel-aspect": {
         "type": "number",
@@ -2520,6 +2723,167 @@ window.DS_TOKENS = {
         "css": "24px",
         "cssVar": "--nn-device-card-compact-icon-size",
         "c": "NN_TK_DEVICE_CARD_COMPACT_ICON_SIZE"
+      },
+      "dialog.width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "560px",
+        "cssVar": "--nn-dialog-width",
+        "c": "NN_TK_DIALOG_WIDTH"
+      },
+      "dialog.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1D2126",
+        "cssVar": "--nn-dialog-bg",
+        "c": "NN_TK_DIALOG_BG"
+      },
+      "dialog.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-dialog-fg",
+        "c": "NN_TK_DIALOG_FG"
+      },
+      "dialog.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-dialog-border",
+        "c": "NN_TK_DIALOG_BORDER"
+      },
+      "dialog.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-dialog-radius",
+        "c": "NN_TK_DIALOG_RADIUS"
+      },
+      "dialog.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-padding",
+        "c": "NN_TK_DIALOG_PADDING"
+      },
+      "dialog.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-dialog-gap",
+        "c": "NN_TK_DIALOG_GAP"
+      },
+      "dialog.header-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-dialog-header-gap",
+        "c": "NN_TK_DIALOG_HEADER_GAP"
+      },
+      "dialog.actions-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-dialog-actions-gap",
+        "c": "NN_TK_DIALOG_ACTIONS_GAP"
+      },
+      "dialog.margin": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-margin",
+        "c": "NN_TK_DIALOG_MARGIN"
+      },
+      "dialog.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-dialog-icon-size",
+        "c": "NN_TK_DIALOG_ICON_SIZE"
+      },
+      "dialog.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-title-size",
+        "c": "NN_TK_DIALOG_TITLE_SIZE"
+      },
+      "dialog.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-dialog-title-line",
+        "c": "NN_TK_DIALOG_TITLE_LINE"
+      },
+      "dialog.body-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-dialog-body-size",
+        "c": "NN_TK_DIALOG_BODY_SIZE"
+      },
+      "dialog.body-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-dialog-body-line",
+        "c": "NN_TK_DIALOG_BODY_LINE"
+      },
+      "dialog.meta-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-dialog-meta-size",
+        "c": "NN_TK_DIALOG_META_SIZE"
+      },
+      "dialog.meta-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-dialog-meta-line",
+        "c": "NN_TK_DIALOG_META_LINE"
+      },
+      "dialog.meta-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-dialog-meta-fg",
+        "c": "NN_TK_DIALOG_META_FG"
+      },
+      "dialog.scrim": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-dialog-scrim",
+        "c": "NN_TK_DIALOG_SCRIM"
+      },
+      "dialog.scrim-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-dialog-scrim-opacity",
+        "c": "NN_TK_DIALOG_SCRIM_OPACITY"
+      },
+      "dialog.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-dialog-status-info",
+        "c": "NN_TK_DIALOG_STATUS_INFO"
+      },
+      "dialog.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-dialog-status-warning",
+        "c": "NN_TK_DIALOG_STATUS_WARNING"
+      },
+      "dialog.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-dialog-status-critical",
+        "c": "NN_TK_DIALOG_STATUS_CRITICAL"
       },
       "list.bg": {
         "type": "color",
@@ -3202,6 +3566,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-bg-surface-3",
         "c": "NN_TK_BG_SURFACE_3"
       },
+      "bg.scrim": {
+        "type": "color",
+        "layer": "semantic",
+        "css": "#0E1013",
+        "cssVar": "--nn-bg-scrim",
+        "c": "NN_TK_BG_SCRIM"
+      },
       "text.primary": {
         "type": "color",
         "layer": "semantic",
@@ -3320,6 +3691,13 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-opacity-state-disabled",
         "c": "NN_TK_OPACITY_STATE_DISABLED"
+      },
+      "opacity.scrim": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.4",
+        "cssVar": "--nn-opacity-scrim",
+        "c": "NN_TK_OPACITY_SCRIM"
       },
       "type.caption.size": {
         "type": "dimension",
@@ -3558,6 +3936,13 @@ window.DS_TOKENS = {
         "css": "24px",
         "cssVar": "--nn-hit-area-min",
         "c": "NN_TK_HIT_AREA_MIN"
+      },
+      "layout.dialog-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "480px",
+        "cssVar": "--nn-layout-dialog-width",
+        "c": "NN_TK_LAYOUT_DIALOG_WIDTH"
       },
       "display.pixel-aspect": {
         "type": "number",
@@ -3978,6 +4363,167 @@ window.DS_TOKENS = {
         "css": "20px",
         "cssVar": "--nn-device-card-compact-icon-size",
         "c": "NN_TK_DEVICE_CARD_COMPACT_ICON_SIZE"
+      },
+      "dialog.width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "480px",
+        "cssVar": "--nn-dialog-width",
+        "c": "NN_TK_DIALOG_WIDTH"
+      },
+      "dialog.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-dialog-bg",
+        "c": "NN_TK_DIALOG_BG"
+      },
+      "dialog.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-dialog-fg",
+        "c": "NN_TK_DIALOG_FG"
+      },
+      "dialog.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-dialog-border",
+        "c": "NN_TK_DIALOG_BORDER"
+      },
+      "dialog.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-dialog-radius",
+        "c": "NN_TK_DIALOG_RADIUS"
+      },
+      "dialog.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-padding",
+        "c": "NN_TK_DIALOG_PADDING"
+      },
+      "dialog.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-dialog-gap",
+        "c": "NN_TK_DIALOG_GAP"
+      },
+      "dialog.header-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-dialog-header-gap",
+        "c": "NN_TK_DIALOG_HEADER_GAP"
+      },
+      "dialog.actions-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-dialog-actions-gap",
+        "c": "NN_TK_DIALOG_ACTIONS_GAP"
+      },
+      "dialog.margin": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-margin",
+        "c": "NN_TK_DIALOG_MARGIN"
+      },
+      "dialog.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-icon-size",
+        "c": "NN_TK_DIALOG_ICON_SIZE"
+      },
+      "dialog.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-dialog-title-size",
+        "c": "NN_TK_DIALOG_TITLE_SIZE"
+      },
+      "dialog.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "26px",
+        "cssVar": "--nn-dialog-title-line",
+        "c": "NN_TK_DIALOG_TITLE_LINE"
+      },
+      "dialog.body-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-dialog-body-size",
+        "c": "NN_TK_DIALOG_BODY_SIZE"
+      },
+      "dialog.body-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-dialog-body-line",
+        "c": "NN_TK_DIALOG_BODY_LINE"
+      },
+      "dialog.meta-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-dialog-meta-size",
+        "c": "NN_TK_DIALOG_META_SIZE"
+      },
+      "dialog.meta-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-dialog-meta-line",
+        "c": "NN_TK_DIALOG_META_LINE"
+      },
+      "dialog.meta-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-dialog-meta-fg",
+        "c": "NN_TK_DIALOG_META_FG"
+      },
+      "dialog.scrim": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-dialog-scrim",
+        "c": "NN_TK_DIALOG_SCRIM"
+      },
+      "dialog.scrim-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.4",
+        "cssVar": "--nn-dialog-scrim-opacity",
+        "c": "NN_TK_DIALOG_SCRIM_OPACITY"
+      },
+      "dialog.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-dialog-status-info",
+        "c": "NN_TK_DIALOG_STATUS_INFO"
+      },
+      "dialog.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-dialog-status-warning",
+        "c": "NN_TK_DIALOG_STATUS_WARNING"
+      },
+      "dialog.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-dialog-status-critical",
+        "c": "NN_TK_DIALOG_STATUS_CRITICAL"
       },
       "list.bg": {
         "type": "color",
@@ -4660,6 +5206,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-bg-surface-3",
         "c": "NN_TK_BG_SURFACE_3"
       },
+      "bg.scrim": {
+        "type": "color",
+        "layer": "semantic",
+        "css": "#0E1013",
+        "cssVar": "--nn-bg-scrim",
+        "c": "NN_TK_BG_SCRIM"
+      },
       "text.primary": {
         "type": "color",
         "layer": "semantic",
@@ -4778,6 +5331,13 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-opacity-state-disabled",
         "c": "NN_TK_OPACITY_STATE_DISABLED"
+      },
+      "opacity.scrim": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.4",
+        "cssVar": "--nn-opacity-scrim",
+        "c": "NN_TK_OPACITY_SCRIM"
       },
       "type.caption.size": {
         "type": "dimension",
@@ -5016,6 +5576,13 @@ window.DS_TOKENS = {
         "css": "48px",
         "cssVar": "--nn-hit-area-min",
         "c": "NN_TK_HIT_AREA_MIN"
+      },
+      "layout.dialog-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "560px",
+        "cssVar": "--nn-layout-dialog-width",
+        "c": "NN_TK_LAYOUT_DIALOG_WIDTH"
       },
       "display.pixel-aspect": {
         "type": "number",
@@ -5436,6 +6003,167 @@ window.DS_TOKENS = {
         "css": "24px",
         "cssVar": "--nn-device-card-compact-icon-size",
         "c": "NN_TK_DEVICE_CARD_COMPACT_ICON_SIZE"
+      },
+      "dialog.width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "560px",
+        "cssVar": "--nn-dialog-width",
+        "c": "NN_TK_DIALOG_WIDTH"
+      },
+      "dialog.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-dialog-bg",
+        "c": "NN_TK_DIALOG_BG"
+      },
+      "dialog.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-dialog-fg",
+        "c": "NN_TK_DIALOG_FG"
+      },
+      "dialog.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-dialog-border",
+        "c": "NN_TK_DIALOG_BORDER"
+      },
+      "dialog.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-dialog-radius",
+        "c": "NN_TK_DIALOG_RADIUS"
+      },
+      "dialog.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-padding",
+        "c": "NN_TK_DIALOG_PADDING"
+      },
+      "dialog.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-dialog-gap",
+        "c": "NN_TK_DIALOG_GAP"
+      },
+      "dialog.header-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-dialog-header-gap",
+        "c": "NN_TK_DIALOG_HEADER_GAP"
+      },
+      "dialog.actions-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-dialog-actions-gap",
+        "c": "NN_TK_DIALOG_ACTIONS_GAP"
+      },
+      "dialog.margin": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-margin",
+        "c": "NN_TK_DIALOG_MARGIN"
+      },
+      "dialog.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-dialog-icon-size",
+        "c": "NN_TK_DIALOG_ICON_SIZE"
+      },
+      "dialog.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-dialog-title-size",
+        "c": "NN_TK_DIALOG_TITLE_SIZE"
+      },
+      "dialog.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-dialog-title-line",
+        "c": "NN_TK_DIALOG_TITLE_LINE"
+      },
+      "dialog.body-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-dialog-body-size",
+        "c": "NN_TK_DIALOG_BODY_SIZE"
+      },
+      "dialog.body-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-dialog-body-line",
+        "c": "NN_TK_DIALOG_BODY_LINE"
+      },
+      "dialog.meta-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-dialog-meta-size",
+        "c": "NN_TK_DIALOG_META_SIZE"
+      },
+      "dialog.meta-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-dialog-meta-line",
+        "c": "NN_TK_DIALOG_META_LINE"
+      },
+      "dialog.meta-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-dialog-meta-fg",
+        "c": "NN_TK_DIALOG_META_FG"
+      },
+      "dialog.scrim": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-dialog-scrim",
+        "c": "NN_TK_DIALOG_SCRIM"
+      },
+      "dialog.scrim-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.4",
+        "cssVar": "--nn-dialog-scrim-opacity",
+        "c": "NN_TK_DIALOG_SCRIM_OPACITY"
+      },
+      "dialog.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-dialog-status-info",
+        "c": "NN_TK_DIALOG_STATUS_INFO"
+      },
+      "dialog.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-dialog-status-warning",
+        "c": "NN_TK_DIALOG_STATUS_WARNING"
+      },
+      "dialog.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-dialog-status-critical",
+        "c": "NN_TK_DIALOG_STATUS_CRITICAL"
       },
       "list.bg": {
         "type": "color",
@@ -6166,6 +6894,56 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.dialog.fg",
+      "bg": "component.dialog.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 15.09,
+      "panel": 15,
+      "pass": true
+    },
+    {
+      "fg": "component.dialog.meta-fg",
+      "bg": "component.dialog.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 5.83,
+      "panel": 5.88,
+      "pass": true
+    },
+    {
+      "fg": "component.dialog.status.info",
+      "bg": "component.dialog.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 8.41,
+      "panel": 8.53,
+      "pass": true
+    },
+    {
+      "fg": "component.dialog.status.warning",
+      "bg": "component.dialog.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 10.08,
+      "panel": 9.97,
+      "pass": true
+    },
+    {
+      "fg": "component.dialog.status.critical",
+      "bg": "component.dialog.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 5.83,
+      "panel": 5.66,
+      "pass": true
+    },
+    {
       "fg": "text.primary",
       "bg": "bg.canvas",
       "min": 4.5,
@@ -6475,6 +7253,56 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 6.98,
       "panel": 6.98,
+      "pass": true
+    },
+    {
+      "fg": "component.dialog.fg",
+      "bg": "component.dialog.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.dialog.meta-fg",
+      "bg": "component.dialog.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 6.51,
+      "panel": 6.54,
+      "pass": true
+    },
+    {
+      "fg": "component.dialog.status.info",
+      "bg": "component.dialog.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.28,
+      "panel": 4.32,
+      "pass": true
+    },
+    {
+      "fg": "component.dialog.status.warning",
+      "bg": "component.dialog.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 5.6,
+      "panel": 5.73,
+      "pass": true
+    },
+    {
+      "fg": "component.dialog.status.critical",
+      "bg": "component.dialog.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 5.09,
+      "panel": 4.98,
       "pass": true
     }
   ]

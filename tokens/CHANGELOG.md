@@ -18,6 +18,9 @@ Added:
   value now uses `list-item.title-line` (same size as the title) instead of the line height of its row element.
 - `device-card.chevron-size` (alias of `icon.size.md`): the chevron of an interactive DeviceCard. Before, its size
   came from the icon font's stylesheet (24 px), or from the text around it where that stylesheet did not load.
+- Dialog (RFC 001): semantic `bg.scrim` (gray 950) and `opacity.scrim` (dark 0.6, light 0.4), mode
+  `layout.dialog-width` (web 480 px, embedded-7in 560 px: about 50 characters of body text per line on each), and
+  the `dialog.*` component group. Scrim opacities and the width are provisional until the Gate 2 review.
 
 Outputs (no token changes):
 - `build/embedded/nn_tokens.h` and `nn_tokens_<theme>_<panel>.c`: every token as a run-time table, so LVGL can

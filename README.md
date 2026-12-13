@@ -97,6 +97,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Slider, Setpoint | `nn-slider`, `nn-setpoint` | `slider.html` | `nn_slider`, `nn_setpoint` (sim, not on board yet) | normal-range band, current reading, debounced commit |
 | List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | `nn_list` (sim, not on board yet) | interactive / with control / read-only |
 | DeviceCard | `nn-device-card` | `device-card.html` | `nn_device_card` (sim, not on board yet) | toggle / read-only / interactive; ok/warning/critical/info/offline, pending, failed command; compact; 7" dashboard |
+| Dialog | `nn-dialog` | `dialog.html` | after Gate 2 ([RFC 001](design/rfcs/001-dialog.md)) | critical alarm to acknowledge, confirmations; live modal; 7" frame |
 
 ## Rules (playbook §4, §11, §15, §16)
 

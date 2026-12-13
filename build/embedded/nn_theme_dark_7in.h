@@ -65,6 +65,8 @@
 #define NN_TK_BG_SURFACE_2_565 0x1904
 #define NN_TK_BG_SURFACE_3 0x262B31 /* #262B31; use lv_color_hex(NN_TK_BG_SURFACE_3) */
 #define NN_TK_BG_SURFACE_3_565 0x2146
+#define NN_TK_BG_SCRIM 0x0E1013 /* #0E1013; use lv_color_hex(NN_TK_BG_SCRIM) */
+#define NN_TK_BG_SCRIM_565 0x0882
 
 /* ---- text ---- */
 #define NN_TK_TEXT_PRIMARY 0xF6F7F8 /* #F6F7F8; use lv_color_hex(NN_TK_TEXT_PRIMARY) */
@@ -114,6 +116,7 @@
 
 /* ---- opacity ---- */
 #define NN_TK_OPACITY_STATE_DISABLED 97 /* lv_opa_t, 0.38 */
+#define NN_TK_OPACITY_SCRIM 153 /* lv_opa_t, 0.6 */
 
 /* ---- type ---- */
 #define NN_TK_TYPE_CAPTION_SIZE 16
@@ -156,6 +159,9 @@
 
 /* ---- hit-area ---- */
 #define NN_TK_HIT_AREA_MIN 48
+
+/* ---- layout ---- */
+#define NN_TK_LAYOUT_DIALOG_WIDTH 560
 
 /* ---- display ---- */
 #define NN_TK_DISPLAY_PIXEL_ASPECT 1.052
@@ -246,6 +252,39 @@
 #define NN_TK_DEVICE_CARD_COMPACT_VALUE_SIZE 24
 #define NN_TK_DEVICE_CARD_COMPACT_VALUE_LINE 32
 #define NN_TK_DEVICE_CARD_COMPACT_ICON_SIZE 24
+
+/* ---- dialog ---- */
+#define NN_TK_DIALOG_WIDTH 560
+#define NN_TK_DIALOG_BG 0x1D2126 /* #1D2126; use lv_color_hex(NN_TK_DIALOG_BG) */
+#define NN_TK_DIALOG_BG_565 0x1904
+#define NN_TK_DIALOG_FG 0xF6F7F8 /* #F6F7F8; use lv_color_hex(NN_TK_DIALOG_FG) */
+#define NN_TK_DIALOG_FG_565 0xF7BF
+#define NN_TK_DIALOG_BORDER 0x3A4047 /* #3A4047; use lv_color_hex(NN_TK_DIALOG_BORDER) */
+#define NN_TK_DIALOG_BORDER_565 0x3A08
+#define NN_TK_DIALOG_RADIUS 20
+#define NN_TK_DIALOG_PADDING 24
+#define NN_TK_DIALOG_GAP 16
+#define NN_TK_DIALOG_HEADER_GAP 12
+#define NN_TK_DIALOG_ACTIONS_GAP 12
+#define NN_TK_DIALOG_MARGIN 24
+#define NN_TK_DIALOG_ICON_SIZE 32
+#define NN_TK_DIALOG_TITLE_SIZE 24
+#define NN_TK_DIALOG_TITLE_LINE 32
+#define NN_TK_DIALOG_BODY_SIZE 20
+#define NN_TK_DIALOG_BODY_LINE 28
+#define NN_TK_DIALOG_META_SIZE 16
+#define NN_TK_DIALOG_META_LINE 22
+#define NN_TK_DIALOG_META_FG 0x959CA4 /* #959CA4; use lv_color_hex(NN_TK_DIALOG_META_FG) */
+#define NN_TK_DIALOG_META_FG_565 0x94F4
+#define NN_TK_DIALOG_SCRIM 0x0E1013 /* #0E1013; use lv_color_hex(NN_TK_DIALOG_SCRIM) */
+#define NN_TK_DIALOG_SCRIM_565 0x0882
+#define NN_TK_DIALOG_SCRIM_OPACITY 153 /* lv_opa_t, 0.6 */
+#define NN_TK_DIALOG_STATUS_INFO 0x4CC9F0 /* #4CC9F0; use lv_color_hex(NN_TK_DIALOG_STATUS_INFO) */
+#define NN_TK_DIALOG_STATUS_INFO_565 0x4E5E
+#define NN_TK_DIALOG_STATUS_WARNING 0xFFC24D /* #FFC24D; use lv_color_hex(NN_TK_DIALOG_STATUS_WARNING) */
+#define NN_TK_DIALOG_STATUS_WARNING_565 0xFE09
+#define NN_TK_DIALOG_STATUS_CRITICAL 0xFF6B6B /* #FF6B6B; use lv_color_hex(NN_TK_DIALOG_STATUS_CRITICAL) */
+#define NN_TK_DIALOG_STATUS_CRITICAL_565 0xFB4D
 
 /* ---- list ---- */
 #define NN_TK_LIST_BG 0x15181C /* #15181C; use lv_color_hex(NN_TK_LIST_BG) */

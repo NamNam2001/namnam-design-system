@@ -49,6 +49,7 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .bg_surface_1 = 0x15181C, /* #15181C */
     .bg_surface_2 = 0x1D2126, /* #1D2126 */
     .bg_surface_3 = 0x262B31, /* #262B31 */
+    .bg_scrim = 0x0E1013, /* #0E1013 */
     /* ---- text ---- */
     .text_primary = 0xF6F7F8, /* #F6F7F8 */
     .text_secondary = 0x959CA4, /* #959CA4 */
@@ -74,6 +75,7 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .focus_ring = 0x5AA9FF, /* #5AA9FF */
     /* ---- opacity ---- */
     .opacity_state_disabled = 97, /* 0.38 */
+    .opacity_scrim = 153, /* 0.6 */
     /* ---- type ---- */
     .type_caption_size = 16,
     .type_caption_line_height = 22,
@@ -112,6 +114,8 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .icon_size_xl = 40,
     /* ---- hit-area ---- */
     .hit_area_min = 48,
+    /* ---- layout ---- */
+    .layout_dialog_width = 560,
     /* ---- display ---- */
     .display_pixel_aspect = 1.052f,
     /* ---- button ---- */
@@ -175,6 +179,30 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .device_card_compact_value_size = 24,
     .device_card_compact_value_line = 32,
     .device_card_compact_icon_size = 24,
+    /* ---- dialog ---- */
+    .dialog_width = 560,
+    .dialog_bg = 0x1D2126, /* #1D2126 */
+    .dialog_fg = 0xF6F7F8, /* #F6F7F8 */
+    .dialog_border = 0x3A4047, /* #3A4047 */
+    .dialog_radius = 20,
+    .dialog_padding = 24,
+    .dialog_gap = 16,
+    .dialog_header_gap = 12,
+    .dialog_actions_gap = 12,
+    .dialog_margin = 24,
+    .dialog_icon_size = 32,
+    .dialog_title_size = 24,
+    .dialog_title_line = 32,
+    .dialog_body_size = 20,
+    .dialog_body_line = 28,
+    .dialog_meta_size = 16,
+    .dialog_meta_line = 22,
+    .dialog_meta_fg = 0x959CA4, /* #959CA4 */
+    .dialog_scrim = 0x0E1013, /* #0E1013 */
+    .dialog_scrim_opacity = 153, /* 0.6 */
+    .dialog_status_info = 0x4CC9F0, /* #4CC9F0 */
+    .dialog_status_warning = 0xFFC24D, /* #FFC24D */
+    .dialog_status_critical = 0xFF6B6B, /* #FF6B6B */
     /* ---- list ---- */
     .list_bg = 0x15181C, /* #15181C */
     .list_border = 0x262B31, /* #262B31 */

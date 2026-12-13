@@ -68,6 +68,12 @@ const AUDIT = [
   { fg: 'component.slider.thumb-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
   { fg: 'component.device-card.icon-on', bg: 'component.device-card.bg', min: 3, kind: 'ui' },
   { fg: 'component.device-card.meta-fg', bg: 'component.device-card.bg', min: 4.5, kind: 'text' },
+  // Dialog: text and the status icon on its own surface (bg.surface-2, not audited elsewhere).
+  { fg: 'component.dialog.fg', bg: 'component.dialog.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.dialog.meta-fg', bg: 'component.dialog.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.dialog.status.info', bg: 'component.dialog.bg', min: 3, kind: 'ui' },
+  { fg: 'component.dialog.status.warning', bg: 'component.dialog.bg', min: 3, kind: 'ui' },
+  { fg: 'component.dialog.status.critical', bg: 'component.dialog.bg', min: 3, kind: 'ui' },
 ];
 
 // ---------------------------------------------------------------- loading

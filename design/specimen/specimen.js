@@ -101,6 +101,7 @@
     ['slider.html', 'Slider · Setpoint'],
     ['list-item.html', 'List item'],
     ['device-card.html', 'Device card'],
+    ['dialog.html', 'Dialog'],
   ];
 
   function renderNav() {
@@ -162,7 +163,7 @@
         }
       });
 
-      document.querySelectorAll('.nn-device-card, .nn-list, .nn-button, .nn-setpoint, .nn-slider').forEach((box) => {
+      document.querySelectorAll('.nn-device-card, .nn-list, .nn-button, .nn-setpoint, .nn-slider, .nn-dialog').forEach((box) => {
         if (!shown(box)) return;
         // Compare against the padding box's inner edge (content box): parts may not sit in the padding or border.
         const rect = box.getBoundingClientRect();

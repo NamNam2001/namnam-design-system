@@ -80,6 +80,7 @@ typedef struct {
     uint32_t bg_surface_1;
     uint32_t bg_surface_2;
     uint32_t bg_surface_3;
+    uint32_t bg_scrim;
     /* ---- text ---- */
     uint32_t text_primary;
     uint32_t text_secondary;
@@ -105,6 +106,7 @@ typedef struct {
     uint32_t focus_ring;
     /* ---- opacity ---- */
     uint8_t opacity_state_disabled;
+    uint8_t opacity_scrim;
     /* ---- type ---- */
     int32_t type_caption_size;
     int32_t type_caption_line_height;
@@ -143,6 +145,8 @@ typedef struct {
     int32_t icon_size_xl;
     /* ---- hit-area ---- */
     int32_t hit_area_min;
+    /* ---- layout ---- */
+    int32_t layout_dialog_width;
     /* ---- display ---- */
     float display_pixel_aspect;
     /* ---- button ---- */
@@ -206,6 +210,30 @@ typedef struct {
     int32_t device_card_compact_value_size;
     int32_t device_card_compact_value_line;
     int32_t device_card_compact_icon_size;
+    /* ---- dialog ---- */
+    int32_t dialog_width;
+    uint32_t dialog_bg;
+    uint32_t dialog_fg;
+    uint32_t dialog_border;
+    int32_t dialog_radius;
+    int32_t dialog_padding;
+    int32_t dialog_gap;
+    int32_t dialog_header_gap;
+    int32_t dialog_actions_gap;
+    int32_t dialog_margin;
+    int32_t dialog_icon_size;
+    int32_t dialog_title_size;
+    int32_t dialog_title_line;
+    int32_t dialog_body_size;
+    int32_t dialog_body_line;
+    int32_t dialog_meta_size;
+    int32_t dialog_meta_line;
+    uint32_t dialog_meta_fg;
+    uint32_t dialog_scrim;
+    uint8_t dialog_scrim_opacity;
+    uint32_t dialog_status_info;
+    uint32_t dialog_status_warning;
+    uint32_t dialog_status_critical;
     /* ---- list ---- */
     uint32_t list_bg;
     uint32_t list_border;

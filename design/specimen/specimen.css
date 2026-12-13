@@ -259,6 +259,45 @@ body {
   padding: 0 var(--nn-space-lg) var(--nn-space-lg);
 }
 
+/* Overlay specimens (dialog): the panel shown in place, on the scrim that covers the screen behind it. */
+.ds-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--nn-space-lg);
+  overflow: hidden;
+  border-radius: var(--nn-radius-md);
+  background: var(--nn-bg-canvas);
+  isolation: isolate;
+}
+
+.ds-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--nn-dialog-scrim);
+  opacity: var(--nn-dialog-scrim-opacity);
+}
+
+/* In place, not in the top layer: no fixed position, and no max-height against a stage sized by the dialog itself. */
+.ds-stage > .nn-dialog {
+  position: static;
+  max-height: none;
+}
+
+/* In the 7" frame the stage covers the whole screen, which shows through the scrim. */
+.ds-frame--overlay {
+  position: relative;
+}
+
+.ds-stage--cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  background: none;
+}
+
 /* Material Symbols: icon font. Axes are set per use (FILL = active state, playbook §7). */
 .material-symbols-rounded {
   font-family: 'Material Symbols Rounded';

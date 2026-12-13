@@ -31,6 +31,10 @@
     "$type": "dimension",
     "min": { "$value": "24px", "$description": "WCAG 2.2 target size minimum (pointer input)." }
   },
+  "layout": {
+    "$type": "dimension",
+    "dialog-width": { "$value": "480px", "$description": "Dialog width: about 50 characters of type.body per line." }
+  },
   "display": {
     "$type": "number",
     "pixel-aspect": { "$value": 1, "$description": "Physical pixel width / height. CSS pixels are square." }

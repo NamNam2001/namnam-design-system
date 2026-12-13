@@ -410,7 +410,7 @@ Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted;
 
 Modules / Patterns:
 - [ ] AppShell (status bar: time, Wi-Fi, alarms; navigation)
-- [ ] Sheet / Dialog
+- [~] Dialog: web specimen (RFC 001, 2026-12-14); Gate 2 pending, LVGL after it. Sheet not started
 - [ ] Toast / Banner / AlarmDialog (§9)
 - [ ] ConnectionState (online / reconnecting / offline / OTA)
 - [ ] EmptyState / ErrorState
@@ -1103,6 +1103,8 @@ General principles when assigning work:
 | 2026-12-13 | The DeviceCard **header is max(icon, control height) tall** on LVGL (the web's `min-height`), its track centered | Found by parity: LVGL puts the track of a content-sized flex row at the top, so the icon of a read-only or interactive card sat 2 px (6 px compact) above the web's and titles did not line up across cards; a test covers it now | Bug fix |
 | 2026-12-13 | DeviceCard status text and value **wrap at a px max-width** the card computes from its width; no reading shows an em dash, or "-" where the font has none | LVGL ignores a percentage `max-width` on a content-width label; the simulator's built-in font has no em dash (the panel font's subset does, §13.1) | Claude (pending review) |
 | 2026-12-13 | LVGL shows an active device by the **icon color only** (`icon-on`); the web also fills the glyph (`FILL 1`) | The built-in symbols have no filled variants; the icon font brings them | Pending §18 Q5 |
+| 2026-12-14 | **Dialog** (RFC 001): a native `<dialog>` with no light dismiss; Esc is the dismissive action (Cancel); an alarm closes only through its action (`closedby="none"`); focus goes to the first action, the dismissive one by the order rule (dismissive first, confirming last) | An explicit choice on a touch panel; found by test: a `cancel` handler cannot hold an alarm open (the browser lets a second Esc through) and the browser's own close empties `returnValue`; an `autofocus` attribute took the page's focus where the specimen shows dialogs in place | Claude (pending Gate 2) |
+| 2026-12-14 | Tokens **`bg.scrim`**, **`opacity.scrim`** (dark 0.6, light 0.4) and **`layout.dialog-width`** (web 480 px, 7" 560 px); the dialog's status colors only its icon, the surface is `bg.surface-2` with a 1 px border | A light screen reads as covered with less dimming; about 50 characters of body text per line on both platforms (20 px type on the panel); ISA-101: the title says the status in words, the color stays on the icon | Claude (pending Gate 2) |
 
 ---
 
