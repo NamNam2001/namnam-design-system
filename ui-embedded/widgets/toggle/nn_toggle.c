@@ -15,10 +15,6 @@
  */
 #include "nn_toggle.h"
 
-/** The spinner shows three quarters of a ring (the web hides one border side). */
-#define SPINNER_ARC_DEGREES 270
-#define FULL_TURN_DEGREES 360
-
 /* ---------------------------------------------------------------- shared styles */
 
 typedef struct {
@@ -237,40 +233,14 @@ static void set_checked(lv_obj_t * root, toggle_data_t * d, bool checked)
 
 /* ---------------------------------------------------------------- spinner */
 
-static void spin_exec(void * spinner, int32_t angle)
-{
-    lv_arc_set_rotation(spinner, angle);
-}
-
 static lv_obj_t * spinner_create(lv_obj_t * thumb)
 {
-    lv_obj_t * arc = lv_arc_create(thumb);
-    lv_obj_remove_style_all(arc);
-    lv_obj_set_clickable(arc, false);
-    lv_obj_set_hidden(arc, true);
-    lv_group_remove_obj(arc);
-    lv_arc_set_bg_angles(arc, 0, FULL_TURN_DEGREES);
-    lv_arc_set_angles(arc, 0, SPINNER_ARC_DEGREES);
+    lv_obj_t * arc = nn_spinner_create(thumb);
     lv_obj_add_style(arc, &styles.spinner_box, LV_PART_MAIN);
     lv_obj_add_style(arc, &styles.spinner_arc, LV_PART_INDICATOR);
     lv_obj_add_style(arc, &styles.spinner_arc_on, (lv_style_selector_t)LV_PART_INDICATOR | LV_STATE_CHECKED);
     lv_obj_add_state(arc, lv_obj_get_state(thumb)); /* born after the toggle's states were passed down */
     return arc;
-}
-
-static void spinner_start(lv_obj_t * spinner)
-{
-    const nn_tokens_t * t = nn_ui_tokens();
-    lv_anim_delete(spinner, spin_exec);
-    lv_anim_t a;
-    lv_anim_init(&a);
-    lv_anim_set_var(&a, spinner);
-    lv_anim_set_exec_cb(&a, spin_exec);
-    lv_anim_set_values(&a, 0, FULL_TURN_DEGREES);
-    lv_anim_set_duration(&a, t->motion_duration_spin);
-    lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
-    lv_anim_set_path_cb(&a, nn_anim_path(&t->motion_easing_linear));
-    lv_anim_start(&a);
 }
 
 /* ---------------------------------------------------------------- events */
@@ -375,15 +345,8 @@ void nn_toggle_set_pending(lv_obj_t * toggle, bool pending)
     toggle_data_t * d = checked_data(toggle);
     if(d == NULL || d->pending == pending) return;
     d->pending = pending;
-    if(pending) {
-        if(d->spinner == NULL) d->spinner = spinner_create(d->thumb);
-        lv_obj_set_hidden(d->spinner, false);
-        spinner_start(d->spinner);
-    }
-    else if(d->spinner != NULL) {
-        lv_anim_delete(d->spinner, spin_exec);
-        lv_obj_set_hidden(d->spinner, true);
-    }
+    if(pending && d->spinner == NULL) d->spinner = spinner_create(d->thumb);
+    nn_spinner_set_spinning(d->spinner, pending);
 }
 
 bool nn_toggle_get_checked(lv_obj_t * toggle)

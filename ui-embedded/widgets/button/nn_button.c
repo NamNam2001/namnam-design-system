@@ -15,10 +15,6 @@
  */
 #include "nn_button.h"
 
-/** The spinner shows three quarters of a ring (the web hides one border side). */
-#define SPINNER_ARC_DEGREES 270
-#define FULL_TURN_DEGREES 360
-
 /* ---------------------------------------------------------------- shared styles */
 
 typedef struct {
@@ -372,38 +368,13 @@ static void fit_label(lv_obj_t * button, const button_data_t * d)
 
 /* ---------------------------------------------------------------- spinner */
 
-static void spin_exec(void * spinner, int32_t angle)
-{
-    lv_arc_set_rotation(spinner, angle);
-}
-
+/** Out of the flex row: centered over the content it stands in for. */
 static lv_obj_t * spinner_create(lv_obj_t * button)
 {
-    lv_obj_t * arc = lv_arc_create(button);
-    lv_obj_remove_style_all(arc);
-    lv_obj_set_clickable(arc, false);
+    lv_obj_t * arc = nn_spinner_create(button);
     lv_obj_set_floating(arc, true);
-    lv_obj_set_hidden(arc, true);
-    lv_group_remove_obj(arc);
-    lv_arc_set_bg_angles(arc, 0, FULL_TURN_DEGREES);
-    lv_arc_set_angles(arc, 0, SPINNER_ARC_DEGREES);
     lv_obj_align(arc, LV_ALIGN_CENTER, 0, 0);
     return arc;
-}
-
-static void spinner_start(lv_obj_t * spinner)
-{
-    const nn_tokens_t * t = nn_ui_tokens();
-    lv_anim_delete(spinner, spin_exec);
-    lv_anim_t a;
-    lv_anim_init(&a);
-    lv_anim_set_var(&a, spinner);
-    lv_anim_set_exec_cb(&a, spin_exec);
-    lv_anim_set_values(&a, 0, FULL_TURN_DEGREES);
-    lv_anim_set_duration(&a, t->motion_duration_spin);
-    lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
-    lv_anim_set_path_cb(&a, nn_anim_path(&t->motion_easing_linear));
-    lv_anim_start(&a);
 }
 
 /* ---------------------------------------------------------------- events */
@@ -546,12 +517,10 @@ void nn_button_set_loading(lv_obj_t * button, bool loading)
             d->spinner = spinner_create(button);
             apply_styles(button, d);
         }
-        lv_obj_set_hidden(d->spinner, false);
-        spinner_start(d->spinner);
+        nn_spinner_set_spinning(d->spinner, true);
     }
-    else if(d->spinner != NULL) {
-        lv_anim_delete(d->spinner, spin_exec);
-        lv_obj_set_hidden(d->spinner, true);
+    else {
+        nn_spinner_set_spinning(d->spinner, false);
     }
 }
 

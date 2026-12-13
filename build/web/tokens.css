@@ -188,6 +188,7 @@
   --nn-slider-disabled-opacity: 0.38;
   --nn-setpoint-gap: 16px;
   --nn-setpoint-label-size: 15px;
+  --nn-setpoint-label-line: 22px;
   --nn-setpoint-value-size: 40px;
   --nn-setpoint-value-line: 48px;
   --nn-setpoint-unit-size: 18px;
@@ -398,6 +399,7 @@
   --nn-slider-disabled-opacity: 0.38;
   --nn-setpoint-gap: 16px;
   --nn-setpoint-label-size: 20px;
+  --nn-setpoint-label-line: 28px;
   --nn-setpoint-value-size: 48px;
   --nn-setpoint-value-line: 56px;
   --nn-setpoint-unit-size: 24px;
@@ -608,6 +610,7 @@
   --nn-slider-disabled-opacity: 0.5;
   --nn-setpoint-gap: 16px;
   --nn-setpoint-label-size: 15px;
+  --nn-setpoint-label-line: 22px;
   --nn-setpoint-value-size: 40px;
   --nn-setpoint-value-line: 48px;
   --nn-setpoint-unit-size: 18px;
@@ -817,6 +820,7 @@
   --nn-slider-disabled-opacity: 0.5;
   --nn-setpoint-gap: 16px;
   --nn-setpoint-label-size: 20px;
+  --nn-setpoint-label-line: 28px;
   --nn-setpoint-value-size: 48px;
   --nn-setpoint-value-line: 56px;
   --nn-setpoint-unit-size: 24px;

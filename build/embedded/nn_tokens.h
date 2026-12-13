@@ -244,6 +244,7 @@ typedef struct {
     /* ---- setpoint ---- */
     int32_t setpoint_gap;
     int32_t setpoint_label_size;
+    int32_t setpoint_label_line;
     int32_t setpoint_value_size;
     int32_t setpoint_value_line;
     int32_t setpoint_unit_size;

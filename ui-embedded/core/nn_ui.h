@@ -83,6 +83,35 @@ lv_anim_path_cb_t nn_anim_path(const nn_easing_t * easing);
  */
 int32_t nn_square_width(const nn_tokens_t * tokens, int32_t height);
 
+/**
+ * CSS line-height on LVGL. A label is as tall as its font's line height; CSS makes a line `line_height` tall and
+ * centers the text in it (half-leading). These are the paddings above and below one line of `font` that do the
+ * same. Never negative: a font taller than the line makes the label taller instead.
+ */
+void nn_line_box(const lv_font_t * font, int32_t line_height, int32_t * pad_top, int32_t * pad_bottom);
+
+/**
+ * A spinner: three quarters of a ring that turns once per motion.duration.spin, linearly, like the web's border
+ * ring. Not clickable, not in a focus group, hidden until spinning. The caller styles its box (LV_PART_MAIN: size;
+ * arc_opa transparent hides the full ring) and its arc (LV_PART_INDICATOR: width, color).
+ */
+lv_obj_t * nn_spinner_create(lv_obj_t * parent);
+
+/** Shows the spinner and turns it, or stops and hides it. */
+void nn_spinner_set_spinning(lv_obj_t * spinner, bool spinning);
+
+/**
+ * The decimal mark of the UI locale for nn_format_number(): '.' (default, English) or ',' (Vietnamese).
+ * Numbers in the UI are never written with a hard-coded mark (AGENTS.md rule 9).
+ */
+void nn_ui_set_decimal_mark(char mark);
+
+/**
+ * Writes a fixed-point number: `value` counts units of 10^-decimals (245 with 1 decimal is 24.5), as LVGL keeps
+ * values in integers. Uses the UI's decimal mark; no grouping. Returns the length, like snprintf.
+ */
+int32_t nn_format_number(char * buf, size_t size, int32_t value, uint8_t decimals);
+
 #ifdef __cplusplus
 }
 #endif

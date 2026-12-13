@@ -1301,6 +1301,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-setpoint-label-size",
         "c": "NN_TK_SETPOINT_LABEL_SIZE"
       },
+      "setpoint.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-setpoint-label-line",
+        "c": "NN_TK_SETPOINT_LABEL_LINE"
+      },
       "setpoint.value-size": {
         "type": "dimension",
         "layer": "component",
@@ -2737,6 +2744,13 @@ window.DS_TOKENS = {
         "css": "20px",
         "cssVar": "--nn-setpoint-label-size",
         "c": "NN_TK_SETPOINT_LABEL_SIZE"
+      },
+      "setpoint.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-setpoint-label-line",
+        "c": "NN_TK_SETPOINT_LABEL_LINE"
       },
       "setpoint.value-size": {
         "type": "dimension",
@@ -4175,6 +4189,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-setpoint-label-size",
         "c": "NN_TK_SETPOINT_LABEL_SIZE"
       },
+      "setpoint.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-setpoint-label-line",
+        "c": "NN_TK_SETPOINT_LABEL_LINE"
+      },
       "setpoint.value-size": {
         "type": "dimension",
         "layer": "component",
@@ -5611,6 +5632,13 @@ window.DS_TOKENS = {
         "css": "20px",
         "cssVar": "--nn-setpoint-label-size",
         "c": "NN_TK_SETPOINT_LABEL_SIZE"
+      },
+      "setpoint.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-setpoint-label-line",
+        "c": "NN_TK_SETPOINT_LABEL_LINE"
       },
       "setpoint.value-size": {
         "type": "dimension",

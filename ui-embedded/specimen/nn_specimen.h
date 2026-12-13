@@ -29,6 +29,8 @@ void nn_specimen_button(lv_obj_t * screen, const nn_specimen_config_t * config);
 
 /** Fills `screen` with the Toggle specimen: every state, off and on, and the desired-vs-reported demo. */
 void nn_specimen_toggle(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_slider(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_setpoint(lv_obj_t * screen, const nn_specimen_config_t * config);
 
 #ifdef __cplusplus
 }

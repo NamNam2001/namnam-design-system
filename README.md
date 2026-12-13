@@ -81,7 +81,8 @@ design/specimen/             one page per layer/widget: every modifier x every s
 tools/design-lint/           lint.mjs (static rules, CSS and C) + browser-audit.mjs (DS.audit() on every specimen)
 tools/sim/sim.mjs            builds and runs the LVGL simulator with the installed CMake + compiler
 ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt + idf_component.yml)
-  core/nn_ui.{c,h}           runtime: active token table, run-time theme switch, fonts, pre-blended state colors
+  core/nn_ui.{c,h}           runtime: active token table, run-time theme switch, fonts, pre-blended state colors,
+                             CSS line boxes, the shared spinner, numbers with the locale's decimal mark
   widgets/<block>/           nn_<block>.{c,h}; the contract is the same <block>.spec.json as the web
   specimen/                  one LVGL screen per widget: every modifier x state at 1024x600 (shared parts: nn_specimen_kit)
   sim/                       PC simulator: behaviour tests + deterministic PNG renders + parity cases (window on Windows)
@@ -93,7 +94,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 |---|---|---|---|---|
 | Button | `nn-button` | `button.html` | `nn_button` (sim, not on board yet) | 4 variants, icon-only, loading keeps width |
 | Toggle | `nn-toggle` | `toggle.html` | `nn_toggle` (sim, not on board yet) | role=switch, pending state, desired/reported demo |
-| Slider, Setpoint | `nn-slider`, `nn-setpoint` | `slider.html` | planned | normal-range band, current reading, debounced commit |
+| Slider, Setpoint | `nn-slider`, `nn-setpoint` | `slider.html` | `nn_slider`, `nn_setpoint` (sim, not on board yet) | normal-range band, current reading, debounced commit |
 | List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | planned | interactive / with control / read-only |
 | DeviceCard | `nn-device-card` | `device-card.html` | planned | ok/warning/critical/offline/pending, 7" dashboard |
 
@@ -138,8 +139,8 @@ It also measures a set of cases for each widget with LVGL code (`out/parity-<wid
 font must be converted to; `node tools/fonts/glyphs.mjs` prints the glyph ranges (playbook §13.1).
 
 On ESP-IDF, LVGL is configured in menuconfig. Until the product font is chosen, text uses LVGL's built-in
-Montserrat: enable `CONFIG_LV_FONT_MONTSERRAT_16`, `_20`, `_24` and `_28` for the Button (a missing size falls back
-to the next smaller one that is enabled). Checked so far: the component compiles and links for `esp32s31` with
+Montserrat: enable `CONFIG_LV_FONT_MONTSERRAT_16`, `_20`, `_24` and `_28` for the Button, and `_48` for the
+Setpoint's value (a missing size falls back to the next smaller one that is enabled). Checked so far: the component compiles and links for `esp32s31` with
 ESP-IDF v6.1 (the target is still a preview there: `idf.py --preview set-target esp32s31`); it has not run on a board yet.
 
 ## Open decisions (playbook §18)

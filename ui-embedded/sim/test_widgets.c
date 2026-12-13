@@ -9,6 +9,8 @@
 #include "lvgl.h"
 #include "nn_audit.h"
 #include "nn_button.h"
+#include "nn_setpoint.h"
+#include "nn_slider.h"
 #include "nn_toggle.h"
 #include "nn_ui.h"
 
@@ -347,6 +349,298 @@ static void test_toggle(lv_obj_t * parent)
     lv_obj_delete(toggle);
 }
 
+/* ---------------------------------------------------------------- runtime helpers */
+
+static void test_runtime(void)
+{
+    char buf[24];
+    bool ok = true;
+    nn_format_number(buf, sizeof(buf), 245, 1);
+    ok = ok && strcmp(buf, "24.5") == 0;
+    nn_format_number(buf, sizeof(buf), -5, 1);
+    ok = ok && strcmp(buf, "-0.5") == 0;
+    nn_format_number(buf, sizeof(buf), 7, 0);
+    ok = ok && strcmp(buf, "7") == 0;
+    nn_format_number(buf, sizeof(buf), INT32_MIN, 0);
+    ok = ok && strcmp(buf, "-2147483648") == 0;
+    nn_format_number(buf, sizeof(buf), 1005, 2);
+    ok = ok && strcmp(buf, "10.05") == 0;
+    nn_ui_set_decimal_mark(',');
+    nn_format_number(buf, sizeof(buf), 245, 1);
+    ok = ok && strcmp(buf, "24,5") == 0;
+    nn_ui_set_decimal_mark('.');
+    check(ok, "runtime: nn_format_number writes fixed-point values with the locale's decimal mark");
+
+    const lv_font_t * font = nn_ui_font(NN_FONT_TEXT, 20, 400);
+    int32_t line = lv_font_get_line_height(font);
+    int32_t top = -1;
+    int32_t bottom = -1;
+    nn_line_box(font, line + 7, &top, &bottom);
+    bool split = top == 3 && bottom == 4;
+    nn_line_box(font, line - 4, &top, &bottom);
+    check(split && top == 0 && bottom == 0, "runtime: nn_line_box splits the leading like CSS, never below zero");
+}
+
+/* ---------------------------------------------------------------- slider */
+
+static int inputs;
+static int commits;
+
+static void on_input(lv_event_t * e)
+{
+    LV_UNUSED(e);
+    inputs++;
+}
+
+static void on_commit(lv_event_t * e)
+{
+    LV_UNUSED(e);
+    commits++;
+}
+
+static void press_at(int32_t x, int32_t y)
+{
+    finger.x = x;
+    finger.y = y;
+    finger_down = true;
+    wait_ms(100);
+}
+
+static void release(void)
+{
+    finger_down = false;
+    wait_ms(100);
+}
+
+static void send_key(lv_obj_t * obj, uint32_t key)
+{
+    lv_obj_send_event(obj, LV_EVENT_KEY, &key);
+}
+
+static int32_t mid(int32_t a, int32_t b)
+{
+    return (a + b) / 2;
+}
+
+static void test_slider(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    int32_t inset = t->slider_thumb_size / 2;
+    int32_t track_w = 400;
+
+    lv_obj_t * slider = nn_slider_create(parent);
+    lv_obj_set_width(slider, track_w + t->slider_thumb_size);
+    lv_obj_center(slider);
+    nn_slider_set_value(slider, 50);
+    nn_slider_set_normal_range(slider, 40, 80);
+    lv_obj_add_event_cb(slider, on_input, LV_EVENT_VALUE_CHANGED, NULL);
+    lv_obj_add_event_cb(slider, on_commit, LV_EVENT_READY, NULL);
+    wait_ms(50);
+    lv_obj_t * track = lv_obj_get_child(slider, 0);
+    lv_obj_t * fill = lv_obj_get_child(track, 0);
+    lv_obj_t * band = lv_obj_get_child(slider, 1);
+    lv_obj_t * thumb = lv_obj_get_child(slider, 2);
+
+    lv_area_t root;
+    lv_area_t box;
+    lv_area_t knob;
+    lv_area_t line;
+    lv_obj_get_coords(slider, &root);
+    lv_obj_get_coords(track, &box);
+    lv_obj_get_coords(thumb, &knob);
+    int32_t inner = track_w - 2 * t->stroke_border;
+    check(nn_slider_is(slider) && lv_area_get_height(&root) == t->slider_hit_area && box.x1 - root.x1 == inset &&
+          lv_area_get_width(&box) == track_w && LV_ABS(mid(knob.x1, knob.x2) - (box.x1 + track_w / 2)) <= 1 &&
+          lv_obj_get_width(fill) == inner / 2,
+          "slider: track inset by half the thumb, thumb centered on the value, fill inside the border");
+    lv_obj_get_coords(band, &line);
+    check(!lv_obj_is_hidden(band) && line.x1 == box.x1 + t->stroke_border + (inner * 40 + 50) / 100 &&
+          lv_area_get_width(&line) == (inner * 80 + 50) / 100 - (inner * 40 + 50) / 100 &&
+          line.y1 == box.y2 + 1 - t->stroke_border + t->space_2xs,
+          "slider: the normal band spans 40-80 of the track, space.2xs under it");
+
+    inputs = 0;
+    commits = 0;
+    parent_clicks = 0;
+    press_at(box.x1 + track_w / 4, root.y1 + 2); /* in the hit area, above the track */
+    int32_t pressed_value = nn_slider_get_value(slider);
+    bool halo = lv_obj_get_style_outline_width(thumb, LV_PART_MAIN) == inset - t->stroke_border &&
+                lv_obj_get_style_outline_opa(thumb, LV_PART_MAIN) == t->opacity_state_pressed &&
+                bg_is(thumb, nn_color_over(t->slider_fill_bg, t->slider_thumb_bg, t->opacity_state_pressed));
+    finger.x = box.x1 + track_w * 3 / 4;
+    wait_ms(100);
+    int32_t moved_value = nn_slider_get_value(slider);
+    int32_t commits_while_down = commits;
+    finger.x = box.x2 + 40; /* past the end: clamped */
+    finger.y = root.y2 + 40; /* below the slider: the drag goes on (press lock) */
+    wait_ms(100);
+    int32_t clamped = nn_slider_get_value(slider);
+    release();
+    check(pressed_value == 25 && moved_value == 75 && clamped == 100 && inputs == 3 && commits_while_down == 0 &&
+          commits == 1 && parent_clicks == 0,
+          "slider: a drag follows the finger (VALUE_CHANGED), clamps at the end, sends READY once on release");
+    check(halo, "slider: pressed shows the halo (thumb outline at the pressed opacity, thumb pre-blended)");
+    check(lv_obj_get_style_outline_width(thumb, LV_PART_MAIN) == 0, "slider: released, the halo is gone");
+
+    nn_slider_set_step(slider, 10);
+    inputs = 0;
+    commits = 0;
+    press_at(box.x1 + track_w * 33 / 100, mid(box.y1, box.y2));
+    release();
+    nn_slider_set_value(slider, 47);
+    check(nn_slider_get_value(slider) == 50 && inputs == 1 && commits == 1,
+          "slider: values snap to the step; a value from code snaps too and sends no event");
+
+    inputs = 0;
+    commits = 0;
+    send_key(slider, LV_KEY_RIGHT);
+    int32_t right = nn_slider_get_value(slider);
+    send_key(slider, LV_KEY_DOWN);
+    int32_t down = nn_slider_get_value(slider);
+    send_key(slider, LV_KEY_HOME);
+    int32_t home = nn_slider_get_value(slider);
+    send_key(slider, LV_KEY_END);
+    check(right == 60 && down == 50 && home == 0 && nn_slider_get_value(slider) == 100 && inputs == 4 && commits == 4,
+          "slider: keys step, HOME / END jump; each key step is committed (READY)");
+
+    lv_obj_add_state(slider, LV_STATE_DISABLED);
+    inputs = 0;
+    commits = 0;
+    press_at(box.x1 + 10, mid(box.y1, box.y2));
+    release();
+    send_key(slider, LV_KEY_HOME);
+    check(nn_slider_get_value(slider) == 100 && inputs == 0 && commits == 0 &&
+          lv_obj_get_style_opa_layered(track, LV_PART_MAIN) == t->slider_disabled_opacity &&
+          lv_obj_get_style_opa_layered(thumb, LV_PART_MAIN) == t->slider_disabled_opacity,
+          "slider: disabled ignores drags and keys; track and thumb fade (opa_layered)");
+    lv_obj_remove_state(slider, LV_STATE_DISABLED);
+
+    lv_obj_set_width(slider, track_w / 2 + t->slider_thumb_size);
+    nn_slider_set_value(slider, 0);
+    wait_ms(50);
+    lv_obj_get_coords(track, &box);
+    lv_obj_get_coords(thumb, &knob);
+    lv_obj_get_coords(slider, &root);
+    check(lv_area_get_width(&box) == track_w / 2 && lv_obj_get_width(fill) == 0 && knob.x1 >= root.x1 &&
+          LV_ABS(mid(knob.x1, knob.x2) - box.x1) <= 1,
+          "slider: a new width re-places everything; at the minimum the thumb's center is on the track's start");
+
+    nn_ui_set_tokens(&nn_tokens_light_7in);
+    check(bg_is(track, nn_color(nn_tokens_light_7in.slider_track_bg)), "slider: a theme switch restyles the track");
+    nn_ui_set_tokens(t);
+
+    lv_obj_delete(slider);
+}
+
+/* ---------------------------------------------------------------- setpoint */
+
+static const char * text_of(lv_obj_t * label)
+{
+    return lv_label_get_text(label);
+}
+
+static void test_setpoint(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+
+    lv_obj_t * sp = nn_setpoint_create(parent);
+    lv_obj_set_width(sp, 320);
+    lv_obj_center(sp);
+    nn_setpoint_set_label(sp, "Setpoint");
+    nn_setpoint_set_format(sp, 1, "C");
+    nn_setpoint_set_range(sp, 160, 300);
+    nn_setpoint_set_step(sp, 5);
+    nn_setpoint_set_value(sp, 240);
+    nn_setpoint_set_context(sp, "context");
+    lv_obj_add_event_cb(sp, on_input, LV_EVENT_VALUE_CHANGED, NULL);
+    lv_obj_add_event_cb(sp, on_commit, LV_EVENT_READY, NULL);
+    wait_ms(50);
+    lv_obj_t * row = lv_obj_get_child(sp, 1);
+    lv_obj_t * dec = lv_obj_get_child(row, 0);
+    lv_obj_t * number = lv_obj_get_child(lv_obj_get_child(row, 1), 0);
+    lv_obj_t * inc = lv_obj_get_child(row, 2);
+    lv_obj_t * meta = lv_obj_get_child(sp, 2);
+    lv_obj_t * spinner = lv_obj_get_child(meta, 0);
+    lv_obj_t * text = lv_obj_get_child(meta, 1);
+
+    check(nn_setpoint_is(sp) && strcmp(text_of(number), "24.0") == 0 && strcmp(text_of(text), "context") == 0 &&
+          lv_obj_get_height(sp) == t->setpoint_label_line + 2 * t->setpoint_gap + t->button_height_lg +
+                                       t->setpoint_meta_line,
+          "setpoint: shows the value and context; rows on CSS line heights (label, buttons, meta)");
+
+    inputs = 0;
+    commits = 0;
+    tap(inc);
+    bool at_once = strcmp(text_of(number), "24.5") == 0 && nn_setpoint_get_value(sp) == 245 && inputs == 1;
+    wait_ms(300);
+    int32_t early = commits;
+    wait_ms(300);
+    check(at_once && early == 0 && commits == 1,
+          "setpoint: a tap changes the desired value at once; READY follows 600 ms after it");
+
+    commits = 0;
+    tap(inc);
+    wait_ms(200);
+    tap(inc);
+    wait_ms(400);
+    int32_t during = commits;
+    wait_ms(200);
+    check(nn_setpoint_get_value(sp) == 255 && during == 0 && commits == 1,
+          "setpoint: taps in a row restart the delay: one READY for the last value");
+
+    nn_setpoint_set_pending(sp, "sending");
+    bool pending = nn_setpoint_get_pending(sp) && !lv_obj_is_hidden(spinner) && strcmp(text_of(text), "sending") == 0 &&
+                   lv_color_eq(lv_obj_get_style_text_color(number, LV_PART_MAIN), nn_color(t->setpoint_pending_fg));
+    nn_setpoint_set_pending(sp, NULL);
+    check(pending && lv_obj_is_hidden(spinner) && strcmp(text_of(text), "context") == 0,
+          "setpoint: pending dims the value and turns a spinner on the context line; done, the context is back");
+
+    nn_setpoint_set_value(sp, 240);
+    nn_setpoint_set_error(sp, "failed");
+    bool error = strcmp(text_of(text), "failed") == 0 &&
+                 lv_color_eq(lv_obj_get_style_text_color(text, LV_PART_MAIN), nn_color(t->setpoint_error_fg));
+    inputs = 0;
+    tap(dec);
+    check(error && inputs == 1 && strcmp(text_of(text), "context") == 0 &&
+          lv_color_eq(lv_obj_get_style_text_color(text, LV_PART_MAIN), nn_color(t->text_secondary)),
+          "setpoint: an error shows in the critical color; the next tap clears it");
+    wait_ms(700);
+
+    nn_setpoint_set_value(sp, 300);
+    bool top = lv_obj_has_state(inc, LV_STATE_DISABLED) && !lv_obj_has_state(dec, LV_STATE_DISABLED);
+    inputs = 0;
+    tap(inc);
+    nn_setpoint_set_value(sp, 100); /* below the range: clamped */
+    check(top && inputs == 0 && nn_setpoint_get_value(sp) == 160 && lv_obj_has_state(dec, LV_STATE_DISABLED),
+          "setpoint: at the ends the step button is disabled; values from code are clamped");
+
+    nn_setpoint_set_value(sp, 240);
+    lv_obj_add_state(sp, LV_STATE_DISABLED);
+    inputs = 0;
+    tap(inc);
+    bool locked = inputs == 0 && lv_obj_has_state(inc, LV_STATE_DISABLED) && lv_obj_has_state(dec, LV_STATE_DISABLED) &&
+                  lv_color_eq(lv_obj_get_style_text_color(number, LV_PART_MAIN), nn_color(t->text_secondary));
+    lv_obj_remove_state(sp, LV_STATE_DISABLED);
+    check(locked && !lv_obj_has_state(inc, LV_STATE_DISABLED) && !lv_obj_has_state(dec, LV_STATE_DISABLED),
+          "setpoint: disabled (offline) locks both buttons and dims the value; enabled again, they follow the range");
+
+    nn_ui_set_decimal_mark(',');
+    nn_setpoint_set_value(sp, 245);
+    bool comma = strcmp(text_of(number), "24,5") == 0;
+    nn_ui_set_decimal_mark('.');
+    nn_ui_set_tokens(&nn_tokens_light_7in);
+    bool restyled = lv_color_eq(lv_obj_get_style_text_color(text, LV_PART_MAIN),
+                                nn_color(nn_tokens_light_7in.text_secondary));
+    nn_ui_set_tokens(t);
+    check(comma && restyled, "setpoint: the value uses the locale's decimal mark; a theme switch restyles it");
+
+    commits = 0;
+    tap(inc);
+    lv_obj_delete(sp);
+    wait_ms(700);
+    check(commits == 0, "setpoint: deleted before the delay ends, no READY and no stray timer");
+}
+
 static int rule_hits[NN_AUDIT_RULE_COUNT];
 
 static void count_rule(nn_audit_rule_t rule, const char * message, void * user_data)
@@ -468,8 +762,11 @@ int main(void)
     lv_obj_set_clickable(parent, true);
     lv_obj_add_event_cb(parent, on_parent_click, LV_EVENT_CLICKED, NULL);
 
+    test_runtime();
     test_button(parent);
     test_toggle(parent);
+    test_slider(parent);
+    test_setpoint(parent);
     test_audit(lv_screen_active());
 
     printf("%s %d checks, %d failed\n", failures ? "FAIL" : "ok  ", checks, failures);

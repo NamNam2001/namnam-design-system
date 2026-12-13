@@ -213,6 +213,7 @@ const nn_tokens_t nn_tokens_dark_7in = {
     /* ---- setpoint ---- */
     .setpoint_gap = 16,
     .setpoint_label_size = 20,
+    .setpoint_label_line = 28,
     .setpoint_value_size = 48,
     .setpoint_value_line = 56,
     .setpoint_unit_size = 24,

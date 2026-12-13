@@ -44,6 +44,8 @@ typedef struct {
 static const page_t pages[] = {
     { "button", nn_specimen_button },
     { "toggle", nn_specimen_toggle },
+    { "slider", nn_specimen_slider },
+    { "setpoint", nn_specimen_setpoint },
 };
 
 static const nn_specimen_config_t config = { &nn_tokens_dark_7in, &nn_tokens_light_7in, PANEL_NAME };

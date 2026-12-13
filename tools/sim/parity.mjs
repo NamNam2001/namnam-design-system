@@ -122,10 +122,32 @@ const WIDGETS = {
     create: (p) => window.NN.toggle({ checked: p.checked, state: p.state, label: 'Toggle' }),
     parts: { root: null, track: '.nn-toggle__track', thumb: '.nn-toggle__thumb' },
   },
+  slider: {
+    page: 'slider.html',
+    stretch: true,
+    create: (p) => window.NN.slider({ value: p.value, normal: p.normal ? [40, 80] : undefined, state: p.state, label: 'Slider' }),
+    parts: { root: null, track: '.nn-slider__track', fill: '.nn-slider__fill', range: '.nn-slider__range', thumb: '.nn-slider__thumb' },
+  },
+  setpoint: {
+    page: 'slider.html',
+    stretch: true,
+    create: (p) => {
+      const sp = window.NN.setpoint({ label: 'Setpoint', value: p.value, min: 16, max: 30, step: 0.5, decimals: 1, unit: '°C', state: p.state });
+      sp.setMeta(p.meta);
+      return sp;
+    },
+    parts: {
+      root: null, label: '.nn-setpoint__label', row: '.nn-setpoint__row', dec: '.nn-setpoint__row > :first-child',
+      value: '.nn-setpoint__value', unit: '.nn-setpoint__unit', inc: '.nn-setpoint__row > :last-child', meta: '.nn-setpoint__meta',
+    },
+  },
 };
 
-/** Renders the cases at the simulator's positions and measures their parts (runs in the page). */
-async function measure({ widget, cases, label, panel, factory, parts }) {
+/**
+ * Renders the cases at the simulator's positions and measures their parts (runs in the page). A stretch widget
+ * fills its container's width (width: 100%): it gets the simulator's root width.
+ */
+async function measure({ widget, cases, label, panel, factory, parts, stretch }) {
   const create = new Function('p', 'label', `return (${factory})(p, label);`); // eslint-disable-line no-new-func
   const host = document.createElement('div');
   host.style.cssText = `position:fixed;left:0;top:0;width:${panel.width}px;height:${panel.height}px;` +
@@ -135,6 +157,7 @@ async function measure({ widget, cases, label, panel, factory, parts }) {
     const root = create(c.props, label);
     const first = c.parts.root;
     Object.assign(root.style, { position: 'absolute', left: `${first.x}px`, top: `${first.y}px` });
+    if (stretch) root.style.width = `${first.w}px`;
     host.append(root);
     return root;
   });
@@ -195,7 +218,7 @@ try {
     await page.goto(url, { waitUntil: 'load' });
     const web = await page.evaluate(measure, {
       widget: lvgl.widget, cases: lvgl.cases, label: lvgl.label, panel: PANEL,
-      factory: adapter.create.toString(), parts: adapter.parts,
+      factory: adapter.create.toString(), parts: adapter.parts, stretch: Boolean(adapter.stretch),
     });
     const pixel = decodePng(await page.screenshot({ clip: { x: 0, y: 0, ...PANEL } }));
 

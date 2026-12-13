@@ -6,6 +6,8 @@
  */
 .nn-slider {
   --_pct: 0%;
+  /* Round on the panel, where pixels may not be square (display.pixel-aspect; 1 on the web). */
+  --_thumb-w: calc(var(--nn-slider-thumb-size) / var(--nn-display-pixel-aspect));
   position: relative;
   display: block;
   width: 100%;
@@ -50,7 +52,7 @@
   position: absolute;
   top: 50%;
   left: var(--_pct);
-  width: var(--nn-slider-thumb-size);
+  width: var(--_thumb-w);
   height: var(--nn-slider-thumb-size);
   border: var(--nn-stroke-border) solid var(--nn-slider-thumb-border);
   border-radius: var(--nn-slider-radius);
@@ -104,6 +106,7 @@
   margin: 0;
   color: var(--nn-text-secondary);
   font-size: var(--nn-setpoint-label-size);
+  line-height: var(--nn-setpoint-label-line); /* its own line, not the host page's */
 }
 
 .nn-setpoint__row {
@@ -152,7 +155,8 @@
 
 .nn-setpoint[aria-busy='true'] .nn-setpoint__meta::before {
   content: '';
-  width: var(--nn-setpoint-meta-size);
+  flex: none;
+  width: calc(var(--nn-setpoint-meta-size) / var(--nn-display-pixel-aspect)); /* round on the panel */
   height: var(--nn-setpoint-meta-size);
   border: var(--nn-stroke-focus) solid currentColor;
   border-right-color: transparent;

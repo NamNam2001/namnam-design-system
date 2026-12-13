@@ -7,16 +7,18 @@
 #include <string.h>
 
 #include "nn_button.h"
+#include "nn_setpoint.h"
+#include "nn_slider.h"
 #include "nn_toggle.h"
 #include "nn_ui.h"
 #include "sim_png.h"
 
-#define CELL_W 200
-#define CELL_H 110
-#define COLUMNS 5
 #define MARGIN 16
-#define MAX_CASES 25 /* COLUMNS x 5 rows fit the 1024x600 panel */
+#define MAX_CASES 25 /* 5 columns x 5 rows of the smallest cell fit the 1024x600 panel */
 #define LABEL "Turn on"
+#define SLIDER_W 180
+#define SETPOINT_W 400
+#define SETPOINT_UNIT "°C"
 
 typedef enum { STATE_DEFAULT, STATE_PRESSED, STATE_FOCUSED, STATE_DISABLED, STATE_BUSY, STATE_COUNT } state_t;
 
@@ -29,6 +31,10 @@ typedef struct {
     bool icon_only;              /* button */
     bool checked;                /* toggle */
     lv_obj_t * obj;
+    int32_t value;               /* slider; setpoint in tenths */
+    bool normal;                 /* slider: normal range 40-80 */
+    bool error;                  /* setpoint */
+    const char * meta;           /* setpoint: the context, pending or error line */
 } case_t;
 
 typedef struct {
@@ -70,8 +76,11 @@ static void key(writer_t * w, const char * name)
     w->first = false;
 }
 
-/** A part: its box (width null when the platforms' fonts make it differ), radius, border and focus ring. */
-static void part(writer_t * w, const char * name, lv_obj_t * obj, bool with_width)
+/**
+ * A part: its box (width null when the platforms' fonts make it differ), radius, border and focus ring. The slider's
+ * pressed halo is an outline in LVGL and a pseudo-element on the web: with_ring false leaves it to the color samples.
+ */
+static void part_ring(writer_t * w, const char * name, lv_obj_t * obj, bool with_width, bool with_ring)
 {
     lv_area_t a;
     lv_obj_get_coords(obj, &a);
@@ -84,12 +93,17 @@ static void part(writer_t * w, const char * name, lv_obj_t * obj, bool with_widt
     fprintf(w->f, ", \"h\": %d, \"radius\": %d, \"border\": %d, \"ring\": ", (int)lv_area_get_height(&a),
             (int)lv_obj_get_style_radius(obj, LV_PART_MAIN), (int)border);
     int32_t ring = lv_obj_get_style_outline_width(obj, LV_PART_MAIN);
-    if(ring > 0 && lv_obj_get_style_outline_opa(obj, LV_PART_MAIN) > LV_OPA_TRANSP) {
+    if(with_ring && ring > 0 && lv_obj_get_style_outline_opa(obj, LV_PART_MAIN) > LV_OPA_TRANSP) {
         fprintf(w->f, "[%d, %d] }", (int)ring, (int)lv_obj_get_style_outline_pad(obj, LV_PART_MAIN));
     }
     else {
         fprintf(w->f, "null }");
     }
+}
+
+static void part(writer_t * w, const char * name, lv_obj_t * obj, bool with_width)
+{
+    part_ring(w, name, obj, with_width, true);
 }
 
 /** A color sample at an absolute position, or null when the case has nothing there to compare. */
@@ -247,16 +261,172 @@ static void toggle_write(writer_t * w, const case_t * c)
     fprintf(w->f, " }, \"inks\": { }");
 }
 
+/* Slider: every state with the normal band, then the ends and a value that rounds. */
+static size_t slider_cases(case_t * cases)
+{
+    size_t n = 0;
+    for(int s = 0; s <= STATE_DISABLED; s++) cases[n++] = (case_t){ .state = (state_t)s, .value = 62, .normal = true };
+    cases[n++] = (case_t){ .state = STATE_DEFAULT, .value = 0 };
+    cases[n++] = (case_t){ .state = STATE_DEFAULT, .value = 37 };
+    cases[n++] = (case_t){ .state = STATE_DEFAULT, .value = 100 };
+    return n;
+}
+
+static lv_obj_t * slider_create(lv_obj_t * parent, const case_t * c)
+{
+    lv_obj_t * s = nn_slider_create(parent);
+    lv_obj_set_width(s, SLIDER_W);
+    nn_slider_set_value(s, c->value);
+    if(c->normal) nn_slider_set_normal_range(s, 40, 80);
+    force(s, c->state);
+    return s;
+}
+
+/** Whether x is clear of the thumb and whatever it draws around itself (halo, ring). */
+static bool beside_thumb(const lv_area_t * thumb, int32_t reach, int32_t x)
+{
+    return x < thumb->x1 - reach || x > thumb->x2 + reach;
+}
+
+static void slider_write(writer_t * w, const case_t * c)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    lv_obj_t * track = lv_obj_get_child(c->obj, 0);
+    lv_obj_t * fill = lv_obj_get_child(track, 0);
+    lv_obj_t * band = lv_obj_get_child(c->obj, 1);
+    lv_obj_t * thumb = lv_obj_get_child(c->obj, 2);
+    fprintf(w->f, "\"props\": { \"value\": %d, \"normal\": %s, \"state\": \"%s\" }, ", (int)c->value,
+            c->normal ? "true" : "false", state_names[c->state]);
+
+    fprintf(w->f, "\"parts\": { ");
+    w->first = true;
+    part(w, "root", c->obj, true);
+    part(w, "track", track, true);
+    part(w, "fill", fill, true);
+    if(c->normal) part(w, "range", band, true);
+    part_ring(w, "thumb", thumb, true, c->state != STATE_PRESSED);
+    fprintf(w->f, " }, \"samples\": { ");
+
+    lv_area_t tr;
+    lv_area_t k;
+    lv_area_t b;
+    lv_obj_get_coords(track, &tr);
+    lv_obj_get_coords(thumb, &k);
+    lv_obj_get_coords(band, &b);
+    int32_t border = t->stroke_border;
+    int32_t reach = t->slider_thumb_size / 2;
+    int32_t mid = tr.y1 + (tr.y2 - tr.y1) / 2;
+    int32_t center = k.x1 + lv_area_get_width(&k) / 2;
+    int32_t free_x = tr.x2 - border - 2;
+    int32_t fill_x = tr.x1 + border + 2;
+    int32_t edge_x = tr.x1 + lv_area_get_width(&tr) / 4;
+    int32_t band_x = b.x1 + 2;
+    w->first = true;
+    sample(w, "track", beside_thumb(&k, reach, free_x), free_x, mid);
+    sample(w, "fill", lv_obj_get_width(fill) > 2 * border + 4 && beside_thumb(&k, reach, fill_x), fill_x, mid);
+    sample(w, "edge", beside_thumb(&k, reach, edge_x), edge_x, tr.y1);
+    sample(w, "range", c->normal && beside_thumb(&k, reach, band_x), band_x, b.y1);
+    sample(w, "thumb", true, center, k.y1 + lv_area_get_height(&k) / 4); /* above the track: thumb over canvas */
+    sample(w, "halo", true, center, k.y1 - reach / 2);                   /* canvas unless pressed */
+    sample(w, "ring", c->state == STATE_FOCUSED, center, k.y1 - t->stroke_focus_offset - 1);
+    fprintf(w->f, " }, \"inks\": { }");
+}
+
+/* Setpoint: default, pending, error, offline, and both ends of the range (one step button disabled). */
+static size_t setpoint_cases(case_t * cases)
+{
+    size_t n = 0;
+    cases[n++] = (case_t){ .state = STATE_DEFAULT, .value = 240, .meta = "Now 26.0" };
+    cases[n++] = (case_t){ .state = STATE_BUSY, .value = 240, .meta = "Sending" };
+    cases[n++] = (case_t){ .state = STATE_DEFAULT, .value = 240, .error = true, .meta = "No response" };
+    cases[n++] = (case_t){ .state = STATE_DISABLED, .value = 240, .meta = "Offline" };
+    cases[n++] = (case_t){ .state = STATE_DEFAULT, .value = 160, .meta = "Now 26.0" };
+    cases[n++] = (case_t){ .state = STATE_DEFAULT, .value = 300, .meta = "Now 26.0" };
+    return n;
+}
+
+static lv_obj_t * setpoint_create(lv_obj_t * parent, const case_t * c)
+{
+    lv_obj_t * sp = nn_setpoint_create(parent);
+    lv_obj_set_width(sp, SETPOINT_W);
+    nn_setpoint_set_label(sp, "Setpoint");
+    nn_setpoint_set_format(sp, 1, SETPOINT_UNIT);
+    nn_setpoint_set_range(sp, 160, 300);
+    nn_setpoint_set_step(sp, 5);
+    nn_setpoint_set_value(sp, c->value);
+    nn_setpoint_set_context(sp, c->meta);
+    if(c->state == STATE_BUSY) nn_setpoint_set_pending(sp, c->meta);
+    if(c->error) nn_setpoint_set_error(sp, c->meta);
+    if(c->state == STATE_DISABLED) lv_obj_add_state(sp, LV_STATE_DISABLED);
+    return sp;
+}
+
+/** A sample inside a button's border, where its fill shows. */
+static uint32_t button_fill(writer_t * w, const char * name, lv_obj_t * button)
+{
+    lv_area_t a;
+    lv_obj_get_coords(button, &a);
+    int32_t border = lv_obj_get_style_border_width(button, LV_PART_MAIN);
+    return sample(w, name, true, a.x1 + border + 2, a.y1 + (a.y2 - a.y1) / 2);
+}
+
+static void setpoint_write(writer_t * w, const case_t * c)
+{
+    lv_obj_t * label = lv_obj_get_child(c->obj, 0);
+    lv_obj_t * row = lv_obj_get_child(c->obj, 1);
+    lv_obj_t * meta = lv_obj_get_child(c->obj, 2);
+    lv_obj_t * dec = lv_obj_get_child(row, 0);
+    lv_obj_t * value = lv_obj_get_child(row, 1);
+    lv_obj_t * inc = lv_obj_get_child(row, 2);
+    lv_obj_t * number = lv_obj_get_child(value, 0);
+    lv_obj_t * unit = lv_obj_get_child(value, 1);
+    lv_obj_t * text = lv_obj_get_child(meta, 1);
+    const char * state = c->state == STATE_BUSY ? "pending" : c->error ? "error" : state_names[c->state];
+    fprintf(w->f, "\"props\": { \"state\": \"%s\", \"value\": %d.%d, \"meta\": \"%s\" }, ", state,
+            (int)(c->value / 10), (int)(c->value % 10), c->meta);
+
+    fprintf(w->f, "\"parts\": { ");
+    w->first = true;
+    part(w, "root", c->obj, true);
+    part(w, "label", label, true);
+    part(w, "row", row, true);
+    part(w, "dec", dec, true);
+    part(w, "value", value, true);
+    part(w, "inc", inc, true);
+    part(w, "meta", meta, true);
+    fprintf(w->f, " }, \"samples\": { ");
+
+    lv_area_t a;
+    lv_obj_get_coords(label, &a);
+    w->first = true;
+    uint32_t bg = sample(w, "bg", true, a.x1 + 1, a.y2 + 1); /* the gap under the label: the canvas */
+    button_fill(w, "dec", dec);
+    button_fill(w, "inc", inc);
+    fprintf(w->f, " }, \"inks\": { ");
+
+    w->first = true;
+    ink(w, "label", "bg", label, bg);
+    ink(w, "value", "bg", number, bg);
+    ink(w, "unit", "bg", unit, bg);
+    ink(w, "meta", "bg", text, bg);
+    fprintf(w->f, " }");
+}
+
 typedef struct {
     const char * name;
     size_t (*cases)(case_t * cases);
     lv_obj_t * (*create)(lv_obj_t * parent, const case_t * c);
     void (*write)(writer_t * w, const case_t * c);
+    int32_t cell_w; /* the grid the cases are laid out on */
+    int32_t cell_h;
+    int32_t columns;
 } widget_t;
 
 static const widget_t widgets[] = {
-    { "button", button_cases, button_create, button_write },
-    { "toggle", toggle_cases, toggle_create, toggle_write },
+    { "button", button_cases, button_create, button_write, 200, 110, 5 },
+    { "toggle", toggle_cases, toggle_create, toggle_write, 200, 110, 5 },
+    { "slider", slider_cases, slider_create, slider_write, 200, 110, 5 },
+    { "setpoint", setpoint_cases, setpoint_create, setpoint_write, 440, 180, 2 },
 };
 
 /* ---------------------------------------------------------------- run */
@@ -276,7 +446,9 @@ static int run_widget(const sim_parity_target_t * target, const widget_t * widge
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     for(size_t i = 0; i < count; i++) {
         cases[i].obj = widget->create(screen, &cases[i]);
-        lv_obj_set_pos(cases[i].obj, MARGIN + (int32_t)(i % COLUMNS) * CELL_W, MARGIN + (int32_t)(i / COLUMNS) * CELL_H);
+        int32_t column = (int32_t)i % widget->columns;
+        int32_t row = (int32_t)i / widget->columns;
+        lv_obj_set_pos(cases[i].obj, MARGIN + column * widget->cell_w, MARGIN + row * widget->cell_h);
     }
     lv_screen_load(screen);
     if(previous != NULL) lv_obj_delete(previous);

@@ -162,6 +162,79 @@ lv_color_t nn_color_over(uint32_t layer, uint32_t base, lv_opa_t opa)
     return lv_color_mix(lv_color_hex(layer), lv_color_hex(base), opa);
 }
 
+void nn_line_box(const lv_font_t * font, int32_t line_height, int32_t * pad_top, int32_t * pad_bottom)
+{
+    int32_t leading = line_height - lv_font_get_line_height(font != NULL ? font : LV_FONT_DEFAULT);
+    if(leading < 0) leading = 0;
+    if(pad_top != NULL) *pad_top = leading / 2;
+    if(pad_bottom != NULL) *pad_bottom = leading - leading / 2;
+}
+
+/* ---------------------------------------------------------------- spinner */
+
+#define SPINNER_ARC_DEGREES 270 /* three quarters: the web ring hides one border side */
+#define FULL_TURN_DEGREES 360
+
+static void spin_exec(void * spinner, int32_t angle)
+{
+    lv_arc_set_rotation(spinner, angle);
+}
+
+lv_obj_t * nn_spinner_create(lv_obj_t * parent)
+{
+    lv_obj_t * arc = lv_arc_create(parent);
+    lv_obj_remove_style_all(arc);
+    lv_obj_set_clickable(arc, false);
+    lv_obj_set_hidden(arc, true);
+    lv_group_remove_obj(arc);
+    lv_arc_set_bg_angles(arc, 0, FULL_TURN_DEGREES);
+    lv_arc_set_angles(arc, 0, SPINNER_ARC_DEGREES);
+    return arc;
+}
+
+void nn_spinner_set_spinning(lv_obj_t * spinner, bool spinning)
+{
+    if(spinner == NULL) return;
+    lv_anim_delete(spinner, spin_exec);
+    lv_obj_set_hidden(spinner, !spinning);
+    if(!spinning) return;
+    const nn_tokens_t * t = nn_ui_tokens();
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, spinner);
+    lv_anim_set_exec_cb(&a, spin_exec);
+    lv_anim_set_values(&a, 0, FULL_TURN_DEGREES);
+    lv_anim_set_duration(&a, t->motion_duration_spin);
+    lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
+    lv_anim_set_path_cb(&a, nn_anim_path(&t->motion_easing_linear));
+    lv_anim_start(&a);
+}
+
+/* ---------------------------------------------------------------- numbers */
+
+static char decimal_mark = '.';
+
+void nn_ui_set_decimal_mark(char mark)
+{
+    decimal_mark = mark != '\0' ? mark : '.';
+}
+
+int32_t nn_format_number(char * buf, size_t size, int32_t value, uint8_t decimals)
+{
+    uint32_t scale = 1;
+    for(uint8_t i = 0; i < decimals; i++) scale *= 10;
+    /* In 64 bits, so INT32_MIN has a magnitude too. */
+    int64_t v = value;
+    const char * sign = v < 0 ? "-" : "";
+    uint64_t magnitude = (uint64_t)(v < 0 ? -v : v);
+    uint32_t whole = (uint32_t)(magnitude / scale);
+    uint32_t fraction = (uint32_t)(magnitude % scale);
+    if(decimals == 0) return lv_snprintf(buf, size, "%s%" LV_PRIu32, sign, whole);
+    return lv_snprintf(buf, size, "%s%" LV_PRIu32 "%c%0*" LV_PRIu32, sign, whole, decimal_mark, (int)decimals, fraction);
+}
+
+/* ---------------------------------------------------------------- geometry */
+
 int32_t nn_square_width(const nn_tokens_t * tokens, int32_t height)
 {
     float aspect = tokens != NULL ? tokens->display_pixel_aspect : 1.0f;
