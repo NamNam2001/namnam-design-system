@@ -50,13 +50,17 @@ static int32_t overshoot(const lv_area_t * inner, const lv_area_t * outer)
     return LV_MAX(over, inner->y2 - outer->y2);
 }
 
-/** The area an object paints: its box, plus its focus ring when one is drawn in the current state. */
+/**
+ * The area an object paints: its box, plus its focus ring when one is drawn in the current state. LVGL draws the
+ * ring outward from the box grown by the outline pad, so it reaches ring + pad past the box: nothing for a ring
+ * inset by its width (pad = -width, the web's outline-offset: -width).
+ */
 static void painted_area(const lv_obj_t * obj, lv_area_t * area)
 {
     lv_obj_get_coords(obj, area);
     int32_t ring = lv_obj_get_style_outline_width(obj, LV_PART_MAIN);
     if(ring <= 0 || lv_obj_get_style_outline_opa(obj, LV_PART_MAIN) == LV_OPA_TRANSP) return;
-    int32_t grow = ring + LV_MAX(0, lv_obj_get_style_outline_pad(obj, LV_PART_MAIN));
+    int32_t grow = LV_MAX(0, ring + lv_obj_get_style_outline_pad(obj, LV_PART_MAIN));
     area->x1 -= grow;
     area->y1 -= grow;
     area->x2 += grow;

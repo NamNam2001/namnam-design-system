@@ -157,6 +157,7 @@
   --nn-list-border: #262B31;
   --nn-list-radius: 20px;
   --nn-list-header-size: 12px;
+  --nn-list-header-line: 16px;
   --nn-list-header-padding-x: 16px;
   --nn-list-header-fg: #959CA4;
   --nn-list-item-min-height: 48px;
@@ -368,6 +369,7 @@
   --nn-list-border: #262B31;
   --nn-list-radius: 20px;
   --nn-list-header-size: 16px;
+  --nn-list-header-line: 22px;
   --nn-list-header-padding-x: 16px;
   --nn-list-header-fg: #959CA4;
   --nn-list-item-min-height: 72px;
@@ -579,6 +581,7 @@
   --nn-list-border: #D9DCE0;
   --nn-list-radius: 20px;
   --nn-list-header-size: 12px;
+  --nn-list-header-line: 16px;
   --nn-list-header-padding-x: 16px;
   --nn-list-header-fg: #535A62;
   --nn-list-item-min-height: 48px;
@@ -789,6 +792,7 @@
   --nn-list-border: #D9DCE0;
   --nn-list-radius: 20px;
   --nn-list-header-size: 16px;
+  --nn-list-header-line: 22px;
   --nn-list-header-padding-x: 16px;
   --nn-list-header-fg: #535A62;
   --nn-list-item-min-height: 72px;

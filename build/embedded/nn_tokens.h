@@ -210,6 +210,7 @@ typedef struct {
     uint32_t list_border;
     int32_t list_radius;
     int32_t list_header_size;
+    int32_t list_header_line;
     int32_t list_header_padding_x;
     uint32_t list_header_fg;
     /* ---- list-item ---- */

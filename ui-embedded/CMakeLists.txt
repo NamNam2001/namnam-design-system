@@ -17,11 +17,13 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/widgets/toggle/nn_toggle.c
     ${NN_UI_ROOT}/widgets/slider/nn_slider.c
     ${NN_UI_ROOT}/widgets/setpoint/nn_setpoint.c
+    ${NN_UI_ROOT}/widgets/list/nn_list.c
     ${NN_UI_ROOT}/specimen/nn_specimen_kit.c
     ${NN_UI_ROOT}/specimen/nn_specimen_button.c
     ${NN_UI_ROOT}/specimen/nn_specimen_toggle.c
     ${NN_UI_ROOT}/specimen/nn_specimen_slider.c
     ${NN_UI_ROOT}/specimen/nn_specimen_setpoint.c
+    ${NN_UI_ROOT}/specimen/nn_specimen_list.c
     ${NN_TOKEN_TABLES})
 
 set(NN_UI_INCLUDES
@@ -30,6 +32,7 @@ set(NN_UI_INCLUDES
     ${NN_UI_ROOT}/widgets/toggle
     ${NN_UI_ROOT}/widgets/slider
     ${NN_UI_ROOT}/widgets/setpoint
+    ${NN_UI_ROOT}/widgets/list
     ${NN_UI_ROOT}/specimen
     ${NN_TOKENS_DIR})
 

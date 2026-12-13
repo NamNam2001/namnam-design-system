@@ -1084,6 +1084,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-list-header-size",
         "c": "NN_TK_LIST_HEADER_SIZE"
       },
+      "list.header-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-list-header-line",
+        "c": "NN_TK_LIST_HEADER_LINE"
+      },
       "list.header-padding-x": {
         "type": "dimension",
         "layer": "component",
@@ -2527,6 +2534,13 @@ window.DS_TOKENS = {
         "css": "16px",
         "cssVar": "--nn-list-header-size",
         "c": "NN_TK_LIST_HEADER_SIZE"
+      },
+      "list.header-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-list-header-line",
+        "c": "NN_TK_LIST_HEADER_LINE"
       },
       "list.header-padding-x": {
         "type": "dimension",
@@ -3972,6 +3986,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-list-header-size",
         "c": "NN_TK_LIST_HEADER_SIZE"
       },
+      "list.header-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-list-header-line",
+        "c": "NN_TK_LIST_HEADER_LINE"
+      },
       "list.header-padding-x": {
         "type": "dimension",
         "layer": "component",
@@ -5415,6 +5436,13 @@ window.DS_TOKENS = {
         "css": "16px",
         "cssVar": "--nn-list-header-size",
         "c": "NN_TK_LIST_HEADER_SIZE"
+      },
+      "list.header-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-list-header-line",
+        "c": "NN_TK_LIST_HEADER_LINE"
       },
       "list.header-padding-x": {
         "type": "dimension",

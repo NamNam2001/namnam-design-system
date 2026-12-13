@@ -112,6 +112,13 @@ void nn_ui_set_decimal_mark(char mark);
  */
 int32_t nn_format_number(char * buf, size_t size, int32_t value, uint8_t decimals);
 
+/**
+ * Capitalizes UTF-8 text in place, as CSS text-transform: uppercase does for the letters the UI uses: Basic Latin,
+ * Latin-1 and Latin Extended-A, and every precomposed Vietnamese letter (UI copy is NFC, lint: glyphs). Each
+ * capital takes as many bytes as its small letter, so the length does not change. Other characters stay.
+ */
+void nn_text_upper(char * text);
+
 #ifdef __cplusplus
 }
 #endif

@@ -82,7 +82,7 @@ tools/design-lint/           lint.mjs (static rules, CSS and C) + browser-audit.
 tools/sim/sim.mjs            builds and runs the LVGL simulator with the installed CMake + compiler
 ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt + idf_component.yml)
   core/nn_ui.{c,h}           runtime: active token table, run-time theme switch, fonts, pre-blended state colors,
-                             CSS line boxes, the shared spinner, numbers with the locale's decimal mark
+                             CSS line boxes, the shared spinner, numbers with the locale's decimal mark, capitals
   widgets/<block>/           nn_<block>.{c,h}; the contract is the same <block>.spec.json as the web
   specimen/                  one LVGL screen per widget: every modifier x state at 1024x600 (shared parts: nn_specimen_kit)
   sim/                       PC simulator: behaviour tests + deterministic PNG renders + parity cases (window on Windows)
@@ -95,7 +95,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Button | `nn-button` | `button.html` | `nn_button` (sim, not on board yet) | 4 variants, icon-only, loading keeps width |
 | Toggle | `nn-toggle` | `toggle.html` | `nn_toggle` (sim, not on board yet) | role=switch, pending state, desired/reported demo |
 | Slider, Setpoint | `nn-slider`, `nn-setpoint` | `slider.html` | `nn_slider`, `nn_setpoint` (sim, not on board yet) | normal-range band, current reading, debounced commit |
-| List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | planned | interactive / with control / read-only |
+| List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | `nn_list` (sim, not on board yet) | interactive / with control / read-only |
 | DeviceCard | `nn-device-card` | `device-card.html` | planned | ok/warning/critical/offline/pending, 7" dashboard |
 
 ## Rules (playbook §4, §11, §15, §16)

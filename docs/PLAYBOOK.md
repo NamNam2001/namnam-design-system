@@ -401,7 +401,7 @@ Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted;
 - [~] Button / IconButton: web specimen (2026-11-15); LVGL widget, simulator specimen and behaviour tests (2026-12-13); board review pending
 - [~] Toggle: web specimen; LVGL widget, simulator specimen, behaviour tests and parity (2026-12-13); board review pending; Checkbox / Radio not started
 - [~] Slider + Setpoint: web specimen; LVGL widgets, simulator specimens, behaviour tests and parity (2026-12-13); board review pending; Arc not started
-- [~] ListItem + List header: specimen done
+- [~] ListItem + List header: web specimen; LVGL widgets, simulator specimen, behaviour tests and parity (2026-12-13); board review pending
 - [~] DeviceCard: specimen done; StatTile not started
 - [ ] Tabs / SegmentedControl
 - [ ] Input / Select (if data entry is needed)
@@ -562,7 +562,7 @@ tools/
   sim/sim.mjs              ← builds and runs the PC simulator with the installed CMake + compiler (`npm run sim`)
   sim/parity.mjs           ← web ↔ LVGL parity of the cases the simulator measured (`npm run test:parity`, §15.2)
   fonts/glyphs.mjs         ← the embedded font's glyph subset (§13.1)
-ui-embedded/               ← LVGL 9 (exists for Button, Toggle, Slider, Setpoint); an ESP-IDF component (CMakeLists.txt + idf_component.yml)
+ui-embedded/               ← LVGL 9 (exists for Button, Toggle, Slider, Setpoint, List); an ESP-IDF component (CMakeLists.txt + idf_component.yml)
   core/nn_ui.c|h           ← runtime: active token table, run-time theme switch, fonts, pre-blended state colors,
                              CSS line boxes (nn_line_box), the shared spinner, numbers with the locale's decimal mark
   core/nn_audit.c|h        ← geometry audit of an LVGL tree: hit area, overlap, containment, overflow (§15.1)
@@ -590,9 +590,9 @@ ui-web/
 
 - [x] No raw hex / px / ms / em in widget CSS; in LVGL C (`ui-embedded/`) no hex colors, `lv_color_hex(literal)`, or number literals in size/style setters and animation times (`lint: raw-value`). Web-app code is not covered yet.
 - [x] LVGL widget headers export only `nn_<block>_*` names; a spec with `lvgl.source` matches the C code: create function, one enumerator per modifier, a hook per state (`lint: naming`, `lint: spec`)
-- [x] LVGL widget behaviour (taps, loading and pending block activation, a toggle set from code sends no change and does not slide before its first draw, slider drag / snap / clamp / keys and one commit on release, setpoint debounce (one commit 600 ms after the last tap), bounds and error cleared by the next tap, pre-blended pressed colors, disabled, run-time theme switch, hit area, ellipsis, number format) is tested headless with a scripted finger (`npm run sim`: `ui-embedded/sim/test_widgets.c`)
+- [x] LVGL widget behaviour (taps, loading and pending block activation, a toggle set from code sends no change and does not slide before its first draw, slider drag / snap / clamp / keys and one commit on release, setpoint debounce (one commit 600 ms after the last tap), bounds and error cleared by the next tap, list rows (one tap target, static rows pass taps through, dividers follow deletes and moves, centered content, capitals incl. Vietnamese), pre-blended pressed colors, disabled, run-time theme switch, hit area, ellipsis, number format) is tested headless with a scripted finger (`npm run sim`: `ui-embedded/sim/test_widgets.c`)
 - [x] **Geometry audit on LVGL** (`ui-embedded/core/nn_audit`): every specimen screen, both themes, is checked for hit area (size + extended click area ≥ `hit-area.min`), overlapping touch areas, containment (parts inside the content box) and overflow (nothing, focus ring included, past an ancestor that clips it, or past the redraw area an overflow-visible ancestor reports with `LV_EVENT_REFR_EXT_DRAW_SIZE`). Runs in `npm run sim`; the same call runs on the board
-- [x] **Web ↔ LVGL parity** (`npm run test:parity`): the same cases of every widget with LVGL code (Button, Toggle, Slider, Setpoint) rendered on both platforms match per part (BEM element) in position, size (widths that depend on text excepted), radius, border and focus ring, and within one RGB565 step in the colors at sample points (fill, edge, ring, thumb, halo, normal band) and of text
+- [x] **Web ↔ LVGL parity** (`npm run test:parity`): the same cases of every widget with LVGL code (Button, Toggle, Slider, Setpoint, List) rendered on both platforms match per part (BEM element) in position, size (widths, and x positions that follow text, excepted), radius, border and focus ring, and within one RGB565 step in the colors at sample points (fill, edge, ring, thumb, halo, normal band, state layer, divider) and of text (faded layers included)
 - [x] Every `var(--nn-*)` in `design/` exists in the built tokens (`lint: token-ref`)
 - [x] BEM with the `nn-` prefix; no state words in class names (`lint: naming`)
 - [ ] Radius only from the §5 scale; check the concentric radius rule
@@ -624,7 +624,7 @@ ui-web/
   (§18 Q5). Known accepted difference: a pressed ghost button tints its 1 px transparent border on LVGL (LVGL has no
   background clip), the web tints only inside it.
   A widget joins by adding its cases to `sim_parity.c` and an adapter (factory + BEM part selectors) to
-  `tools/sim/parity.mjs`; a widget that fills its container's width (Slider, Setpoint) is marked `stretch` and gets
+  `tools/sim/parity.mjs`; a widget that fills its container's width (Slider, Setpoint, List) is marked `stretch` and gets
   the simulator's width. Pseudo-elements (the slider's halo, spinners) are not parts: color samples cover them.
 - Web: same approach with Playwright.
 
@@ -1089,6 +1089,12 @@ General principles when assigning work:
 | 2026-12-13 | Shared runtime helpers in `nn_ui`: **`nn_line_box`** (CSS line-height on an LVGL label: half-leading as top/bottom padding), **`nn_spinner_create`** (the one spinner of Button, Toggle and Setpoint), **`nn_format_number`** with `nn_ui_set_decimal_mark` (fixed-point values, the locale's decimal mark, like `NN.num`) | Text rows get the web's heights without depending on the font's own line height; one spinner instead of three copies; no hard-coded "." in device values (rule 9). Button and Toggle renders are byte-identical after the change | Proposed by Claude, pending Nam's review |
 | 2026-12-13 | Token **`setpoint.label-line`**; the Setpoint's pending spinner is `meta-size / display.pixel-aspect` wide on both platforms | The web label took the line height of the page around it, so the widget's height changed with its host; the spinner was round on LVGL but not on the web | Proposed by Claude, pending Nam's review |
 | 2026-12-13 | LVGL Slider has **no encoder editing yet**: keys (arrows, Home / End) work, an encoder cannot enter an edit mode | Waits for §18 Q2 (is there an encoder). The web has Page Up / Down; LVGL has no page keys | Pending §18 Q2 |
+| 2026-12-13 | **List and ListItem share `ui-embedded/widgets/list/`**; a row's behavior is fixed at creation: interactive = `lv_button` (focus group, a control for `nn_audit`), static = `lv_obj` with no input | The web renders a `<button>` or a `<div>`; an LVGL object cannot change class later. As one module the list can keep the dividers right without the two widgets depending on each other | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | The **list keeps the dividers** (a top border on every row after the first) on `LV_EVENT_CHILD_CHANGED`, so adding, moving or deleting rows keeps them right; the row's content column spans its content height to center the texts | LVGL has no `* + .nn-list-item` selector, and it places the tracks of a content-sized flex row at the top, which left rows without a subtitle top-aligned | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | Token **`list.header-line`**; the ListItem trailing value uses `list-item.title-line` | Same host dependence as the Setpoint label: the header inherited 1.5 x its size from the page, the trailing value `normal` in a `<button>` row and 1.5 in a `<div>` row. The header is 2 px shorter in the specimens | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | **`nn_text_upper`** stands in for `text-transform: uppercase` on LVGL (Latin-1, Latin Extended-A and every precomposed Vietnamese letter, in place) | Copy stays in normal case in the catalogs on both platforms; the panel needs the capitals of Vietnamese letters, which ASCII toupper would break | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | A disabled row fades its icon, texts and trailing (`opa_layered`), not itself; a control placed in a row is the owner's to disable | The web fades the row's children (`> *`), so the divider keeps its color; the row cannot know what a nested control means | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | `nn_audit`: a ring reaches **`max(0, width + pad)`** past its object (it took `width + max(0, pad)`) | Found by the list row's inset focus ring (pad = -width, the web's `outline-offset: -width`), which the old formula counted 2 px outside the list that clips it | Bug fix in the audit tool |
 
 ---
 

@@ -11,8 +11,9 @@
  *
  *   npm run test:parity        needs a previous `npm run sim` and Chrome (NN_BROWSER_CHANNEL to pick another)
  *
- * A new widget needs its cases in sim_parity.c and an adapter in WIDGETS below. Widths that depend on text are
- * not compared (null in the JSON): the platforms use different placeholder fonts until PLAYBOOK §18 Q5.
+ * A new widget needs its cases in sim_parity.c and an adapter in WIDGETS below. Widths that depend on text, and x
+ * positions that follow text, are not compared (null in the JSON): the platforms use different placeholder fonts
+ * until PLAYBOOK §18 Q5.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -128,6 +129,20 @@ const WIDGETS = {
     create: (p) => window.NN.slider({ value: p.value, normal: p.normal ? [40, 80] : undefined, state: p.state, label: 'Slider' }),
     parts: { root: null, track: '.nn-slider__track', fill: '.nn-slider__fill', range: '.nn-slider__range', thumb: '.nn-slider__thumb' },
   },
+  list: {
+    page: 'list-item.html',
+    stretch: true,
+    create: (p) => window.NN.list({ header: 'Settings', items: [
+      window.NN.listItem({ icon: 'settings', title: 'Operating mode', subtitle: p.state, trailing: 'Auto', interactive: true, disabled: p.state === 'disabled', state: p.state }),
+      window.NN.listItem({ icon: 'memory', title: 'Firmware', trailing: '1.4.2' }),
+    ] }),
+    parts: {
+      root: null, header: '.nn-list__header', row: '.nn-list-item--interactive',
+      leading: '.nn-list-item--interactive .nn-list-item__leading', title: '.nn-list-item--interactive .nn-list-item__title',
+      subtitle: '.nn-list-item--interactive .nn-list-item__subtitle', trailing: '.nn-list-item--interactive .nn-list-item__trailing',
+      info: '.nn-list-item:not(.nn-list-item--interactive)', 'info-title': '.nn-list-item:not(.nn-list-item--interactive) .nn-list-item__title',
+    },
+  },
   setpoint: {
     page: 'slider.html',
     stretch: true,
@@ -236,7 +251,7 @@ try {
         if (!got) { differ(name, 'present', 'missing'); continue; }
         // LVGL lays out in whole pixels, the web in fractions: less than 1 px apart is the same place.
         const off = (a, b) => Math.abs(a - b) >= 1;
-        if (off(got.x, part.x) || off(got.y, part.y)) differ(`${name} position`, `${part.x},${part.y}`, `${round(got.x)},${round(got.y)}`);
+        if ((part.x !== null && off(got.x, part.x)) || off(got.y, part.y)) differ(`${name} position`, `${part.x ?? '-'},${part.y}`, `${round(got.x)},${round(got.y)}`);
         if (off(got.h, part.h)) differ(`${name} height`, part.h, round(got.h));
         if (part.w !== null && off(got.w, part.w)) differ(`${name} width`, part.w, round(got.w));
         const [lvRadius, webRadius] = [radius(part.radius, part.w ?? got.w, part.h), radius(got.radius, got.w, got.h)];

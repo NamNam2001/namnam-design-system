@@ -13,6 +13,9 @@ Added:
   their thumbs, Setpoint for its pending spinner.
 - `setpoint.label-line` (alias of `type.body.line-height`): the Setpoint label's own line height. Before, the label
   took the line height of the page around it, so the widget's height depended on where it was placed.
+- `list.header-line` (alias of `type.caption.line-height`): the List header's own line height, for the same reason.
+  The header is 2 px shorter than before in the specimens, which inherited 1.5 x its size. The ListItem's trailing
+  value now uses `list-item.title-line` (same size as the title) instead of the line height of its row element.
 
 Outputs (no token changes):
 - `build/embedded/nn_tokens.h` and `nn_tokens_<theme>_<panel>.c`: every token as a run-time table, so LVGL can

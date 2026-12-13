@@ -16,7 +16,18 @@
   "states": {},
   "tokens": ["list"],
   "dependsOn": ["list-item"],
-  "behavior": ["Clips its rows to the list radius."],
+  "behavior": [
+    "Clips its rows to the list radius.",
+    "The header has its own line height (list.header-line), so the list's height does not depend on the page around it.",
+    "Every row after the first draws the divider above itself."
+  ],
   "a11y": { "role": "list", "notes": "" },
-  "lvgl": { "create": "nn_list_create", "notes": "Container with column flex layout." }
+  "lvgl": {
+    "create": "nn_list_create",
+    "source": "ui-embedded/widgets/list/nn_list.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_list.c",
+    "enums": [],
+    "states": {},
+    "notes": "lv_obj surface (bg, border, radius) whose clip_corner clips the rows like overflow: hidden; a flex column. The header is an lv_label shown in capitals (nn_text_upper, as text-transform: uppercase; Vietnamese included). Rows are the list's own children: the web's __items and __row wrappers add no box. The list keeps the divider on every row after the first as rows are added, moved or deleted (LV_EVENT_CHILD_CHANGED). List and ListItem share ui-embedded/widgets/list/, as they share list-item.css."
+  }
 }

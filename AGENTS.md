@@ -9,7 +9,7 @@ The full rulebook is [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md). Read the sections t
 Design philosophy: **Calm Control** (PLAYBOOK §1–§2): ISA-101 High-Performance HMI as the backbone (neutral UI, color only for abnormal states, state always visible), Apple HIG for refinement.
 
 Current state: tokens + build pipeline + web specimens for 5 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard);
-LVGL code for Button, Toggle, Slider and Setpoint (`ui-embedded/`) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching.
+LVGL code for Button, Toggle, Slider, Setpoint and List/ListItem (`ui-embedded/`) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching.
 **Not done yet:** LVGL for the other widgets, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
 
 ## Commands

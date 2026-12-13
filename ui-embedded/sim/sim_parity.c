@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "nn_button.h"
+#include "nn_list.h"
 #include "nn_setpoint.h"
 #include "nn_slider.h"
 #include "nn_toggle.h"
@@ -19,6 +20,7 @@
 #define SLIDER_W 180
 #define SETPOINT_W 400
 #define SETPOINT_UNIT "°C"
+#define LIST_W 460
 
 typedef enum { STATE_DEFAULT, STATE_PRESSED, STATE_FOCUSED, STATE_DISABLED, STATE_BUSY, STATE_COUNT } state_t;
 
@@ -76,24 +78,35 @@ static void key(writer_t * w, const char * name)
     w->first = false;
 }
 
+typedef enum {
+    MEASURE_X = 1 << 0,    /* x: null when it follows text before it (the platforms' fonts differ, PLAYBOOK §18 Q5) */
+    MEASURE_W = 1 << 1,    /* width: null when it depends on text */
+    MEASURE_RING = 1 << 2, /* focus ring: off where LVGL draws something else with the outline (the slider's halo) */
+    MEASURE_ALL = MEASURE_X | MEASURE_W | MEASURE_RING,
+} measure_t;
+
 /**
- * A part: its box (width null when the platforms' fonts make it differ), radius, border and focus ring. The slider's
- * pressed halo is an outline in LVGL and a pseudo-element on the web: with_ring false leaves it to the color samples.
+ * A part: its box, radius, border (the left side, as the web reads it: a divider on top is not a border) and focus
+ * ring; fields left out of `measure` are null and not compared.
  */
-static void part_ring(writer_t * w, const char * name, lv_obj_t * obj, bool with_width, bool with_ring)
+static void part_measure(writer_t * w, const char * name, lv_obj_t * obj, unsigned measure)
 {
     lv_area_t a;
     lv_obj_get_coords(obj, &a);
     key(w, name);
-    fprintf(w->f, "{ \"x\": %d, \"y\": %d, \"w\": ", (int)a.x1, (int)a.y1);
-    if(with_width) fprintf(w->f, "%d", (int)lv_area_get_width(&a));
+    fprintf(w->f, "{ \"x\": ");
+    if(measure & MEASURE_X) fprintf(w->f, "%d", (int)a.x1);
+    else fprintf(w->f, "null");
+    fprintf(w->f, ", \"y\": %d, \"w\": ", (int)a.y1);
+    if(measure & MEASURE_W) fprintf(w->f, "%d", (int)lv_area_get_width(&a));
     else fprintf(w->f, "null");
     int32_t border = lv_obj_get_style_border_width(obj, LV_PART_MAIN);
     if(lv_obj_get_style_border_opa(obj, LV_PART_MAIN) == LV_OPA_TRANSP) border = 0;
+    if(!(lv_obj_get_style_border_side(obj, LV_PART_MAIN) & LV_BORDER_SIDE_LEFT)) border = 0;
     fprintf(w->f, ", \"h\": %d, \"radius\": %d, \"border\": %d, \"ring\": ", (int)lv_area_get_height(&a),
             (int)lv_obj_get_style_radius(obj, LV_PART_MAIN), (int)border);
     int32_t ring = lv_obj_get_style_outline_width(obj, LV_PART_MAIN);
-    if(with_ring && ring > 0 && lv_obj_get_style_outline_opa(obj, LV_PART_MAIN) > LV_OPA_TRANSP) {
+    if((measure & MEASURE_RING) && ring > 0 && lv_obj_get_style_outline_opa(obj, LV_PART_MAIN) > LV_OPA_TRANSP) {
         fprintf(w->f, "[%d, %d] }", (int)ring, (int)lv_obj_get_style_outline_pad(obj, LV_PART_MAIN));
     }
     else {
@@ -103,7 +116,7 @@ static void part_ring(writer_t * w, const char * name, lv_obj_t * obj, bool with
 
 static void part(writer_t * w, const char * name, lv_obj_t * obj, bool with_width)
 {
-    part_ring(w, name, obj, with_width, true);
+    part_measure(w, name, obj, with_width ? MEASURE_ALL : (MEASURE_ALL & ~(unsigned)MEASURE_W));
 }
 
 /** A color sample at an absolute position, or null when the case has nothing there to compare. */
@@ -119,11 +132,17 @@ static uint32_t sample(writer_t * w, const char * name, bool present, int32_t x,
     return rgb;
 }
 
-/** Text color: the label's color at its opacity over the sample `over`, as the web computes it. */
+/**
+ * Text color: the label's color at its opacity over the sample `over`, as the web computes it; layers that fade the
+ * label (opa_layered on it or an ancestor, the web's opacity) count too.
+ */
 static void ink(writer_t * w, const char * part_name, const char * over, lv_obj_t * label, uint32_t under)
 {
     uint32_t opa = (uint32_t)lv_obj_get_style_text_opa(label, LV_PART_MAIN) *
                    (uint32_t)lv_obj_get_style_opa(label, LV_PART_MAIN) / 255;
+    for(lv_obj_t * o = label; o != NULL; o = lv_obj_get_parent(o)) {
+        opa = opa * (uint32_t)lv_obj_get_style_opa_layered(o, LV_PART_MAIN) / 255;
+    }
     key(w, part_name);
     fprintf(w->f, "{ \"over\": \"%s\", \"color\": \"#%06X\" }", over,
             (unsigned)mix_over(lv_obj_get_style_text_color(label, LV_PART_MAIN), under, opa));
@@ -304,7 +323,7 @@ static void slider_write(writer_t * w, const case_t * c)
     part(w, "track", track, true);
     part(w, "fill", fill, true);
     if(c->normal) part(w, "range", band, true);
-    part_ring(w, "thumb", thumb, true, c->state != STATE_PRESSED);
+    part_measure(w, "thumb", thumb, c->state == STATE_PRESSED ? (MEASURE_ALL & ~(unsigned)MEASURE_RING) : MEASURE_ALL);
     fprintf(w->f, " }, \"samples\": { ");
 
     lv_area_t tr;
@@ -412,6 +431,88 @@ static void setpoint_write(writer_t * w, const case_t * c)
     fprintf(w->f, " }");
 }
 
+/* List: a header, an interactive row in every state (no hover on touch), then a static row with the divider. */
+static size_t list_cases(case_t * cases)
+{
+    size_t n = 0;
+    for(int s = 0; s <= STATE_DISABLED; s++) cases[n++] = (case_t){ .state = (state_t)s };
+    return n;
+}
+
+static lv_obj_t * list_create(lv_obj_t * parent, const case_t * c)
+{
+    lv_obj_t * list = nn_list_create(parent);
+    lv_obj_set_width(list, LIST_W);
+    nn_list_set_header(list, "Settings");
+    lv_obj_t * row = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_INTERACTIVE);
+    nn_list_item_set_icon(row, LV_SYMBOL_SETTINGS);
+    nn_list_item_set_title(row, "Operating mode");
+    nn_list_item_set_subtitle(row, state_names[c->state]);
+    nn_list_item_set_value(row, "Auto");
+    force(row, c->state);
+    lv_obj_t * info = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_STATIC);
+    nn_list_item_set_icon(info, LV_SYMBOL_SD_CARD);
+    nn_list_item_set_title(info, "Firmware");
+    nn_list_item_set_value(info, "1.4.2");
+    return list;
+}
+
+static void list_write(writer_t * w, const case_t * c)
+{
+    lv_obj_t * header = lv_obj_get_child(c->obj, 0);
+    lv_obj_t * row = lv_obj_get_child(c->obj, 1);
+    lv_obj_t * info = lv_obj_get_child(c->obj, 2);
+    lv_obj_t * leading = lv_obj_get_child(row, 0);
+    lv_obj_t * title = lv_obj_get_child(lv_obj_get_child(row, 1), 0);
+    lv_obj_t * subtitle = lv_obj_get_child(lv_obj_get_child(row, 1), 1);
+    lv_obj_t * trailing = lv_obj_get_child(row, 2);
+    lv_obj_t * value = lv_obj_get_child(trailing, 0);
+    lv_obj_t * info_title = lv_obj_get_child(lv_obj_get_child(info, 1), 0);
+    fprintf(w->f, "\"props\": { \"state\": \"%s\" }, ", state_names[c->state]);
+
+    fprintf(w->f, "\"parts\": { ");
+    w->first = true;
+    part(w, "root", c->obj, true);
+    part(w, "header", header, true);
+    part(w, "row", row, true);
+    part(w, "leading", leading, true);
+    part(w, "title", title, false);
+    part(w, "subtitle", subtitle, false);
+    part_measure(w, "trailing", trailing, MEASURE_RING); /* after the title: x and width follow the text */
+    part(w, "info", info, true);
+    part(w, "info-title", info_title, false);
+    fprintf(w->f, " }, \"samples\": { ");
+
+    lv_area_t list;
+    lv_area_t h;
+    lv_area_t r;
+    lv_area_t i;
+    lv_obj_get_coords(c->obj, &list);
+    lv_obj_get_coords(header, &h);
+    lv_obj_get_coords(row, &r);
+    lv_obj_get_coords(info, &i);
+    int32_t border = lv_obj_get_style_border_width(c->obj, LV_PART_MAIN);
+    int32_t row_mid = r.y1 + (r.y2 - r.y1) / 2;
+    int32_t ring_x = r.x1 + lv_obj_get_style_outline_width(row, LV_PART_MAIN) / 2;
+    w->first = true;
+    sample(w, "edge", true, list.x1 + lv_area_get_width(&list) / 2, list.y1);
+    uint32_t surface = sample(w, "surface", true, list.x1 + border + 2, h.y1 + 2);
+    uint32_t under = sample(w, "row", true, r.x1 + 3, row_mid); /* the state layer, inside the ring */
+    sample(w, "ring", c->state == STATE_FOCUSED, ring_x, row_mid);
+    sample(w, "divider", true, i.x1 + lv_area_get_width(&i) / 2, i.y1);
+    uint32_t info_bg = sample(w, "info-bg", true, i.x1 + 3, i.y1 + (i.y2 - i.y1) / 2);
+    fprintf(w->f, " }, \"inks\": { ");
+
+    w->first = true;
+    ink(w, "header", "surface", header, surface);
+    ink(w, "leading", "row", leading, under);
+    ink(w, "title", "row", title, under);
+    ink(w, "subtitle", "row", subtitle, under);
+    ink(w, "trailing", "row", value, under);
+    ink(w, "info-title", "info-bg", info_title, info_bg);
+    fprintf(w->f, " }");
+}
+
 typedef struct {
     const char * name;
     size_t (*cases)(case_t * cases);
@@ -427,6 +528,7 @@ static const widget_t widgets[] = {
     { "toggle", toggle_cases, toggle_create, toggle_write, 200, 110, 5 },
     { "slider", slider_cases, slider_create, slider_write, 200, 110, 5 },
     { "setpoint", setpoint_cases, setpoint_create, setpoint_write, 440, 180, 2 },
+    { "list", list_cases, list_create, list_write, 490, 200, 2 },
 };
 
 /* ---------------------------------------------------------------- run */

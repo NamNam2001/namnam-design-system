@@ -179,6 +179,7 @@ const nn_tokens_t nn_tokens_light_7in = {
     .list_border = 0xD9DCE0, /* #D9DCE0 */
     .list_radius = 20,
     .list_header_size = 16,
+    .list_header_line = 22,
     .list_header_padding_x = 16,
     .list_header_fg = 0x535A62, /* #535A62 */
     /* ---- list-item ---- */

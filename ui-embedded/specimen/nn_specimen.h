@@ -31,6 +31,7 @@ void nn_specimen_button(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_toggle(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_slider(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_setpoint(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_list(lv_obj_t * screen, const nn_specimen_config_t * config);
 
 #ifdef __cplusplus
 }

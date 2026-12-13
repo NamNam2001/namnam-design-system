@@ -18,6 +18,7 @@
   color: var(--nn-list-header-fg);
   font-size: var(--nn-list-header-size);
   font-weight: var(--nn-font-weight-semibold);
+  line-height: var(--nn-list-header-line); /* its own line, not the host page's */
   letter-spacing: calc(var(--nn-font-tracking-caps) * 1em);
   text-transform: uppercase;
 }
@@ -92,6 +93,7 @@
   gap: var(--nn-space-xs);
   color: var(--nn-list-item-trailing-fg);
   font-size: var(--nn-list-item-title-size);
+  line-height: var(--nn-list-item-title-line); /* same size as the title; a <button> row would use "normal" */
   font-variant-numeric: tabular-nums;
 }
 

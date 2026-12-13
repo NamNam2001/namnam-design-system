@@ -264,3 +264,62 @@ lv_anim_path_cb_t nn_anim_path(const nn_easing_t * easing)
             return lv_anim_path_ease_in_out;
     }
 }
+
+/* ---------------------------------------------------------------- text */
+
+/**
+ * The capital of a small Latin letter, or the character itself. Small and capital letters sit in pairs in these
+ * blocks, so a capital has as many UTF-8 bytes as its small letter.
+ */
+static uint32_t upper_of(uint32_t c)
+{
+    bool odd = (c & 1u) != 0;
+    if(c >= 'a' && c <= 'z') return c - ('a' - 'A');
+    if(c >= 0xE0u && c <= 0xFEu && c != 0xF7u) return c - 0x20u; /* Latin-1: a grave .. thorn, not the division sign */
+    if(c == 0x131u) return c;                                     /* dotless i: its capital is plain I, 1 byte */
+    if(((c >= 0x100u && c <= 0x137u) || (c >= 0x14Au && c <= 0x177u)) && odd) return c - 1u; /* incl. a-breve, d-stroke */
+    if(((c >= 0x139u && c <= 0x148u) || (c >= 0x179u && c <= 0x17Eu)) && !odd) return c - 1u;
+    if(c == 0x1A1u || c == 0x1B0u) return c - 1u;                /* o-horn, u-horn */
+    if(c >= 0x1E00u && c <= 0x1EFFu && odd && !(c >= 0x1E96u && c <= 0x1E9Fu)) return c - 1u; /* Vietnamese tones */
+    return c;
+}
+
+void nn_text_upper(char * text)
+{
+    if(text == NULL) return;
+    uint8_t * p = (uint8_t *)text;
+    while(*p != 0) {
+        uint32_t c;
+        size_t n;
+        if(p[0] < 0x80u) {
+            c = p[0];
+            n = 1;
+        }
+        else if((p[0] & 0xE0u) == 0xC0u && (p[1] & 0xC0u) == 0x80u) {
+            c = ((uint32_t)(p[0] & 0x1Fu) << 6) | (p[1] & 0x3Fu);
+            n = 2;
+        }
+        else if((p[0] & 0xF0u) == 0xE0u && (p[1] & 0xC0u) == 0x80u && (p[2] & 0xC0u) == 0x80u) {
+            c = ((uint32_t)(p[0] & 0x0Fu) << 12) | ((uint32_t)(p[1] & 0x3Fu) << 6) | (p[2] & 0x3Fu);
+            n = 3;
+        }
+        else {
+            p++; /* 4-byte sequences (no letters the UI uses) and stray bytes stay as they are */
+            continue;
+        }
+        uint32_t u = upper_of(c);
+        if(n == 1) {
+            p[0] = (uint8_t)u;
+        }
+        else if(n == 2) {
+            p[0] = (uint8_t)(0xC0u | (u >> 6));
+            p[1] = (uint8_t)(0x80u | (u & 0x3Fu));
+        }
+        else {
+            p[0] = (uint8_t)(0xE0u | (u >> 12));
+            p[1] = (uint8_t)(0x80u | ((u >> 6) & 0x3Fu));
+            p[2] = (uint8_t)(0x80u | (u & 0x3Fu));
+        }
+        p += n;
+    }
+}

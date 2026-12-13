@@ -9,6 +9,7 @@
 #include "lvgl.h"
 #include "nn_audit.h"
 #include "nn_button.h"
+#include "nn_list.h"
 #include "nn_setpoint.h"
 #include "nn_slider.h"
 #include "nn_toggle.h"
@@ -641,6 +642,144 @@ static void test_setpoint(lv_obj_t * parent)
     check(commits == 0, "setpoint: deleted before the delay ends, no READY and no stray timer");
 }
 
+/* ---------------------------------------------------------------- list */
+
+static lv_border_side_t divider_of(lv_obj_t * row)
+{
+    return lv_obj_get_style_border_side(row, LV_PART_MAIN);
+}
+
+static lv_obj_t * part_of(lv_obj_t * row, int32_t part, int32_t child)
+{
+    lv_obj_t * box = lv_obj_get_child(row, part);
+    return child < 0 ? box : lv_obj_get_child(box, child);
+}
+
+static void test_list(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+
+    /* "thiet bi . phong hop, cafe, don u" with Vietnamese marks, as UTF-8 bytes (sources stay ASCII) */
+    char caps[] = "thi\xE1\xBA\xBFt b\xE1\xBB\x8B \xC2\xB7 ph\xC3\xB2ng h\xE1\xBB\x8Dp, caf\xC3\xA9 \xC4\x91\xC6\xA1n \xC6\xB0u";
+    nn_text_upper(caps);
+    check(strcmp(caps, "THI\xE1\xBA\xBET B\xE1\xBB\x8A \xC2\xB7 PH\xC3\x92NG H\xE1\xBB\x8CP, CAF\xC3\x89 \xC4\x90\xC6\xA0N "
+                       "\xC6\xAFU") == 0,
+          "runtime: nn_text_upper capitalizes Vietnamese (NFC) and Latin-1 in place, other characters stay");
+
+    lv_obj_t * list = nn_list_create(parent);
+    lv_obj_set_width(list, 400);
+    nn_list_set_header(list, "Settings");
+    lv_obj_t * a = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_INTERACTIVE);
+    nn_list_item_set_icon(a, LV_SYMBOL_WIFI);
+    nn_list_item_set_title(a, "Wi-Fi");
+    nn_list_item_set_subtitle(a, "Office");
+    nn_list_item_set_value(a, "Connected");
+    lv_obj_t * b = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_STATIC);
+    nn_list_item_set_title(b, "Firmware");
+    nn_list_item_set_value(b, "1.4.2");
+    lv_obj_t * c = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_STATIC);
+    nn_list_item_set_title(c, "Ceiling light");
+    lv_obj_t * toggle = nn_toggle_create(nn_list_item_get_trailing(c));
+    lv_obj_add_event_cb(a, on_click, LV_EVENT_CLICKED, NULL);
+    wait_ms(50);
+
+    lv_obj_t * header = lv_obj_get_child(list, 0);
+    check(nn_list_is(list) && nn_list_item_is(a) && !nn_list_item_is(list) && !nn_list_is(a) &&
+          strcmp(lv_label_get_text(header), "SETTINGS") == 0 &&
+          lv_obj_get_height(header) == t->space_sm + t->list_header_line + t->space_2xs,
+          "list: the header shows in capitals on its own line box (space.sm + list.header-line + space.2xs)");
+    check(divider_of(a) == LV_BORDER_SIDE_NONE && divider_of(b) == LV_BORDER_SIDE_TOP &&
+          divider_of(c) == LV_BORDER_SIDE_TOP && lv_obj_get_height(a) == t->list_item_min_height &&
+          lv_obj_get_height(b) == t->list_item_min_height,
+          "list: rows are list-item.min-height tall; every row after the first draws the divider");
+
+    lv_area_t row;
+    lv_area_t title;
+    lv_obj_get_coords(b, &row);
+    lv_obj_get_coords(part_of(b, 1, 0), &title);
+    int32_t inner = t->list_item_min_height - t->stroke_border - 2 * t->list_item_padding_y;
+    int32_t offset = title.y1 - (row.y1 + t->stroke_border + t->list_item_padding_y);
+    check(LV_ABS(2 * offset - (inner - t->list_item_title_line)) <= 1 && lv_obj_is_hidden(part_of(b, 1, 1)) &&
+          lv_obj_is_hidden(part_of(b, 0, -1)) && lv_obj_is_hidden(part_of(b, 2, 1)),
+          "list: a row without subtitle, icon or chevron centers its title and leaves the empty parts out");
+    check(lv_obj_get_height(c) == t->stroke_border + 2 * t->list_item_padding_y + LV_MAX(t->toggle_hit_area, t->toggle_height),
+          "list: a row grows to fit a taller control (the toggle's hit area)");
+
+    clicks = 0;
+    parent_clicks = 0;
+    tap(a);
+    check(clicks == 1 && parent_clicks == 0 && lv_obj_get_width(a) >= t->hit_area_min,
+          "list: an interactive row is one tap target (LV_EVENT_CLICKED), not passed to the parent");
+
+    lv_area_t box;
+    lv_obj_get_coords(a, &box);
+    press_at(box.x1 + t->list_item_padding_x / 2, mid(box.y1, box.y2));
+    wait_ms(t->motion_duration_micro + SETTLE_MS);
+    bool pressed = lv_obj_get_style_bg_opa(a, LV_PART_MAIN) == t->opacity_state_pressed &&
+                   bg_is(a, nn_color(t->text_primary));
+    release();
+    wait_ms(t->motion_duration_micro + SETTLE_MS);
+    check(pressed && lv_obj_get_style_bg_opa(a, LV_PART_MAIN) == LV_OPA_TRANSP,
+          "list: pressed, the row shows the state layer (text.primary at the pressed opacity); released, it fades out");
+
+    parent_clicks = 0;
+    bool checked = nn_toggle_get_checked(toggle);
+    tap(b);
+    int32_t through = parent_clicks;
+    tap(toggle);
+    check(!lv_obj_is_clickable(b) && through == 1 && nn_toggle_get_checked(toggle) != checked && parent_clicks == 1,
+          "list: a static row takes no taps (they reach what is below it); its toggle works on its own");
+
+    lv_obj_set_hidden(toggle, true);
+    wait_ms(SETTLE_MS);
+    bool gone = lv_obj_is_hidden(part_of(c, 2, -1));
+    lv_obj_set_hidden(toggle, false);
+    wait_ms(SETTLE_MS);
+    check(gone && !lv_obj_is_hidden(part_of(c, 2, -1)),
+          "list: the trailing slot follows its control when the owner hides or shows it");
+
+    lv_obj_add_state(a, LV_STATE_DISABLED);
+    clicks = 0;
+    tap(a);
+    lv_opa_t faded = t->list_item_disabled_opacity;
+    check(clicks == 0 && lv_obj_get_style_opa_layered(part_of(a, 0, -1), LV_PART_MAIN) == faded &&
+          lv_obj_get_style_opa_layered(part_of(a, 1, -1), LV_PART_MAIN) == faded &&
+          lv_obj_get_style_opa_layered(part_of(a, 2, -1), LV_PART_MAIN) == faded &&
+          lv_obj_get_style_opa_layered(a, LV_PART_MAIN) == LV_OPA_COVER,
+          "list: disabled, a row takes no taps; icon, texts and trailing fade, the row (divider) does not");
+    lv_obj_remove_state(a, LV_STATE_DISABLED);
+
+    lv_group_t * group = lv_group_create();
+    lv_group_set_default(group);
+    lv_obj_t * focusable = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_INTERACTIVE);
+    lv_obj_t * plain = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_STATIC);
+    check(lv_obj_get_group(focusable) == group && lv_obj_get_group(plain) == NULL &&
+          !lv_obj_is_hidden(part_of(focusable, 2, 1)) && lv_obj_is_hidden(part_of(plain, 2, -1)),
+          "list: interactive rows join the focus group and show a chevron; a static row with nothing to trail hides the slot");
+    lv_group_set_default(NULL);
+    lv_group_delete(group);
+    lv_obj_delete(focusable);
+    lv_obj_delete(plain);
+
+    lv_obj_delete(a);
+    bool first_after_delete = divider_of(b) == LV_BORDER_SIDE_NONE && divider_of(c) == LV_BORDER_SIDE_TOP;
+    lv_obj_move_to_index(c, 1); /* right after the header */
+    check(first_after_delete && divider_of(c) == LV_BORDER_SIDE_NONE && divider_of(b) == LV_BORDER_SIDE_TOP,
+          "list: the divider follows the order when rows are deleted or moved");
+
+    nn_list_set_header(list, NULL);
+    check(lv_obj_get_child_count(list) == 2 && divider_of(c) == LV_BORDER_SIDE_NONE,
+          "list: the header can be removed; the rows stay as they are");
+
+    nn_ui_set_tokens(&nn_tokens_light_7in);
+    check(bg_is(list, nn_color(nn_tokens_light_7in.list_bg)) &&
+          lv_color_eq(lv_obj_get_style_border_color(b, LV_PART_MAIN), nn_color(nn_tokens_light_7in.list_item_divider)),
+          "list: a theme switch restyles the surface and the dividers");
+    nn_ui_set_tokens(t);
+
+    lv_obj_delete(list);
+}
+
 static int rule_hits[NN_AUDIT_RULE_COUNT];
 
 static void count_rule(nn_audit_rule_t rule, const char * message, void * user_data)
@@ -731,9 +870,17 @@ static void test_audit(lv_obj_t * screen)
 
     /* A box wider than the frame that clips it. */
     lv_obj_t * frame = plain_box(area, t->button_height_md * 2, t->button_height_md);
-    plain_box(frame, t->button_height_md * 3, t->space_md);
+    lv_obj_t * wide = plain_box(frame, t->button_height_md * 3, t->space_md);
     audit_area(area);
     check(rule_hits[NN_AUDIT_OVERFLOW] == 1, "audit: overflow fires on a box wider than its clipping parent");
+
+    /* A ring inset by its width (a list row's) at the edge of the frame that clips it. */
+    lv_obj_set_width(wide, t->button_height_md * 2);
+    lv_obj_set_style_outline_width(wide, t->stroke_focus, LV_PART_MAIN);
+    lv_obj_set_style_outline_pad(wide, -t->stroke_focus, LV_PART_MAIN);
+    lv_obj_set_style_outline_opa(wide, LV_OPA_COVER, LV_PART_MAIN);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_OVERFLOW] == 0, "audit: a ring inset by its width stays inside, even at a clipping edge");
 
     lv_obj_delete(area);
 }
@@ -767,6 +914,7 @@ int main(void)
     test_toggle(parent);
     test_slider(parent);
     test_setpoint(parent);
+    test_list(parent);
     test_audit(lv_screen_active());
 
     printf("%s %d checks, %d failed\n", failures ? "FAIL" : "ok  ", checks, failures);
