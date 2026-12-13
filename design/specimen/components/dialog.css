@@ -27,14 +27,14 @@
 .nn-dialog[open] {
   display: grid;
   gap: var(--nn-dialog-gap);
-  animation: nn-dialog-enter var(--nn-motion-duration-enter) var(--nn-motion-easing-standard);
+  animation: nn-fade-in var(--nn-motion-duration-enter) var(--nn-motion-easing-standard);
 }
 
 /* The scrim: the screen behind stays visible but reads as covered. */
 .nn-dialog::backdrop {
   background: var(--nn-dialog-scrim);
   opacity: var(--nn-dialog-scrim-opacity);
-  animation: nn-dialog-enter var(--nn-motion-duration-enter) var(--nn-motion-easing-standard);
+  animation: nn-fade-in var(--nn-motion-duration-enter) var(--nn-motion-easing-standard);
 }
 
 .nn-dialog[data-status='info'] { --_icon: var(--nn-dialog-status-info); }
@@ -83,11 +83,4 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--nn-dialog-actions-gap);
-}
-
-/* Opacity only (playbook §10): cheap on the panel, no layout animation. */
-@keyframes nn-dialog-enter {
-  from {
-    opacity: 0;
-  }
 }

@@ -52,6 +52,7 @@
 #define NN_TK_MOTION_DURATION_ENTER 200 /* ms */
 #define NN_TK_MOTION_DURATION_EMPHASIS 300 /* ms */
 #define NN_TK_MOTION_DURATION_SPIN 800 /* ms */
+#define NN_TK_MOTION_DURATION_DWELL 3000 /* ms */
 #define NN_TK_MOTION_EASING_STANDARD lv_anim_path_ease_out /* web: cubic-bezier(0.2, 0.8, 0.2, 1) */
 #define NN_TK_MOTION_EASING_EXIT lv_anim_path_ease_in /* web: cubic-bezier(0.4, 0, 1, 1) */
 #define NN_TK_MOTION_EASING_LINEAR lv_anim_path_linear /* web: cubic-bezier(0, 0, 1, 1) */
@@ -162,9 +163,36 @@
 
 /* ---- layout ---- */
 #define NN_TK_LAYOUT_DIALOG_WIDTH 560
+#define NN_TK_LAYOUT_TOAST_WIDTH 640
 
 /* ---- display ---- */
 #define NN_TK_DISPLAY_PIXEL_ASPECT 1.052
+
+/* ---- banner ---- */
+#define NN_TK_BANNER_BG 0x1D2126 /* #1D2126; use lv_color_hex(NN_TK_BANNER_BG) */
+#define NN_TK_BANNER_BG_565 0x1904
+#define NN_TK_BANNER_FG 0xF6F7F8 /* #F6F7F8; use lv_color_hex(NN_TK_BANNER_FG) */
+#define NN_TK_BANNER_FG_565 0xF7BF
+#define NN_TK_BANNER_BORDER 0x3A4047 /* #3A4047; use lv_color_hex(NN_TK_BANNER_BORDER) */
+#define NN_TK_BANNER_BORDER_565 0x3A08
+#define NN_TK_BANNER_RADIUS 12
+#define NN_TK_BANNER_MIN_HEIGHT 72
+#define NN_TK_BANNER_PADDING_X 16
+#define NN_TK_BANNER_PADDING_Y 4
+#define NN_TK_BANNER_GAP 12
+#define NN_TK_BANNER_ICON_SIZE 24
+#define NN_TK_BANNER_TITLE_SIZE 20
+#define NN_TK_BANNER_TITLE_LINE 28
+#define NN_TK_BANNER_META_SIZE 16
+#define NN_TK_BANNER_META_LINE 22
+#define NN_TK_BANNER_META_FG 0x959CA4 /* #959CA4; use lv_color_hex(NN_TK_BANNER_META_FG) */
+#define NN_TK_BANNER_META_FG_565 0x94F4
+#define NN_TK_BANNER_STATUS_INFO 0x4CC9F0 /* #4CC9F0; use lv_color_hex(NN_TK_BANNER_STATUS_INFO) */
+#define NN_TK_BANNER_STATUS_INFO_565 0x4E5E
+#define NN_TK_BANNER_STATUS_WARNING 0xFFC24D /* #FFC24D; use lv_color_hex(NN_TK_BANNER_STATUS_WARNING) */
+#define NN_TK_BANNER_STATUS_WARNING_565 0xFE09
+#define NN_TK_BANNER_STATUS_CRITICAL 0xFF6B6B /* #FF6B6B; use lv_color_hex(NN_TK_BANNER_STATUS_CRITICAL) */
+#define NN_TK_BANNER_STATUS_CRITICAL_565 0xFB4D
 
 /* ---- button ---- */
 #define NN_TK_BUTTON_RADIUS 12
@@ -352,6 +380,28 @@
 #define NN_TK_SETPOINT_PENDING_FG_565 0x94F4
 #define NN_TK_SETPOINT_ERROR_FG 0xFF6B6B /* #FF6B6B; use lv_color_hex(NN_TK_SETPOINT_ERROR_FG) */
 #define NN_TK_SETPOINT_ERROR_FG_565 0xFB4D
+
+/* ---- toast ---- */
+#define NN_TK_TOAST_BG 0x262B31 /* #262B31; use lv_color_hex(NN_TK_TOAST_BG) */
+#define NN_TK_TOAST_BG_565 0x2146
+#define NN_TK_TOAST_FG 0xF6F7F8 /* #F6F7F8; use lv_color_hex(NN_TK_TOAST_FG) */
+#define NN_TK_TOAST_FG_565 0xF7BF
+#define NN_TK_TOAST_BORDER 0x3A4047 /* #3A4047; use lv_color_hex(NN_TK_TOAST_BORDER) */
+#define NN_TK_TOAST_BORDER_565 0x3A08
+#define NN_TK_TOAST_RADIUS 12
+#define NN_TK_TOAST_MAX_WIDTH 640
+#define NN_TK_TOAST_MARGIN 24
+#define NN_TK_TOAST_PADDING_X 16
+#define NN_TK_TOAST_PADDING_Y 12
+#define NN_TK_TOAST_GAP 12
+#define NN_TK_TOAST_ICON_SIZE 24
+#define NN_TK_TOAST_TEXT_SIZE 20
+#define NN_TK_TOAST_TEXT_LINE 28
+#define NN_TK_TOAST_DURATION 3000 /* ms */
+#define NN_TK_TOAST_STATUS_INFO 0x4CC9F0 /* #4CC9F0; use lv_color_hex(NN_TK_TOAST_STATUS_INFO) */
+#define NN_TK_TOAST_STATUS_INFO_565 0x4E5E
+#define NN_TK_TOAST_STATUS_ERROR 0xFF6B6B /* #FF6B6B; use lv_color_hex(NN_TK_TOAST_STATUS_ERROR) */
+#define NN_TK_TOAST_STATUS_ERROR_565 0xFB4D
 
 /* ---- toggle ---- */
 #define NN_TK_TOGGLE_WIDTH 60

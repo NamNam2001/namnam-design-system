@@ -411,7 +411,7 @@ Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted;
 Modules / Patterns:
 - [ ] AppShell (status bar: time, Wi-Fi, alarms; navigation)
 - [~] Dialog: web specimen (RFC 001, 2026-12-14); Gate 2 pending, LVGL after it. Sheet not started
-- [ ] Toast / Banner / AlarmDialog (§9)
+- [~] Banner + Toast: web specimens (RFC 002, 2026-12-14); Gate 2 pending, LVGL after it. AlarmDialog = Dialog with status critical (RFC 001); the alarm pattern (queue, priority, history) not started
 - [ ] ConnectionState (online / reconnecting / offline / OTA)
 - [ ] EmptyState / ErrorState
 - [ ] QuickSettings / ControlCenter
@@ -446,6 +446,7 @@ Modules / Patterns:
 | Exit | 150ms | cubic-bezier(.4,0,1,1) | `lv_anim_path_ease_in` | close, dismiss |
 | Emphasis | 300ms | gentle spring | `lv_anim_path_overshoot` (sparingly) | screen transitions |
 | Ambient | 1–2s loop | linear | `lv_anim_path_linear` | spinner |
+| Dwell | 3s | – | – (an `lv_timer`) | how long an info toast stays (§9); not an animation |
 
 - LVGL **has no physics spring** → map to path + duration as in the table above.
 - Animate only position/opacity; avoid animating size/layout on embedded.
@@ -1105,6 +1106,8 @@ General principles when assigning work:
 | 2026-12-13 | LVGL shows an active device by the **icon color only** (`icon-on`); the web also fills the glyph (`FILL 1`) | The built-in symbols have no filled variants; the icon font brings them | Pending §18 Q5 |
 | 2026-12-14 | **Dialog** (RFC 001): a native `<dialog>` with no light dismiss; Esc is the dismissive action (Cancel); an alarm closes only through its action (`closedby="none"`); focus goes to the first action, the dismissive one by the order rule (dismissive first, confirming last) | An explicit choice on a touch panel; found by test: a `cancel` handler cannot hold an alarm open (the browser lets a second Esc through) and the browser's own close empties `returnValue`; an `autofocus` attribute took the page's focus where the specimen shows dialogs in place | Claude (pending Gate 2) |
 | 2026-12-14 | Tokens **`bg.scrim`**, **`opacity.scrim`** (dark 0.6, light 0.4) and **`layout.dialog-width`** (web 480 px, 7" 560 px); the dialog's status colors only its icon, the surface is `bg.surface-2` with a 1 px border | A light screen reads as covered with less dimming; about 50 characters of body text per line on both platforms (20 px type on the panel); ISA-101: the title says the status in words, the color stays on the icon | Claude (pending Gate 2) |
+| 2026-12-14 | **Banner** (RFC 002): in the screen's flow under the status bar; no close button (whoever raised it removes it when the cause clears, §9); one row tall (`control.row-height`) with or without its one action (a ghost sm button); the status colors only the icon and picks its shape; a critical alarm that was acknowledged but is still active shows as a critical banner | ISA-18.2: an acknowledged alarm stays in view until it clears; equal heights keep the screen from jumping; on the panel a two-line title still fits in the row | Claude (pending Gate 2) |
+| 2026-12-14 | **Toast** (RFC 002): over the bottom edge, centered, at most `layout.toast-width` (web 480 px, 7" 640 px); hides itself after `motion.duration.dwell` (3 s, §9); one at a time, a new one replaces the old at once; no buttons, never takes a tap or the focus; statuses info and error (a failed command, critical color); `bg.surface-3`, which in light equals the canvas (border only there) | A timed control is hard to reach in time (WCAG 2.2.1); two fades never share one place (§10); found by measuring: on a 1260 px stage the toast never reached its 640 px cap, so the specimen stacks the samples | Claude (pending Gate 2) |
 
 ---
 

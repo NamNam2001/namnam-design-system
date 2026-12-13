@@ -74,6 +74,17 @@ const AUDIT = [
   { fg: 'component.dialog.status.info', bg: 'component.dialog.bg', min: 3, kind: 'ui' },
   { fg: 'component.dialog.status.warning', bg: 'component.dialog.bg', min: 3, kind: 'ui' },
   { fg: 'component.dialog.status.critical', bg: 'component.dialog.bg', min: 3, kind: 'ui' },
+  // Banner (bg.surface-2) and toast (bg.surface-3): text, and the status icon, on their own surfaces. The banner's
+  // ghost action sits on bg.surface-2 too.
+  { fg: 'component.banner.fg', bg: 'component.banner.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.banner.meta-fg', bg: 'component.banner.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.banner.status.info', bg: 'component.banner.bg', min: 3, kind: 'ui' },
+  { fg: 'component.banner.status.warning', bg: 'component.banner.bg', min: 3, kind: 'ui' },
+  { fg: 'component.banner.status.critical', bg: 'component.banner.bg', min: 3, kind: 'ui' },
+  { fg: 'component.button.ghost.fg', bg: 'component.banner.bg', layer: 'component.button.ghost.fg', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.toast.fg', bg: 'component.toast.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.toast.status.info', bg: 'component.toast.bg', min: 3, kind: 'ui' },
+  { fg: 'component.toast.status.error', bg: 'component.toast.bg', min: 3, kind: 'ui' },
 ];
 
 // ---------------------------------------------------------------- loading

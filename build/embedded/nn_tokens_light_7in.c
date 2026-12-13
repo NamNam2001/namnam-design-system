@@ -41,6 +41,7 @@ const nn_tokens_t nn_tokens_light_7in = {
     .motion_duration_enter = 200, /* ms */
     .motion_duration_emphasis = 300, /* ms */
     .motion_duration_spin = 800, /* ms */
+    .motion_duration_dwell = 3000, /* ms */
     .motion_easing_standard = { NN_EASING_EASE_OUT, 0.2f, 0.8f, 0.2f, 1.0f },
     .motion_easing_exit = { NN_EASING_EASE_IN, 0.4f, 0.0f, 1.0f, 1.0f },
     .motion_easing_linear = { NN_EASING_LINEAR, 0.0f, 0.0f, 1.0f, 1.0f },
@@ -116,8 +117,27 @@ const nn_tokens_t nn_tokens_light_7in = {
     .hit_area_min = 48,
     /* ---- layout ---- */
     .layout_dialog_width = 560,
+    .layout_toast_width = 640,
     /* ---- display ---- */
     .display_pixel_aspect = 1.052f,
+    /* ---- banner ---- */
+    .banner_bg = 0xF6F7F8, /* #F6F7F8 */
+    .banner_fg = 0x15181C, /* #15181C */
+    .banner_border = 0xBCC1C7, /* #BCC1C7 */
+    .banner_radius = 12,
+    .banner_min_height = 72,
+    .banner_padding_x = 16,
+    .banner_padding_y = 4,
+    .banner_gap = 12,
+    .banner_icon_size = 24,
+    .banner_title_size = 20,
+    .banner_title_line = 28,
+    .banner_meta_size = 16,
+    .banner_meta_line = 22,
+    .banner_meta_fg = 0x535A62, /* #535A62 */
+    .banner_status_info = 0x0B7FA3, /* #0B7FA3 */
+    .banner_status_warning = 0x8F5600, /* #8F5600 */
+    .banner_status_critical = 0xC92A2A, /* #C92A2A */
     /* ---- button ---- */
     .button_radius = 12,
     .button_border_width = 1,
@@ -251,6 +271,22 @@ const nn_tokens_t nn_tokens_light_7in = {
     .setpoint_meta_line = 22,
     .setpoint_pending_fg = 0x535A62, /* #535A62 */
     .setpoint_error_fg = 0xC92A2A, /* #C92A2A */
+    /* ---- toast ---- */
+    .toast_bg = 0xECEEF0, /* #ECEEF0 */
+    .toast_fg = 0x15181C, /* #15181C */
+    .toast_border = 0xBCC1C7, /* #BCC1C7 */
+    .toast_radius = 12,
+    .toast_max_width = 640,
+    .toast_margin = 24,
+    .toast_padding_x = 16,
+    .toast_padding_y = 12,
+    .toast_gap = 12,
+    .toast_icon_size = 24,
+    .toast_text_size = 20,
+    .toast_text_line = 28,
+    .toast_duration = 3000, /* ms */
+    .toast_status_info = 0x0B7FA3, /* #0B7FA3 */
+    .toast_status_error = 0xC92A2A, /* #C92A2A */
     /* ---- toggle ---- */
     .toggle_width = 60,
     .toggle_height = 36,

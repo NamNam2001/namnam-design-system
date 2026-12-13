@@ -379,6 +379,63 @@
     return root;
   }
 
+  // ------------------------------------------------------------- Banner (RFC 002)
+  /**
+   * A persistent status row at the top of the content area: a warning until it clears (§9), an acknowledged alarm
+   * that is still active, a system notice. status: 'info' | 'warning' | 'critical'; the icon defaults to the
+   * status's shape and is named by the status word (a screen reader hears the level). meta: the time (and source).
+   * action: { label, onClick }, one ghost button. No close button: whoever raised it removes it when it clears.
+   */
+  const STATUS_ICONS = { info: 'info', warning: 'warning', critical: 'error' };
+  function banner({ status = 'info', icon: glyph, title, meta, action } = {}) {
+    const mark = icon(glyph || STATUS_ICONS[status], 'nn-banner__icon');
+    mark.removeAttribute('aria-hidden');
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', t(`status.${status}`));
+    return el('div', { class: 'nn-banner', role: status === 'info' ? 'status' : 'alert', 'data-status': status },
+      mark,
+      el('p', { class: 'nn-banner__title', text: title }),
+      meta ? el('span', { class: 'nn-banner__meta', text: meta }) : '',
+      action ? el('div', { class: 'nn-banner__action' },
+        button({ variant: 'ghost', size: 'sm', label: action.label, onClick: action.onClick })) : '');
+  }
+
+  // ------------------------------------------------------------- Toast (RFC 002)
+  /**
+   * A short message over the bottom of the screen that hides itself: an info event (§9) or a failed command from a
+   * control without a status line of its own (§6.2). status: 'info' | 'error'. Returns the element, shown in place
+   * as it is; .show() puts it on screen (a manual popover in the top layer), replacing the toast there at once, and
+   * hides it after toast.duration (§9: 3 s; 0 = until .hide()). It never takes a tap or the focus.
+   */
+  let toastOnScreen = null;
+  const cssMs = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  function toast({ status = 'info', icon: glyph, text } = {}) {
+    const root = el('div', { class: 'nn-toast', role: status === 'error' ? 'alert' : 'status', 'data-status': status },
+      glyph ? icon(glyph, 'nn-toast__icon') : '',
+      el('p', { class: 'nn-toast__text', text }));
+    let timer = 0;
+    root.show = (duration = cssMs('--nn-toast-duration')) => {
+      // The one on screen goes at once: two fades never share the same place (playbook §10).
+      if (toastOnScreen && toastOnScreen !== root) toastOnScreen.hide(true);
+      toastOnScreen = root;
+      root.popover = 'manual';
+      if (!root.isConnected) document.body.append(root);
+      if (!root.matches(':popover-open')) root.showPopover();
+      clearTimeout(timer);
+      if (duration > 0) timer = setTimeout(() => root.hide(), duration);
+    };
+    root.hide = (now = false) => {
+      clearTimeout(timer);
+      if (toastOnScreen === root) toastOnScreen = null;
+      if (now) root.remove();
+      else if (root.matches(':popover-open')) root.hidePopover(); // fades out, then leaves the page
+    };
+    root.addEventListener('transitionend', () => {
+      if (root.popover && !root.matches(':popover-open')) root.remove();
+    });
+    return root;
+  }
+
   // ------------------------------------------------------------- Device command (stands in for a Module)
   /**
    * Simulated device round-trip. outcome: 'ack' | 'error' | 'timeout'.
@@ -426,5 +483,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, slider, setpoint, list, listItem, deviceCard, dialog, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, slider, setpoint, list, listItem, deviceCard, dialog, banner, toast, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
 })();

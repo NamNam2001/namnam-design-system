@@ -1,0 +1,26 @@
+{
+  "$description": "Component tokens for Banner (BEM: banner): a persistent status row at the top of the content area: a warning until it clears (PLAYBOOK §9), an acknowledged alarm still active, a system notice (RFC 002). Neutral surface; the status only colors the icon.",
+  "component": {
+    "banner": {
+      "bg":         { "$value": "{bg.surface-2}" },
+      "fg":         { "$value": "{text.primary}" },
+      "border":     { "$value": "{border.default}" },
+      "radius":     { "$value": "{radius.md}" },
+      "min-height": { "$value": "{control.row-height}", "$description": "One row tall, with or without the action (a small button)." },
+      "padding-x":  { "$value": "{space.md}" },
+      "padding-y":  { "$value": "{space.2xs}" },
+      "gap":        { "$value": "{space.sm}" },
+      "icon-size":  { "$value": "{icon.size.md}" },
+      "title-size": { "$value": "{type.body.size}" },
+      "title-line": { "$value": "{type.body.line-height}" },
+      "meta-size":  { "$value": "{type.caption.size}" },
+      "meta-line":  { "$value": "{type.caption.line-height}" },
+      "meta-fg":    { "$value": "{text.secondary}" },
+      "status": {
+        "info":     { "$value": "{status.info}" },
+        "warning":  { "$value": "{status.warning}" },
+        "critical": { "$value": "{status.critical}" }
+      }
+    }
+  }
+}

@@ -33,7 +33,8 @@
   },
   "layout": {
     "$type": "dimension",
-    "dialog-width": { "$value": "480px", "$description": "Dialog width: about 50 characters of type.body per line." }
+    "dialog-width": { "$value": "480px", "$description": "Dialog width: about 50 characters of type.body per line." },
+    "toast-width":  { "$value": "480px", "$description": "Widest a toast gets: one line of a short message in type.body." }
   },
   "display": {
     "$type": "number",

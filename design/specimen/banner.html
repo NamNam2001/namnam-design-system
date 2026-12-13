@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banner · Toast · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/toggle.css">
+  <link rel="stylesheet" href="components/device-card.css">
+  <link rel="stylesheet" href="components/banner.css">
+  <link rel="stylesheet" href="components/toast.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .rows { display: grid; gap: var(--nn-space-md); }
+    /* On the 7" platform the banners are as wide as on the panel: the frame's body (1024 px less its padding). */
+    :root[data-platform='embedded-7in'] #banners { max-width: calc(1024px - 2 * var(--nn-space-lg)); }
+    .caption { margin: 8px 0 0; color: var(--nn-text-secondary); font-size: 12px; }
+    /* The screen behind a toast: the canvas, no scrim (a toast covers nothing but its own box). */
+    .toast-stage { display: grid; place-items: center; min-height: 120px; padding: var(--nn-space-lg); border-radius: var(--nn-radius-md); background: var(--nn-bg-canvas); }
+    .live { display: grid; gap: var(--nn-space-md); margin-top: var(--nn-space-md); }
+    .live__content { padding: var(--nn-space-lg); border: 1px dashed var(--nn-border-default); border-radius: var(--nn-radius-md); color: var(--nn-text-secondary); }
+    .dash { display: grid; align-content: start; gap: var(--nn-space-md); }
+    .dash__grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(3, 1fr); }
+    /* In the 7" frame: where the live toast sits, over the screen's bottom edge. */
+    .toast-layer { position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; padding: var(--nn-toast-margin); pointer-events: none; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Banner <span class="ds-mono">· widget · BEM block <code>banner</code> · role=alert / status · RFC 002</span></h2>
+      <p class="ds-lead">A status row at the top of the content area that stays until its cause clears: a <strong>warning</strong> (§9), a <strong>critical alarm that was acknowledged</strong> but is still active, or a system notice. The surface stays neutral; the icon's color and shape say the level, next to words that say it too. It has no close button: whatever raised it removes it. One row tall with or without its action.</p>
+      <div class="ds-panel"><div class="rows" id="banners"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Toast <span class="ds-mono">· widget · BEM block <code>toast</code> · role=status / alert · RFC 002</span></h2>
+      <p class="ds-lead">A short message over the bottom of the screen that hides itself after 3 s: an <strong>info event</strong> (§9) or a <strong>failed command</strong> from a control with no status line of its own (§6.2). One at a time; it never takes a tap or the focus, so it has no buttons. Shown here in place.</p>
+      <div class="ds-panel"><div class="rows" id="toasts"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Live</h2>
+      <p class="ds-lead">Raise a banner: it fades in and the content below moves down; cleared, it leaves at once. Show a toast: it fades in over the bottom of this window and hides itself after 3 s; a new one replaces it at once.</p>
+      <div class="ds-panel">
+        <div class="ds-controls" id="live-controls"></div>
+        <div class="live">
+          <div id="live-slot"></div>
+          <div class="live__content">Screen content</div>
+        </div>
+        <p class="caption" id="toast-state" aria-live="polite">Toast: none</p>
+      </div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · 7" 1024×600 @1x</h2>
+      <p class="ds-lead">A warning banner over the room dashboard, under the status bar, and an info toast over the bottom edge. The card of the device at fault shows the same warning in its own status line.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame ds-frame--overlay" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+
+    /* Sample copy: product text comes from the caller (a module); status words come from the widget catalog. */
+    function humidity() {
+      return {
+        status: 'warning',
+        title: DS.L({ en: `Server room humidity is ${NN.num(72, 0)}%, above the ${NN.num(65, 0)}% limit`, vi: `Độ ẩm phòng máy chủ ${NN.num(72, 0)}%, vượt ngưỡng ${NN.num(65, 0)}%` }),
+        meta: '14:32',
+        action: { label: DS.L({ en: 'View', vi: 'Xem' }) },
+      };
+    }
+
+    function acknowledged() {
+      return {
+        status: 'critical',
+        title: DS.L({ en: `Server room is at ${NN.num(41, 0)} °C, above its ${NN.num(35, 0)} °C limit`, vi: `Phòng máy chủ đang ở ${NN.num(41, 0)} °C, vượt ngưỡng ${NN.num(35, 0)} °C` }),
+        meta: DS.L({ en: 'Acknowledged 14:33', vi: 'Đã xác nhận 14:33' }),
+        action: { label: DS.L({ en: `${NN.num(3, 0)} alarms`, vi: `${NN.num(3, 0)} cảnh báo` }) },
+      };
+    }
+
+    const BANNERS = [
+      { caption: 'warning · time and action', props: humidity },
+      { caption: 'critical · acknowledged but still active; the action says how many alarms', props: acknowledged },
+      {
+        caption: 'info · system notice with its own icon',
+        props: () => ({
+          status: 'info',
+          icon: 'system_update',
+          title: DS.L({ en: 'Update 1.5.0 installs tonight at 02:00', vi: 'Bản cập nhật 1.5.0 sẽ được cài lúc 02:00 đêm nay' }),
+          action: { label: DS.L({ en: 'Details', vi: 'Chi tiết' }) },
+        }),
+      },
+      {
+        caption: 'warning · no action; a long title wraps, and two lines still fit in the row on the panel',
+        props: () => ({
+          status: 'warning',
+          title: DS.L({ en: `The filter of air handling unit 2 needs cleaning: airflow is ${NN.num(30, 0)}% below normal in Meeting rooms A and B`, vi: `Bộ lọc của máy xử lý không khí 2 cần vệ sinh: lưu lượng gió thấp hơn bình thường ${NN.num(30, 0)}% ở phòng họp A và B` }),
+          meta: '09:15',
+        }),
+      },
+      {
+        caption: 'info · title only',
+        props: () => ({ status: 'info', title: DS.L({ en: 'Weekend schedule is on until Monday', vi: 'Lịch cuối tuần đang bật đến thứ Hai' }) }),
+      },
+    ];
+
+    function scheduled() {
+      return { status: 'info', icon: 'schedule', text: DS.L({ en: 'Exhaust fan turned off by schedule', vi: 'Quạt hút đã tắt theo lịch' }) };
+    }
+
+    function failed() {
+      return { status: 'error', icon: 'error', text: DS.L({ en: 'Meeting room lights did not respond · kept previous state', vi: 'Đèn phòng họp không phản hồi · đã giữ trạng thái cũ' }) };
+    }
+
+    const TOASTS = [
+      { caption: 'info · with an icon', props: scheduled },
+      { caption: 'info · text only', props: () => ({ status: 'info', text: DS.L({ en: 'Settings saved', vi: 'Đã lưu cài đặt' }) }) },
+      { caption: 'error · a failed command (§6.2)', props: failed },
+      {
+        caption: 'info · the longest: wraps at toast.max-width',
+        props: () => ({ status: 'info', icon: 'schedule', text: DS.L({ en: `Weekday cooling schedule set ${NN.num(6, 0)} devices in Meeting rooms A and B to ${NN.num(24, 0)} °C`, vi: `Lịch làm mát ngày thường đã đặt ${NN.num(6, 0)} thiết bị ở phòng họp A và B về ${NN.num(24, 0)} °C` }) }),
+      },
+    ];
+
+    function renderGalleries() {
+      document.getElementById('banners').replaceChildren(...BANNERS.map((s) => el('div', {},
+        NN.banner(s.props()),
+        el('p', { class: 'caption', text: s.caption }))));
+      document.getElementById('toasts').replaceChildren(...TOASTS.map((s) => el('div', {},
+        el('div', { class: 'toast-stage' }, NN.toast(s.props())),
+        el('p', { class: 'caption', text: s.caption }))));
+    }
+
+    /* Live: the banner slot keeps its state across theme, platform and locale switches. */
+    let raised = null;
+    function renderLive() {
+      const slot = document.getElementById('live-slot');
+      slot.replaceChildren(raised ? NN.banner(raised === 'warning' ? humidity() : acknowledged()) : '');
+      const state = document.getElementById('toast-state');
+      const show = (props) => {
+        const t = NN.toast(props());
+        t.addEventListener('toggle', (e) => { state.textContent = `Toast: ${e.newState === 'open' ? 'on screen' : 'hidden'}`; });
+        t.show();
+      };
+      const raise = (level) => () => { raised = level; renderLive(); };
+      document.getElementById('live-controls').replaceChildren(
+        NN.button({ variant: 'secondary', size: 'sm', label: 'Raise: warning', onClick: raise('warning') }),
+        NN.button({ variant: 'secondary', size: 'sm', label: 'Raise: critical, acknowledged', onClick: raise('critical') }),
+        NN.button({ variant: 'secondary', size: 'sm', label: 'Clear the banner', onClick: raise(null) }),
+        NN.button({ variant: 'secondary', size: 'sm', label: 'Toast: info', onClick: () => show(scheduled) }),
+        NN.button({ variant: 'secondary', size: 'sm', label: 'Toast: failed command', onClick: () => show(failed) }));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = DS.platform() !== 'embedded-7in';
+      if (section.hidden) return;
+      const card = (icon, title, value, unit, active, status, statusText) => NN.deviceCard({ icon, title, value, unit, active, status, statusText });
+      document.getElementById('frame').replaceChildren(
+        el('div', { class: 'ds-frame__bar' },
+          el('span', { text: DS.L({ en: '14:32 · Mon 16 Nov', vi: '14:32 · Thứ Hai 16/11' }) }),
+          el('span', { class: 'material-symbols-rounded', 'aria-hidden': 'true', text: 'wifi' })),
+        el('div', { class: 'ds-frame__body' },
+          el('div', { class: 'dash' },
+            NN.banner(humidity()),
+            el('div', { class: 'dash__grid' },
+              card('ac_unit', DS.L({ en: 'Air conditioner', vi: 'Điều hoà' }), '24', '°C', true, 'ok', DS.L({ en: 'Cooling · room 26°C', vi: 'Đang làm mát · phòng 26°C' })),
+              card('humidity_percentage', DS.L({ en: 'Server room', vi: 'Phòng máy chủ' }), NN.num(72, 0), '%', true, 'warning', DS.L({ en: 'Above the 65% limit', vi: 'Vượt ngưỡng 65%' })),
+              card('mode_fan', DS.L({ en: 'Exhaust fan', vi: 'Quạt hút' }), DS.L({ en: 'Off', vi: 'Tắt' }), '', false, 'ok', NN.t('off'))))),
+        el('div', { class: 'toast-layer' }, NN.toast(scheduled())));
+    }
+
+    function render() {
+      renderGalleries();
+      renderLive();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('banner', 'toast'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

@@ -72,6 +72,7 @@ typedef struct {
     uint32_t motion_duration_enter;
     uint32_t motion_duration_emphasis;
     uint32_t motion_duration_spin;
+    uint32_t motion_duration_dwell;
     nn_easing_t motion_easing_standard;
     nn_easing_t motion_easing_exit;
     nn_easing_t motion_easing_linear;
@@ -147,8 +148,27 @@ typedef struct {
     int32_t hit_area_min;
     /* ---- layout ---- */
     int32_t layout_dialog_width;
+    int32_t layout_toast_width;
     /* ---- display ---- */
     float display_pixel_aspect;
+    /* ---- banner ---- */
+    uint32_t banner_bg;
+    uint32_t banner_fg;
+    uint32_t banner_border;
+    int32_t banner_radius;
+    int32_t banner_min_height;
+    int32_t banner_padding_x;
+    int32_t banner_padding_y;
+    int32_t banner_gap;
+    int32_t banner_icon_size;
+    int32_t banner_title_size;
+    int32_t banner_title_line;
+    int32_t banner_meta_size;
+    int32_t banner_meta_line;
+    uint32_t banner_meta_fg;
+    uint32_t banner_status_info;
+    uint32_t banner_status_warning;
+    uint32_t banner_status_critical;
     /* ---- button ---- */
     int32_t button_radius;
     int32_t button_border_width;
@@ -282,6 +302,22 @@ typedef struct {
     int32_t setpoint_meta_line;
     uint32_t setpoint_pending_fg;
     uint32_t setpoint_error_fg;
+    /* ---- toast ---- */
+    uint32_t toast_bg;
+    uint32_t toast_fg;
+    uint32_t toast_border;
+    int32_t toast_radius;
+    int32_t toast_max_width;
+    int32_t toast_margin;
+    int32_t toast_padding_x;
+    int32_t toast_padding_y;
+    int32_t toast_gap;
+    int32_t toast_icon_size;
+    int32_t toast_text_size;
+    int32_t toast_text_line;
+    uint32_t toast_duration;
+    uint32_t toast_status_info;
+    uint32_t toast_status_error;
     /* ---- toggle ---- */
     int32_t toggle_width;
     int32_t toggle_height;

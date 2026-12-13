@@ -237,6 +237,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-motion-duration-spin",
         "c": "NN_TK_MOTION_DURATION_SPIN"
       },
+      "motion.duration.dwell": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "3000ms",
+        "cssVar": "--nn-motion-duration-dwell",
+        "c": "NN_TK_MOTION_DURATION_DWELL"
+      },
       "motion.easing.standard": {
         "type": "cubicBezier",
         "layer": "semantic",
@@ -664,12 +671,138 @@ window.DS_TOKENS = {
         "cssVar": "--nn-layout-dialog-width",
         "c": "NN_TK_LAYOUT_DIALOG_WIDTH"
       },
+      "layout.toast-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "480px",
+        "cssVar": "--nn-layout-toast-width",
+        "c": "NN_TK_LAYOUT_TOAST_WIDTH"
+      },
       "display.pixel-aspect": {
         "type": "number",
         "layer": "semantic",
         "css": "1",
         "cssVar": "--nn-display-pixel-aspect",
         "c": "NN_TK_DISPLAY_PIXEL_ASPECT"
+      },
+      "banner.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1D2126",
+        "cssVar": "--nn-banner-bg",
+        "c": "NN_TK_BANNER_BG"
+      },
+      "banner.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-banner-fg",
+        "c": "NN_TK_BANNER_FG"
+      },
+      "banner.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-banner-border",
+        "c": "NN_TK_BANNER_BORDER"
+      },
+      "banner.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-banner-radius",
+        "c": "NN_TK_BANNER_RADIUS"
+      },
+      "banner.min-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-banner-min-height",
+        "c": "NN_TK_BANNER_MIN_HEIGHT"
+      },
+      "banner.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-banner-padding-x",
+        "c": "NN_TK_BANNER_PADDING_X"
+      },
+      "banner.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-banner-padding-y",
+        "c": "NN_TK_BANNER_PADDING_Y"
+      },
+      "banner.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-banner-gap",
+        "c": "NN_TK_BANNER_GAP"
+      },
+      "banner.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-banner-icon-size",
+        "c": "NN_TK_BANNER_ICON_SIZE"
+      },
+      "banner.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-banner-title-size",
+        "c": "NN_TK_BANNER_TITLE_SIZE"
+      },
+      "banner.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-banner-title-line",
+        "c": "NN_TK_BANNER_TITLE_LINE"
+      },
+      "banner.meta-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-banner-meta-size",
+        "c": "NN_TK_BANNER_META_SIZE"
+      },
+      "banner.meta-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-banner-meta-line",
+        "c": "NN_TK_BANNER_META_LINE"
+      },
+      "banner.meta-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-banner-meta-fg",
+        "c": "NN_TK_BANNER_META_FG"
+      },
+      "banner.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-banner-status-info",
+        "c": "NN_TK_BANNER_STATUS_INFO"
+      },
+      "banner.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-banner-status-warning",
+        "c": "NN_TK_BANNER_STATUS_WARNING"
+      },
+      "banner.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-banner-status-critical",
+        "c": "NN_TK_BANNER_STATUS_CRITICAL"
       },
       "button.radius": {
         "type": "dimension",
@@ -1552,6 +1685,111 @@ window.DS_TOKENS = {
         "css": "#FF6B6B",
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
+      },
+      "toast.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-toast-bg",
+        "c": "NN_TK_TOAST_BG"
+      },
+      "toast.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-toast-fg",
+        "c": "NN_TK_TOAST_FG"
+      },
+      "toast.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-toast-border",
+        "c": "NN_TK_TOAST_BORDER"
+      },
+      "toast.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-radius",
+        "c": "NN_TK_TOAST_RADIUS"
+      },
+      "toast.max-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "480px",
+        "cssVar": "--nn-toast-max-width",
+        "c": "NN_TK_TOAST_MAX_WIDTH"
+      },
+      "toast.margin": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-toast-margin",
+        "c": "NN_TK_TOAST_MARGIN"
+      },
+      "toast.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-toast-padding-x",
+        "c": "NN_TK_TOAST_PADDING_X"
+      },
+      "toast.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-padding-y",
+        "c": "NN_TK_TOAST_PADDING_Y"
+      },
+      "toast.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-gap",
+        "c": "NN_TK_TOAST_GAP"
+      },
+      "toast.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-toast-icon-size",
+        "c": "NN_TK_TOAST_ICON_SIZE"
+      },
+      "toast.text-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-toast-text-size",
+        "c": "NN_TK_TOAST_TEXT_SIZE"
+      },
+      "toast.text-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-toast-text-line",
+        "c": "NN_TK_TOAST_TEXT_LINE"
+      },
+      "toast.duration": {
+        "type": "duration",
+        "layer": "component",
+        "css": "3000ms",
+        "cssVar": "--nn-toast-duration",
+        "c": "NN_TK_TOAST_DURATION"
+      },
+      "toast.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-toast-status-info",
+        "c": "NN_TK_TOAST_STATUS_INFO"
+      },
+      "toast.status.error": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-toast-status-error",
+        "c": "NN_TK_TOAST_STATUS_ERROR"
       },
       "toggle.width": {
         "type": "dimension",
@@ -1877,6 +2115,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-motion-duration-spin",
         "c": "NN_TK_MOTION_DURATION_SPIN"
       },
+      "motion.duration.dwell": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "3000ms",
+        "cssVar": "--nn-motion-duration-dwell",
+        "c": "NN_TK_MOTION_DURATION_DWELL"
+      },
       "motion.easing.standard": {
         "type": "cubicBezier",
         "layer": "semantic",
@@ -2304,12 +2549,138 @@ window.DS_TOKENS = {
         "cssVar": "--nn-layout-dialog-width",
         "c": "NN_TK_LAYOUT_DIALOG_WIDTH"
       },
+      "layout.toast-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "640px",
+        "cssVar": "--nn-layout-toast-width",
+        "c": "NN_TK_LAYOUT_TOAST_WIDTH"
+      },
       "display.pixel-aspect": {
         "type": "number",
         "layer": "semantic",
         "css": "1.052",
         "cssVar": "--nn-display-pixel-aspect",
         "c": "NN_TK_DISPLAY_PIXEL_ASPECT"
+      },
+      "banner.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1D2126",
+        "cssVar": "--nn-banner-bg",
+        "c": "NN_TK_BANNER_BG"
+      },
+      "banner.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-banner-fg",
+        "c": "NN_TK_BANNER_FG"
+      },
+      "banner.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-banner-border",
+        "c": "NN_TK_BANNER_BORDER"
+      },
+      "banner.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-banner-radius",
+        "c": "NN_TK_BANNER_RADIUS"
+      },
+      "banner.min-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-banner-min-height",
+        "c": "NN_TK_BANNER_MIN_HEIGHT"
+      },
+      "banner.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-banner-padding-x",
+        "c": "NN_TK_BANNER_PADDING_X"
+      },
+      "banner.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-banner-padding-y",
+        "c": "NN_TK_BANNER_PADDING_Y"
+      },
+      "banner.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-banner-gap",
+        "c": "NN_TK_BANNER_GAP"
+      },
+      "banner.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-banner-icon-size",
+        "c": "NN_TK_BANNER_ICON_SIZE"
+      },
+      "banner.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-banner-title-size",
+        "c": "NN_TK_BANNER_TITLE_SIZE"
+      },
+      "banner.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-banner-title-line",
+        "c": "NN_TK_BANNER_TITLE_LINE"
+      },
+      "banner.meta-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-banner-meta-size",
+        "c": "NN_TK_BANNER_META_SIZE"
+      },
+      "banner.meta-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-banner-meta-line",
+        "c": "NN_TK_BANNER_META_LINE"
+      },
+      "banner.meta-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-banner-meta-fg",
+        "c": "NN_TK_BANNER_META_FG"
+      },
+      "banner.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-banner-status-info",
+        "c": "NN_TK_BANNER_STATUS_INFO"
+      },
+      "banner.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-banner-status-warning",
+        "c": "NN_TK_BANNER_STATUS_WARNING"
+      },
+      "banner.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-banner-status-critical",
+        "c": "NN_TK_BANNER_STATUS_CRITICAL"
       },
       "button.radius": {
         "type": "dimension",
@@ -3192,6 +3563,111 @@ window.DS_TOKENS = {
         "css": "#FF6B6B",
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
+      },
+      "toast.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-toast-bg",
+        "c": "NN_TK_TOAST_BG"
+      },
+      "toast.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-toast-fg",
+        "c": "NN_TK_TOAST_FG"
+      },
+      "toast.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-toast-border",
+        "c": "NN_TK_TOAST_BORDER"
+      },
+      "toast.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-radius",
+        "c": "NN_TK_TOAST_RADIUS"
+      },
+      "toast.max-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "640px",
+        "cssVar": "--nn-toast-max-width",
+        "c": "NN_TK_TOAST_MAX_WIDTH"
+      },
+      "toast.margin": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-toast-margin",
+        "c": "NN_TK_TOAST_MARGIN"
+      },
+      "toast.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-toast-padding-x",
+        "c": "NN_TK_TOAST_PADDING_X"
+      },
+      "toast.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-padding-y",
+        "c": "NN_TK_TOAST_PADDING_Y"
+      },
+      "toast.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-gap",
+        "c": "NN_TK_TOAST_GAP"
+      },
+      "toast.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-toast-icon-size",
+        "c": "NN_TK_TOAST_ICON_SIZE"
+      },
+      "toast.text-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-toast-text-size",
+        "c": "NN_TK_TOAST_TEXT_SIZE"
+      },
+      "toast.text-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-toast-text-line",
+        "c": "NN_TK_TOAST_TEXT_LINE"
+      },
+      "toast.duration": {
+        "type": "duration",
+        "layer": "component",
+        "css": "3000ms",
+        "cssVar": "--nn-toast-duration",
+        "c": "NN_TK_TOAST_DURATION"
+      },
+      "toast.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-toast-status-info",
+        "c": "NN_TK_TOAST_STATUS_INFO"
+      },
+      "toast.status.error": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-toast-status-error",
+        "c": "NN_TK_TOAST_STATUS_ERROR"
       },
       "toggle.width": {
         "type": "dimension",
@@ -3517,6 +3993,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-motion-duration-spin",
         "c": "NN_TK_MOTION_DURATION_SPIN"
       },
+      "motion.duration.dwell": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "3000ms",
+        "cssVar": "--nn-motion-duration-dwell",
+        "c": "NN_TK_MOTION_DURATION_DWELL"
+      },
       "motion.easing.standard": {
         "type": "cubicBezier",
         "layer": "semantic",
@@ -3944,12 +4427,138 @@ window.DS_TOKENS = {
         "cssVar": "--nn-layout-dialog-width",
         "c": "NN_TK_LAYOUT_DIALOG_WIDTH"
       },
+      "layout.toast-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "480px",
+        "cssVar": "--nn-layout-toast-width",
+        "c": "NN_TK_LAYOUT_TOAST_WIDTH"
+      },
       "display.pixel-aspect": {
         "type": "number",
         "layer": "semantic",
         "css": "1",
         "cssVar": "--nn-display-pixel-aspect",
         "c": "NN_TK_DISPLAY_PIXEL_ASPECT"
+      },
+      "banner.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-banner-bg",
+        "c": "NN_TK_BANNER_BG"
+      },
+      "banner.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-banner-fg",
+        "c": "NN_TK_BANNER_FG"
+      },
+      "banner.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-banner-border",
+        "c": "NN_TK_BANNER_BORDER"
+      },
+      "banner.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-banner-radius",
+        "c": "NN_TK_BANNER_RADIUS"
+      },
+      "banner.min-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-banner-min-height",
+        "c": "NN_TK_BANNER_MIN_HEIGHT"
+      },
+      "banner.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-banner-padding-x",
+        "c": "NN_TK_BANNER_PADDING_X"
+      },
+      "banner.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-banner-padding-y",
+        "c": "NN_TK_BANNER_PADDING_Y"
+      },
+      "banner.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-banner-gap",
+        "c": "NN_TK_BANNER_GAP"
+      },
+      "banner.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-banner-icon-size",
+        "c": "NN_TK_BANNER_ICON_SIZE"
+      },
+      "banner.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-banner-title-size",
+        "c": "NN_TK_BANNER_TITLE_SIZE"
+      },
+      "banner.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-banner-title-line",
+        "c": "NN_TK_BANNER_TITLE_LINE"
+      },
+      "banner.meta-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-banner-meta-size",
+        "c": "NN_TK_BANNER_META_SIZE"
+      },
+      "banner.meta-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-banner-meta-line",
+        "c": "NN_TK_BANNER_META_LINE"
+      },
+      "banner.meta-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-banner-meta-fg",
+        "c": "NN_TK_BANNER_META_FG"
+      },
+      "banner.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-banner-status-info",
+        "c": "NN_TK_BANNER_STATUS_INFO"
+      },
+      "banner.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-banner-status-warning",
+        "c": "NN_TK_BANNER_STATUS_WARNING"
+      },
+      "banner.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-banner-status-critical",
+        "c": "NN_TK_BANNER_STATUS_CRITICAL"
       },
       "button.radius": {
         "type": "dimension",
@@ -4833,6 +5442,111 @@ window.DS_TOKENS = {
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
       },
+      "toast.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-toast-bg",
+        "c": "NN_TK_TOAST_BG"
+      },
+      "toast.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-toast-fg",
+        "c": "NN_TK_TOAST_FG"
+      },
+      "toast.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-toast-border",
+        "c": "NN_TK_TOAST_BORDER"
+      },
+      "toast.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-radius",
+        "c": "NN_TK_TOAST_RADIUS"
+      },
+      "toast.max-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "480px",
+        "cssVar": "--nn-toast-max-width",
+        "c": "NN_TK_TOAST_MAX_WIDTH"
+      },
+      "toast.margin": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-toast-margin",
+        "c": "NN_TK_TOAST_MARGIN"
+      },
+      "toast.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-toast-padding-x",
+        "c": "NN_TK_TOAST_PADDING_X"
+      },
+      "toast.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-padding-y",
+        "c": "NN_TK_TOAST_PADDING_Y"
+      },
+      "toast.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-gap",
+        "c": "NN_TK_TOAST_GAP"
+      },
+      "toast.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-toast-icon-size",
+        "c": "NN_TK_TOAST_ICON_SIZE"
+      },
+      "toast.text-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-toast-text-size",
+        "c": "NN_TK_TOAST_TEXT_SIZE"
+      },
+      "toast.text-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-toast-text-line",
+        "c": "NN_TK_TOAST_TEXT_LINE"
+      },
+      "toast.duration": {
+        "type": "duration",
+        "layer": "component",
+        "css": "3000ms",
+        "cssVar": "--nn-toast-duration",
+        "c": "NN_TK_TOAST_DURATION"
+      },
+      "toast.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-toast-status-info",
+        "c": "NN_TK_TOAST_STATUS_INFO"
+      },
+      "toast.status.error": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-toast-status-error",
+        "c": "NN_TK_TOAST_STATUS_ERROR"
+      },
       "toggle.width": {
         "type": "dimension",
         "layer": "component",
@@ -5156,6 +5870,13 @@ window.DS_TOKENS = {
         "css": "800ms",
         "cssVar": "--nn-motion-duration-spin",
         "c": "NN_TK_MOTION_DURATION_SPIN"
+      },
+      "motion.duration.dwell": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "3000ms",
+        "cssVar": "--nn-motion-duration-dwell",
+        "c": "NN_TK_MOTION_DURATION_DWELL"
       },
       "motion.easing.standard": {
         "type": "cubicBezier",
@@ -5584,12 +6305,138 @@ window.DS_TOKENS = {
         "cssVar": "--nn-layout-dialog-width",
         "c": "NN_TK_LAYOUT_DIALOG_WIDTH"
       },
+      "layout.toast-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "640px",
+        "cssVar": "--nn-layout-toast-width",
+        "c": "NN_TK_LAYOUT_TOAST_WIDTH"
+      },
       "display.pixel-aspect": {
         "type": "number",
         "layer": "semantic",
         "css": "1.052",
         "cssVar": "--nn-display-pixel-aspect",
         "c": "NN_TK_DISPLAY_PIXEL_ASPECT"
+      },
+      "banner.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-banner-bg",
+        "c": "NN_TK_BANNER_BG"
+      },
+      "banner.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-banner-fg",
+        "c": "NN_TK_BANNER_FG"
+      },
+      "banner.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-banner-border",
+        "c": "NN_TK_BANNER_BORDER"
+      },
+      "banner.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-banner-radius",
+        "c": "NN_TK_BANNER_RADIUS"
+      },
+      "banner.min-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-banner-min-height",
+        "c": "NN_TK_BANNER_MIN_HEIGHT"
+      },
+      "banner.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-banner-padding-x",
+        "c": "NN_TK_BANNER_PADDING_X"
+      },
+      "banner.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-banner-padding-y",
+        "c": "NN_TK_BANNER_PADDING_Y"
+      },
+      "banner.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-banner-gap",
+        "c": "NN_TK_BANNER_GAP"
+      },
+      "banner.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-banner-icon-size",
+        "c": "NN_TK_BANNER_ICON_SIZE"
+      },
+      "banner.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-banner-title-size",
+        "c": "NN_TK_BANNER_TITLE_SIZE"
+      },
+      "banner.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-banner-title-line",
+        "c": "NN_TK_BANNER_TITLE_LINE"
+      },
+      "banner.meta-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-banner-meta-size",
+        "c": "NN_TK_BANNER_META_SIZE"
+      },
+      "banner.meta-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-banner-meta-line",
+        "c": "NN_TK_BANNER_META_LINE"
+      },
+      "banner.meta-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-banner-meta-fg",
+        "c": "NN_TK_BANNER_META_FG"
+      },
+      "banner.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-banner-status-info",
+        "c": "NN_TK_BANNER_STATUS_INFO"
+      },
+      "banner.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-banner-status-warning",
+        "c": "NN_TK_BANNER_STATUS_WARNING"
+      },
+      "banner.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-banner-status-critical",
+        "c": "NN_TK_BANNER_STATUS_CRITICAL"
       },
       "button.radius": {
         "type": "dimension",
@@ -6472,6 +7319,111 @@ window.DS_TOKENS = {
         "css": "#C92A2A",
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
+      },
+      "toast.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-toast-bg",
+        "c": "NN_TK_TOAST_BG"
+      },
+      "toast.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-toast-fg",
+        "c": "NN_TK_TOAST_FG"
+      },
+      "toast.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-toast-border",
+        "c": "NN_TK_TOAST_BORDER"
+      },
+      "toast.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-radius",
+        "c": "NN_TK_TOAST_RADIUS"
+      },
+      "toast.max-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "640px",
+        "cssVar": "--nn-toast-max-width",
+        "c": "NN_TK_TOAST_MAX_WIDTH"
+      },
+      "toast.margin": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-toast-margin",
+        "c": "NN_TK_TOAST_MARGIN"
+      },
+      "toast.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-toast-padding-x",
+        "c": "NN_TK_TOAST_PADDING_X"
+      },
+      "toast.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-padding-y",
+        "c": "NN_TK_TOAST_PADDING_Y"
+      },
+      "toast.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-toast-gap",
+        "c": "NN_TK_TOAST_GAP"
+      },
+      "toast.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-toast-icon-size",
+        "c": "NN_TK_TOAST_ICON_SIZE"
+      },
+      "toast.text-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-toast-text-size",
+        "c": "NN_TK_TOAST_TEXT_SIZE"
+      },
+      "toast.text-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-toast-text-line",
+        "c": "NN_TK_TOAST_TEXT_LINE"
+      },
+      "toast.duration": {
+        "type": "duration",
+        "layer": "component",
+        "css": "3000ms",
+        "cssVar": "--nn-toast-duration",
+        "c": "NN_TK_TOAST_DURATION"
+      },
+      "toast.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-toast-status-info",
+        "c": "NN_TK_TOAST_STATUS_INFO"
+      },
+      "toast.status.error": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-toast-status-error",
+        "c": "NN_TK_TOAST_STATUS_ERROR"
       },
       "toggle.width": {
         "type": "dimension",
@@ -6944,6 +7896,98 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.banner.fg",
+      "bg": "component.banner.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 15.09,
+      "panel": 15,
+      "pass": true
+    },
+    {
+      "fg": "component.banner.meta-fg",
+      "bg": "component.banner.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 5.83,
+      "panel": 5.88,
+      "pass": true
+    },
+    {
+      "fg": "component.banner.status.info",
+      "bg": "component.banner.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 8.41,
+      "panel": 8.53,
+      "pass": true
+    },
+    {
+      "fg": "component.banner.status.warning",
+      "bg": "component.banner.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 10.08,
+      "panel": 9.97,
+      "pass": true
+    },
+    {
+      "fg": "component.banner.status.critical",
+      "bg": "component.banner.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 5.83,
+      "panel": 5.66,
+      "pass": true
+    },
+    {
+      "fg": "component.button.ghost.fg",
+      "bg": "component.banner.bg",
+      "layer": "component.button.ghost.fg",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 5.39,
+      "panel": 5.37,
+      "pass": true
+    },
+    {
+      "fg": "component.toast.fg",
+      "bg": "component.toast.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 13.3,
+      "panel": 13.5,
+      "pass": true
+    },
+    {
+      "fg": "component.toast.status.info",
+      "bg": "component.toast.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 7.42,
+      "panel": 7.67,
+      "pass": true
+    },
+    {
+      "fg": "component.toast.status.error",
+      "bg": "component.toast.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 5.14,
+      "panel": 5.09,
+      "pass": true
+    },
+    {
       "fg": "text.primary",
       "bg": "bg.canvas",
       "min": 4.5,
@@ -7303,6 +8347,98 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 5.09,
       "panel": 4.98,
+      "pass": true
+    },
+    {
+      "fg": "component.banner.fg",
+      "bg": "component.banner.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.banner.meta-fg",
+      "bg": "component.banner.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 6.51,
+      "panel": 6.54,
+      "pass": true
+    },
+    {
+      "fg": "component.banner.status.info",
+      "bg": "component.banner.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.28,
+      "panel": 4.32,
+      "pass": true
+    },
+    {
+      "fg": "component.banner.status.warning",
+      "bg": "component.banner.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 5.6,
+      "panel": 5.73,
+      "pass": true
+    },
+    {
+      "fg": "component.banner.status.critical",
+      "bg": "component.banner.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 5.09,
+      "panel": 4.98,
+      "pass": true
+    },
+    {
+      "fg": "component.button.ghost.fg",
+      "bg": "component.banner.bg",
+      "layer": "component.button.ghost.fg",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 5.58,
+      "panel": 5.75,
+      "pass": true
+    },
+    {
+      "fg": "component.toast.fg",
+      "bg": "component.toast.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 15.31,
+      "panel": 15.17,
+      "pass": true
+    },
+    {
+      "fg": "component.toast.status.info",
+      "bg": "component.toast.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 3.94,
+      "panel": 4.02,
+      "pass": true
+    },
+    {
+      "fg": "component.toast.status.error",
+      "bg": "component.toast.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.69,
+      "panel": 4.64,
       "pass": true
     }
   ]

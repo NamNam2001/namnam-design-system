@@ -62,7 +62,8 @@
       "exit":     { "$value": "150ms" },
       "enter":    { "$value": "200ms" },
       "emphasis": { "$value": "300ms" },
-      "spin":     { "$value": "800ms", "$description": "One revolution of a pending/loading spinner (ambient loop, linear)." }
+      "spin":     { "$value": "800ms", "$description": "One revolution of a pending/loading spinner (ambient loop, linear)." },
+      "dwell":    { "$value": "3000ms", "$description": "How long a transient message stays on screen: an info toast (PLAYBOOK §9). Not an animation." }
     },
     "easing": {
       "$type": "cubicBezier",

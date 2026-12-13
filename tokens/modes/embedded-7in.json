@@ -33,7 +33,8 @@
   },
   "layout": {
     "$type": "dimension",
-    "dialog-width": { "$value": "560px", "$description": "Dialog width: about 50 characters of type.body (20 px here) per line." }
+    "dialog-width": { "$value": "560px", "$description": "Dialog width: about 50 characters of type.body (20 px here) per line." },
+    "toast-width":  { "$value": "640px", "$description": "Widest a toast gets: a Vietnamese command error (about 50 characters at 20 px) on one line." }
   },
   "display": {
     "$type": "number",

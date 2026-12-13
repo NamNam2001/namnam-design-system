@@ -98,6 +98,8 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | `nn_list` (sim, not on board yet) | interactive / with control / read-only |
 | DeviceCard | `nn-device-card` | `device-card.html` | `nn_device_card` (sim, not on board yet) | toggle / read-only / interactive; ok/warning/critical/info/offline, pending, failed command; compact; 7" dashboard |
 | Dialog | `nn-dialog` | `dialog.html` | after Gate 2 ([RFC 001](design/rfcs/001-dialog.md)) | critical alarm to acknowledge, confirmations; live modal; 7" frame |
+| Banner | `nn-banner` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | warning until it clears, acknowledged alarm still active, system notice; one row tall |
+| Toast | `nn-toast` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | info event or failed command; hides itself after 3 s; one at a time; never takes a tap |
 
 ## Rules (playbook §4, §11, §15, §16)
 

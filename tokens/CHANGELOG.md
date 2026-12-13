@@ -21,6 +21,9 @@ Added:
 - Dialog (RFC 001): semantic `bg.scrim` (gray 950) and `opacity.scrim` (dark 0.6, light 0.4), mode
   `layout.dialog-width` (web 480 px, embedded-7in 560 px: about 50 characters of body text per line on each), and
   the `dialog.*` component group. Scrim opacities and the width are provisional until the Gate 2 review.
+- Banner and Toast (RFC 002): base `motion.duration.dwell` (3 s: how long an info toast stays, §9; not an
+  animation), mode `layout.toast-width` (web 480 px, embedded-7in 640 px: a Vietnamese command error on one line),
+  and the `banner.*` and `toast.*` component groups. Provisional until the Gate 2 review.
 
 Outputs (no token changes):
 - `build/embedded/nn_tokens.h` and `nn_tokens_<theme>_<panel>.c`: every token as a run-time table, so LVGL can

@@ -7,3 +7,10 @@
     transform: rotate(360deg);
   }
 }
+
+/* Enter (dialog, banner): opacity only (playbook §10), cheap on the panel, no layout animation. */
+@keyframes nn-fade-in {
+  from {
+    opacity: 0;
+  }
+}
