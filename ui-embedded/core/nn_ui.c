@@ -90,7 +90,7 @@ static const builtin_font_t builtin_fonts[] = {
  * box, AGENTS.md rule 6); the smallest one when the token is below all of them. Weight is ignored: the
  * built-in fonts have one weight.
  */
-static const lv_font_t * builtin_resolver(nn_font_role_t role, int32_t size_px, uint16_t weight)
+const lv_font_t * nn_ui_builtin_font(nn_font_role_t role, int32_t size_px, uint16_t weight)
 {
     LV_UNUSED(role);
     LV_UNUSED(weight);
@@ -106,14 +106,14 @@ static const lv_font_t * builtin_resolver(nn_font_role_t role, int32_t size_px, 
 void nn_ui_init(const nn_tokens_t * tokens)
 {
     LV_ASSERT_MSG(tokens != NULL, "nn_ui_init: tokens must not be NULL");
-    if(font_resolver == NULL) font_resolver = builtin_resolver;
+    if(font_resolver == NULL) font_resolver = nn_ui_builtin_font;
     nn_ui_set_tokens(tokens);
 }
 
 void nn_ui_set_tokens(const nn_tokens_t * tokens)
 {
     LV_ASSERT_MSG(tokens != NULL, "nn_ui_set_tokens: tokens must not be NULL");
-    if(font_resolver == NULL) font_resolver = builtin_resolver;
+    if(font_resolver == NULL) font_resolver = nn_ui_builtin_font;
     active_tokens = tokens;
     for(uint32_t i = 0; i < builder_count; i++) builders[i](tokens);
     /* Shared styles changed in place: every object that uses them, on every display, re-reads them. */
@@ -141,13 +141,13 @@ void nn_ui_register_styles(nn_style_builder_t builder)
 
 void nn_ui_set_font_resolver(nn_font_resolver_t resolver)
 {
-    font_resolver = resolver != NULL ? resolver : builtin_resolver;
+    font_resolver = resolver != NULL ? resolver : nn_ui_builtin_font;
     if(active_tokens != NULL) nn_ui_set_tokens(active_tokens);
 }
 
 const lv_font_t * nn_ui_font(nn_font_role_t role, int32_t size_px, uint16_t weight)
 {
-    if(font_resolver == NULL) font_resolver = builtin_resolver;
+    if(font_resolver == NULL) font_resolver = nn_ui_builtin_font;
     const lv_font_t * font = font_resolver(role, size_px, weight);
     return font != NULL ? font : LV_FONT_DEFAULT;
 }
@@ -160,6 +160,13 @@ lv_color_t nn_color(uint32_t rgb)
 lv_color_t nn_color_over(uint32_t layer, uint32_t base, lv_opa_t opa)
 {
     return lv_color_mix(lv_color_hex(layer), lv_color_hex(base), opa);
+}
+
+int32_t nn_square_width(const nn_tokens_t * tokens, int32_t height)
+{
+    float aspect = tokens != NULL ? tokens->display_pixel_aspect : 1.0f;
+    if(!(aspect > 0.0f)) return height;
+    return (int32_t)((float)height / aspect + 0.5f);
 }
 
 lv_anim_path_cb_t nn_anim_path(const nn_easing_t * easing)

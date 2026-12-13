@@ -15,10 +15,13 @@
  *                 lvgl.source, the C code declares lvgl.create, one enumerator per modifier and a hook per state
  *   layering      a widget's CSS never uses another widget's component tokens
  *   english       docs and code (CSS, JS, C, CMake) are English; Vietnamese only in locale catalogs / DS.L({ vi })
+ *   glyphs        UI copy (MESSAGES, DS.L sample copy, LVGL string literals) uses only characters the embedded
+ *                 font subset has (tools/fonts/glyphs.mjs), and Vietnamese is precomposed (NFC)
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { covers } from '../fonts/glyphs.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SPECIMEN = join(ROOT, 'design', 'specimen');
@@ -282,8 +285,8 @@ const englishTargets = [
   ...componentCss, ...listFiles(COMPONENTS, '.js'), ...specFiles,
   ...listFiles(join(ROOT, 'tokens'), '.json'), ...listFiles(componentDir, '.json'),
   ...cFiles, ...walk(EMBEDDED, ['CMakeLists.txt', '.yml', '.md']),
-  // this file holds the Vietnamese letter class the rule searches for
-  ...walk(join(ROOT, 'tools'), ['.mjs']).filter((f) => f !== fileURLToPath(import.meta.url)),
+  // skipped: this file holds the Vietnamese letter class the rule searches for, glyphs.mjs is a table of letters
+  ...walk(join(ROOT, 'tools'), ['.mjs']).filter((f) => ![fileURLToPath(import.meta.url), join(ROOT, 'tools', 'fonts', 'glyphs.mjs')].includes(f)),
 ];
 for (const file of englishTargets) {
   if (!existsSync(file)) continue;
@@ -298,8 +301,37 @@ for (const file of englishTargets) {
   });
 }
 
+// ---------------------------------------------------------------- glyphs
+// UI copy must render with the embedded font subset (tools/fonts/glyphs.mjs; PLAYBOOK §13.1), and Vietnamese must be
+// precomposed (NFC): the panel font has no combining marks. Copy is the MESSAGES catalog, specimen sample copy in
+// DS.L({ en, vi }) and string literals in LVGL widgets and specimens.
+function checkCopy(file, source, start, end) {
+  const literal = /(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g;
+  literal.lastIndex = start;
+  for (let m; (m = literal.exec(source)) && m.index < end; ) {
+    const text = m[2];
+    if (text !== text.normalize('NFC')) report('glyphs', file, 'decomposed Vietnamese: write it precomposed (NFC)', lineOf(source, m.index));
+    const missing = [...new Set([...text.normalize('NFC')].filter((ch) => !covers(ch)))];
+    for (const ch of missing) {
+      const cp = `U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+      report('glyphs', file, `"${ch}" (${cp}) is not in the embedded font subset (tools/fonts/glyphs.mjs)`, lineOf(source, m.index));
+    }
+  }
+}
+const messagesStart = widgetsJs.indexOf('const MESSAGES = {');
+if (messagesStart < 0) report('glyphs', join(COMPONENTS, 'widgets.js'), 'MESSAGES catalog not found');
+else checkCopy(join(COMPONENTS, 'widgets.js'), widgetsJs, messagesStart, widgetsJs.indexOf('\n  };', messagesStart));
+for (const file of [...listFiles(SPECIMEN, '.html'), ...listFiles(SPECIMEN, '.js'), ...listFiles(COMPONENTS, '.js')]) {
+  const source = read(file);
+  for (const m of source.matchAll(/DS\.L\(\{[\s\S]*?\}\)/g)) checkCopy(file, source, m.index, m.index + m[0].length);
+}
+for (const file of cFiles.filter((f) => /^ui-embedded\/(widgets|specimen)\//.test(rel(f)) && f.endsWith('.c'))) {
+  const source = stripCComments(read(file)).replace(/^\s*#\s*include[^\n]*/gm, (line) => ' '.repeat(line.length));
+  checkCopy(file, source, 0, source.length);
+}
+
 // ---------------------------------------------------------------- output
-const RULES = ['raw-value', 'token-ref', 'naming', 'spec', 'layering', 'english'];
+const RULES = ['raw-value', 'token-ref', 'naming', 'spec', 'layering', 'english', 'glyphs'];
 for (const rule of RULES) {
   const found = problems.filter((p) => p.rule === rule);
   console.log(`${found.length ? 'FAIL' : 'ok  '} ${rule}${found.length ? `: ${found.length} problem(s)` : ''}`);

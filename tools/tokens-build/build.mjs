@@ -244,6 +244,17 @@ function contrastRatio(a, b) {
 
 const blend = (fg, bg, alpha) => fg.map((c, i) => Math.round(c * alpha + bg[i] * (1 - alpha)));
 
+// The panel shows RGB565 (playbook §13): LVGL keeps the top 5-6-5 bits of each channel, and a 24-bit panel's unused
+// low data lines are wired either to the channel's top bits (bit replication) or to ground (zero fill). That is a
+// board decision, so the audit takes the worse of the two.
+const PANEL_WIRINGS = ['replicate', 'zero'];
+const to565 = (rgb, wiring) => rgb.map((c, i) => {
+  const bits = i === 1 ? 6 : 5;
+  const v = c >> (8 - bits);
+  return (v << (8 - bits)) | (wiring === 'replicate' ? v >> (2 * bits - 8) : 0);
+});
+const panelRatio = (fg, bg) => Math.min(...PANEL_WIRINGS.map((w) => contrastRatio(to565(fg, w), to565(bg, w))));
+
 function runAudit(theme) {
   const byId = new Map(resolvedSet(theme, EMBEDDED_PLATFORMS[0] ?? PLATFORMS[0]).map((t) => [t.id, t]));
   const get = (id) => {
@@ -257,7 +268,9 @@ function runAudit(theme) {
     let fg = hexToRgb(get(check.fg).value);
     if (check.alpha) fg = blend(fg, bg, Number(get(check.alpha).value));
     const ratio = contrastRatio(fg, bg);
-    return { ...check, theme, ratio: Math.round(ratio * 100) / 100, pass: ratio >= check.min };
+    const panel = panelRatio(fg, bg);
+    const round2 = (x) => Math.round(x * 100) / 100;
+    return { ...check, theme, ratio: round2(ratio), panel: round2(panel), pass: ratio >= check.min && panel >= check.min };
   });
 }
 
@@ -503,7 +516,7 @@ function buildSelectorHeader() {
 
 function buildAuditMd(audit) {
   const rows = audit.map(
-    (r) => `| ${r.theme} | ${r.kind} | \`${r.fg}\`${r.alpha ? ` @ \`${r.alpha}\`` : ''} | \`${r.bg}\`${r.layer ? ` + \`${r.layer}\` @ \`${r.layerAlpha}\`` : ''} | ${r.ratio.toFixed(2)} | ${r.min} | ${r.pass ? 'PASS' : '**FAIL**'} |`,
+    (r) => `| ${r.theme} | ${r.kind} | \`${r.fg}\`${r.alpha ? ` @ \`${r.alpha}\`` : ''} | \`${r.bg}\`${r.layer ? ` + \`${r.layer}\` @ \`${r.layerAlpha}\`` : ''} | ${r.ratio.toFixed(2)} | ${r.panel.toFixed(2)} | ${r.min} | ${r.pass ? 'PASS' : '**FAIL**'} |`,
   );
   const failed = audit.filter((r) => !r.pass).length;
   return [
@@ -511,9 +524,11 @@ function buildAuditMd(audit) {
     '# Contrast audit',
     '',
     `${audit.length - failed}/${audit.length} checks pass. Thresholds: text 4.5:1, UI and disabled 3:1 (WCAG 2.2 AA, playbook §5).`,
+    'A check passes when both ratios meet the minimum: as specified (RGB888) and as the RGB565 panel shows it',
+    '(the worse of the two wirings of a 24-bit panel\'s unused low bits: bit replication or zero fill).',
     '',
-    '| Theme | Kind | Foreground | Background | Ratio | Min | Result |',
-    '|---|---|---|---|---|---|---|',
+    '| Theme | Kind | Foreground | Background | Ratio | Panel (RGB565) | Min | Result |',
+    '|---|---|---|---|---|---|---|---|',
     ...rows,
     '',
   ].join('\n');
@@ -632,7 +647,7 @@ function main() {
   console.log(`ok   build/embedded/${SYSTEM.file}_tokens.h + ${EMBEDDED_PLATFORMS.length * THEMES.length} token tables (run-time theme switch)`);
   console.log('ok   build/figma/ (Figma plugin: import build/figma/manifest.json in Figma desktop)');
   console.log(`${failed.length ? 'WARN' : 'ok  '} contrast audit: ${audit.length - failed.length}/${audit.length} pass (build/audit.md)`);
-  for (const r of failed) console.log(`     FAIL [${r.theme}] ${r.fg}${r.alpha ? ` @${r.alpha}` : ''} on ${r.bg}: ${r.ratio} < ${r.min}`);
+  for (const r of failed) console.log(`     FAIL [${r.theme}] ${r.fg}${r.alpha ? ` @${r.alpha}` : ''} on ${r.bg}: ${r.ratio} (panel ${r.panel}) < ${r.min}`);
   if (STRICT && failed.length) process.exit(1);
 }
 

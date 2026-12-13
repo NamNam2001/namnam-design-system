@@ -22,7 +22,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--nn-button-gap);
-  min-width: var(--_height);
+  /* Looks as wide as it is tall: panel pixels may not be square (display.pixel-aspect, 1 on the web). */
+  min-width: calc(var(--_height) / var(--nn-display-pixel-aspect));
   max-width: 100%;
   height: var(--_height);
   padding: 0 var(--_pad);
@@ -88,9 +89,9 @@
   --_icon: var(--nn-button-icon-size-lg);
 }
 
-/* ---- Modifier: icon-only (square; aria-label is mandatory) ---- */
+/* ---- Modifier: icon-only (looks square on the panel; aria-label is mandatory) ---- */
 .nn-button--icon {
-  width: var(--_height);
+  width: calc(var(--_height) / var(--nn-display-pixel-aspect));
   padding: 0;
 }
 

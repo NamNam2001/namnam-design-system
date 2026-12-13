@@ -5,7 +5,7 @@
  *
  * Variants:  primary | secondary | ghost | danger         nn_button_set_variant()
  * Sizes:     sm | md | lg (md is the default)             nn_button_set_size()
- * Shape:     icon-only when there is an icon and no text (square; name the action in the screen copy)
+ * Shape:     icon-only when there is an icon and no text (looks square on the panel; name the action in the screen copy)
  * States:    LV_STATE_PRESSED    state layer at opacity.state.pressed (pre-blended, PLAYBOOK §13)
  *            LV_STATE_FOCUS_KEY  focus ring (keypad / encoder focus, the web's :focus-visible)
  *            LV_STATE_DISABLED   disabled tokens; content at button.disabled.opacity

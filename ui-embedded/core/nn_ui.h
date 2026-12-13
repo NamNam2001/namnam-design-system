@@ -56,6 +56,12 @@ void nn_ui_register_styles(nn_style_builder_t builder);
  */
 void nn_ui_set_font_resolver(nn_font_resolver_t resolver);
 
+/**
+ * The default resolver: the largest built-in Montserrat size enabled in lv_conf.h that fits the token size.
+ * Public so a resolver can fall back to it, e.g. for roles the product font does not cover yet.
+ */
+const lv_font_t * nn_ui_builtin_font(nn_font_role_t role, int32_t size_px, uint16_t weight);
+
 /** The font for a role, size and weight, through the active resolver. */
 const lv_font_t * nn_ui_font(nn_font_role_t role, int32_t size_px, uint16_t weight);
 
@@ -70,6 +76,12 @@ lv_color_t nn_color_over(uint32_t layer, uint32_t base, lv_opa_t opa);
 
 /** The LVGL animation path for a motion.easing.* token (custom curves fall back to ease-in-out). */
 lv_anim_path_cb_t nn_anim_path(const nn_easing_t * easing);
+
+/**
+ * The width in px that looks as wide as `height` px is tall on the panel of `tokens`. Panel pixels may not be
+ * square (display.pixel-aspect = pixel width / height), so square and round shapes take their width from this.
+ */
+int32_t nn_square_width(const nn_tokens_t * tokens, int32_t height);
 
 #ifdef __cplusplus
 }

@@ -157,6 +157,9 @@
 /* ---- hit-area ---- */
 #define NN_TK_HIT_AREA_MIN 48
 
+/* ---- display ---- */
+#define NN_TK_DISPLAY_PIXEL_ASPECT 1.052
+
 /* ---- button ---- */
 #define NN_TK_BUTTON_RADIUS 12
 #define NN_TK_BUTTON_BORDER_WIDTH 1

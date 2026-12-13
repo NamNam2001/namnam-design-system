@@ -236,7 +236,7 @@ tokens/*.json (repo — primary source)
 
 Physical unit conversion: **px = mm × DPI / 25.4**
 Example: a 7" 1024×600 display ≈ 170 DPI; a 4.3" 480×272 display ≈ 128 DPI (to be confirmed against the actual panel).
-Chosen panel (§13): common 7" 1024×600 glass is **169 ppi horizontal × 177 ppi vertical**. Its pixels are not square (aspect ≈ 1.052), so a millimetre rule gives a different pixel count per axis.
+Chosen panel (§13): common 7" 1024×600 glass is **169 ppi horizontal × 177 ppi vertical**. Its pixels are not square (aspect ≈ 1.052), so a millimetre rule gives a different pixel count per axis. The mode token `display.pixel-aspect` carries the ratio (§13).
 
 | Item | Rule | Starting value (7" ~170 DPI) | Status |
 |---|---|---|---|
@@ -506,16 +506,34 @@ Status: [x] decided · [~] proposed, confirm on the board · [ ] open.
 | Touch | Capacitive, I2C controller; gloves not assessed | [~] |
 | Physical input | <none / rotary encoder / keys> (§18 Q2) | [ ] |
 | Environment | <indoor / outdoor / dark control room> → decides default dark/light | [ ] |
-| Flash for UI (fonts + icons + images) | <MB> | [ ] |
+| Flash for UI (fonts + icons + images) | <MB>; fonts: one converted face per entry in `npm run sim`'s `fonts.json` (§13.1) | [ ] |
 | PSRAM for frame buffer | 1.2 MB per RGB565 frame buffer; Espressif's reference configuration for this panel size uses about 3.7 MB. Choose an S31 part with ≥ 16 MB PSRAM | [~] |
 | Target FPS | Espressif's LVGL benchmark, S31 + 1024×600 RGB panel: **43 fps RGB565**, 34 fps RGB888 → use RGB565. Budget: 0 frames at rest, animate small regions, no continuous full-screen animation. Measure every widget and transition on the board | [~] |
-| Vietnamese font | glyph subset with diacritics, only sizes actually used | [ ] |
-| LVGL version / ESP-IDF version | Proposed: LVGL 9.6 / ESP-IDF 6.1 (ESP32-S31 support). Pin with the first LVGL build | [~] |
+| Vietnamese font | Glyph subset fixed: 240 glyphs (Basic Latin, all 134 precomposed Vietnamese letters, 11 symbols; `tools/fonts/glyphs.mjs`), only the faces the code asks for (§13.1). Font family open (§18 Q5) | [~] |
+| LVGL version / ESP-IDF version | LVGL 9.6.0 (simulator pin; `idf_component.yml` ^9.6.0) / ESP-IDF 6.1, where `esp32s31` is still a preview target (`idf.py --preview set-target esp32s31`). `ui-embedded` compiles and links for it (2026-12-13); not yet run on a board | [~] |
 
-Consequences to carry into the tokens (Stage 2, §16.8):
-- **Touch size per axis.** On this glass 48 px is 7.2 mm wide but **6.9 mm tall**, below the 7 mm minimum in §5; 60 px is 9.0 × 8.6 mm (§18 Q10).
-- **Round shapes.** A shape that must look round is drawn `round(d / 1.052)` px wide by d px tall; text and lines stay in native pixels.
-- **Prefer opaque, pre-blended state colors on embedded.** Every alpha layer costs PSRAM bandwidth, the bottleneck of an RGB panel.
+Consequences carried into the tokens and code (Stage 2, §16.8):
+- **Touch size per axis.** On this glass 48 px is 7.2 mm wide but **6.9 mm tall**, below the 7 mm minimum in §5; 60 px is 9.0 × 8.6 mm. Still open (§18 Q10).
+- **Round and square shapes.** Done: the mode token `display.pixel-aspect` (1.052 on `embedded-7in`, provisional until §18 Q9; 1 on the web) and `nn_square_width()` in C. A shape that must look square or round is drawn `round(h / pixel-aspect)` px wide by h px tall; text and lines stay in native pixels. Used by Button (icon-only and minimum width); Toggle thumb, status dot and radio follow with their LVGL code.
+- **Opaque, pre-blended state colors on embedded.** Done in code: LVGL styles blend the state layer into one opaque color when they are built (`nn_color_over`), so no alpha layer is drawn per frame. No extra tokens: the audit composites the same way (§19).
+- **RGB565.** The contrast audit also checks every pair as the panel shows it: 5-6-5 bits, with either wiring of a 24-bit panel's unused low data lines (to the channel's top bits, or to ground, which caps white at 248, 252, 248). All pairs pass both ways (`build/audit.md`).
+
+### 13.1 Fonts on the panel
+
+LVGL draws pre-converted bitmap fonts: one C file per size × weight, holding only the glyphs it needs. Every face costs
+flash, so the set is derived, not guessed:
+
+- **Glyphs:** `tools/fonts/glyphs.mjs` is the single list: Basic Latin, all 134 precomposed Vietnamese letters (device
+  and room names come from users, not only from our copy) and the symbols UI copy uses. `node tools/fonts/glyphs.mjs`
+  prints it as lv_font_conv ranges. `npm run lint` (rule `glyphs`) fails when UI copy uses a character outside the
+  list, or Vietnamese that is decomposed (NFD): the panel font has no combining marks, so copy must be NFC.
+- **Faces:** `npm run sim` records every role × size × weight the LVGL code asks for and writes
+  `ui-embedded/sim/out/fonts.json`. Convert exactly those, e.g. for Button + specimen today: text 16/500, 20/400,
+  20/600, 24/600 and icons 20, 24, 28 at `icon.weight`.
+- **Convert** (once the font is chosen, §18 Q5; one font file per weight):
+  `npx lv_font_conv --font <Family-SemiBold.ttf> --size 20 --bpp 4 --format lvgl -r <ranges> --lv-font-name nn_font_text_20_600 -o nn_font_text_20_600.c`,
+  then register a resolver with `nn_ui_set_font_resolver()` that maps (role, size, weight) to the converted fonts and
+  falls back to `nn_ui_builtin_font()`.
 
 ---
 
@@ -570,7 +588,8 @@ ui-web/
 - [x] BEM with the `nn-` prefix; no state words in class names (`lint: naming`)
 - [ ] Radius only from the §5 scale; check the concentric radius rule
 - [x] Touch targets ≥ the mode's threshold (`test:browser: hit-area`)
-- [x] Text/background color pairs meet AA (automated in `build.mjs`; `npm run tokens:check` exits with an error on failure)
+- [x] Text/background color pairs meet AA, as specified and as the RGB565 panel shows them (automated in `build.mjs`; `npm run tokens:check` exits with an error on failure)
+- [x] UI copy only uses characters the embedded font subset has, and Vietnamese is precomposed (NFC) (`lint: glyphs`, §13.1)
 - [x] Every widget has a `<block>.spec.json` that matches its CSS, tokens, factory and specimen (`lint: spec`)
 - [ ] Every device-control module has a statechart
 - [x] **No overflow**: the visible part of a control stays inside its container's padding box; only the extra touch area (hit-area − visible size) may extend into the padding. The overflow amount is computed from tokens, never hard-coded. *(Learned from the 2026-11-15 bug: toggle overflowed the device-card border.)* (`test:browser: containment`)
@@ -1023,6 +1042,10 @@ General principles when assigning work:
 | 2026-12-13 | LVGL **focus ring on `LV_STATE_FOCUS_KEY`**, not `LV_STATE_FOCUSED` | A tap also focuses in LVGL; `FOCUS_KEY` is keypad / encoder focus, the web's `:focus-visible`. Final once §18 Q2 (encoder) is answered | Proposed by Claude, pending Nam's review |
 | 2026-12-13 | LVGL code uses only the **public LVGL 9.6 API**; widget data rides on the widget's own event callback; the simulator pins LVGL v9.6.0 (RGB565, software render) | No private headers to break on LVGL updates (9.6 already moved its public headers to `include/lvgl/`); `obj->user_data` stays free for apps | Proposed by Claude, pending Nam's review |
 | 2026-12-13 | **Placeholder font on LVGL: built-in Montserrat** (one weight, no Vietnamese glyphs) behind `nn_ui_set_font_resolver()` | The product font is still open (§18 Q5); the resolver lets the real font drop in without touching widgets | Proposed by Claude, pending §18 Q5 |
+| 2026-12-13 | Token **`display.pixel-aspect`** (1.052 on `embedded-7in`, provisional; 1 on the web): square and round shapes are `height / pixel-aspect` wide, on both platforms | The 7" glass has pixels about 5% wider than tall, so equal px look stretched. Setting it to 1 turns the correction off if the chosen panel has square pixels (§18 Q9) | Proposed by Claude, pending §18 Q9 |
+| 2026-12-13 | The contrast audit also checks the **RGB565 panel colors**, taking the worse of the two wirings of the panel's unused low bits | The panel never shows the RGB888 token values; the wiring is a board decision, so the audit covers both | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | **Embedded glyph subset** fixed in `tools/fonts/glyphs.mjs` (all 134 Vietnamese letters + Basic Latin + used symbols) and enforced on UI copy, which must be NFC; font faces come from what the code requests (`npm run sim`) | A missing glyph on the panel is invisible in review until it ships; flash cost scales with glyphs × faces (§13.1) | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | Stage 2 scope: **no new tokens without a consumer** (§16.8). Pre-blended state colors stay computed in C (no tokens); text3, divider, tints, chart colors and layout chrome come with the widgets and modules that use them (Stage 4: AppShell, Banner, charts); stale / pending data quality comes with the ConnectionState pattern (statechart first, §16.12); no brand axis (one brand) | Keeps the token set honest: each token has a place it is used and audited | Proposed by Claude, pending Nam's review |
 
 ---
 

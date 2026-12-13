@@ -43,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: lvgl-specimens
-          path: ui-embedded/sim/out/*.png
+          path: ui-embedded/sim/out/
 
   # Publish the specimens to GitHub Pages, only from main and only after every check passed.
   deploy:

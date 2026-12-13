@@ -94,6 +94,7 @@
   --nn-icon-size-lg: 24px;
   --nn-icon-size-xl: 32px;
   --nn-hit-area-min: 24px;
+  --nn-display-pixel-aspect: 1;
   --nn-button-radius: 12px;
   --nn-button-border-width: 1px;
   --nn-button-gap: 8px;
@@ -303,6 +304,7 @@
   --nn-icon-size-lg: 32px;
   --nn-icon-size-xl: 40px;
   --nn-hit-area-min: 48px;
+  --nn-display-pixel-aspect: 1.052;
   --nn-button-radius: 12px;
   --nn-button-border-width: 1px;
   --nn-button-gap: 8px;
@@ -512,6 +514,7 @@
   --nn-icon-size-lg: 24px;
   --nn-icon-size-xl: 32px;
   --nn-hit-area-min: 24px;
+  --nn-display-pixel-aspect: 1;
   --nn-button-radius: 12px;
   --nn-button-border-width: 1px;
   --nn-button-gap: 8px;
@@ -720,6 +723,7 @@
   --nn-icon-size-lg: 32px;
   --nn-icon-size-xl: 40px;
   --nn-hit-area-min: 48px;
+  --nn-display-pixel-aspect: 1.052;
   --nn-button-radius: 12px;
   --nn-button-border-width: 1px;
   --nn-button-gap: 8px;

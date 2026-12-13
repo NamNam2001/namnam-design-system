@@ -2,66 +2,68 @@
 # Contrast audit
 
 60/60 checks pass. Thresholds: text 4.5:1, UI and disabled 3:1 (WCAG 2.2 AA, playbook §5).
+A check passes when both ratios meet the minimum: as specified (RGB888) and as the RGB565 panel shows it
+(the worse of the two wirings of a 24-bit panel's unused low bits: bit replication or zero fill).
 
-| Theme | Kind | Foreground | Background | Ratio | Min | Result |
-|---|---|---|---|---|---|---|
-| dark | text | `text.primary` | `bg.canvas` | 17.76 | 4.5 | PASS |
-| dark | text | `text.primary` | `bg.surface-1` | 16.60 | 4.5 | PASS |
-| dark | text | `text.secondary` | `bg.surface-1` | 6.42 | 4.5 | PASS |
-| dark | text | `accent.text` | `bg.surface-1` | 7.25 | 4.5 | PASS |
-| dark | text | `on.accent` | `accent.default` | 4.94 | 4.5 | PASS |
-| dark | text | `on.critical` | `status.critical-strong` | 5.46 | 4.5 | PASS |
-| dark | text | `text.primary` | `bg.surface-3` | 13.30 | 4.5 | PASS |
-| dark | ui | `status.success` | `bg.surface-1` | 8.93 | 3 | PASS |
-| dark | ui | `status.warning` | `bg.surface-1` | 11.09 | 3 | PASS |
-| dark | ui | `status.critical` | `bg.surface-1` | 6.42 | 3 | PASS |
-| dark | ui | `status.info` | `bg.surface-1` | 9.26 | 3 | PASS |
-| dark | ui | `focus.ring` | `bg.surface-1` | 7.25 | 3 | PASS |
-| dark | disabled | `text.primary` @ `opacity.state.disabled` | `bg.surface-3` | 3.25 | 3 | PASS |
-| dark | disabled | `text.primary` @ `opacity.state.disabled` | `bg.surface-1` | 3.43 | 3 | PASS |
-| dark | state | `component.button.primary.fg` | `component.button.primary.bg` + `component.button.state-layer-fill` @ `opacity.state.pressed` | 5.86 | 4.5 | PASS |
-| dark | state | `component.button.danger.fg` | `component.button.danger.bg` + `component.button.state-layer-fill` @ `opacity.state.pressed` | 6.49 | 4.5 | PASS |
-| dark | state | `component.button.secondary.fg` | `component.button.secondary.bg` + `component.button.secondary.fg` @ `opacity.state.pressed` | 9.28 | 4.5 | PASS |
-| dark | state | `component.button.ghost.fg` | `bg.surface-1` + `component.button.ghost.fg` @ `opacity.state.pressed` | 6.00 | 4.5 | PASS |
-| dark | text | `component.device-card.status.warning` | `component.device-card.bg` | 11.09 | 4.5 | PASS |
-| dark | text | `component.device-card.status.critical` | `component.device-card.bg` | 6.42 | 4.5 | PASS |
-| dark | text | `component.setpoint.error-fg` | `bg.surface-1` | 6.42 | 4.5 | PASS |
-| dark | ui | `component.toggle.off.thumb` | `component.toggle.off.track-bg` | 5.14 | 3 | PASS |
-| dark | ui | `component.toggle.off.track-border` | `bg.surface-1` | 3.93 | 3 | PASS |
-| dark | ui | `component.toggle.on.thumb` | `component.toggle.on.track-bg` | 4.94 | 3 | PASS |
-| dark | state | `component.toggle.on.thumb` | `component.toggle.on.track-bg` + `component.toggle.on.thumb` @ `opacity.state.pressed` | 4.00 | 3 | PASS |
-| dark | ui | `component.slider.track-border` | `bg.surface-1` | 3.93 | 3 | PASS |
-| dark | ui | `component.slider.fill-bg` | `component.slider.track-bg` | 3.86 | 3 | PASS |
-| dark | ui | `component.slider.thumb-border` | `bg.surface-1` | 3.93 | 3 | PASS |
-| dark | ui | `component.device-card.icon-on` | `component.device-card.bg` | 7.25 | 3 | PASS |
-| dark | text | `component.device-card.meta-fg` | `component.device-card.bg` | 6.42 | 4.5 | PASS |
-| light | text | `text.primary` | `bg.canvas` | 15.31 | 4.5 | PASS |
-| light | text | `text.primary` | `bg.surface-1` | 17.81 | 4.5 | PASS |
-| light | text | `text.secondary` | `bg.surface-1` | 6.98 | 4.5 | PASS |
-| light | text | `accent.text` | `bg.surface-1` | 7.15 | 4.5 | PASS |
-| light | text | `on.accent` | `accent.default` | 4.94 | 4.5 | PASS |
-| light | text | `on.critical` | `status.critical-strong` | 5.46 | 4.5 | PASS |
-| light | text | `text.primary` | `bg.surface-3` | 15.31 | 4.5 | PASS |
-| light | ui | `status.success` | `bg.surface-1` | 3.87 | 3 | PASS |
-| light | ui | `status.warning` | `bg.surface-1` | 6.00 | 3 | PASS |
-| light | ui | `status.critical` | `bg.surface-1` | 5.46 | 3 | PASS |
-| light | ui | `status.info` | `bg.surface-1` | 4.59 | 3 | PASS |
-| light | ui | `focus.ring` | `bg.surface-1` | 4.94 | 3 | PASS |
-| light | disabled | `text.primary` @ `opacity.state.disabled` | `bg.surface-3` | 3.27 | 3 | PASS |
-| light | disabled | `text.primary` @ `opacity.state.disabled` | `bg.surface-1` | 3.37 | 3 | PASS |
-| light | state | `component.button.primary.fg` | `component.button.primary.bg` + `component.button.state-layer-fill` @ `opacity.state.pressed` | 5.86 | 4.5 | PASS |
-| light | state | `component.button.danger.fg` | `component.button.danger.bg` + `component.button.state-layer-fill` @ `opacity.state.pressed` | 6.49 | 4.5 | PASS |
-| light | state | `component.button.secondary.fg` | `component.button.secondary.bg` + `component.button.secondary.fg` @ `opacity.state.pressed` | 11.99 | 4.5 | PASS |
-| light | state | `component.button.ghost.fg` | `bg.surface-1` + `component.button.ghost.fg` @ `opacity.state.pressed` | 5.96 | 4.5 | PASS |
-| light | text | `component.device-card.status.warning` | `component.device-card.bg` | 6.00 | 4.5 | PASS |
-| light | text | `component.device-card.status.critical` | `component.device-card.bg` | 5.46 | 4.5 | PASS |
-| light | text | `component.setpoint.error-fg` | `bg.surface-1` | 5.46 | 4.5 | PASS |
-| light | ui | `component.toggle.off.thumb` | `component.toggle.off.track-bg` | 6.00 | 3 | PASS |
-| light | ui | `component.toggle.off.track-border` | `bg.surface-1` | 4.53 | 3 | PASS |
-| light | ui | `component.toggle.on.thumb` | `component.toggle.on.track-bg` | 4.94 | 3 | PASS |
-| light | state | `component.toggle.on.thumb` | `component.toggle.on.track-bg` + `component.toggle.on.thumb` @ `opacity.state.pressed` | 4.00 | 3 | PASS |
-| light | ui | `component.slider.track-border` | `bg.surface-1` | 4.53 | 3 | PASS |
-| light | ui | `component.slider.fill-bg` | `component.slider.track-bg` | 4.25 | 3 | PASS |
-| light | ui | `component.slider.thumb-border` | `bg.surface-1` | 4.53 | 3 | PASS |
-| light | ui | `component.device-card.icon-on` | `component.device-card.bg` | 7.15 | 3 | PASS |
-| light | text | `component.device-card.meta-fg` | `component.device-card.bg` | 6.98 | 4.5 | PASS |
+| Theme | Kind | Foreground | Background | Ratio | Panel (RGB565) | Min | Result |
+|---|---|---|---|---|---|---|---|
+| dark | text | `text.primary` | `bg.canvas` | 17.76 | 17.40 | 4.5 | PASS |
+| dark | text | `text.primary` | `bg.surface-1` | 16.60 | 16.30 | 4.5 | PASS |
+| dark | text | `text.secondary` | `bg.surface-1` | 6.42 | 6.39 | 4.5 | PASS |
+| dark | text | `accent.text` | `bg.surface-1` | 7.25 | 7.18 | 4.5 | PASS |
+| dark | text | `on.accent` | `accent.default` | 4.94 | 4.95 | 4.5 | PASS |
+| dark | text | `on.critical` | `status.critical-strong` | 5.46 | 5.30 | 4.5 | PASS |
+| dark | text | `text.primary` | `bg.surface-3` | 13.30 | 13.50 | 4.5 | PASS |
+| dark | ui | `status.success` | `bg.surface-1` | 8.93 | 8.72 | 3 | PASS |
+| dark | ui | `status.warning` | `bg.surface-1` | 11.09 | 10.83 | 3 | PASS |
+| dark | ui | `status.critical` | `bg.surface-1` | 6.42 | 6.15 | 3 | PASS |
+| dark | ui | `status.info` | `bg.surface-1` | 9.26 | 9.26 | 3 | PASS |
+| dark | ui | `focus.ring` | `bg.surface-1` | 7.25 | 7.18 | 3 | PASS |
+| dark | disabled | `text.primary` @ `opacity.state.disabled` | `bg.surface-3` | 3.25 | 3.30 | 3 | PASS |
+| dark | disabled | `text.primary` @ `opacity.state.disabled` | `bg.surface-1` | 3.43 | 3.40 | 3 | PASS |
+| dark | state | `component.button.primary.fg` | `component.button.primary.bg` + `component.button.state-layer-fill` @ `opacity.state.pressed` | 5.86 | 5.70 | 4.5 | PASS |
+| dark | state | `component.button.danger.fg` | `component.button.danger.bg` + `component.button.state-layer-fill` @ `opacity.state.pressed` | 6.49 | 6.48 | 4.5 | PASS |
+| dark | state | `component.button.secondary.fg` | `component.button.secondary.bg` + `component.button.secondary.fg` @ `opacity.state.pressed` | 9.28 | 9.52 | 4.5 | PASS |
+| dark | state | `component.button.ghost.fg` | `bg.surface-1` + `component.button.ghost.fg` @ `opacity.state.pressed` | 6.00 | 6.04 | 4.5 | PASS |
+| dark | text | `component.device-card.status.warning` | `component.device-card.bg` | 11.09 | 10.83 | 4.5 | PASS |
+| dark | text | `component.device-card.status.critical` | `component.device-card.bg` | 6.42 | 6.15 | 4.5 | PASS |
+| dark | text | `component.setpoint.error-fg` | `bg.surface-1` | 6.42 | 6.15 | 4.5 | PASS |
+| dark | ui | `component.toggle.off.thumb` | `component.toggle.off.track-bg` | 5.14 | 5.29 | 3 | PASS |
+| dark | ui | `component.toggle.off.track-border` | `bg.surface-1` | 3.93 | 3.86 | 3 | PASS |
+| dark | ui | `component.toggle.on.thumb` | `component.toggle.on.track-bg` | 4.94 | 4.95 | 3 | PASS |
+| dark | state | `component.toggle.on.thumb` | `component.toggle.on.track-bg` + `component.toggle.on.thumb` @ `opacity.state.pressed` | 4.00 | 3.92 | 3 | PASS |
+| dark | ui | `component.slider.track-border` | `bg.surface-1` | 3.93 | 3.86 | 3 | PASS |
+| dark | ui | `component.slider.fill-bg` | `component.slider.track-bg` | 3.86 | 3.75 | 3 | PASS |
+| dark | ui | `component.slider.thumb-border` | `bg.surface-1` | 3.93 | 3.86 | 3 | PASS |
+| dark | ui | `component.device-card.icon-on` | `component.device-card.bg` | 7.25 | 7.18 | 3 | PASS |
+| dark | text | `component.device-card.meta-fg` | `component.device-card.bg` | 6.42 | 6.39 | 4.5 | PASS |
+| light | text | `text.primary` | `bg.canvas` | 15.31 | 15.17 | 4.5 | PASS |
+| light | text | `text.primary` | `bg.surface-1` | 17.81 | 17.39 | 4.5 | PASS |
+| light | text | `text.secondary` | `bg.surface-1` | 6.98 | 6.98 | 4.5 | PASS |
+| light | text | `accent.text` | `bg.surface-1` | 7.15 | 7.20 | 4.5 | PASS |
+| light | text | `on.accent` | `accent.default` | 4.94 | 4.95 | 4.5 | PASS |
+| light | text | `on.critical` | `status.critical-strong` | 5.46 | 5.30 | 4.5 | PASS |
+| light | text | `text.primary` | `bg.surface-3` | 15.31 | 15.17 | 4.5 | PASS |
+| light | ui | `status.success` | `bg.surface-1` | 3.87 | 3.75 | 3 | PASS |
+| light | ui | `status.warning` | `bg.surface-1` | 6.00 | 6.11 | 3 | PASS |
+| light | ui | `status.critical` | `bg.surface-1` | 5.46 | 5.30 | 3 | PASS |
+| light | ui | `status.info` | `bg.surface-1` | 4.59 | 4.61 | 3 | PASS |
+| light | ui | `focus.ring` | `bg.surface-1` | 4.94 | 4.95 | 3 | PASS |
+| light | disabled | `text.primary` @ `opacity.state.disabled` | `bg.surface-3` | 3.27 | 3.33 | 3 | PASS |
+| light | disabled | `text.primary` @ `opacity.state.disabled` | `bg.surface-1` | 3.37 | 3.29 | 3 | PASS |
+| light | state | `component.button.primary.fg` | `component.button.primary.bg` + `component.button.state-layer-fill` @ `opacity.state.pressed` | 5.86 | 5.70 | 4.5 | PASS |
+| light | state | `component.button.danger.fg` | `component.button.danger.bg` + `component.button.state-layer-fill` @ `opacity.state.pressed` | 6.49 | 6.48 | 4.5 | PASS |
+| light | state | `component.button.secondary.fg` | `component.button.secondary.bg` + `component.button.secondary.fg` @ `opacity.state.pressed` | 11.99 | 12.02 | 4.5 | PASS |
+| light | state | `component.button.ghost.fg` | `bg.surface-1` + `component.button.ghost.fg` @ `opacity.state.pressed` | 5.96 | 6.03 | 4.5 | PASS |
+| light | text | `component.device-card.status.warning` | `component.device-card.bg` | 6.00 | 6.11 | 4.5 | PASS |
+| light | text | `component.device-card.status.critical` | `component.device-card.bg` | 5.46 | 5.30 | 4.5 | PASS |
+| light | text | `component.setpoint.error-fg` | `bg.surface-1` | 5.46 | 5.30 | 4.5 | PASS |
+| light | ui | `component.toggle.off.thumb` | `component.toggle.off.track-bg` | 6.00 | 6.09 | 3 | PASS |
+| light | ui | `component.toggle.off.track-border` | `bg.surface-1` | 4.53 | 4.51 | 3 | PASS |
+| light | ui | `component.toggle.on.thumb` | `component.toggle.on.track-bg` | 4.94 | 4.95 | 3 | PASS |
+| light | state | `component.toggle.on.thumb` | `component.toggle.on.track-bg` + `component.toggle.on.thumb` @ `opacity.state.pressed` | 4.00 | 3.92 | 3 | PASS |
+| light | ui | `component.slider.track-border` | `bg.surface-1` | 4.53 | 4.51 | 3 | PASS |
+| light | ui | `component.slider.fill-bg` | `component.slider.track-bg` | 4.25 | 4.32 | 3 | PASS |
+| light | ui | `component.slider.thumb-border` | `bg.surface-1` | 4.53 | 4.51 | 3 | PASS |
+| light | ui | `component.device-card.icon-on` | `component.device-card.bg` | 7.15 | 7.20 | 3 | PASS |
+| light | text | `component.device-card.meta-fg` | `component.device-card.bg` | 6.98 | 6.98 | 4.5 | PASS |

@@ -112,6 +112,8 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .icon_size_xl = 40,
     /* ---- hit-area ---- */
     .hit_area_min = 48,
+    /* ---- display ---- */
+    .display_pixel_aspect = 1.052f,
     /* ---- button ---- */
     .button_radius = 12,
     .button_border_width = 1,

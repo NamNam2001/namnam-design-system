@@ -643,6 +643,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-hit-area-min",
         "c": "NN_TK_HIT_AREA_MIN"
       },
+      "display.pixel-aspect": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "1",
+        "cssVar": "--nn-display-pixel-aspect",
+        "c": "NN_TK_DISPLAY_PIXEL_ASPECT"
+      },
       "button.radius": {
         "type": "dimension",
         "layer": "component",
@@ -2072,6 +2079,13 @@ window.DS_TOKENS = {
         "css": "48px",
         "cssVar": "--nn-hit-area-min",
         "c": "NN_TK_HIT_AREA_MIN"
+      },
+      "display.pixel-aspect": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "1.052",
+        "cssVar": "--nn-display-pixel-aspect",
+        "c": "NN_TK_DISPLAY_PIXEL_ASPECT"
       },
       "button.radius": {
         "type": "dimension",
@@ -3503,6 +3517,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-hit-area-min",
         "c": "NN_TK_HIT_AREA_MIN"
       },
+      "display.pixel-aspect": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "1",
+        "cssVar": "--nn-display-pixel-aspect",
+        "c": "NN_TK_DISPLAY_PIXEL_ASPECT"
+      },
       "button.radius": {
         "type": "dimension",
         "layer": "component",
@@ -4933,6 +4954,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-hit-area-min",
         "c": "NN_TK_HIT_AREA_MIN"
       },
+      "display.pixel-aspect": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "1.052",
+        "cssVar": "--nn-display-pixel-aspect",
+        "c": "NN_TK_DISPLAY_PIXEL_ASPECT"
+      },
       "button.radius": {
         "type": "dimension",
         "layer": "component",
@@ -5748,6 +5776,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 17.76,
+      "panel": 17.4,
       "pass": true
     },
     {
@@ -5757,6 +5786,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 16.6,
+      "panel": 16.3,
       "pass": true
     },
     {
@@ -5766,6 +5796,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 6.42,
+      "panel": 6.39,
       "pass": true
     },
     {
@@ -5775,6 +5806,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 7.25,
+      "panel": 7.18,
       "pass": true
     },
     {
@@ -5784,6 +5816,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 4.94,
+      "panel": 4.95,
       "pass": true
     },
     {
@@ -5793,6 +5826,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 5.46,
+      "panel": 5.3,
       "pass": true
     },
     {
@@ -5802,6 +5836,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 13.3,
+      "panel": 13.5,
       "pass": true
     },
     {
@@ -5811,6 +5846,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 8.93,
+      "panel": 8.72,
       "pass": true
     },
     {
@@ -5820,6 +5856,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 11.09,
+      "panel": 10.83,
       "pass": true
     },
     {
@@ -5829,6 +5866,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 6.42,
+      "panel": 6.15,
       "pass": true
     },
     {
@@ -5838,6 +5876,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 9.26,
+      "panel": 9.26,
       "pass": true
     },
     {
@@ -5847,6 +5886,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 7.25,
+      "panel": 7.18,
       "pass": true
     },
     {
@@ -5857,6 +5897,7 @@ window.DS_TOKENS = {
       "kind": "disabled",
       "theme": "dark",
       "ratio": 3.25,
+      "panel": 3.3,
       "pass": true
     },
     {
@@ -5867,6 +5908,7 @@ window.DS_TOKENS = {
       "kind": "disabled",
       "theme": "dark",
       "ratio": 3.43,
+      "panel": 3.4,
       "pass": true
     },
     {
@@ -5878,6 +5920,7 @@ window.DS_TOKENS = {
       "kind": "state",
       "theme": "dark",
       "ratio": 5.86,
+      "panel": 5.7,
       "pass": true
     },
     {
@@ -5889,6 +5932,7 @@ window.DS_TOKENS = {
       "kind": "state",
       "theme": "dark",
       "ratio": 6.49,
+      "panel": 6.48,
       "pass": true
     },
     {
@@ -5900,6 +5944,7 @@ window.DS_TOKENS = {
       "kind": "state",
       "theme": "dark",
       "ratio": 9.28,
+      "panel": 9.52,
       "pass": true
     },
     {
@@ -5911,6 +5956,7 @@ window.DS_TOKENS = {
       "kind": "state",
       "theme": "dark",
       "ratio": 6,
+      "panel": 6.04,
       "pass": true
     },
     {
@@ -5920,6 +5966,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 11.09,
+      "panel": 10.83,
       "pass": true
     },
     {
@@ -5929,6 +5976,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 6.42,
+      "panel": 6.15,
       "pass": true
     },
     {
@@ -5938,6 +5986,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 6.42,
+      "panel": 6.15,
       "pass": true
     },
     {
@@ -5947,6 +5996,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 5.14,
+      "panel": 5.29,
       "pass": true
     },
     {
@@ -5956,6 +6006,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 3.93,
+      "panel": 3.86,
       "pass": true
     },
     {
@@ -5965,6 +6016,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 4.94,
+      "panel": 4.95,
       "pass": true
     },
     {
@@ -5976,6 +6028,7 @@ window.DS_TOKENS = {
       "kind": "state",
       "theme": "dark",
       "ratio": 4,
+      "panel": 3.92,
       "pass": true
     },
     {
@@ -5985,6 +6038,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 3.93,
+      "panel": 3.86,
       "pass": true
     },
     {
@@ -5994,6 +6048,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 3.86,
+      "panel": 3.75,
       "pass": true
     },
     {
@@ -6003,6 +6058,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 3.93,
+      "panel": 3.86,
       "pass": true
     },
     {
@@ -6012,6 +6068,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "dark",
       "ratio": 7.25,
+      "panel": 7.18,
       "pass": true
     },
     {
@@ -6021,6 +6078,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "dark",
       "ratio": 6.42,
+      "panel": 6.39,
       "pass": true
     },
     {
@@ -6030,6 +6088,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 15.31,
+      "panel": 15.17,
       "pass": true
     },
     {
@@ -6039,6 +6098,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 17.81,
+      "panel": 17.39,
       "pass": true
     },
     {
@@ -6048,6 +6108,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 6.98,
+      "panel": 6.98,
       "pass": true
     },
     {
@@ -6057,6 +6118,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 7.15,
+      "panel": 7.2,
       "pass": true
     },
     {
@@ -6066,6 +6128,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 4.94,
+      "panel": 4.95,
       "pass": true
     },
     {
@@ -6075,6 +6138,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 5.46,
+      "panel": 5.3,
       "pass": true
     },
     {
@@ -6084,6 +6148,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 15.31,
+      "panel": 15.17,
       "pass": true
     },
     {
@@ -6093,6 +6158,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 3.87,
+      "panel": 3.75,
       "pass": true
     },
     {
@@ -6102,6 +6168,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 6,
+      "panel": 6.11,
       "pass": true
     },
     {
@@ -6111,6 +6178,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 5.46,
+      "panel": 5.3,
       "pass": true
     },
     {
@@ -6120,6 +6188,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 4.59,
+      "panel": 4.61,
       "pass": true
     },
     {
@@ -6129,6 +6198,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 4.94,
+      "panel": 4.95,
       "pass": true
     },
     {
@@ -6139,6 +6209,7 @@ window.DS_TOKENS = {
       "kind": "disabled",
       "theme": "light",
       "ratio": 3.27,
+      "panel": 3.33,
       "pass": true
     },
     {
@@ -6149,6 +6220,7 @@ window.DS_TOKENS = {
       "kind": "disabled",
       "theme": "light",
       "ratio": 3.37,
+      "panel": 3.29,
       "pass": true
     },
     {
@@ -6160,6 +6232,7 @@ window.DS_TOKENS = {
       "kind": "state",
       "theme": "light",
       "ratio": 5.86,
+      "panel": 5.7,
       "pass": true
     },
     {
@@ -6171,6 +6244,7 @@ window.DS_TOKENS = {
       "kind": "state",
       "theme": "light",
       "ratio": 6.49,
+      "panel": 6.48,
       "pass": true
     },
     {
@@ -6182,6 +6256,7 @@ window.DS_TOKENS = {
       "kind": "state",
       "theme": "light",
       "ratio": 11.99,
+      "panel": 12.02,
       "pass": true
     },
     {
@@ -6193,6 +6268,7 @@ window.DS_TOKENS = {
       "kind": "state",
       "theme": "light",
       "ratio": 5.96,
+      "panel": 6.03,
       "pass": true
     },
     {
@@ -6202,6 +6278,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 6,
+      "panel": 6.11,
       "pass": true
     },
     {
@@ -6211,6 +6288,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 5.46,
+      "panel": 5.3,
       "pass": true
     },
     {
@@ -6220,6 +6298,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 5.46,
+      "panel": 5.3,
       "pass": true
     },
     {
@@ -6229,6 +6308,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 6,
+      "panel": 6.09,
       "pass": true
     },
     {
@@ -6238,6 +6318,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 4.53,
+      "panel": 4.51,
       "pass": true
     },
     {
@@ -6247,6 +6328,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 4.94,
+      "panel": 4.95,
       "pass": true
     },
     {
@@ -6258,6 +6340,7 @@ window.DS_TOKENS = {
       "kind": "state",
       "theme": "light",
       "ratio": 4,
+      "panel": 3.92,
       "pass": true
     },
     {
@@ -6267,6 +6350,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 4.53,
+      "panel": 4.51,
       "pass": true
     },
     {
@@ -6276,6 +6360,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 4.25,
+      "panel": 4.32,
       "pass": true
     },
     {
@@ -6285,6 +6370,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 4.53,
+      "panel": 4.51,
       "pass": true
     },
     {
@@ -6294,6 +6380,7 @@ window.DS_TOKENS = {
       "kind": "ui",
       "theme": "light",
       "ratio": 7.15,
+      "panel": 7.2,
       "pass": true
     },
     {
@@ -6303,6 +6390,7 @@ window.DS_TOKENS = {
       "kind": "text",
       "theme": "light",
       "ratio": 6.98,
+      "panel": 6.98,
       "pass": true
     }
   ]

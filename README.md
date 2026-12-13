@@ -128,7 +128,9 @@ Code that only needs one fixed theme can use the macros instead: `#include "nn_t
 
 `npm run sim` builds the PC simulator (CMake + MSVC on Windows, gcc/clang elsewhere; LVGL v9.6.0 is downloaded on
 the first run), runs the widget behaviour tests and writes `ui-embedded/sim/out/<widget>-<theme>.png`.
-`npm run sim -- --window` opens an interactive 1024x600 window on Windows.
+`npm run sim -- --window` opens an interactive 1024x600 window on Windows. The simulator also writes
+`ui-embedded/sim/out/fonts.json`: every font face (role, size, weight) the LVGL code asks for, i.e. what the product
+font must be converted to; `node tools/fonts/glyphs.mjs` prints the glyph ranges (playbook §13.1).
 
 On ESP-IDF, LVGL is configured in menuconfig. Until the product font is chosen, text uses LVGL's built-in
 Montserrat: enable `CONFIG_LV_FONT_MONTSERRAT_16`, `_20`, `_24` and `_28` for the Button (a missing size falls back

@@ -1,7 +1,8 @@
 /**
  * NamNam PC simulator (PLAYBOOK §14). Renders the embedded specimens with the real widget code and LVGL.
  *
- *   nn_sim [--out DIR]   headless: one PNG per specimen x theme, e.g. DIR/button-dark.png (default DIR: out)
+ *   nn_sim [--out DIR]   headless: one PNG per specimen x theme, e.g. DIR/button-dark.png (default DIR: out),
+ *                        and DIR/fonts.json: every font face the code asked for (PLAYBOOK §13.1)
  *   nn_sim --window      Windows: interactive window (mouse = touch, Tab = keypad focus); close it to quit
  *
  * Headless renders are deterministic: time is simulated, so transitions finish and spinners stop at the
@@ -42,6 +43,58 @@ static const page_t pages[] = {
 };
 
 static const nn_specimen_config_t config = { &nn_tokens_dark_7in, &nn_tokens_light_7in, PANEL_NAME };
+
+/* ---------------------------------------------------------------- font faces (PLAYBOOK §13.1) */
+
+/* Every role x size x weight the widgets and specimens ask for: the faces the product font is converted to. */
+typedef struct {
+    nn_font_role_t role;
+    int32_t size;
+    uint16_t weight;
+} face_t;
+
+static face_t faces[64];
+static size_t face_count;
+
+static const lv_font_t * recording_resolver(nn_font_role_t role, int32_t size_px, uint16_t weight)
+{
+    size_t i = 0;
+    while(i < face_count && !(faces[i].role == role && faces[i].size == size_px && faces[i].weight == weight)) i++;
+    if(i == face_count && face_count < sizeof(faces) / sizeof(faces[0])) {
+        faces[face_count].role = role;
+        faces[face_count].size = size_px;
+        faces[face_count].weight = weight;
+        face_count++;
+    }
+    return nn_ui_builtin_font(role, size_px, weight);
+}
+
+static int compare_faces(const void * a, const void * b)
+{
+    const face_t * x = a;
+    const face_t * y = b;
+    if(x->role != y->role) return (int)x->role - (int)y->role;
+    if(x->size != y->size) return x->size < y->size ? -1 : 1;
+    return (int)x->weight - (int)y->weight;
+}
+
+static int write_faces(const char * path)
+{
+    qsort(faces, face_count, sizeof(faces[0]), compare_faces);
+    FILE * f = fopen(path, "w");
+    if(f == NULL) return -1;
+    fprintf(f, "{\n  \"about\": \"Font faces the LVGL code asks for (npm run sim). Convert the product font to exactly these (PLAYBOOK 13.1).\",\n  \"faces\": [\n");
+    printf("ok   fonts: ");
+    for(size_t i = 0; i < face_count; i++) {
+        const char * role = faces[i].role == NN_FONT_ICON ? "icon" : "text";
+        fprintf(f, "    { \"role\": \"%s\", \"size\": %d, \"weight\": %u }%s\n", role, (int)faces[i].size,
+                (unsigned)faces[i].weight, i + 1 < face_count ? "," : "");
+        printf("%s%s %d/%u", i > 0 ? ", " : "", role, (int)faces[i].size, (unsigned)faces[i].weight);
+    }
+    fprintf(f, "  ]\n}\n");
+    printf(" -> %s\n", path);
+    return fclose(f);
+}
 
 /* ---------------------------------------------------------------- headless */
 
@@ -96,6 +149,7 @@ static int run_headless(const char * out_dir)
 
     const nn_tokens_t * themes[] = { config.dark, config.light };
     const char * theme_names[] = { "dark", "light" };
+    nn_ui_set_font_resolver(recording_resolver);
     nn_ui_init(themes[0]);
 
     int failures = 0;
@@ -121,6 +175,12 @@ static int run_headless(const char * out_dir)
                 failures++;
             }
         }
+    }
+    char fonts_path[512];
+    snprintf(fonts_path, sizeof(fonts_path), "%s/fonts.json", out_dir);
+    if(write_faces(fonts_path) != 0) {
+        fprintf(stderr, "FAIL could not write %s\n", fonts_path);
+        failures++;
     }
     free(buffer);
     return failures == 0 ? 0 : 1;

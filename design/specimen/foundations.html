@@ -144,12 +144,13 @@
     function renderAudit() {
       const rows = DS.data.audit.filter((r) => r.theme === DS.theme());
       document.getElementById('audit').replaceChildren(
-        el('thead', {}, el('tr', {}, ...['Kind', 'Foreground', 'Background', 'Ratio', 'Min', ''].map((h) => el('th', { text: h })))),
+        el('thead', {}, el('tr', {}, ...['Kind', 'Foreground', 'Background', 'Ratio', 'Panel (RGB565)', 'Min', ''].map((h) => el('th', { text: h })))),
         el('tbody', {}, ...rows.map((r) => el('tr', {},
           el('td', { text: r.kind }),
           el('td', { class: 'ds-mono', text: r.fg + (r.alpha ? ` @ ${r.alpha}` : '') }),
           el('td', { class: 'ds-mono', text: r.bg + (r.layer ? ` + ${r.layer} @ ${r.layerAlpha}` : '') }),
           el('td', { text: r.ratio.toFixed(2) }),
+          el('td', { text: r.panel.toFixed(2) }),
           el('td', { text: r.min }),
           el('td', {}, el('span', { class: `ds-badge ds-badge--${r.pass ? 'pass' : 'fail'}`, text: r.pass ? 'PASS' : 'FAIL' }))))));
     }

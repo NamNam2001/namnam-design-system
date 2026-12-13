@@ -143,6 +143,8 @@ typedef struct {
     int32_t icon_size_xl;
     /* ---- hit-area ---- */
     int32_t hit_area_min;
+    /* ---- display ---- */
+    float display_pixel_aspect;
     /* ---- button ---- */
     int32_t button_radius;
     int32_t button_border_width;

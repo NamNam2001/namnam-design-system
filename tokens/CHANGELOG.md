@@ -1,0 +1,22 @@
+# Token changelog
+
+Versioning (PLAYBOOK §16.8): a value change is a patch, a new token is a minor version, a rename or removal is a
+major version and lists every old → new name. The version is `version` in `package.json`.
+
+## 0.2.0 (2026-12-13)
+
+Added:
+- `display.pixel-aspect` (mode, number): physical pixel width / height. `web` 1; `embedded-7in` 1.052, provisional
+  until the exact panel model is chosen (PLAYBOOK §18 Q9). Shapes that must look square or round take
+  `width = height / display.pixel-aspect`; Button uses it for icon-only and its minimum width.
+
+Outputs (no token changes):
+- `build/embedded/nn_tokens.h` and `nn_tokens_<theme>_<panel>.c`: every token as a run-time table, so LVGL can
+  switch themes without a rebuild.
+- The contrast audit also checks each pair as the RGB565 panel shows it (`build/audit.md`, column "Panel").
+
+## 0.1.0 (2026-11-15)
+
+First token set: primitive palette, base (space, radius, stroke, font, opacity, motion), semantic dark and light,
+platform modes `web` and `embedded-7in`, and component tokens for Button, Toggle, Slider / Setpoint, List /
+ListItem and DeviceCard. Pressed states and disabled content audited as composited.

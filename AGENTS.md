@@ -39,6 +39,7 @@ npm run sim             # LVGL: build the PC simulator, run widget behaviour tes
 | `design/specimen/*.html` | One specimen page per layer/widget | Yes |
 | `ui-embedded/` | LVGL 9 code, an ESP-IDF component: `core/nn_ui` (token table, theme switch, fonts), `widgets/<block>/nn_<block>.{c,h}`, `specimen/` (LVGL screens), `sim/` (simulator + `test_widgets.c`) | Yes; values only through `nn_ui_tokens()`, public LVGL API only |
 | `tools/sim/sim.mjs` | Builds and runs the simulator (`npm run sim`); finds CMake, Ninja and MSVC on its own | Yes |
+| `tools/fonts/glyphs.mjs` | The embedded font's glyph subset (PLAYBOOK §13.1); checked against UI copy by the lint | Yes, when copy needs a new symbol |
 | `docs/PLAYBOOK.md` | Rules, workflows, decision log | Yes: record every decision in §19 |
 
 ## Hard rules (never break these)
@@ -58,6 +59,7 @@ npm run sim             # LVGL: build the PC simulator, run widget behaviour tes
 9. **Localization**: all docs and code comments are in English. UI copy is localized: English is the default, Vietnamese ships at launch.
    Widget/system strings live in the `MESSAGES` catalog in `widgets.js` (`NN.t('key')`); specimen sample copy uses `DS.L({ en, vi })`.
    Numbers via `NN.num(value, decimals)` (Intl.NumberFormat), never a hard-coded `,` or `.`. Check the longest string and Vietnamese diacritics with the EN/VI switch in the specimen toolbar.
+   UI copy uses only characters in `tools/fonts/glyphs.mjs` (the panel font's subset) and Vietnamese is precomposed (NFC); `lint: glyphs` enforces both.
 
 ## How to handle a request
 

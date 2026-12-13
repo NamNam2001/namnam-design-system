@@ -173,8 +173,9 @@ static void test_button(lv_obj_t * parent)
     nn_button_set_icon(icon_only, LV_SYMBOL_SETTINGS);
     nn_button_set_size(icon_only, NN_BUTTON_SIZE_LG);
     lv_obj_update_layout(screen);
-    check(lv_obj_get_width(icon_only) == t->button_height_lg && lv_obj_get_height(icon_only) == t->button_height_lg,
-          "button: icon-only is square at the size's height");
+    int32_t looks_square = (int32_t)((float)t->button_height_lg / t->display_pixel_aspect + 0.5f);
+    check(lv_obj_get_width(icon_only) == looks_square && lv_obj_get_height(icon_only) == t->button_height_lg,
+          "button: icon-only looks square on the panel (width = height / display.pixel-aspect)");
 
     lv_obj_t * longer = nn_button_create(parent);
     nn_button_set_icon(longer, LV_SYMBOL_POWER);

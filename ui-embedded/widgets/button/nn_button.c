@@ -161,20 +161,20 @@ static void build_styles(const nn_tokens_t * t)
         st = &styles.size[i];
         style_begin(st);
         lv_style_set_height(st, s.height);
-        lv_style_set_min_width(st, s.height);
+        lv_style_set_min_width(st, nn_square_width(t, s.height)); /* never narrower than it looks tall */
         lv_style_set_pad_left(st, s.padding_x);
         lv_style_set_pad_right(st, s.padding_x);
 
         st = &styles.icon_only[i];
         style_begin(st);
-        lv_style_set_width(st, s.height);
+        lv_style_set_width(st, nn_square_width(t, s.height)); /* looks square on the panel */
         lv_style_set_pad_left(st, t->space_none);
         lv_style_set_pad_right(st, t->space_none);
 
         st = &styles.icon[i];
         style_begin(st);
         lv_style_set_width(st, s.icon);
-        lv_style_set_text_font(st, nn_ui_font(NN_FONT_ICON, s.icon, t->font_weight_regular));
+        lv_style_set_text_font(st, nn_ui_font(NN_FONT_ICON, s.icon, (uint16_t)t->icon_weight)); /* web: wght icon.weight */
         lv_style_set_text_align(st, LV_TEXT_ALIGN_CENTER);
 
         st = &styles.spinner_box[i];
