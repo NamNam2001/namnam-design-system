@@ -247,7 +247,8 @@ try {
       continue;
     }
     const url = `${pathToFileURL(join(SPECIMENS, adapter.page)).href}?theme=${lvgl.theme}&platform=embedded-7in&locale=en`;
-    await page.goto(url, { waitUntil: 'load' });
+    // The icon font (about 5 MB) comes from the font CDN on the first load: a slow network must not fail parity.
+    await page.goto(url, { waitUntil: 'load', timeout: 180000 });
     const web = await page.evaluate(measure, {
       widget: lvgl.widget, cases: lvgl.cases, label: lvgl.label, panel: PANEL,
       factory: adapter.create.toString(), parts: adapter.parts, stretch: Boolean(adapter.stretch),
