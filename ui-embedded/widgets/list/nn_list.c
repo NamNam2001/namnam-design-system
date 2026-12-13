@@ -11,7 +11,8 @@
  *   __leading                      lv_label with an icon glyph, icon-size square
  *   __content, __title, __subtitle box with two lv_labels, each on its CSS line box, one line ending in dots; the
  *                                  box spans the row's content height and centers them (see build_styles)
- *   __trailing                     box: value lv_label, chevron lv_label, then the owner's control
+ *   __trailing                     box: value lv_label, chevron lv_label, then the owner's control; it shows overflow,
+ *                                  so a focused control's ring past it is drawn and redrawn
  *   --interactive::after           the row's background: text.primary at the pressed opacity, fading in
  *   :focus-visible outline         LV_STATE_FOCUS_KEY outline, inset by its width (outline-offset: -width)
  *   [aria-disabled] > * opacity    opa_layered on leading, content and trailing (the divider does not fade)
@@ -375,6 +376,12 @@ static void refresh_trailing(item_data_t * d)
  */
 static void trailing_event_cb(lv_event_t * e)
 {
+    if(lv_event_get_code(e) == LV_EVENT_REFR_EXT_DRAW_SIZE) {
+        /* overflow: visible, as on the web: a focused control's ring reaches past the slot; redraw that far too */
+        const nn_tokens_t * t = nn_ui_tokens();
+        lv_event_set_ext_draw_size(e, t->stroke_focus + t->stroke_focus_offset);
+        return;
+    }
     lv_obj_t * trailing = lv_event_get_current_target_obj(e);
     item_data_t * d = data_of(lv_obj_get_parent(trailing), item_event_cb); /* NULL once the row is being deleted */
     if(d != NULL) refresh_trailing(d);
@@ -440,6 +447,9 @@ lv_obj_t * nn_list_item_create(lv_obj_t * parent, nn_list_item_behavior_t behavi
     lv_obj_add_event_cb(d->trailing, trailing_event_cb, LV_EVENT_CHILD_CREATED, NULL);
     lv_obj_add_event_cb(d->trailing, trailing_event_cb, LV_EVENT_CHILD_DELETED, NULL);
     lv_obj_add_event_cb(d->trailing, trailing_event_cb, LV_EVENT_SIZE_CHANGED, NULL);
+    lv_obj_add_event_cb(d->trailing, trailing_event_cb, LV_EVENT_REFR_EXT_DRAW_SIZE, NULL);
+    lv_obj_set_overflow_visible(d->trailing, true);
+    lv_obj_refresh_ext_draw_size(d->trailing);
     refresh_trailing(d);
     if(nn_list_is(parent)) refresh_dividers(parent); /* the list skipped this row while it was being built */
     return row;

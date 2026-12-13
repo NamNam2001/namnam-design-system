@@ -1095,6 +1095,7 @@ General principles when assigning work:
 | 2026-12-13 | **`nn_text_upper`** stands in for `text-transform: uppercase` on LVGL (Latin-1, Latin Extended-A and every precomposed Vietnamese letter, in place) | Copy stays in normal case in the catalogs on both platforms; the panel needs the capitals of Vietnamese letters, which ASCII toupper would break | Proposed by Claude, pending Nam's review |
 | 2026-12-13 | A disabled row fades its icon, texts and trailing (`opa_layered`), not itself; a control placed in a row is the owner's to disable | The web fades the row's children (`> *`), so the divider keeps its color; the row cannot know what a nested control means | Proposed by Claude, pending Nam's review |
 | 2026-12-13 | `nn_audit`: a ring reaches **`max(0, width + pad)`** past its object (it took `width + max(0, pad)`) | Found by the list row's inset focus ring (pad = -width, the web's `outline-offset: -width`), which the old formula counted 2 px outside the list that clips it | Bug fix in the audit tool |
+| 2026-12-13 | The list's **trailing slot shows overflow** and redraws `stroke.focus + stroke.focus-offset` around itself | Found by a new test: a toggle in a row, focused from a keypad, lost the left and right sides of its ring to the slot. `nn_audit` sees a ring only in the state a specimen shows, so a control nested in another widget gets a focused case in that widget's tests | Bug fix |
 
 ---
 

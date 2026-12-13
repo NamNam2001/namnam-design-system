@@ -642,6 +642,21 @@ static void test_setpoint(lv_obj_t * parent)
     check(commits == 0, "setpoint: deleted before the delay ends, no READY and no stray timer");
 }
 
+static int rule_hits[NN_AUDIT_RULE_COUNT];
+
+static void count_rule(nn_audit_rule_t rule, const char * message, void * user_data)
+{
+    LV_UNUSED(message);
+    LV_UNUSED(user_data);
+    rule_hits[rule]++;
+}
+
+static uint32_t audit_area(lv_obj_t * area)
+{
+    memset(rule_hits, 0, sizeof(rule_hits));
+    return nn_audit(area, count_rule, NULL);
+}
+
 /* ---------------------------------------------------------------- list */
 
 static lv_border_side_t divider_of(lv_obj_t * row)
@@ -730,6 +745,13 @@ static void test_list(lv_obj_t * parent)
     check(!lv_obj_is_clickable(b) && through == 1 && nn_toggle_get_checked(toggle) != checked && parent_clicks == 1,
           "list: a static row takes no taps (they reach what is below it); its toggle works on its own");
 
+    lv_obj_add_state(toggle, LV_STATE_FOCUS_KEY);
+    wait_ms(SETTLE_MS);
+    audit_area(list);
+    lv_obj_remove_state(toggle, LV_STATE_FOCUS_KEY);
+    check(rule_hits[NN_AUDIT_OVERFLOW] == 0,
+          "list: a focused control in the trailing slot keeps its whole ring (drawn and redrawn past the slot)");
+
     lv_obj_set_hidden(toggle, true);
     wait_ms(SETTLE_MS);
     bool gone = lv_obj_is_hidden(part_of(c, 2, -1));
@@ -778,21 +800,6 @@ static void test_list(lv_obj_t * parent)
     nn_ui_set_tokens(t);
 
     lv_obj_delete(list);
-}
-
-static int rule_hits[NN_AUDIT_RULE_COUNT];
-
-static void count_rule(nn_audit_rule_t rule, const char * message, void * user_data)
-{
-    LV_UNUSED(message);
-    LV_UNUSED(user_data);
-    rule_hits[rule]++;
-}
-
-static uint32_t audit_area(lv_obj_t * area)
-{
-    memset(rule_hits, 0, sizeof(rule_hits));
-    return nn_audit(area, count_rule, NULL);
 }
 
 static lv_obj_t * plain_box(lv_obj_t * parent, int32_t width, int32_t height)
