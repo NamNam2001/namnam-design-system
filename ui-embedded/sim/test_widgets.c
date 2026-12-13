@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "lvgl.h"
+#include "nn_audit.h"
 #include "nn_button.h"
 #include "nn_ui.h"
 
@@ -176,6 +177,10 @@ static void test_button(lv_obj_t * parent)
     int32_t looks_square = (int32_t)((float)t->button_height_lg / t->display_pixel_aspect + 0.5f);
     check(lv_obj_get_width(icon_only) == looks_square && lv_obj_get_height(icon_only) == t->button_height_lg,
           "button: icon-only looks square on the panel (width = height / display.pixel-aspect)");
+    nn_button_set_size(icon_only, NN_BUTTON_SIZE_SM);
+    lv_obj_update_layout(screen);
+    check(lv_obj_get_width(icon_only) >= t->hit_area_min, "button: icon-only is never narrower than hit-area.min");
+    nn_button_set_size(icon_only, NN_BUTTON_SIZE_LG);
 
     lv_obj_t * longer = nn_button_create(parent);
     nn_button_set_icon(longer, LV_SYMBOL_POWER);
@@ -218,6 +223,86 @@ static void test_button(lv_obj_t * parent)
     check(lv_obj_get_child_count(parent) == 0, "button: delete frees the button and its parts");
 }
 
+/* ---------------------------------------------------------------- audit: each rule fires on a broken layout */
+
+static int rule_hits[NN_AUDIT_RULE_COUNT];
+
+static void count_rule(nn_audit_rule_t rule, const char * message, void * user_data)
+{
+    LV_UNUSED(message);
+    LV_UNUSED(user_data);
+    rule_hits[rule]++;
+}
+
+static uint32_t audit_area(lv_obj_t * area)
+{
+    memset(rule_hits, 0, sizeof(rule_hits));
+    return nn_audit(area, count_rule, NULL);
+}
+
+static lv_obj_t * plain_box(lv_obj_t * parent, int32_t width, int32_t height)
+{
+    lv_obj_t * box = lv_obj_create(parent);
+    lv_obj_remove_style_all(box);
+    lv_obj_set_scrollable(box, false);
+    lv_obj_set_size(box, width, height);
+    return box;
+}
+
+static void test_audit(lv_obj_t * screen)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    lv_obj_t * area = plain_box(screen, lv_pct(100), lv_pct(100));
+
+    lv_obj_t * clean = nn_button_create(area);
+    nn_button_set_text(clean, "Turn on");
+    lv_obj_center(clean);
+    check(audit_area(area) == 0, "audit: a clean layout has no problems");
+
+    lv_obj_set_height(clean, t->hit_area_min - t->space_md);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_HIT_AREA] == 1, "audit: hit-area fires on a control below hit-area.min");
+    lv_obj_delete(clean);
+
+    /* Two small buttons whose click margins reach into each other. */
+    static nn_tokens_t roomy;
+    roomy = *t;
+    roomy.hit_area_min = t->button_height_sm + 2 * t->space_sm;
+    nn_ui_set_tokens(&roomy);
+    lv_obj_t * left = nn_button_create(area);
+    lv_obj_t * right = nn_button_create(area);
+    nn_button_set_size(left, NN_BUTTON_SIZE_SM);
+    nn_button_set_size(right, NN_BUTTON_SIZE_SM);
+    nn_button_set_text(left, "On");
+    nn_button_set_text(right, "Off");
+    lv_obj_set_pos(left, t->space_3xl, t->space_3xl);
+    lv_obj_align_to(right, left, LV_ALIGN_OUT_RIGHT_MID, t->space_xs, 0);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_OVERLAP] == 1 && rule_hits[NN_AUDIT_HIT_AREA] == 0,
+          "audit: overlap fires when two touch areas meet");
+    lv_obj_delete(left);
+    lv_obj_delete(right);
+    nn_ui_set_tokens(t);
+
+    /* A part pushed into the button's padding. */
+    lv_obj_t * holder = nn_button_create(area);
+    nn_button_set_text(holder, "Settings");
+    lv_obj_t * part = plain_box(holder, t->space_md, t->space_md);
+    lv_obj_set_floating(part, true);
+    lv_obj_set_pos(part, -t->button_padding_x_md, 0);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_CONTAINMENT] == 1, "audit: containment fires on a part in the padding");
+    lv_obj_delete(holder);
+
+    /* A box wider than the frame that clips it. */
+    lv_obj_t * frame = plain_box(area, t->button_height_md * 2, t->button_height_md);
+    plain_box(frame, t->button_height_md * 3, t->space_md);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_OVERFLOW] == 1, "audit: overflow fires on a box wider than its clipping parent");
+
+    lv_obj_delete(area);
+}
+
 int main(void)
 {
     lv_init();
@@ -243,6 +328,7 @@ int main(void)
     lv_obj_add_event_cb(parent, on_parent_click, LV_EVENT_CLICKED, NULL);
 
     test_button(parent);
+    test_audit(lv_screen_active());
 
     printf("%s %d checks, %d failed\n", failures ? "FAIL" : "ok  ", checks, failures);
     return failures ? 1 : 0;

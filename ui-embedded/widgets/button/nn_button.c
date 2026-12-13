@@ -126,6 +126,15 @@ static void style_begin(lv_style_t * style)
     else lv_style_init(style);
 }
 
+/**
+ * A button is never narrower than it looks tall (panel pixels may not be square) nor than the touch minimum;
+ * the touch minimum wins where the two disagree (sm on the 7" panel: 46 px would look square, 48 px is required).
+ */
+static int32_t min_width(const nn_tokens_t * t, int32_t height)
+{
+    return LV_MAX(nn_square_width(t, height), t->hit_area_min);
+}
+
 static void build_styles(const nn_tokens_t * t)
 {
     lv_style_transition_dsc_init(&styles.transition, transition_props, nn_anim_path(&t->motion_easing_standard),
@@ -161,13 +170,13 @@ static void build_styles(const nn_tokens_t * t)
         st = &styles.size[i];
         style_begin(st);
         lv_style_set_height(st, s.height);
-        lv_style_set_min_width(st, nn_square_width(t, s.height)); /* never narrower than it looks tall */
+        lv_style_set_min_width(st, min_width(t, s.height));
         lv_style_set_pad_left(st, s.padding_x);
         lv_style_set_pad_right(st, s.padding_x);
 
         st = &styles.icon_only[i];
         style_begin(st);
-        lv_style_set_width(st, nn_square_width(t, s.height)); /* looks square on the panel */
+        lv_style_set_width(st, min_width(t, s.height)); /* looks square on the panel */
         lv_style_set_pad_left(st, t->space_none);
         lv_style_set_pad_right(st, t->space_none);
 

@@ -2,7 +2,7 @@
 /**
  * Builds and runs the NamNam PC simulator (ui-embedded/sim) with tools that are already installed.
  *
- *   npm run sim                   build, then render every embedded specimen to ui-embedded/sim/out/*.png
+ *   npm run sim                   build, test, audit, then render every embedded specimen to ui-embedded/sim/out/*.png
  *   npm run sim -- --window       Windows: open the interactive 1024x600 window instead
  *   npm run sim -- --lvgl DIR     use a local LVGL checkout instead of downloading the pinned release
  *

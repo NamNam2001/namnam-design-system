@@ -8,7 +8,8 @@ major version and lists every old → new name. The version is `version` in `pac
 Added:
 - `display.pixel-aspect` (mode, number): physical pixel width / height. `web` 1; `embedded-7in` 1.052, provisional
   until the exact panel model is chosen (PLAYBOOK §18 Q9). Shapes that must look square or round take
-  `width = height / display.pixel-aspect`; Button uses it for icon-only and its minimum width.
+  `width = height / display.pixel-aspect`, but never below `hit-area.min` (the touch minimum wins: icon-only sm on
+  the 7" panel stays 48 px wide, not 46). Button uses it for icon-only and its minimum width.
 
 Outputs (no token changes):
 - `build/embedded/nn_tokens.h` and `nn_tokens_<theme>_<panel>.c`: every token as a run-time table, so LVGL can

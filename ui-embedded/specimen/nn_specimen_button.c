@@ -68,6 +68,8 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_text_color(&st.caption, nn_color(t->text_secondary));
 
     style_begin(&st.section);
+    /* Room for a focused control's ring at the edge: a box that does not scroll clips it (nn_audit: overflow). */
+    lv_style_set_pad_all(&st.section, t->stroke_focus + t->stroke_focus_offset);
     lv_style_set_pad_row(&st.section, t->space_sm);
     lv_style_set_pad_column(&st.section, t->space_md);
 

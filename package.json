@@ -11,6 +11,7 @@
     "test:figma": "node tools/figma-plugin/test-sync.mjs",
     "test:browser": "node tools/design-lint/browser-audit.mjs",
     "sim": "node tools/sim/sim.mjs",
+    "test:parity": "node tools/sim/parity.mjs",
     "verify": "npm run check && npm run test:browser"
   },
   "engines": {

@@ -27,8 +27,8 @@ jobs:
       # Geometry audit of every specimen (uses the Chrome preinstalled on the runner).
       - run: npm run test:browser
 
-  # LVGL widgets: build the PC simulator with gcc (LVGL is downloaded at the pinned release), run the
-  # widget behaviour tests, and keep the specimen renders for review.
+  # LVGL widgets: build the PC simulator with gcc (LVGL is downloaded at the pinned release), run the widget
+  # behaviour tests and the geometry audit, compare Button with the web specimen, and keep the renders for review.
   sim:
     runs-on: ubuntu-latest
     steps:
@@ -38,9 +38,15 @@ jobs:
         with:
           node-version: 22
 
+      - run: npm ci
+
       - run: npm run sim
 
+      # Web <-> LVGL parity (uses the Chrome preinstalled on the runner).
+      - run: npm run test:parity
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: lvgl-specimens
           path: ui-embedded/sim/out/

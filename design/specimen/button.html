@@ -112,6 +112,7 @@
         el('div', { class: 'sizes__item' },
           button({ size, label: DS.L({ en: 'Turn on', vi: 'Bật' }), icon: 'power_settings_new' }),
           button({ size, variant: 'secondary', label: DS.L({ en: 'Settings', vi: 'Cài đặt' }), icon: 'settings' }),
+          button({ size, variant: 'secondary', icon: 'settings', ariaLabel: DS.L({ en: 'Settings', vi: 'Cài đặt' }) }),
           el('span', { class: 'ds-mono', text: `--${size} · ${h(size)}` }))));
     }
 

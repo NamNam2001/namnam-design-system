@@ -12,6 +12,7 @@ file(GLOB NN_TOKEN_TABLES ${NN_TOKENS_DIR}/nn_tokens_*.c)
 
 set(NN_UI_SOURCES
     ${NN_UI_ROOT}/core/nn_ui.c
+    ${NN_UI_ROOT}/core/nn_audit.c
     ${NN_UI_ROOT}/widgets/button/nn_button.c
     ${NN_UI_ROOT}/specimen/nn_specimen_button.c
     ${NN_TOKEN_TABLES})

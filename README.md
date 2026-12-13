@@ -15,7 +15,8 @@ npm install             # once; only dev dependency is playwright-core (uses you
 npm run tokens          # build tokens + contrast audit
 npm run check           # strict token build + static design lint
 npm run test:browser    # geometry audit of every specimen (hit areas, containment, line boxes)
-npm run sim             # LVGL: build the PC simulator, run widget behaviour tests, render specimens to PNG
+npm run sim             # LVGL: build the PC simulator, run widget behaviour tests + geometry audit, render specimens to PNG
+npm run test:parity     # after sim: LVGL Button vs the web specimen, pixel by pixel where fonts allow
 npm run verify          # everything above; CI runs the same (.github/workflows/check.yml)
 ```
 
@@ -127,7 +128,10 @@ Code that only needs one fixed theme can use the macros instead: `#include "nn_t
 `NN_TK_BUTTON_HEIGHT_MD` (`-DNN_THEME_LIGHT` for the light theme).
 
 `npm run sim` builds the PC simulator (CMake + MSVC on Windows, gcc/clang elsewhere; LVGL v9.6.0 is downloaded on
-the first run), runs the widget behaviour tests and writes `ui-embedded/sim/out/<widget>-<theme>.png`.
+the first run), runs the widget behaviour tests, audits every specimen screen with `nn_audit` (hit area, overlapping
+touch areas, containment, overflow; the same call works on the board) and writes `ui-embedded/sim/out/<widget>-<theme>.png`.
+It also measures a set of Button cases (`out/parity-<theme>.json|png`); `npm run test:parity` renders the same cases
+on the web specimen and compares them (needs Chrome).
 `npm run sim -- --window` opens an interactive 1024x600 window on Windows. The simulator also writes
 `ui-embedded/sim/out/fonts.json`: every font face (role, size, weight) the LVGL code asks for, i.e. what the product
 font must be converted to; `node tools/fonts/glyphs.mjs` prints the glyph ranges (playbook §13.1).

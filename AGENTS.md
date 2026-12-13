@@ -19,7 +19,8 @@ npm run tokens          # build tokens -> build/ (CSS, JS, LVGL headers) + contr
 npm run check           # tokens (strict contrast audit) + static design lint
 npm run test:browser    # geometry audit of every specimen: hit areas, containment, line boxes (needs Chrome)
 npm run verify          # check + test:browser; run before every commit
-npm run sim             # LVGL: build the PC simulator, run widget behaviour tests, render specimens to PNG
+npm run sim             # LVGL: build the PC simulator, run widget behaviour tests + geometry audit, render specimens to PNG
+npm run test:parity     # after sim: compare LVGL Button with the web specimen (size, radius, border, ring, pixel colors)
 ```
 
 `npm install` once (only dev dependency: playwright-core, drives the installed Chrome; nothing is downloaded). The token build itself has no dependencies (Node >= 18). Specimens: open `design/specimen/index.html` in a browser (works from file://).
@@ -37,8 +38,8 @@ npm run sim             # LVGL: build the PC simulator, run widget behaviour tes
 | `tools/figma-plugin/` | Figma plugin source (`plugin.js`, `manifest.json`) and `test-sync.mjs` (runs it against a fake Figma API). Built to `build/figma/` by `npm run tokens` | Yes; Figma output is generated, never edited by hand |
 | `design/specimen/components/widgets.js` | Widget factories `NN.*` + simulated device command | Yes |
 | `design/specimen/*.html` | One specimen page per layer/widget | Yes |
-| `ui-embedded/` | LVGL 9 code, an ESP-IDF component: `core/nn_ui` (token table, theme switch, fonts), `widgets/<block>/nn_<block>.{c,h}`, `specimen/` (LVGL screens), `sim/` (simulator + `test_widgets.c`) | Yes; values only through `nn_ui_tokens()`, public LVGL API only |
-| `tools/sim/sim.mjs` | Builds and runs the simulator (`npm run sim`); finds CMake, Ninja and MSVC on its own | Yes |
+| `ui-embedded/` | LVGL 9 code, an ESP-IDF component: `core/nn_ui` (token table, theme switch, fonts), `core/nn_audit` (geometry audit), `widgets/<block>/nn_<block>.{c,h}`, `specimen/` (LVGL screens), `sim/` (simulator + `test_widgets.c`) | Yes; values only through `nn_ui_tokens()`, public LVGL API only |
+| `tools/sim/` | `sim.mjs` builds and runs the simulator (`npm run sim`; finds CMake, Ninja and MSVC on its own); `parity.mjs` compares its measurements with the web (`npm run test:parity`) | Yes |
 | `tools/fonts/glyphs.mjs` | The embedded font's glyph subset (PLAYBOOK §13.1); checked against UI copy by the lint | Yes, when copy needs a new symbol |
 | `docs/PLAYBOOK.md` | Rules, workflows, decision log | Yes: record every decision in §19 |
 
@@ -83,7 +84,7 @@ Templates (brief, RFC, screen spec, feature spec): PLAYBOOK §16.18.
 ## Definition of done (self-check before asking for review: PLAYBOOK §16.17)
 
 - [ ] `npm run verify` passes (contrast, raw values, token refs, naming, spec vs CSS, English, hit areas, containment, line boxes)
-- [ ] LVGL widget: `npm run sim` passes (behaviour tests) and its PNGs were looked at in dark + light; the spec's `lvgl` section names the real code
+- [ ] LVGL widget: `npm run sim` passes (behaviour tests + `nn_audit` on its specimen), `npm run test:parity` passes once the widget has parity cases, and its PNGs were looked at in dark + light; the spec's `lvgl` section names the real code
 - [ ] New or changed widget: `<block>.spec.json` updated together with the CSS
 - [ ] Specimen shows every modifier × state, checked in dark + light and web + embedded-7in
 - [ ] Every statechart branch can be simulated and renders correctly
