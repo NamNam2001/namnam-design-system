@@ -34,5 +34,17 @@
     "Hover exists on web only."
   ],
   "a11y": { "role": "button", "notes": "Icon-only buttons must set aria-label. Hit area >= hit-area.min." },
-  "lvgl": { "create": "nn_button_create", "notes": "Variants and sizes as enums; states via LV_STATE_PRESSED / LV_STATE_DISABLED / LV_STATE_FOCUSED." }
+  "lvgl": {
+    "create": "nn_button_create",
+    "source": "ui-embedded/widgets/button/nn_button.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_button.c",
+    "enums": ["variant", "size"],
+    "states": {
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY",
+      "disabled": "LV_STATE_DISABLED",
+      "loading": "nn_button_set_loading"
+    },
+    "notes": "Shape icon is derived: an icon and no text. No hover on touch. Pressed is the state layer pre-blended into bg (ghost: content color at the state opacity). Styles are shared and rebuilt by nn_ui_set_tokens(); widget data rides on the button's own event callback, so obj->user_data stays free for the app."
+  }
 }

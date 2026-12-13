@@ -397,8 +397,8 @@ Accessibility: touch target ≥ 60px (7"), disabled still ≥ 3:1
 
 ### 8.4 Minimum list
 
-Widgets (web specimen in `design/specimen/`; no LVGL version yet, not yet reviewed on board):
-- [~] Button / IconButton: specimen done (2026-11-15)
+Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted; none reviewed on the board yet):
+- [~] Button / IconButton: web specimen (2026-11-15); LVGL widget, simulator specimen and behaviour tests (2026-12-13); board review pending
 - [~] Toggle: specimen done; Checkbox / Radio not started
 - [~] Slider + Setpoint: specimen done; Arc not started
 - [~] ListItem + List header: specimen done
@@ -473,7 +473,9 @@ Modules / Patterns:
 | Element | `DeviceCard/Title` | `device-card__title` | `.nn-device-card__title` | `nn_device_card_title` (part pointer) |
 | Modifier | property `Size=Compact` | `device-card--compact` | `.nn-device-card--compact` | `NN_DEVICE_CARD_SIZE_COMPACT` |
 | State | property `State=Pressed` | (per §6) | `:active` / `[data-state]` / `aria-*` | `LV_STATE_PRESSED` |
-| Token | variable `device-card/padding` | `component.device-card.padding` | `--nn-device-card-padding` | `NN_TK_DEVICE_CARD_PADDING` |
+| Focus ring | property `State=Focused` | `focused` | `:focus-visible` | `LV_STATE_FOCUS_KEY` (keypad / encoder focus only; a tap also sets `LV_STATE_FOCUSED`) |
+| Busy | property `State=Loading` | `loading` / `pending` | `aria-busy="true"` | `nn_<block>_set_loading()` / `_set_pending()` |
+| Token | variable `device-card/padding` | `component.device-card.padding` | `--nn-device-card-padding` | `NN_TK_DEVICE_CARD_PADDING` (compile time) / `nn_ui_tokens()->device_card_padding` (run time) |
 
 ---
 
@@ -531,21 +533,23 @@ design/
     components/            ← <widget>.css (BEM nn-, var(--nn-…) only) + widgets.js (NN.* factories)
 tokens/                    ← source of truth (§4)
   primitive.json  base.json  semantic/  component/  modes/  CHANGELOG.md
-build/                     ← GENERATED, do not hand-edit: web/tokens.css|js, embedded/nn_theme*.h, audit.md
+build/                     ← GENERATED, do not hand-edit: web/tokens.css|js, embedded/nn_theme*.h (macros),
+                             embedded/nn_tokens.h + nn_tokens_<theme>_<panel>.c (run-time tables), audit.md
 icons/
   src/*.svg   build/        ← generated for web + LVGL
 tools/
   tokens-build/build.mjs   ← dependency-free build (DTCG → CSS/JS/LVGL + audit); may move to Style Dictionary later
   design-lint/lint.mjs     ← static design lint (§15.1)
   design-lint/browser-audit.mjs ← geometry audit of every specimen via DS.audit() (§15.1)
-ui-embedded/               ← LVGL
-  theme/                   ← generated from tokens, DO NOT hand-edit
-  widgets/<name>/          <name>.c  <name>.h  <name>.spec.md
-  modules/<name>/          <name>.c  <name>.h  <name>.spec.md (with statechart)
+  sim/sim.mjs              ← builds and runs the PC simulator with the installed CMake + compiler (`npm run sim`)
+ui-embedded/               ← LVGL 9 (exists for Button); an ESP-IDF component (CMakeLists.txt + idf_component.yml)
+  core/nn_ui.c|h           ← runtime: active token table, run-time theme switch, fonts, pre-blended state colors
+  widgets/<name>/          nn_<name>.c  nn_<name>.h (the contract stays design/specimen/components/<name>.spec.json)
+  modules/<name>/          nn_<name>.c  nn_<name>.h  <name>.spec.md (with statechart)
   screens/
   mock/                    ← fake device data for demo/PoC
-  specimen/                ← screen showing every widget × modifier × state
-  sim/                     ← PC simulator build (SDL)
+  specimen/                ← one screen per widget: every modifier × state at the panel's real size
+  sim/                     ← PC simulator: headless PNG renders + behaviour tests; a window on Windows
 ui-web/
   tokens.css  components/  (same BEM names)
 ```
@@ -559,7 +563,9 @@ ui-web/
 `[x]` = enforced automatically. Commands: `npm run check` (token build + contrast + static lint), `npm run test:browser`
 (geometry audit of every specimen in 2 themes x 2 platforms x 2 locales), `npm run verify` (both). CI: `.github/workflows/check.yml`.
 
-- [x] No raw hex / px / ms / em in widget CSS (`lint: raw-value`). LVGL and web-app code are not covered yet.
+- [x] No raw hex / px / ms / em in widget CSS; in LVGL C (`ui-embedded/`) no hex colors, `lv_color_hex(literal)`, or number literals in size/style setters and animation times (`lint: raw-value`). Web-app code is not covered yet.
+- [x] LVGL widget headers export only `nn_<block>_*` names; a spec with `lvgl.source` matches the C code: create function, one enumerator per modifier, a hook per state (`lint: naming`, `lint: spec`)
+- [x] LVGL widget behaviour (taps, loading blocks activation, pre-blended pressed colors, disabled, run-time theme switch, hit area, ellipsis) is tested headless with a scripted finger (`npm run sim`: `ui-embedded/sim/test_widgets.c`)
 - [x] Every `var(--nn-*)` in `design/` exists in the built tokens (`lint: token-ref`)
 - [x] BEM with the `nn-` prefix; no state words in class names (`lint: naming`)
 - [ ] Radius only from the §5 scale; check the concentric radius rule
@@ -580,6 +586,8 @@ ui-web/
 ### 15.2 Visual regression
 
 - Specimen runs on the PC simulator → screenshot → compare against approved baseline → report differences.
+  Done so far: `npm run sim` renders every embedded specimen to `ui-embedded/sim/out/*.png`, deterministically
+  (simulated time, RGB565 like the panel). Baselines and the compare step are not built yet.
 - Web: same approach with Playwright.
 
 ### 15.3 Definition of Done for a widget/module
@@ -1010,6 +1018,11 @@ General principles when assigning work:
 | 2026-11-15 | Not changed after review: secondary button boundary contrast (label identifies the control), RGB565 truncation (matches LVGL), disabled slider focusability | Judged design choices, not defects; revisit after the real-board review | Nam |
 | 2026-11-22 | Figma is generated from tokens by an in-repo plugin (tools/figma-plugin), not drawn by AI or synced by hand | Deterministic and re-runnable at zero AI cost; keeps Figma identical to code across partners | Nam |
 | 2026-12-13 | Target hardware: **ESP32-S31 + 7" 1024×600 parallel-RGB panel (RGB565)**, replacing the ESP32-P4 + C5 assumption; closes §18 Q1 | Hardware design choice. The S31's in-package PSRAM has enough bandwidth to drive a 1024×600 RGB panel directly (Espressif's LVGL benchmark: 43 fps RGB565) without an external display controller; the S3 could not | Nam |
+| 2026-12-13 | LVGL widgets read a **run-time token table** (`nn_tokens_t`, one const table per theme × panel, generated next to the `NN_TK_*` macros) through `ui-embedded/core/nn_ui`; `nn_ui_set_tokens()` rebuilds the shared styles in place and refreshes every object | The product switches dark / light at run time; macros fix one theme at compile time. Shared styles keep the per-object cost at zero | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | LVGL **pressed state = the state layer pre-blended into the background** (`nn_color_over`); ghost keeps a translucent layer in the content color | Same pixels as the web's `::after` layer without a second draw on the MCU (§13). Stage 2 may move the blended colors into tokens | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | LVGL **focus ring on `LV_STATE_FOCUS_KEY`**, not `LV_STATE_FOCUSED` | A tap also focuses in LVGL; `FOCUS_KEY` is keypad / encoder focus, the web's `:focus-visible`. Final once §18 Q2 (encoder) is answered | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | LVGL code uses only the **public LVGL 9.6 API**; widget data rides on the widget's own event callback; the simulator pins LVGL v9.6.0 (RGB565, software render) | No private headers to break on LVGL updates (9.6 already moved its public headers to `include/lvgl/`); `obj->user_data` stays free for apps | Proposed by Claude, pending Nam's review |
+| 2026-12-13 | **Placeholder font on LVGL: built-in Montserrat** (one weight, no Vietnamese glyphs) behind `nn_ui_set_font_resolver()` | The product font is still open (§18 Q5); the resolver lets the real font drop in without touching widgets | Proposed by Claude, pending §18 Q5 |
 
 ---
 

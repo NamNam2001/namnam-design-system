@@ -1,0 +1,34 @@
+/**
+ * Embedded specimens (PLAYBOOK §14): one screen per widget showing every modifier x state at the panel's
+ * real size. The same screens render in the PC simulator (ui-embedded/sim, PNG files) and on the board,
+ * so a review compares like with like.
+ *
+ * Specimens are screens: they only compose widgets and lay them out (PLAYBOOK §3.2).
+ * Sample copy is English for now; Vietnamese needs the product font (PLAYBOOK §18 Q5).
+ */
+#ifndef NN_SPECIMEN_H
+#define NN_SPECIMEN_H
+
+#include "nn_ui.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct {
+    const nn_tokens_t * dark;  /* the theme toggle switches between these two tables */
+    const nn_tokens_t * light;
+    const char * panel;        /* shown in the header, e.g. "7in 1024x600" */
+} nn_specimen_config_t;
+
+/**
+ * Fills `screen` with the Button specimen. `config` must stay valid while the screen exists (use a static).
+ * The header's theme button calls nn_ui_set_tokens(), so it also shows a run-time theme switch.
+ */
+void nn_specimen_button(lv_obj_t * screen, const nn_specimen_config_t * config);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* NN_SPECIMEN_H */

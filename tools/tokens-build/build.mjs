@@ -321,6 +321,160 @@ function buildHeader(theme, platform, tokens) {
   return out.join('\n');
 }
 
+// ---------------------------------------------------------------- runtime token tables (C struct)
+// The macros above fix one theme at compile time. The LVGL widgets (ui-embedded/) switch theme at run time,
+// so the same tokens are also emitted as data: one struct type plus one const instance per theme x panel.
+
+const cFieldName = (id) => publicName(id).replace(/[^a-zA-Z0-9]+/g, '_').toLowerCase();
+const STRUCT = `${SYSTEM.file}_tokens_t`;
+const tableName = (theme, platform) => `${SYSTEM.file}_tokens_${theme}_${suffixOf(platform)}`;
+const RADIUS_CIRCLE = `${SYSTEM.c}_RADIUS_CIRCLE`;
+const EASING = `${SYSTEM.c}_EASING`;
+// lv_anim path callbacks the LVGL layer can map an easing token to ($extensions.lvgl.path).
+const EASING_PATHS = {
+  lv_anim_path_linear: 'LINEAR',
+  lv_anim_path_ease_in: 'EASE_IN',
+  lv_anim_path_ease_out: 'EASE_OUT',
+  lv_anim_path_ease_in_out: 'EASE_IN_OUT',
+  lv_anim_path_overshoot: 'OVERSHOOT',
+  lv_anim_path_bounce: 'BOUNCE',
+  lv_anim_path_step: 'STEP',
+};
+
+const cFloat = (n) => (Number.isInteger(n) ? `${n}.0f` : `${n}f`);
+
+function cFieldType(token) {
+  switch (token.type) {
+    case 'color':
+      return 'uint32_t';
+    case 'dimension':
+      return 'int32_t';
+    case 'duration':
+      return 'uint32_t';
+    case 'number':
+      return /opacity/.test(token.id) ? 'uint8_t' : 'float';
+    case 'fontWeight':
+      return 'uint16_t';
+    case 'fontFamily':
+      return 'const char *';
+    case 'cubicBezier':
+      return `${SYSTEM.file}_easing_t`;
+    default:
+      throw new Error(`unsupported $type "${token.type}" for the C token table`);
+  }
+}
+
+function cFieldValue(token) {
+  switch (token.type) {
+    case 'color': {
+      const rgb = hexToRgb(token.value);
+      return `${toHex((rgb[0] << 16) | (rgb[1] << 8) | rgb[2], 6)}, /* ${token.value} */`;
+    }
+    case 'dimension': {
+      const v = px(token.value);
+      return /(^|\.)radius(\.|$)/.test(token.id) && v >= 999 ? `${RADIUS_CIRCLE},` : `${v},`;
+    }
+    case 'duration':
+      return `${ms(token.value)}, /* ms */`;
+    case 'number':
+      return /opacity/.test(token.id) ? `${Math.round(token.value * 255)}, /* ${token.value} */` : `${cFloat(token.value)},`;
+    case 'fontWeight':
+      return `${token.value},`;
+    case 'fontFamily':
+      return `${JSON.stringify(fontList(token.value)[0])},`;
+    case 'cubicBezier': {
+      const path = EASING_PATHS[token.ext?.lvgl?.path] ?? 'CUSTOM';
+      return `{ ${EASING}_${path}, ${token.value.map(cFloat).join(', ')} },`;
+    }
+    default:
+      throw new Error(`unsupported $type "${token.type}" for the C token table`);
+  }
+}
+
+/** Walks tokens in order and calls line(token) per token, with a group comment when the top-level name changes. */
+function groupedLines(tokens, line) {
+  const out = [];
+  let group = '';
+  for (const token of tokens) {
+    const top = publicName(token.id).split('.')[0];
+    if (top !== group) {
+      group = top;
+      out.push(`    /* ---- ${top} ---- */`);
+    }
+    out.push(line(token));
+  }
+  return out;
+}
+
+function buildTokensHeader(tokens) {
+  const guard = `${SYSTEM.c}_TOKENS_H`;
+  const tables = EMBEDDED_PLATFORMS.flatMap((platform) =>
+    THEMES.map((theme) => `extern const ${STRUCT} ${tableName(theme, platform)}; /* theme ${theme}, platform ${platform} */`),
+  );
+  return [
+    `/* ${GENERATED_NOTE}`,
+    ` * ${SYSTEM.name} design tokens as data, for code that switches theme or panel at run time (ui-embedded/).`,
+    ` * One const table per theme x embedded platform; field names are the token names in snake case.`,
+    ' * Colors are 0xRRGGBB (lv_color_hex), opacities lv_opa_t 0-255, durations ms, dimensions px.',
+    ' * Free of LVGL so host tests can include it.',
+    ' */',
+    `#ifndef ${guard}`,
+    `#define ${guard}`,
+    '',
+    '#include <stdint.h>',
+    '',
+    '#ifdef __cplusplus',
+    'extern "C" {',
+    '#endif',
+    '',
+    `/** A pill / circle radius. Equals LV_RADIUS_CIRCLE of LVGL 9; the LVGL layer checks it at compile time. */`,
+    `#define ${RADIUS_CIRCLE} 0x7FFF`,
+    '',
+    '/** The LVGL animation path an easing token maps to; CUSTOM means "use the cubic-bezier points". */',
+    'typedef enum {',
+    `    ${EASING}_CUSTOM = 0,`,
+    ...Object.values(EASING_PATHS).map((p) => `    ${EASING}_${p},`),
+    `} ${SYSTEM.file}_easing_path_t;`,
+    '',
+    'typedef struct {',
+    `    ${SYSTEM.file}_easing_path_t path;`,
+    '    float x1, y1, x2, y2; /* cubic-bezier control points, as on the web */',
+    `} ${SYSTEM.file}_easing_t;`,
+    '',
+    'typedef struct {',
+    ...groupedLines(tokens, (t) => `    ${cFieldType(t)} ${cFieldName(t.id)};`),
+    `} ${STRUCT};`,
+    '',
+    ...tables,
+    '',
+    '#ifdef __cplusplus',
+    '}',
+    '#endif',
+    '',
+    `#endif /* ${guard} */`,
+    '',
+  ].join('\n');
+}
+
+function buildTokensSource(theme, platform, order, tokens) {
+  const byId = new Map(tokens.map((t) => [t.id, t]));
+  return [
+    `/* ${GENERATED_NOTE}`,
+    ` * ${SYSTEM.name} token table. Theme: ${theme}   Platform: ${platform} */`,
+    `#include "${SYSTEM.file}_tokens.h"`,
+    '',
+    `const ${STRUCT} ${tableName(theme, platform)} = {`,
+    ...groupedLines(order, (t) => {
+      const token = byId.get(t.id);
+      if (!token) throw new Error(`token "${t.id}" is missing from ${theme}/${platform}`);
+      if (token.type !== t.type) throw new Error(`token "${t.id}" is ${token.type} in ${theme}/${platform} but ${t.type} elsewhere`);
+      return `    .${cFieldName(t.id)} = ${cFieldValue(token)}`;
+    }),
+    '};',
+    '',
+  ].join('\n');
+}
+
 function buildSelectorHeader() {
   const lines = [
     `/* ${GENERATED_NOTE}`,
@@ -460,6 +614,13 @@ function main() {
     }
   }
   write(buildPath('embedded', `${SYSTEM.file}_theme.h`), buildSelectorHeader());
+  const order = combos[`${DEFAULT.theme}/${DEFAULT.platform}`];
+  write(buildPath('embedded', `${SYSTEM.file}_tokens.h`), buildTokensHeader(order));
+  for (const platform of EMBEDDED_PLATFORMS) {
+    for (const theme of THEMES) {
+      write(buildPath('embedded', `${tableName(theme, platform)}.c`), buildTokensSource(theme, platform, order, combos[`${theme}/${platform}`]));
+    }
+  }
   write(buildPath('audit.md'), buildAuditMd(audit));
   buildFigmaPlugin(combos);
 
@@ -468,6 +629,7 @@ function main() {
   console.log(`ok   ${count} tokens x ${THEMES.length} themes x ${PLATFORMS.length} platforms`);
   console.log('ok   build/web/tokens.css, build/web/tokens.js');
   console.log(`ok   build/embedded/${SYSTEM.file}_theme.h + ${EMBEDDED_PLATFORMS.length * THEMES.length} theme headers`);
+  console.log(`ok   build/embedded/${SYSTEM.file}_tokens.h + ${EMBEDDED_PLATFORMS.length * THEMES.length} token tables (run-time theme switch)`);
   console.log('ok   build/figma/ (Figma plugin: import build/figma/manifest.json in Figma desktop)');
   console.log(`${failed.length ? 'WARN' : 'ok  '} contrast audit: ${audit.length - failed.length}/${audit.length} pass (build/audit.md)`);
   for (const r of failed) console.log(`     FAIL [${r.theme}] ${r.fg}${r.alpha ? ` @${r.alpha}` : ''} on ${r.bg}: ${r.ratio} < ${r.min}`);

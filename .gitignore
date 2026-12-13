@@ -6,3 +6,7 @@ desktop.ini
 .vscode/
 .idea/
 # build/ is committed on purpose: firmware and web consume the generated files directly.
+
+# PC simulator build and renders (npm run sim)
+ui-embedded/sim/build/
+ui-embedded/sim/out/

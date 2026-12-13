@@ -1,0 +1,248 @@
+/**
+ * Behaviour tests for the LVGL widgets: what a screenshot cannot show (PLAYBOOK §16.17).
+ * Headless, with simulated time and a scripted finger on the 1024x600 panel. Prints one line per check;
+ * exits non-zero on any failure. Run by `npm run sim` before the renders.
+ */
+#include <stdio.h>
+#include <string.h>
+
+#include "lvgl.h"
+#include "nn_button.h"
+#include "nn_ui.h"
+
+static int failures;
+static int checks;
+
+static void check(bool ok, const char * what)
+{
+    checks++;
+    if(ok) {
+        printf("ok   %s\n", what);
+    }
+    else {
+        printf("FAIL %s\n", what);
+        failures++;
+    }
+}
+
+/* ---------------------------------------------------------------- simulated panel and finger */
+
+static uint32_t now_ms;
+static lv_point_t finger;
+static bool finger_down;
+
+static uint32_t tick(void)
+{
+    return now_ms;
+}
+
+static void read_cb(lv_indev_t * indev, lv_indev_data_t * data)
+{
+    LV_UNUSED(indev);
+    data->point = finger;
+    data->state = finger_down ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
+}
+
+static void flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map)
+{
+    LV_UNUSED(area);
+    LV_UNUSED(px_map);
+    lv_display_flush_ready(display);
+}
+
+/** Lets simulated time pass: input is read, timers and animations run. */
+static void wait_ms(uint32_t ms)
+{
+    for(uint32_t done = 0; done < ms; done += 10) {
+        now_ms += 10;
+        lv_timer_handler();
+    }
+}
+
+static void tap_at(int32_t x, int32_t y)
+{
+    finger.x = x;
+    finger.y = y;
+    finger_down = true;
+    wait_ms(100);
+    finger_down = false;
+    wait_ms(100);
+}
+
+static void tap(lv_obj_t * obj)
+{
+    lv_area_t a;
+    lv_obj_get_coords(obj, &a);
+    tap_at((a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2);
+}
+
+static int clicks;
+static int parent_clicks;
+
+static void on_click(lv_event_t * e)
+{
+    LV_UNUSED(e);
+    clicks++;
+}
+
+static void on_parent_click(lv_event_t * e)
+{
+    LV_UNUSED(e);
+    parent_clicks++;
+}
+
+static bool bg_is(lv_obj_t * obj, lv_color_t expected)
+{
+    return lv_color_eq(lv_obj_get_style_bg_color(obj, LV_PART_MAIN), expected);
+}
+
+/* ---------------------------------------------------------------- tests */
+
+static void test_button(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    lv_obj_t * screen = lv_obj_get_screen(parent);
+
+    lv_obj_t * b = nn_button_create(parent);
+    nn_button_set_icon(b, LV_SYMBOL_POWER);
+    nn_button_set_text(b, "Turn on");
+    lv_obj_center(b);
+    lv_obj_set_event_bubble(b, true); /* worst case: the app lets clicks reach a clickable parent */
+    lv_obj_add_event_cb(b, on_click, LV_EVENT_CLICKED, NULL);
+    lv_obj_update_layout(screen);
+
+    check(nn_button_is(b), "button: nn_button_is() knows its own buttons");
+    check(!nn_button_is(parent), "button: nn_button_is() rejects other objects");
+    check(lv_obj_get_height(b) == t->button_height_md, "button: md height is button.height.md");
+    check(nn_button_get_variant(b) == NN_BUTTON_VARIANT_PRIMARY && nn_button_get_size(b) == NN_BUTTON_SIZE_MD,
+          "button: defaults are primary / md (spec \"defaults\")");
+
+    tap(b);
+    check(clicks == 1 && parent_clicks == 1, "button: a tap clicks once (and bubbles when the app asks)");
+
+    int32_t width = lv_obj_get_width(b);
+    nn_button_set_loading(b, true);
+    lv_obj_update_layout(screen);
+    check(nn_button_get_loading(b), "button: loading is reported");
+    check(lv_obj_get_width(b) == width, "button: loading keeps the measured width");
+    tap(b);
+    check(clicks == 1, "button: loading blocks activation");
+    check(parent_clicks == 1, "button: a blocked click does not reach the parent either");
+    nn_button_set_loading(b, false);
+    tap(b);
+    check(clicks == 2, "button: clicks work again when loading ends");
+
+    lv_obj_add_state(b, LV_STATE_PRESSED);
+    wait_ms(t->motion_duration_micro * 3);
+    check(bg_is(b, nn_color_over(t->button_state_layer_fill, t->button_primary_bg, t->opacity_state_pressed)),
+          "button: pressed = dark state layer pre-blended over primary bg");
+    lv_obj_remove_state(b, LV_STATE_PRESSED);
+
+    nn_button_set_variant(b, NN_BUTTON_VARIANT_GHOST);
+    lv_obj_add_state(b, LV_STATE_PRESSED);
+    wait_ms(t->motion_duration_micro * 3);
+    check(bg_is(b, nn_color(t->button_ghost_fg)) &&
+          lv_obj_get_style_bg_opa(b, LV_PART_MAIN) == t->opacity_state_pressed,
+          "button: ghost pressed = content color at opacity.state.pressed");
+    lv_obj_remove_state(b, LV_STATE_PRESSED);
+    nn_button_set_variant(b, NN_BUTTON_VARIANT_PRIMARY);
+
+    lv_obj_add_state(b, LV_STATE_DISABLED);
+    wait_ms(t->motion_duration_micro * 3);
+    lv_obj_t * label = lv_obj_get_child(b, 1);
+    check(lv_obj_get_style_text_opa(label, LV_PART_MAIN) == t->button_disabled_opacity,
+          "button: disabled content is at button.disabled.opacity");
+    int parent_before = parent_clicks;
+    tap(b);
+    check(clicks == 2, "button: disabled does not click");
+    if(parent_clicks != parent_before) {
+        printf("note a tap on a disabled button reached its clickable parent (LVGL hit-tests past it)\n");
+    }
+    lv_obj_remove_state(b, LV_STATE_DISABLED);
+
+    nn_button_set_variant(b, NN_BUTTON_VARIANT_SECONDARY);
+    check(bg_is(b, nn_color(nn_tokens_dark_7in.button_secondary_bg)), "theme: secondary bg in dark");
+    nn_ui_set_tokens(&nn_tokens_light_7in);
+    wait_ms(t->motion_duration_micro * 3);
+    check(bg_is(b, nn_color(nn_tokens_light_7in.button_secondary_bg)),
+          "theme: nn_ui_set_tokens() restyles a live button (light)");
+    nn_ui_set_tokens(&nn_tokens_dark_7in);
+    wait_ms(t->motion_duration_micro * 3);
+
+    lv_obj_t * icon_only = nn_button_create(parent);
+    nn_button_set_icon(icon_only, LV_SYMBOL_SETTINGS);
+    nn_button_set_size(icon_only, NN_BUTTON_SIZE_LG);
+    lv_obj_update_layout(screen);
+    check(lv_obj_get_width(icon_only) == t->button_height_lg && lv_obj_get_height(icon_only) == t->button_height_lg,
+          "button: icon-only is square at the size's height");
+
+    lv_obj_t * longer = nn_button_create(parent);
+    nn_button_set_icon(longer, LV_SYMBOL_POWER);
+    nn_button_set_text(longer, "Shut down the whole system now");
+    lv_obj_set_width(longer, t->button_height_md * 3);
+    lv_obj_update_layout(screen);
+    lv_obj_update_layout(screen);
+    lv_area_t box, text;
+    lv_obj_get_content_coords(longer, &box);
+    lv_obj_get_coords(lv_obj_get_child(longer, 1), &text);
+    check(text.x1 >= box.x1 && text.x2 <= box.x2, "button: a long label stays inside the padding box (ends in dots)");
+    check(lv_label_get_long_mode(lv_obj_get_child(longer, 1)) == LV_LABEL_LONG_MODE_DOTS, "button: label long mode is DOTS");
+
+    /* Hit area: a panel whose hit-area.min is above the sm height gets an invisible click margin. */
+    static nn_tokens_t roomy;
+    roomy = nn_tokens_dark_7in;
+    roomy.hit_area_min = t->button_height_sm + 2 * t->space_sm;
+    lv_obj_t * small = nn_button_create(parent);
+    nn_button_set_size(small, NN_BUTTON_SIZE_SM);
+    nn_button_set_text(small, "Small");
+    lv_obj_align(small, LV_ALIGN_TOP_MID, 0, t->space_3xl);
+    lv_obj_add_event_cb(small, on_click, LV_EVENT_CLICKED, NULL);
+    nn_ui_set_tokens(&roomy);
+    lv_obj_update_layout(screen);
+    lv_area_t s;
+    lv_obj_get_coords(small, &s);
+    int before = clicks;
+    tap_at((s.x1 + s.x2) / 2, s.y1 - t->space_xs);
+    check(clicks == before + 1, "button: hit area extends to hit-area.min around a small button");
+    nn_ui_set_tokens(&nn_tokens_dark_7in);
+    lv_obj_update_layout(screen);
+    tap_at((s.x1 + s.x2) / 2, s.y1 - t->space_xs);
+    check(clicks == before + 1, "button: no extra margin when the button already meets hit-area.min");
+
+    lv_obj_delete(small);
+    lv_obj_delete(longer);
+    lv_obj_delete(icon_only);
+    lv_obj_delete(b);
+    wait_ms(50);
+    check(lv_obj_get_child_count(parent) == 0, "button: delete frees the button and its parts");
+}
+
+int main(void)
+{
+    lv_init();
+    lv_tick_set_cb(tick);
+
+    lv_display_t * display = lv_display_create(1024, 600);
+    static uint32_t buffer[1024 * 40 / 2]; /* 40 RGB565 lines; uint32_t keeps LVGL's 4-byte alignment */
+    lv_display_set_buffers(display, buffer, NULL, sizeof(buffer), LV_DISPLAY_RENDER_MODE_PARTIAL);
+    lv_display_set_flush_cb(display, flush_cb);
+
+    lv_indev_t * pointer = lv_indev_create();
+    lv_indev_set_type(pointer, LV_INDEV_TYPE_POINTER);
+    lv_indev_set_read_cb(pointer, read_cb);
+
+    nn_ui_init(&nn_tokens_dark_7in);
+
+    /* A clickable parent, like a card: taps that leak through a widget would show up here. */
+    lv_obj_t * parent = lv_obj_create(lv_screen_active());
+    lv_obj_remove_style_all(parent);
+    lv_obj_set_size(parent, lv_pct(80), lv_pct(80));
+    lv_obj_center(parent);
+    lv_obj_set_clickable(parent, true);
+    lv_obj_add_event_cb(parent, on_parent_click, LV_EVENT_CLICKED, NULL);
+
+    test_button(parent);
+
+    printf("%s %d checks, %d failed\n", failures ? "FAIL" : "ok  ", checks, failures);
+    return failures ? 1 : 0;
+}

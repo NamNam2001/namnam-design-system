@@ -15,6 +15,7 @@ npm install             # once; only dev dependency is playwright-core (uses you
 npm run tokens          # build tokens + contrast audit
 npm run check           # strict token build + static design lint
 npm run test:browser    # geometry audit of every specimen (hit areas, containment, line boxes)
+npm run sim             # LVGL: build the PC simulator, run widget behaviour tests, render specimens to PNG
 npm run verify          # everything above; CI runs the same (.github/workflows/check.yml)
 ```
 
@@ -48,7 +49,9 @@ Everything exported carries the system prefix, so NamNam can live inside other w
 | CSS class (BEM) | `nn-<block>[__element][--modifier]` | `.nn-button--danger`, `.nn-device-card__status` |
 | C macro (LVGL) | `NN_TK_<TOKEN>` | `NN_TK_BG_CANVAS`, `NN_TK_BUTTON_HEIGHT_MD` |
 | C header | `nn_theme.h` (+ `nn_theme_<theme>_<panel>.h`) | `#include "nn_theme.h"` |
-| C function (LVGL widgets, planned) | `nn_<block>_<action>` | `nn_button_create()` |
+| C token table (run time) | `nn_tokens_<theme>_<panel>` field `<token>` | `nn_ui_tokens()->button_height_md` |
+| C function (LVGL widgets) | `nn_<block>_<action>` | `nn_button_create()`, `nn_button_set_loading()` |
+| C enumerator | `NN_<BLOCK>_<GROUP>_<VALUE>` | `NN_BUTTON_VARIANT_DANGER` |
 | JS widget library | `NN.<widget>()` | `NN.toggle({ checked: true })` |
 
 Private custom properties inside a component start with `--_` and are never exported.
@@ -68,23 +71,30 @@ build/                       GENERATED, do not edit
   web/tokens.js              window.DS_TOKENS for specimens
   embedded/nn_theme.h        include this in LVGL code; picks theme/panel by macro
   embedded/nn_theme_*.h      #define NN_TK_* (RGB888 + RGB565, px, ms, lv_opa_t, lv_anim paths)
+  embedded/nn_tokens*.{h,c}  the same tokens as const tables per theme x panel, for run-time theme switching
   audit.md                   contrast report
 design/specimen/             one page per layer/widget: every modifier x every state
   components/*.css           widget styles (BEM, nn- prefix), token custom properties only
   components/<block>.spec.json  machine-readable widget spec, cross-checked against the CSS by the lint
   components/widgets.js      widget factories (NN.*) + simulated device command / statechart
-tools/design-lint/           lint.mjs (static rules) + browser-audit.mjs (DS.audit() on every specimen)
+tools/design-lint/           lint.mjs (static rules, CSS and C) + browser-audit.mjs (DS.audit() on every specimen)
+tools/sim/sim.mjs            builds and runs the LVGL simulator with the installed CMake + compiler
+ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt + idf_component.yml)
+  core/nn_ui.{c,h}           runtime: active token table, run-time theme switch, fonts, pre-blended state colors
+  widgets/<block>/           nn_<block>.{c,h}; the contract is the same <block>.spec.json as the web
+  specimen/                  one LVGL screen per widget: every modifier x state at 1024x600
+  sim/                       PC simulator: behaviour tests + deterministic PNG renders (window on Windows)
 ```
 
 ## Widgets so far
 
-| Widget | Block(s) | Specimen | Notes |
-|---|---|---|---|
-| Button | `nn-button` | `button.html` | 4 variants, icon-only, loading keeps width |
-| Toggle | `nn-toggle` | `toggle.html` | role=switch, pending state, desired/reported demo |
-| Slider, Setpoint | `nn-slider`, `nn-setpoint` | `slider.html` | normal-range band, current reading, debounced commit |
-| List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | interactive / with control / read-only |
-| DeviceCard | `nn-device-card` | `device-card.html` | ok/warning/critical/offline/pending, 7" dashboard |
+| Widget | Block(s) | Specimen | LVGL | Notes |
+|---|---|---|---|---|
+| Button | `nn-button` | `button.html` | `nn_button` (sim, not on board yet) | 4 variants, icon-only, loading keeps width |
+| Toggle | `nn-toggle` | `toggle.html` | planned | role=switch, pending state, desired/reported demo |
+| Slider, Setpoint | `nn-slider`, `nn-setpoint` | `slider.html` | planned | normal-range band, current reading, debounced commit |
+| List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | planned | interactive / with control / read-only |
+| DeviceCard | `nn-device-card` | `device-card.html` | planned | ok/warning/critical/offline/pending, 7" dashboard |
 
 ## Rules (playbook §4, §11, §15, §16)
 
@@ -96,18 +106,39 @@ tools/design-lint/           lint.mjs (static rules) + browser-audit.mjs (DS.aud
 
 ## LVGL usage
 
-```c
-#include "nn_theme.h"   /* -DNN_THEME_LIGHT for the light theme */
+Add `ui-embedded/` to `EXTRA_COMPONENT_DIRS` (ESP-IDF; LVGL ^9.6 comes from `idf_component.yml`), or
+`add_subdirectory()` it after LVGL and link `namnam_ui`.
 
-lv_obj_set_style_bg_color(btn, lv_color_hex(NN_TK_BUTTON_PRIMARY_BG), 0);
-lv_obj_set_style_radius(btn, NN_TK_BUTTON_RADIUS, 0);
-lv_obj_set_height(btn, NN_TK_BUTTON_HEIGHT_MD);
+```c
+#include "nn_button.h"
+
+nn_ui_init(&nn_tokens_dark_7in);                 /* once, after lv_init() */
+
+lv_obj_t * on = nn_button_create(parent);
+nn_button_set_icon(on, LV_SYMBOL_POWER);          /* glyph of the icon font */
+nn_button_set_text(on, "Turn on");
+lv_obj_add_event_cb(on, on_turn_on, LV_EVENT_CLICKED, NULL);
+nn_button_set_loading(on, true);                  /* while the command is in flight */
+
+nn_ui_set_tokens(&nn_tokens_light_7in);          /* run-time theme switch: every widget restyles */
 ```
+
+Code that only needs one fixed theme can use the macros instead: `#include "nn_theme.h"` and
+`NN_TK_BUTTON_HEIGHT_MD` (`-DNN_THEME_LIGHT` for the light theme).
+
+`npm run sim` builds the PC simulator (CMake + MSVC on Windows, gcc/clang elsewhere; LVGL v9.6.0 is downloaded on
+the first run), runs the widget behaviour tests and writes `ui-embedded/sim/out/<widget>-<theme>.png`.
+`npm run sim -- --window` opens an interactive 1024x600 window on Windows.
+
+On ESP-IDF, LVGL is configured in menuconfig. Until the product font is chosen, text uses LVGL's built-in
+Montserrat: enable `CONFIG_LV_FONT_MONTSERRAT_16`, `_20`, `_24` and `_28` for the Button (a missing size falls back
+to the next smaller one that is enabled). Checked so far: the component compiles and links for `esp32s31` with
+ESP-IDF v6.1 (the target is still a preview there: `idf.py --preview set-target esp32s31`); it has not run on a board yet.
 
 ## Open decisions (playbook §18)
 
 - Exact panel model: the target is decided (7" 1024x600 parallel RGB on ESP32-S31, playbook §13); the model confirms the pixel aspect (about 1.052 on common 7" glass) and the minimum pixel clock.
-- Final font (Inter is a placeholder; must cover Vietnamese and allow embedding).
+- Final font (Inter is a placeholder on the web, LVGL's built-in Montserrat on the panel; must cover Vietnamese and allow embedding).
 - Icon style: Material Symbols Rounded used for now.
 
 ## License

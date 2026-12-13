@@ -1,0 +1,9 @@
+version: "0.1.0"
+description: "NamNam design system for LVGL 9: generated tokens, run-time theme switch, widgets"
+license: "MIT"
+dependencies:
+  idf: ">=5.3"
+  lvgl/lvgl:
+    version: "^9.6.0"
+    # Public: nn_ui.h includes lvgl.h, so every component that includes a NamNam header needs LVGL too.
+    require: public

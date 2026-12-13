@@ -27,6 +27,24 @@ jobs:
       # Geometry audit of every specimen (uses the Chrome preinstalled on the runner).
       - run: npm run test:browser
 
+  # LVGL widgets: build the PC simulator with gcc (LVGL is downloaded at the pinned release), run the
+  # widget behaviour tests, and keep the specimen renders for review.
+  sim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm run sim
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lvgl-specimens
+          path: ui-embedded/sim/out/*.png
+
   # Publish the specimens to GitHub Pages, only from main and only after every check passed.
   deploy:
     needs: check
