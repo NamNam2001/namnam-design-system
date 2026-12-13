@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "nn_button.h"
+#include "nn_device_card.h"
 #include "nn_list.h"
 #include "nn_setpoint.h"
 #include "nn_slider.h"
@@ -21,6 +22,7 @@
 #define SETPOINT_W 400
 #define SETPOINT_UNIT "°C"
 #define LIST_W 460
+#define CARD_W 240
 
 typedef enum { STATE_DEFAULT, STATE_PRESSED, STATE_FOCUSED, STATE_DISABLED, STATE_BUSY, STATE_COUNT } state_t;
 
@@ -36,7 +38,14 @@ typedef struct {
     int32_t value;               /* slider; setpoint in tenths */
     bool normal;                 /* slider: normal range 40-80 */
     bool error;                  /* setpoint */
-    const char * meta;           /* setpoint: the context, pending or error line */
+    const char * meta;           /* setpoint: the context, pending or error line; device card: the status line */
+    nn_device_card_behavior_t behavior; /* device card */
+    nn_device_card_status_t status;     /* device card */
+    bool compact;                       /* device card */
+    bool pending;                       /* device card */
+    const char * title;                 /* device card */
+    const char * reading;               /* device card: the value, NULL for no reading */
+    const char * unit;                  /* device card */
 } case_t;
 
 typedef struct {
@@ -513,6 +522,142 @@ static void list_write(writer_t * w, const case_t * c)
     fprintf(w->f, " }");
 }
 
+/* ---------------------------------------------------------------- device card */
+
+static const char * const control_names[NN_DEVICE_CARD_BEHAVIOR_COUNT] = { "toggle", "none", "chevron" };
+static const char * const status_names[NN_DEVICE_CARD_STATUS_COUNT] = { "ok", "warning", "critical", "info", "offline" };
+
+/**
+ * DeviceCard: every status on toggle cards, pending, a failed command, read-only cards, then compact cards with the
+ * interactive card's states. The last row is compact: three default-density rows do not fit the 600 px panel.
+ */
+static size_t device_card_cases(case_t * cases)
+{
+    const nn_device_card_behavior_t toggle = NN_DEVICE_CARD_BEHAVIOR_TOGGLE;
+    const nn_device_card_behavior_t read_only = NN_DEVICE_CARD_BEHAVIOR_READ_ONLY;
+    const nn_device_card_behavior_t interactive = NN_DEVICE_CARD_BEHAVIOR_INTERACTIVE;
+    const case_t list[] = {
+        { .behavior = toggle, .checked = true, .title = "Air conditioner", .reading = "24", .unit = "°C", .meta = "Running" },
+        { .behavior = toggle, .title = "Ceiling light", .reading = "Off", .meta = "Off" },
+        { .behavior = toggle, .status = NN_DEVICE_CARD_STATUS_WARNING, .checked = true, .title = "Exhaust fan",
+          .reading = "Level 3", .meta = "Check filter" },
+        { .behavior = toggle, .status = NN_DEVICE_CARD_STATUS_OFFLINE, .checked = true, .title = "Smart plug",
+          .reading = "0.8", .unit = "kW", .meta = "Offline" },
+        { .behavior = toggle, .checked = true, .pending = true, .title = "Air conditioner", .reading = "22", .unit = "°C",
+          .meta = "Turning on..." },
+        { .behavior = toggle, .error = true, .title = "Blinds", .reading = "Open", .meta = "Rejected" },
+        { .behavior = read_only, .status = NN_DEVICE_CARD_STATUS_CRITICAL, .title = "Sensor", .unit = "°C", .meta = "Fault" },
+        { .behavior = read_only, .status = NN_DEVICE_CARD_STATUS_INFO, .checked = true, .title = "Controller",
+          .reading = "1.4.2", .meta = "Update" },
+        { .behavior = toggle, .compact = true, .checked = true, .title = "Pump", .reading = "3.2", .unit = "bar", .meta = "Running" },
+        { .behavior = interactive, .compact = true, .checked = true, .title = "Meeting room", .reading = "3", .unit = "on",
+          .meta = "Normal" },
+        { .behavior = interactive, .compact = true, .checked = true, .state = STATE_PRESSED, .title = "Meeting room",
+          .reading = "3", .unit = "on", .meta = "Normal" },
+        { .behavior = interactive, .compact = true, .checked = true, .state = STATE_FOCUSED, .title = "Meeting room",
+          .reading = "3", .unit = "on", .meta = "Normal" },
+    };
+    size_t n = sizeof(list) / sizeof(list[0]);
+    for(size_t i = 0; i < n; i++) cases[i] = list[i];
+    return n;
+}
+
+static lv_obj_t * device_card_create(lv_obj_t * parent, const case_t * c)
+{
+    lv_obj_t * card = nn_device_card_create(parent, c->behavior);
+    lv_obj_set_width(card, CARD_W);
+    if(c->compact) nn_device_card_set_density(card, NN_DEVICE_CARD_DENSITY_COMPACT);
+    nn_device_card_set_icon(card, LV_SYMBOL_HOME);
+    nn_device_card_set_title(card, c->title);
+    nn_device_card_set_value(card, c->reading, c->unit);
+    nn_device_card_set_status(card, c->status, c->pending || c->error ? "Running" : c->meta);
+    nn_device_card_set_active(card, c->checked);
+    if(c->pending) nn_device_card_set_pending(card, c->meta); /* the message replaces the reported text */
+    if(c->error) nn_device_card_set_error(card, c->meta);
+    if(c->behavior == NN_DEVICE_CARD_BEHAVIOR_INTERACTIVE) force(card, c->state);
+    return card;
+}
+
+static void json_text(writer_t * w, const char * name, const char * text)
+{
+    key(w, name);
+    if(text == NULL) fprintf(w->f, "null");
+    else fprintf(w->f, "\"%s\"", text);
+}
+
+static void json_flag(writer_t * w, const char * name, bool on)
+{
+    key(w, name);
+    fprintf(w->f, "%s", on ? "true" : "false");
+}
+
+static void device_card_write(writer_t * w, const case_t * c)
+{
+    lv_obj_t * card = c->obj;
+    lv_obj_t * header = lv_obj_get_child(card, 0);
+    lv_obj_t * icon = lv_obj_get_child(header, 0);
+    lv_obj_t * end = lv_obj_get_child(header, 1); /* the toggle or the chevron */
+    lv_obj_t * title = lv_obj_get_child(card, 1);
+    lv_obj_t * value = lv_obj_get_child(card, 2);
+    lv_obj_t * number = lv_obj_get_child(value, 0);
+    lv_obj_t * unit = lv_obj_get_child(value, 1);
+    lv_obj_t * status = lv_obj_get_child(card, 3);
+    lv_obj_t * dot = lv_obj_get_child(status, 0);
+    lv_obj_t * text = lv_obj_get_child(status, 1);
+    bool toggle = c->behavior == NN_DEVICE_CARD_BEHAVIOR_TOGGLE;
+    bool interactive = c->behavior == NN_DEVICE_CARD_BEHAVIOR_INTERACTIVE;
+
+    fprintf(w->f, "\"props\": { ");
+    w->first = true;
+    json_text(w, "control", control_names[c->behavior]);
+    json_text(w, "status", status_names[c->status]);
+    json_text(w, "statusText", c->meta);
+    json_flag(w, "active", c->checked);
+    json_flag(w, "pending", c->pending);
+    json_flag(w, "error", c->error);
+    json_flag(w, "compact", c->compact);
+    json_text(w, "state", state_names[c->state]);
+    json_text(w, "title", c->title);
+    json_text(w, "value", c->reading);
+    json_text(w, "unit", c->unit);
+    fprintf(w->f, " }, \"parts\": { ");
+
+    w->first = true;
+    part(w, "root", card, true);
+    part(w, "header", header, true);
+    part(w, "icon", icon, true);
+    if(toggle) part(w, "control", end, true);
+    if(interactive) part(w, "chevron", end, true);
+    part(w, "title", title, true);
+    part(w, "value", value, true);
+    part(w, "status", status, true);
+    fprintf(w->f, " }, \"samples\": { ");
+
+    lv_area_t a;
+    lv_area_t d;
+    lv_obj_get_coords(card, &a);
+    lv_obj_get_coords(dot, &d);
+    int32_t border = lv_obj_get_style_border_width(card, LV_PART_MAIN);
+    int32_t ring = lv_obj_get_style_outline_width(card, LV_PART_MAIN);
+    int32_t ring_x = a.x1 - lv_obj_get_style_outline_pad(card, LV_PART_MAIN) - (ring + 1) / 2;
+    int32_t mid_x = a.x1 + lv_area_get_width(&a) / 2;
+    w->first = true;
+    sample(w, "edge", true, mid_x, a.y1);
+    uint32_t surface = sample(w, "surface", true, mid_x, a.y1 + border + 2); /* the padding: the state layer too */
+    sample(w, "ring", c->state == STATE_FOCUSED, ring_x, a.y1 + lv_area_get_height(&a) / 2);
+    sample(w, "dot", true, d.x1 + lv_area_get_width(&d) / 2, d.y1 + lv_area_get_height(&d) / 2);
+    fprintf(w->f, " }, \"inks\": { ");
+
+    w->first = true;
+    ink(w, "icon", "surface", icon, surface);
+    if(interactive) ink(w, "chevron", "surface", end, surface);
+    ink(w, "title", "surface", title, surface);
+    ink(w, "value", "surface", number, surface); /* the web's number is the value's own text */
+    if(c->unit != NULL) ink(w, "unit", "surface", unit, surface);
+    ink(w, "status", "surface", text, surface); /* the web's status text is the row's own text */
+    fprintf(w->f, " }");
+}
+
 typedef struct {
     const char * name;
     size_t (*cases)(case_t * cases);
@@ -529,6 +674,7 @@ static const widget_t widgets[] = {
     { "slider", slider_cases, slider_create, slider_write, 200, 110, 5 },
     { "setpoint", setpoint_cases, setpoint_create, setpoint_write, 440, 180, 2 },
     { "list", list_cases, list_create, list_write, 490, 200, 2 },
+    { "device-card", device_card_cases, device_card_create, device_card_write, 250, 200, 4 },
 };
 
 /* ---------------------------------------------------------------- run */

@@ -32,6 +32,10 @@ void nn_specimen_toggle(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_slider(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_setpoint(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_list(lv_obj_t * screen, const nn_specimen_config_t * config);
+/** Every DeviceCard status, in default and compact density. */
+void nn_specimen_device_card(lv_obj_t * screen, const nn_specimen_config_t * config);
+/** The interactive DeviceCard x default, pressed, focused, compact; then desired vs reported on toggle cards. */
+void nn_specimen_device_card_live(lv_obj_t * screen, const nn_specimen_config_t * config);
 
 #ifdef __cplusplus
 }

@@ -10,12 +10,14 @@ Added:
   until the exact panel model is chosen (PLAYBOOK §18 Q9). Shapes that must look square or round take
   `width = height / display.pixel-aspect`, but never below `hit-area.min` (the touch minimum wins: icon-only sm on
   the 7" panel stays 48 px wide, not 46). Button uses it for icon-only and its minimum width, Toggle and Slider for
-  their thumbs, Setpoint for its pending spinner.
+  their thumbs, Setpoint for its pending spinner, DeviceCard for its status dot and pending spinner.
 - `setpoint.label-line` (alias of `type.body.line-height`): the Setpoint label's own line height. Before, the label
   took the line height of the page around it, so the widget's height depended on where it was placed.
 - `list.header-line` (alias of `type.caption.line-height`): the List header's own line height, for the same reason.
   The header is 2 px shorter than before in the specimens, which inherited 1.5 x its size. The ListItem's trailing
   value now uses `list-item.title-line` (same size as the title) instead of the line height of its row element.
+- `device-card.chevron-size` (alias of `icon.size.md`): the chevron of an interactive DeviceCard. Before, its size
+  came from the icon font's stylesheet (24 px), or from the text around it where that stylesheet did not load.
 
 Outputs (no token changes):
 - `build/embedded/nn_tokens.h` and `nn_tokens_<theme>_<panel>.c`: every token as a run-time table, so LVGL can

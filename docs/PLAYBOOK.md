@@ -390,7 +390,7 @@ Accessibility: touch target ≥ 60px (7"), disabled still ≥ 3:1
 
 ### 8.3 Example: DeviceCard (Widget) and HvacPanel (Module)
 
-- `device-card`: elements `__icon`, `__title`, `__value`, `__status`, `__control`; modifiers `--compact | --regular`.
+- `device-card`: elements `__header`, `__icon`, `__control` (a toggle) or `__chevron` (interactive), `__title`, `__value`, `__unit`, `__status`; modifiers `--compact`, `--interactive`.
   A card is **either fully tappable or not at all**. Abnormal conditions only change `__status` / the icon, never the color of the whole card.
 - `hvac-panel` (module): composes `device-card` + `slider` + `toggle`; data: current temperature, setpoint,
   fan mode (per the data contract, **identical on web and embedded**); has the §6.2 statechart.
@@ -402,7 +402,7 @@ Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted;
 - [~] Toggle: web specimen; LVGL widget, simulator specimen, behaviour tests and parity (2026-12-13); board review pending; Checkbox / Radio not started
 - [~] Slider + Setpoint: web specimen; LVGL widgets, simulator specimens, behaviour tests and parity (2026-12-13); board review pending; Arc not started
 - [~] ListItem + List header: web specimen; LVGL widgets, simulator specimen, behaviour tests and parity (2026-12-13); board review pending
-- [~] DeviceCard: specimen done; StatTile not started
+- [~] DeviceCard: web specimen; LVGL widget, simulator specimens, behaviour tests and parity (2026-12-13); board review pending; StatTile not started
 - [ ] Tabs / SegmentedControl
 - [ ] Input / Select (if data entry is needed)
 - [ ] Progress / Spinner / Skeleton
@@ -562,7 +562,7 @@ tools/
   sim/sim.mjs              ← builds and runs the PC simulator with the installed CMake + compiler (`npm run sim`)
   sim/parity.mjs           ← web ↔ LVGL parity of the cases the simulator measured (`npm run test:parity`, §15.2)
   fonts/glyphs.mjs         ← the embedded font's glyph subset (§13.1)
-ui-embedded/               ← LVGL 9 (exists for Button, Toggle, Slider, Setpoint, List); an ESP-IDF component (CMakeLists.txt + idf_component.yml)
+ui-embedded/               ← LVGL 9 (exists for Button, Toggle, Slider, Setpoint, List, DeviceCard); an ESP-IDF component (CMakeLists.txt + idf_component.yml)
   core/nn_ui.c|h           ← runtime: active token table, run-time theme switch, fonts, pre-blended state colors,
                              CSS line boxes (nn_line_box), the shared spinner, numbers with the locale's decimal mark
   core/nn_audit.c|h        ← geometry audit of an LVGL tree: hit area, overlap, containment, overflow (§15.1)
@@ -590,9 +590,9 @@ ui-web/
 
 - [x] No raw hex / px / ms / em in widget CSS; in LVGL C (`ui-embedded/`) no hex colors, `lv_color_hex(literal)`, or number literals in size/style setters and animation times (`lint: raw-value`). Web-app code is not covered yet.
 - [x] LVGL widget headers export only `nn_<block>_*` names; a spec with `lvgl.source` matches the C code: create function, one enumerator per modifier, a hook per state (`lint: naming`, `lint: spec`)
-- [x] LVGL widget behaviour (taps, loading and pending block activation, a toggle set from code sends no change and does not slide before its first draw, slider drag / snap / clamp / keys and one commit on release, setpoint debounce (one commit 600 ms after the last tap), bounds and error cleared by the next tap, list rows (one tap target, static rows pass taps through, dividers follow deletes and moves, centered content, capitals incl. Vietnamese), pre-blended pressed colors, disabled, run-time theme switch, hit area, ellipsis, number format) is tested headless with a scripted finger (`npm run sim`: `ui-embedded/sim/test_widgets.c`)
+- [x] LVGL widget behaviour (taps, loading and pending block activation, a toggle set from code sends no change and does not slide before its first draw, slider drag / snap / clamp / keys and one commit on release, setpoint debounce (one commit 600 ms after the last tap), bounds and error cleared by the next tap, list rows (one tap target, static rows pass taps through, dividers follow deletes and moves, centered content, capitals incl. Vietnamese), device cards (the desired state at once and one change event per tap, none for a revert from code, a failed command critical through status updates until the next command, pending locks the toggle, offline disables it, status and value wrap, the same header height with or without a control), pre-blended pressed colors, disabled, run-time theme switch, hit area, ellipsis, number format) is tested headless with a scripted finger (`npm run sim`: `ui-embedded/sim/test_widgets.c`)
 - [x] **Geometry audit on LVGL** (`ui-embedded/core/nn_audit`): every specimen screen, both themes, is checked for hit area (size + extended click area ≥ `hit-area.min`), overlapping touch areas, containment (parts inside the content box) and overflow (nothing, focus ring included, past an ancestor that clips it, or past the redraw area an overflow-visible ancestor reports with `LV_EVENT_REFR_EXT_DRAW_SIZE`). Runs in `npm run sim`; the same call runs on the board
-- [x] **Web ↔ LVGL parity** (`npm run test:parity`): the same cases of every widget with LVGL code (Button, Toggle, Slider, Setpoint, List) rendered on both platforms match per part (BEM element) in position, size (widths, and x positions that follow text, excepted), radius, border and focus ring, and within one RGB565 step in the colors at sample points (fill, edge, ring, thumb, halo, normal band, state layer, divider) and of text (faded layers included)
+- [x] **Web ↔ LVGL parity** (`npm run test:parity`): the same cases of every widget with LVGL code (Button, Toggle, Slider, Setpoint, List, DeviceCard) rendered on both platforms match per part (BEM element) in position, size (widths, and x positions that follow text, excepted), radius, border and focus ring, and within one RGB565 step in the colors at sample points (fill, edge, ring, thumb, halo, normal band, state layer, divider, status dot) and of text (faded layers included)
 - [x] Every `var(--nn-*)` in `design/` exists in the built tokens (`lint: token-ref`)
 - [x] BEM with the `nn-` prefix; no state words in class names (`lint: naming`)
 - [ ] Radius only from the §5 scale; check the concentric radius rule
@@ -624,7 +624,7 @@ ui-web/
   (§18 Q5). Known accepted difference: a pressed ghost button tints its 1 px transparent border on LVGL (LVGL has no
   background clip), the web tints only inside it.
   A widget joins by adding its cases to `sim_parity.c` and an adapter (factory + BEM part selectors) to
-  `tools/sim/parity.mjs`; a widget that fills its container's width (Slider, Setpoint, List) is marked `stretch` and gets
+  `tools/sim/parity.mjs`; a widget that fills its container's width (Slider, Setpoint, List, DeviceCard) is marked `stretch` and gets
   the simulator's width. Pseudo-elements (the slider's halo, spinners) are not parts: color samples cover them.
 - Web: same approach with Playwright.
 
@@ -1096,6 +1096,13 @@ General principles when assigning work:
 | 2026-12-13 | A disabled row fades its icon, texts and trailing (`opa_layered`), not itself; a control placed in a row is the owner's to disable | The web fades the row's children (`> *`), so the divider keeps its color; the row cannot know what a nested control means | Proposed by Claude, pending Nam's review |
 | 2026-12-13 | `nn_audit`: a ring reaches **`max(0, width + pad)`** past its object (it took `width + max(0, pad)`) | Found by the list row's inset focus ring (pad = -width, the web's `outline-offset: -width`), which the old formula counted 2 px outside the list that clips it | Bug fix in the audit tool |
 | 2026-12-13 | The list's **trailing slot shows overflow** and redraws `stroke.focus + stroke.focus-offset` around itself | Found by a new test: a toggle in a row, focused from a keypad, lost the left and right sides of its ring to the slot. `nn_audit` sees a ring only in the state a specimen shows, so a control nested in another widget gets a focused case in that widget's tests | Bug fix |
+| 2026-12-13 | A DeviceCard's **behavior is fixed at creation**: toggle (an `nn_toggle` in the header), read-only (no control, takes no input) or interactive (the whole card is an `lv_button` with a chevron: focus group, pressed state layer, ring outside the card) | The web renders a `<div>` with a toggle, a `<div>` or a `<button>`; §8.3: a card is one tap target or holds a control, never both | Claude (pending review) |
+| 2026-12-13 | The **card owns its toggle**: a tap shows the desired state at once (toggle and icon), clears a failed command's message and sends `LV_EVENT_VALUE_CHANGED` to the card; the owner answers with `set_pending`, then `set_status` on ack or `set_active(previous)` + `set_error` on error or timeout. A status without text is logged as a warning | Same flow as `bindOnOff()` on the web; widgets never talk to a device (§3.2). The web falls back to its catalog's status name; LVGL widgets have no catalog, so the owner always passes localized text (never color alone) | Claude (pending review) |
+| 2026-12-13 | A failed command's message **stays through status updates until the next command** (a toggle tap or `set_pending`); the status row shows the error first, then the pending message with a spinner after it, then the reported text | As the web's `data-error`: a report arriving after the failure must not hide why the command failed | Claude (pending review) |
+| 2026-12-13 | Token **`device-card.chevron-size`**; the card's status dot and pending spinner are `dot-size / display.pixel-aspect` wide on both platforms | LVGL needs an explicit size, the web chevron took the icon font stylesheet's default; round shapes follow §13 | Claude (pending review) |
+| 2026-12-13 | The DeviceCard **header is max(icon, control height) tall** on LVGL (the web's `min-height`), its track centered | Found by parity: LVGL puts the track of a content-sized flex row at the top, so the icon of a read-only or interactive card sat 2 px (6 px compact) above the web's and titles did not line up across cards; a test covers it now | Bug fix |
+| 2026-12-13 | DeviceCard status text and value **wrap at a px max-width** the card computes from its width; no reading shows an em dash, or "-" where the font has none | LVGL ignores a percentage `max-width` on a content-width label; the simulator's built-in font has no em dash (the panel font's subset does, §13.1) | Claude (pending review) |
+| 2026-12-13 | LVGL shows an active device by the **icon color only** (`icon-on`); the web also fills the glyph (`FILL 1`) | The built-in symbols have no filled variants; the icon font brings them | Pending §18 Q5 |
 
 ---
 

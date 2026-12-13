@@ -1,7 +1,7 @@
 /*
  * DeviceCard widget (BEM block: device-card). Playbook §8.3, ISA-101.
- *   Elements:  device-card__header, device-card__icon, device-card__control, device-card__title,
- *              device-card__value, device-card__unit, device-card__status
+ *   Elements:  device-card__header, device-card__icon, device-card__control, device-card__chevron,
+ *              device-card__title, device-card__value, device-card__unit, device-card__status
  *   Modifiers: device-card--compact ; device-card--interactive (whole card is one tap target, no inner control)
  *   States (never in class names):
  *     data-status = ok | warning | critical | info | offline  (reported device health)
@@ -73,6 +73,12 @@
   margin-inline-end: calc((var(--nn-device-card-control-width) - var(--nn-device-card-control-hit-area)) / 2);
 }
 
+/* Interactive cards: the chevron says the card opens. Sized by a token, not by the icon font stylesheet's default. */
+.nn-device-card__chevron {
+  color: var(--nn-device-card-meta-fg);
+  font-size: var(--nn-device-card-chevron-size);
+}
+
 .nn-device-card__title {
   margin: 0;
   overflow: hidden;
@@ -109,10 +115,11 @@
   line-height: var(--nn-device-card-meta-line);
 }
 
+/* Round shapes are height / pixel-aspect wide (PLAYBOOK §13): the dot and the pending spinner. */
 .nn-device-card__status::before {
   content: '';
   flex: none;
-  width: var(--nn-device-card-dot-size);
+  width: calc(var(--nn-device-card-dot-size) / var(--nn-display-pixel-aspect));
   height: var(--nn-device-card-dot-size);
   border-radius: var(--nn-radius-pill);
   background: var(--_dot);
@@ -141,7 +148,7 @@
 .nn-device-card[aria-busy='true'] .nn-device-card__status::after {
   content: '';
   flex: none;
-  width: var(--nn-device-card-dot-size);
+  width: calc(var(--nn-device-card-dot-size) / var(--nn-display-pixel-aspect));
   height: var(--nn-device-card-dot-size);
   border: var(--nn-stroke-focus) solid currentColor;
   border-right-color: transparent;

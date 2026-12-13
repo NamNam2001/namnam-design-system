@@ -96,7 +96,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Toggle | `nn-toggle` | `toggle.html` | `nn_toggle` (sim, not on board yet) | role=switch, pending state, desired/reported demo |
 | Slider, Setpoint | `nn-slider`, `nn-setpoint` | `slider.html` | `nn_slider`, `nn_setpoint` (sim, not on board yet) | normal-range band, current reading, debounced commit |
 | List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | `nn_list` (sim, not on board yet) | interactive / with control / read-only |
-| DeviceCard | `nn-device-card` | `device-card.html` | planned | ok/warning/critical/offline/pending, 7" dashboard |
+| DeviceCard | `nn-device-card` | `device-card.html` | `nn_device_card` (sim, not on board yet) | toggle / read-only / interactive; ok/warning/critical/info/offline, pending, failed command; compact; 7" dashboard |
 
 ## Rules (playbook §4, §11, §15, §16)
 
@@ -139,8 +139,9 @@ It also measures a set of cases for each widget with LVGL code (`out/parity-<wid
 font must be converted to; `node tools/fonts/glyphs.mjs` prints the glyph ranges (playbook §13.1).
 
 On ESP-IDF, LVGL is configured in menuconfig. Until the product font is chosen, text uses LVGL's built-in
-Montserrat: enable `CONFIG_LV_FONT_MONTSERRAT_16`, `_20`, `_24` and `_28` for the Button, and `_48` for the
-Setpoint's value (a missing size falls back to the next smaller one that is enabled). Checked so far: the component compiles and links for `esp32s31` with
+Montserrat: enable `CONFIG_LV_FONT_MONTSERRAT_16`, `_20`, `_24` and `_28` for the Button, `_48` for the
+Setpoint's value, and `_30` and `_32` for the DeviceCard's value and icon (a missing size falls back to the next
+smaller one that is enabled). Checked so far: the component compiles and links for `esp32s31` with
 ESP-IDF v6.1 (the target is still a preview there: `idf.py --preview set-target esp32s31`); it has not run on a board yet.
 
 ## Open decisions (playbook §18)

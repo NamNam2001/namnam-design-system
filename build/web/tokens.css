@@ -130,6 +130,7 @@
   --nn-device-card-padding: 16px;
   --nn-device-card-gap: 12px;
   --nn-device-card-icon-size: 24px;
+  --nn-device-card-chevron-size: 20px;
   --nn-device-card-icon-off: #959CA4;
   --nn-device-card-icon-on: #5AA9FF;
   --nn-device-card-title-size: 15px;
@@ -342,6 +343,7 @@
   --nn-device-card-padding: 16px;
   --nn-device-card-gap: 12px;
   --nn-device-card-icon-size: 32px;
+  --nn-device-card-chevron-size: 24px;
   --nn-device-card-icon-off: #959CA4;
   --nn-device-card-icon-on: #5AA9FF;
   --nn-device-card-title-size: 20px;
@@ -554,6 +556,7 @@
   --nn-device-card-padding: 16px;
   --nn-device-card-gap: 12px;
   --nn-device-card-icon-size: 24px;
+  --nn-device-card-chevron-size: 20px;
   --nn-device-card-icon-off: #535A62;
   --nn-device-card-icon-on: #1A57A3;
   --nn-device-card-title-size: 15px;
@@ -765,6 +768,7 @@
   --nn-device-card-padding: 16px;
   --nn-device-card-gap: 12px;
   --nn-device-card-icon-size: 32px;
+  --nn-device-card-chevron-size: 24px;
   --nn-device-card-icon-off: #535A62;
   --nn-device-card-icon-on: #1A57A3;
   --nn-device-card-title-size: 20px;

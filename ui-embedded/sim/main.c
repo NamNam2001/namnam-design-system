@@ -47,6 +47,8 @@ static const page_t pages[] = {
     { "slider", nn_specimen_slider },
     { "setpoint", nn_specimen_setpoint },
     { "list", nn_specimen_list },
+    { "device-card", nn_specimen_device_card },
+    { "device-card-live", nn_specimen_device_card_live },
 };
 
 static const nn_specimen_config_t config = { &nn_tokens_dark_7in, &nn_tokens_light_7in, PANEL_NAME };

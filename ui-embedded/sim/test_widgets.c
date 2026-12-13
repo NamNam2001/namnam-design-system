@@ -9,6 +9,7 @@
 #include "lvgl.h"
 #include "nn_audit.h"
 #include "nn_button.h"
+#include "nn_device_card.h"
 #include "nn_list.h"
 #include "nn_setpoint.h"
 #include "nn_slider.h"
@@ -802,6 +803,213 @@ static void test_list(lv_obj_t * parent)
     lv_obj_delete(list);
 }
 
+/* ---------------------------------------------------------------- device card */
+
+enum { CARD_HEADER, CARD_TITLE, CARD_VALUE, CARD_STATUS };
+
+static lv_obj_t * card_part(lv_obj_t * card, int32_t part, int32_t child)
+{
+    lv_obj_t * box = lv_obj_get_child(card, part);
+    return child < 0 ? box : lv_obj_get_child(box, child);
+}
+
+static bool text_color_is(lv_obj_t * obj, uint32_t rgb)
+{
+    return lv_color_eq(lv_obj_get_style_text_color(obj, LV_PART_MAIN), nn_color(rgb));
+}
+
+static int32_t card_height(const nn_tokens_t * t, bool compact, int32_t status_lines)
+{
+    int32_t icon = compact ? t->device_card_compact_icon_size : t->device_card_icon_size;
+    int32_t padding = compact ? t->device_card_compact_padding : t->device_card_padding;
+    int32_t value = compact ? t->device_card_compact_value_line : t->device_card_value_line;
+    return 2 * t->stroke_border + 2 * padding + LV_MAX(icon, t->device_card_control_height) +
+           t->device_card_title_line + value + status_lines * t->device_card_meta_line + 3 * t->device_card_gap;
+}
+
+static void test_device_card(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    const int32_t card_w = 240;
+
+    lv_obj_t * card = nn_device_card_create(parent, NN_DEVICE_CARD_BEHAVIOR_TOGGLE);
+    lv_obj_set_width(card, card_w);
+    nn_device_card_set_icon(card, LV_SYMBOL_TINT);
+    nn_device_card_set_title(card, "Air conditioner");
+    nn_device_card_set_value(card, "24", "\xC2\xB0" "C");
+    nn_device_card_set_status(card, NN_DEVICE_CARD_STATUS_OK, "Off");
+    lv_obj_add_event_cb(card, on_change, LV_EVENT_VALUE_CHANGED, NULL);
+    wait_ms(50);
+
+    lv_obj_t * header = card_part(card, CARD_HEADER, -1);
+    lv_obj_t * icon = card_part(card, CARD_HEADER, 0);
+    lv_obj_t * toggle = card_part(card, CARD_HEADER, 1);
+    lv_obj_t * number = card_part(card, CARD_VALUE, 0);
+    lv_obj_t * unit = card_part(card, CARD_VALUE, 1);
+    lv_obj_t * dot = card_part(card, CARD_STATUS, 0);
+    lv_obj_t * text = card_part(card, CARD_STATUS, 1);
+    lv_obj_t * spinner = card_part(card, CARD_STATUS, 2);
+
+    bool regular = lv_obj_get_height(card) == card_height(t, false, 1) &&
+                   lv_obj_get_height(card_part(card, CARD_VALUE, -1)) == t->device_card_value_line;
+    nn_device_card_set_density(card, NN_DEVICE_CARD_DENSITY_COMPACT);
+    wait_ms(SETTLE_MS);
+    bool compact = lv_obj_get_height(card) == card_height(t, true, 1);
+    nn_device_card_set_density(card, NN_DEVICE_CARD_DENSITY_DEFAULT);
+    wait_ms(SETTLE_MS);
+    check(nn_device_card_is(card) && regular && compact && lv_obj_get_height(card) == card_height(t, false, 1),
+          "device card: header, title, value and status on their line boxes, gap apart, in both densities; "
+          "the unit does not grow the value's line");
+
+    lv_area_t h;
+    lv_area_t k;
+    lv_area_t k_area;
+    lv_area_t track;
+    lv_obj_get_coords(header, &h);
+    lv_obj_get_coords(toggle, &k);
+    lv_obj_get_coords(lv_obj_get_child(toggle, 0), &track);
+    int32_t spill = (t->device_card_control_hit_area - t->device_card_control_height) / 2;
+    check(nn_toggle_is(toggle) && k.y1 == h.y1 - spill && track.y1 == h.y1 && track.y2 == h.y2 && k.x2 == h.x2,
+          "device card: the toggle's track fills the header and its hit area spills into the padding (the web's margins)");
+
+    lv_obj_add_state(toggle, LV_STATE_FOCUS_KEY);
+    wait_ms(SETTLE_MS);
+    audit_area(card);
+    lv_obj_remove_state(toggle, LV_STATE_FOCUS_KEY);
+    check(rule_hits[NN_AUDIT_OVERFLOW] == 0 && rule_hits[NN_AUDIT_CONTAINMENT] == 0,
+          "device card: the toggle's hit area and focused ring past the header are drawn and redrawn");
+
+    changes = 0;
+    tap(toggle);
+    bool desired = changes == 1 && nn_device_card_get_active(card) && nn_toggle_get_checked(toggle);
+    wait_ms(t->motion_duration_micro + SETTLE_MS);
+    check(desired && text_color_is(icon, t->device_card_icon_on),
+          "device card: a tap shows the desired state at once (toggle and icon) and sends LV_EVENT_VALUE_CHANGED");
+
+    changes = 0;
+    nn_device_card_set_active(card, false); /* the owner reverts: the command failed */
+    bool quiet = changes == 0;              /* no LV_EVENT_VALUE_CHANGED: a revert starts no new command */
+    nn_device_card_set_error(card, "No response");
+    bool shown = strcmp(lv_label_get_text(text), "No response") == 0 &&
+                 text_color_is(text, t->device_card_status_critical) && bg_is(dot, nn_color(t->device_card_status_critical));
+    nn_device_card_set_status(card, NN_DEVICE_CARD_STATUS_OK, "Off");
+    bool kept = strcmp(lv_label_get_text(text), "No response") == 0;
+    changes = 0;
+    tap(toggle);
+    check(quiet && shown && kept && changes == 1 && strcmp(lv_label_get_text(text), "Off") == 0 &&
+              text_color_is(text, t->device_card_meta_fg) && bg_is(dot, nn_color(t->device_card_status_ok)),
+          "device card: a revert from code sends no event; a failed command shows critical (text and dot) through "
+          "status updates, until the next tap");
+
+    nn_device_card_set_error(card, "Rejected");
+    nn_device_card_set_pending(card, "Turning on...");
+    wait_ms(SETTLE_MS);
+    lv_area_t words;
+    lv_area_t spin;
+    lv_obj_get_coords(text, &words);
+    lv_obj_get_coords(spinner, &spin);
+    bool busy = nn_device_card_get_pending(card) && nn_toggle_get_pending(toggle) && !lv_obj_is_hidden(spinner) &&
+                strcmp(lv_label_get_text(text), "Turning on...") == 0 && spin.x1 == words.x2 + 1 + t->space_xs;
+    changes = 0;
+    tap(toggle);
+    bool locked = changes == 0;
+    nn_device_card_set_pending(card, NULL);
+    wait_ms(SETTLE_MS);
+    check(busy && locked && lv_obj_is_hidden(spinner) && !nn_toggle_get_pending(toggle),
+          "device card: pending clears the error, shows the message with a spinner right after it and locks the toggle");
+
+    nn_device_card_set_status(card, NN_DEVICE_CARD_STATUS_OFFLINE, "Offline");
+    wait_ms(t->motion_duration_micro + SETTLE_MS);
+    changes = 0;
+    tap(toggle);
+    bool offline = changes == 0 && lv_obj_has_state(toggle, LV_STATE_DISABLED) &&
+                   text_color_is(number, t->device_card_meta_fg) && text_color_is(icon, t->device_card_meta_fg) &&
+                   bg_is(dot, nn_color(t->device_card_status_offline)) && nn_device_card_get_status(card) == NN_DEVICE_CARD_STATUS_OFFLINE;
+    nn_device_card_set_status(card, NN_DEVICE_CARD_STATUS_OK, "Running");
+    check(offline && !lv_obj_has_state(toggle, LV_STATE_DISABLED),
+          "device card: offline disables the toggle and shows value and icon as secondary; online again, it works");
+
+    nn_device_card_set_status(card, NN_DEVICE_CARD_STATUS_WARNING, "Filter needs cleaning, airflow reduced by half");
+    nn_device_card_set_value(card, "Cooling at full power", "kW");
+    wait_ms(SETTLE_MS);
+    lv_area_t row;
+    lv_area_t num;
+    lv_area_t u;
+    lv_obj_get_coords(card_part(card, CARD_STATUS, -1), &row);
+    lv_obj_get_coords(text, &words);
+    lv_obj_get_coords(card_part(card, CARD_VALUE, -1), &h);
+    lv_obj_get_coords(number, &num);
+    lv_obj_get_coords(unit, &u);
+    int32_t lines = lv_obj_get_height(text) / t->device_card_meta_line;
+    check(words.x2 <= row.x2 && lines >= 2 && lv_obj_get_height(text) == lines * t->device_card_meta_line &&
+              text_color_is(text, t->device_card_status_warning) && u.x2 <= h.x2 && num.x2 < u.x1 &&
+              lv_obj_get_height(number) >= 2 * t->device_card_value_line,
+          "device card: a long status or value wraps inside the card (lines on their line height) instead of running out");
+
+    nn_device_card_set_value(card, NULL, "\xC2\xB0" "C");
+    check(strcmp(lv_label_get_text(number), "-") == 0,
+          "device card: no reading shows a dash (an em dash where the font has one; the built-in font has none)");
+
+    nn_ui_set_tokens(&nn_tokens_light_7in);
+    bool themed = bg_is(card, nn_color(nn_tokens_light_7in.device_card_bg)) &&
+                  bg_is(dot, nn_color(nn_tokens_light_7in.device_card_status_warning)) &&
+                  text_color_is(text, nn_tokens_light_7in.device_card_status_warning);
+    nn_ui_set_tokens(t);
+    check(themed, "device card: a theme switch restyles the surface and the status row it shows");
+
+    lv_group_t * group = lv_group_create();
+    lv_group_set_default(group);
+    lv_obj_t * room = nn_device_card_create(parent, NN_DEVICE_CARD_BEHAVIOR_INTERACTIVE);
+    lv_group_set_default(NULL);
+    lv_obj_set_pos(room, card_w + 20, 0);
+    lv_obj_set_width(room, card_w);
+    nn_device_card_set_title(room, "Meeting room A");
+    lv_obj_add_event_cb(room, on_click, LV_EVENT_CLICKED, NULL);
+    wait_ms(50);
+    clicks = 0;
+    tap(room);
+    bool clicked = clicks == 1;
+    lv_area_t r;
+    lv_obj_get_coords(room, &r);
+    press_at(r.x1 + t->device_card_padding / 2, mid(r.y1, r.y2));
+    wait_ms(t->motion_duration_micro + SETTLE_MS);
+    bool pressed = bg_is(room, nn_color_over(t->text_primary, t->device_card_bg, (lv_opa_t)t->opacity_state_pressed));
+    release();
+    wait_ms(t->motion_duration_micro + SETTLE_MS);
+    lv_obj_t * room_header = card_part(room, CARD_HEADER, -1);
+    check(clicked && pressed && bg_is(room, nn_color(t->device_card_bg)) && lv_obj_get_group(room) == group &&
+              lv_obj_get_child_count(room_header) == 2 && !nn_toggle_is(lv_obj_get_child(room_header, 1)),
+          "device card: an interactive card is one tap target in the focus group, with a pressed state and a chevron");
+    lv_group_delete(group);
+
+    lv_obj_t * sensor = nn_device_card_create(parent, NN_DEVICE_CARD_BEHAVIOR_READ_ONLY);
+    lv_obj_set_pos(sensor, 2 * (card_w + 20), 0);
+    lv_obj_set_width(sensor, card_w);
+    wait_ms(50);
+    parent_clicks = 0;
+    tap(sensor);
+    check(!lv_obj_is_clickable(sensor) && lv_obj_get_child_count(card_part(sensor, CARD_HEADER, -1)) == 1 &&
+              parent_clicks == 1,
+          "device card: a read-only card has no control and takes no taps");
+
+    bool centered = true;
+    lv_obj_t * headers[] = { header, room_header, card_part(sensor, CARD_HEADER, -1) };
+    for(size_t i = 0; i < sizeof(headers) / sizeof(headers[0]); i++) {
+        lv_obj_get_coords(headers[i], &h);
+        bool tall = lv_area_get_height(&h) == LV_MAX(t->device_card_icon_size, t->device_card_control_height);
+        for(uint32_t j = 0; j < lv_obj_get_child_count(headers[i]); j++) {
+            lv_obj_get_coords(lv_obj_get_child(headers[i], (int32_t)j), &k_area);
+            centered = centered && tall && (k_area.y1 + k_area.y2) / 2 == (h.y1 + h.y2) / 2;
+        }
+    }
+    check(centered, "device card: the header is as tall with or without a control and centers what it holds "
+                    "(titles line up across cards)");
+
+    lv_obj_delete(card);
+    lv_obj_delete(room);
+    lv_obj_delete(sensor);
+}
+
 static lv_obj_t * plain_box(lv_obj_t * parent, int32_t width, int32_t height)
 {
     lv_obj_t * box = lv_obj_create(parent);
@@ -922,6 +1130,7 @@ int main(void)
     test_slider(parent);
     test_setpoint(parent);
     test_list(parent);
+    test_device_card(parent);
     test_audit(lv_screen_active());
 
     printf("%s %d checks, %d failed\n", failures ? "FAIL" : "ok  ", checks, failures);

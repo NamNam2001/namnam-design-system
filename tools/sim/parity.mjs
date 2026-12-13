@@ -143,6 +143,23 @@ const WIDGETS = {
       info: '.nn-list-item:not(.nn-list-item--interactive)', 'info-title': '.nn-list-item:not(.nn-list-item--interactive) .nn-list-item__title',
     },
   },
+  'device-card': {
+    page: 'device-card.html',
+    stretch: true,
+    create: (p) => {
+      const card = window.NN.deviceCard({
+        icon: 'home', title: p.title, value: p.value ?? undefined, unit: p.unit ?? undefined, status: p.status,
+        statusText: p.statusText, active: p.active, control: p.control, compact: p.compact, pending: p.pending, state: p.state,
+      });
+      if (p.error) card.update({ error: true });
+      return card;
+    },
+    parts: {
+      root: null, header: '.nn-device-card__header', icon: '.nn-device-card__icon', control: '.nn-device-card__control',
+      chevron: '.nn-device-card__chevron', title: '.nn-device-card__title', value: '.nn-device-card__value',
+      unit: '.nn-device-card__unit', status: '.nn-device-card__status',
+    },
+  },
   setpoint: {
     page: 'slider.html',
     stretch: true,

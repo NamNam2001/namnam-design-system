@@ -151,6 +151,7 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .device_card_padding = 16,
     .device_card_gap = 12,
     .device_card_icon_size = 32,
+    .device_card_chevron_size = 24,
     .device_card_icon_off = 0x959CA4, /* #959CA4 */
     .device_card_icon_on = 0x5AA9FF, /* #5AA9FF */
     .device_card_title_size = 20,

@@ -182,6 +182,7 @@ typedef struct {
     int32_t device_card_padding;
     int32_t device_card_gap;
     int32_t device_card_icon_size;
+    int32_t device_card_chevron_size;
     uint32_t device_card_icon_off;
     uint32_t device_card_icon_on;
     int32_t device_card_title_size;

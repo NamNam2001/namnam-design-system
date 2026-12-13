@@ -895,6 +895,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-device-card-icon-size",
         "c": "NN_TK_DEVICE_CARD_ICON_SIZE"
       },
+      "device-card.chevron-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-device-card-chevron-size",
+        "c": "NN_TK_DEVICE_CARD_CHEVRON_SIZE"
+      },
       "device-card.icon-off": {
         "type": "color",
         "layer": "component",
@@ -2345,6 +2352,13 @@ window.DS_TOKENS = {
         "css": "32px",
         "cssVar": "--nn-device-card-icon-size",
         "c": "NN_TK_DEVICE_CARD_ICON_SIZE"
+      },
+      "device-card.chevron-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-device-card-chevron-size",
+        "c": "NN_TK_DEVICE_CARD_CHEVRON_SIZE"
       },
       "device-card.icon-off": {
         "type": "color",
@@ -3797,6 +3811,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-device-card-icon-size",
         "c": "NN_TK_DEVICE_CARD_ICON_SIZE"
       },
+      "device-card.chevron-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-device-card-chevron-size",
+        "c": "NN_TK_DEVICE_CARD_CHEVRON_SIZE"
+      },
       "device-card.icon-off": {
         "type": "color",
         "layer": "component",
@@ -5247,6 +5268,13 @@ window.DS_TOKENS = {
         "css": "32px",
         "cssVar": "--nn-device-card-icon-size",
         "c": "NN_TK_DEVICE_CARD_ICON_SIZE"
+      },
+      "device-card.chevron-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-device-card-chevron-size",
+        "c": "NN_TK_DEVICE_CARD_CHEVRON_SIZE"
       },
       "device-card.icon-off": {
         "type": "color",

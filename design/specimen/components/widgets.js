@@ -290,7 +290,7 @@
       tgl.classList.add('nn-device-card__control');
       header.append(tgl);
     } else if (interactive) {
-      header.append(el('span', { class: 'material-symbols-rounded', 'aria-hidden': 'true', style: 'color: var(--nn-device-card-meta-fg)', text: 'chevron_right' }));
+      header.append(icon('chevron_right', 'nn-device-card__chevron'));
     }
 
     const statusEl = el(para, { class: 'nn-device-card__status', 'aria-live': 'polite' });

@@ -151,6 +151,7 @@ const nn_tokens_t nn_tokens_light_7in = {
     .device_card_padding = 16,
     .device_card_gap = 12,
     .device_card_icon_size = 32,
+    .device_card_chevron_size = 24,
     .device_card_icon_off = 0x535A62, /* #535A62 */
     .device_card_icon_on = 0x1A57A3, /* #1A57A3 */
     .device_card_title_size = 20,
