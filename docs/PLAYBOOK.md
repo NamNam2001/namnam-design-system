@@ -236,6 +236,7 @@ tokens/*.json (repo — primary source)
 
 Physical unit conversion: **px = mm × DPI / 25.4**
 Example: a 7" 1024×600 display ≈ 170 DPI; a 4.3" 480×272 display ≈ 128 DPI (to be confirmed against the actual panel).
+Chosen panel (§13): common 7" 1024×600 glass is **169 ppi horizontal × 177 ppi vertical**. Its pixels are not square (aspect ≈ 1.052), so a millimetre rule gives a different pixel count per axis.
 
 | Item | Rule | Starting value (7" ~170 DPI) | Status |
 |---|---|---|---|
@@ -492,19 +493,27 @@ Goal: a user moving from the control panel to a laptop sees **the same product**
 
 ## 13. Embedded constraints (Hardware budget)
 
+Status: [x] decided · [~] proposed, confirm on the board · [ ] open.
+
 | Item | Value | Status |
 |---|---|---|
-| SoC / module | ESP32-P4 + ESP32-C5 (e.g. Wireless-Tag WT01P4C5-S1-N16R32) | [ ] decide |
-| Display | [ ] 4.3" 480×272 / [ ] 7" 1024×600 / other | [ ] **decide — blocks §5** |
-| Actual DPI | <compute from panel> | [ ] |
-| Touch | <capacitive / resistive, gloves?> | [ ] |
-| Physical input | <none / rotary encoder / keys> | [ ] |
+| SoC / module | **ESP32-S31** (in-package PSRAM). Replaces the earlier ESP32-P4 + ESP32-C5 assumption (§19, 2026-12-13) | [x] |
+| Display | **7" 1024×600 TFT, parallel RGB (TTL), RGB565** | [x] |
+| Display interface | 16-bit RGB straight from the S31 LCD peripheral, frame buffer in PSRAM. ESP-IDF recommends PCLK < 40 MHz at 16 bit, so the panel refreshes at about 47–58 Hz depending on its minimum porches (estimate). Route every RGB signal to the S31's dedicated IO MUX LCD pins (ESP-IDF "RGB LCD" guide: higher pixel clocks are more robust there). Fallback if full-screen 60 fps is ever required: an external display controller with its own frame memory | [~] |
+| Actual DPI | Common 7" 1024×600 glass, active area 154.21 × 85.92 mm: pixel 0.1506 × 0.1432 mm → **169 ppi horizontal, 177 ppi vertical**. Pixel aspect ≈ **1.052**: a d × d circle looks like a flat ellipse on the glass. Confirm with the chosen panel's datasheet (§18 Q9) | [~] |
+| Touch | Capacitive, I2C controller; gloves not assessed | [~] |
+| Physical input | <none / rotary encoder / keys> (§18 Q2) | [ ] |
 | Environment | <indoor / outdoor / dark control room> → decides default dark/light | [ ] |
 | Flash for UI (fonts + icons + images) | <MB> | [ ] |
-| PSRAM for frame buffer | <1 or 2 buffers, MB> | [ ] |
-| Target FPS | <30 / 60> | [ ] |
+| PSRAM for frame buffer | 1.2 MB per RGB565 frame buffer; Espressif's reference configuration for this panel size uses about 3.7 MB. Choose an S31 part with ≥ 16 MB PSRAM | [~] |
+| Target FPS | Espressif's LVGL benchmark, S31 + 1024×600 RGB panel: **43 fps RGB565**, 34 fps RGB888 → use RGB565. Budget: 0 frames at rest, animate small regions, no continuous full-screen animation. Measure every widget and transition on the board | [~] |
 | Vietnamese font | glyph subset with diacritics, only sizes actually used | [ ] |
-| LVGL version / ESP-IDF version | <e.g. LVGL 9.x / IDF ≥ 5.5.3 for P4 rev v3.x> | [ ] |
+| LVGL version / ESP-IDF version | Proposed: LVGL 9.6 / ESP-IDF 6.1 (ESP32-S31 support). Pin with the first LVGL build | [~] |
+
+Consequences to carry into the tokens (Stage 2, §16.8):
+- **Touch size per axis.** On this glass 48 px is 7.2 mm wide but **6.9 mm tall**, below the 7 mm minimum in §5; 60 px is 9.0 × 8.6 mm (§18 Q10).
+- **Round shapes.** A shape that must look round is drawn `round(d / 1.052)` px wide by d px tall; text and lines stay in native pixels.
+- **Prefer opaque, pre-blended state colors on embedded.** Every alpha layer costs PSRAM bandwidth, the bottleneck of an RGB panel.
 
 ---
 
@@ -958,7 +967,7 @@ General principles when assigning work:
 
 ## 18. Open questions
 
-1. **Target display: 4.3" or 7"?** (blocks §5, §13)
+1. ~~Target display: 4.3" or 7"?~~ **Answered 2026-12-13:** 7" 1024×600 parallel RGB on ESP32-S31 (§13, §19).
 2. Is there a rotary encoder / physical keys? (decides the focus state)
 3. Device installation environment → dark or light as default?
 4. Specific device domain for the PoC (HVAC, relay, BMS...)?
@@ -966,6 +975,9 @@ General principles when assigning work:
 6. Which framework for the web app (to choose the token output: CSS vars / Tailwind)?
 7. When to upgrade to paid Figma (move the token source to Figma)?
 8. Who is the official design lead?
+9. Exact panel model? Its datasheet confirms the pixel aspect (≈ 1.052 on common 7" glass) and the minimum pixel clock, which must work at ≤ 40 MHz from the S31 (§13).
+10. Touch targets on non-square pixels: 48 px is 6.9 mm tall on this glass, below the 7 mm minimum (§5). Raise `hit-area.min` / `control.height`, or define targets in millimetres per axis? (Stage 2 token change, §16.8)
+11. Device commands (§6.2): the control already switches at once to the new state in an "in progress" form with a small indicator. Keep that indicator, or show the commanded value plainly and only revert with a message on refusal? And the default timeout, still open in §6.2: one value, or per transport (a fast local link in seconds, a slow radio link in minutes)?
 
 ---
 
@@ -997,6 +1009,7 @@ General principles when assigning work:
 | 2026-11-15 | CSS tokens fall back when an attribute is missing: theme → dark, platform → web | A web app that set only `data-theme` got no tokens at all | Nam |
 | 2026-11-15 | Not changed after review: secondary button boundary contrast (label identifies the control), RGB565 truncation (matches LVGL), disabled slider focusability | Judged design choices, not defects; revisit after the real-board review | Nam |
 | 2026-11-22 | Figma is generated from tokens by an in-repo plugin (tools/figma-plugin), not drawn by AI or synced by hand | Deterministic and re-runnable at zero AI cost; keeps Figma identical to code across partners | Nam |
+| 2026-12-13 | Target hardware: **ESP32-S31 + 7" 1024×600 parallel-RGB panel (RGB565)**, replacing the ESP32-P4 + C5 assumption; closes §18 Q1 | Hardware design choice. The S31's in-package PSRAM has enough bandwidth to drive a 1024×600 RGB panel directly (Espressif's LVGL benchmark: 43 fps RGB565) without an external display controller; the S3 could not | Nam |
 
 ---
 

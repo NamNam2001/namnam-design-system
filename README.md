@@ -2,7 +2,7 @@
 
 **Live specimens:** https://namnam2001.github.io/namnam-design-system/ (redeployed from `main` after CI passes)
 
-Design tokens, widgets and specimens for IoT UI: embedded (LVGL on ESP32-P4) and web, from one source.
+Design tokens, widgets and specimens for IoT UI: embedded (LVGL on ESP32-S31) and web, from one source.
 Design philosophy: **Calm Control** (ISA-101 backbone + Apple HIG refinement).
 
 - Full rules and workflows: [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md)
@@ -106,7 +106,7 @@ lv_obj_set_height(btn, NN_TK_BUTTON_HEIGHT_MD);
 
 ## Open decisions (playbook §18)
 
-- Target panel: 7" 1024x600 assumed; 4.3" would need a `modes/embedded-4.3in.json`.
+- Exact panel model: the target is decided (7" 1024x600 parallel RGB on ESP32-S31, playbook §13); the model confirms the pixel aspect (about 1.052 on common 7" glass) and the minimum pixel clock.
 - Final font (Inter is a placeholder; must cover Vietnamese and allow embedding).
 - Icon style: Material Symbols Rounded used for now.
 
