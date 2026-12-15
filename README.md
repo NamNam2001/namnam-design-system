@@ -110,6 +110,13 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | AlarmCenter | `NN.alarmCenter` (`design/specimen/modules/alarm-center.js`) | `alarm-center.html` | after Gate 2 ([RFC 003](design/rfcs/003-alarm-center.md)) | which alarm shows where (§9): critical dialog until acknowledged (latching, first out), banner, toast, history; every branch simulated and tested |
 | ConnectionState, AppShell | `NN.connection`, `NN.appShell` (`design/specimen/modules/`) | `app-shell.html` | after Gate 2 ([RFC 005](design/rfcs/005-connection-app-shell.md)) | link lost → 3 s → reconnecting (controls locked) → 30 s → offline (the panel's own warning); status bar with clock, alarm count and connection; fake clock |
 
+## Screens so far
+
+Specs only, at Gate 1 (brief: [design/requests/2026-12-15-screen-templates.md](design/requests/2026-12-15-screen-templates.md)):
+[Home](design/screens/home.spec.md) (ISA-101 level 1 overview) and [Alarms](design/screens/alarms.spec.md) (alarm
+summary). Missing before they can be composed: AppShell navigation (back, home), ListItem status icon, Progress /
+Skeleton, EmptyState / ErrorState, and the area-summary data contract.
+
 ## Rules (playbook §4, §11, §15, §16)
 
 1. Change values only in `tokens/`, then rebuild and commit `tokens/` and `build/` together.
