@@ -105,6 +105,7 @@
     ['toggle.html', 'Toggle'],
     ['checkbox.html', 'Checkbox'],
     ['slider.html', 'Slider · Setpoint'],
+    ['arc.html', 'Arc'],
     ['stepper.html', 'Stepper'],
     ['input.html', 'Input'],
     ['keyboard.html', 'Keyboard'],
@@ -187,7 +188,7 @@
       };
       const fail = (rule, node, detail) => failures.push({ rule, el: describe(node), detail });
 
-      document.querySelectorAll('.nn-button, .nn-toggle, .nn-checkbox, .nn-slider, .nn-list-item--interactive, .nn-device-card--interactive, .nn-stat-tile--interactive, button.nn-status-bar__item, .nn-segmented__option, .nn-nav-rail__item, .nn-input__field, .nn-input__action, .nn-keyboard__key').forEach((n) => {
+      document.querySelectorAll('.nn-button, .nn-toggle, .nn-checkbox, .nn-slider, .nn-arc__knob, .nn-list-item--interactive, .nn-device-card--interactive, .nn-stat-tile--interactive, button.nn-status-bar__item, .nn-segmented__option, .nn-nav-rail__item, .nn-input__field, .nn-input__action, .nn-keyboard__key').forEach((n) => {
         if (!shown(n)) return;
         const r = n.getBoundingClientRect();
         if (r.width < minHit - TOLERANCE || r.height < minHit - TOLERANCE) {
@@ -195,7 +196,7 @@
         }
       });
 
-      document.querySelectorAll('.nn-device-card, .nn-stat-tile, .nn-sparkline, .nn-list, .nn-button, .nn-setpoint, .nn-stepper, .nn-input, .nn-keyboard, .nn-slider, .nn-dialog, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail').forEach((box) => {
+      document.querySelectorAll('.nn-device-card, .nn-stat-tile, .nn-sparkline, .nn-arc, .nn-list, .nn-button, .nn-setpoint, .nn-stepper, .nn-input, .nn-keyboard, .nn-slider, .nn-dialog, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail').forEach((box) => {
         if (!shown(box)) return;
         // Compare against the padding box's inner edge (content box): parts may not sit in the padding or border.
         const rect = box.getBoundingClientRect();
@@ -216,7 +217,7 @@
         });
       });
 
-      document.querySelectorAll('.nn-device-card__value, .nn-stat-tile__value, .nn-setpoint__value, .nn-stepper__value').forEach((n) => {
+      document.querySelectorAll('.nn-device-card__value, .nn-stat-tile__value, .nn-setpoint__value, .nn-stepper__value, .nn-arc__value').forEach((n) => {
         if (!shown(n)) return;
         const line = parseFloat(getComputedStyle(n).lineHeight);
         const height = n.getBoundingClientRect().height;

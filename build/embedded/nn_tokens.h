@@ -140,6 +140,7 @@ typedef struct {
     int32_t control_track_height;
     int32_t control_thumb_size;
     int32_t control_row_height;
+    int32_t control_arc_size;
     /* ---- icon ---- */
     int32_t icon_size_md;
     int32_t icon_size_lg;
@@ -151,6 +152,32 @@ typedef struct {
     int32_t layout_toast_width;
     /* ---- display ---- */
     float display_pixel_aspect;
+    /* ---- arc ---- */
+    int32_t arc_size;
+    int32_t arc_track_width;
+    uint32_t arc_track_bg;
+    uint32_t arc_track_border;
+    uint32_t arc_fill_bg;
+    uint32_t arc_range_bg;
+    int32_t arc_thumb_size;
+    uint32_t arc_thumb_bg;
+    uint32_t arc_thumb_border;
+    int32_t arc_hit_area;
+    uint32_t arc_marker_color;
+    uint32_t arc_value_fg;
+    int32_t arc_value_size;
+    int32_t arc_value_line;
+    uint16_t arc_value_weight;
+    int32_t arc_unit_size;
+    int32_t arc_unit_gap;
+    uint32_t arc_meta_fg;
+    int32_t arc_meta_size;
+    int32_t arc_meta_line;
+    uint32_t arc_error_fg;
+    uint8_t arc_disabled_opacity;
+    uint8_t arc_dimmed_opacity;
+    uint32_t arc_status_warning;
+    uint32_t arc_status_critical;
     /* ---- badge ---- */
     int32_t badge_height;
     int32_t badge_padding_x;

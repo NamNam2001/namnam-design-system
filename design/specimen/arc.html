@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arc · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/badge.css">
+  <link rel="stylesheet" href="components/list-item.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/stat-tile.css">
+  <link rel="stylesheet" href="components/arc.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); }
+    .card { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: var(--nn-space-xs); padding: var(--nn-space-md); border: var(--nn-stroke-border) solid var(--nn-border-subtle); border-radius: var(--nn-radius-lg); background: var(--nn-bg-surface-1); }
+    .caption { margin: 0; color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .live-wrap { display: grid; gap: var(--nn-space-md); justify-items: start; }
+    .live-card { display: grid; justify-items: center; padding: var(--nn-space-lg); border: var(--nn-stroke-border) solid var(--nn-border-subtle); border-radius: var(--nn-radius-lg); background: var(--nn-bg-surface-1); }
+    .climate { display: grid; grid-template-columns: auto 1fr; gap: var(--nn-space-lg); align-items: center; height: 100%; }
+    .climate__dial { display: grid; justify-items: center; padding: var(--nn-space-md); border: var(--nn-stroke-border) solid var(--nn-border-subtle); border-radius: var(--nn-radius-lg); background: var(--nn-bg-surface-1); }
+    .climate__side { display: grid; gap: var(--nn-space-md); align-content: center; min-width: 0; }
+    .climate__tiles { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .climate__extra { display: contents; }
+    :root[data-platform='embedded-4in3'] .climate { gap: var(--nn-space-md); }
+    :root[data-platform='embedded-4in3'] .climate__side { gap: var(--nn-space-sm); }
+    :root[data-platform='embedded-4in3'] .climate__tiles { grid-template-columns: 1fr; }
+    :root[data-platform='embedded-4in3'] .climate__extra { display: none; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Arc · Gauge <span class="ds-mono">· widget · BEM block <code>arc</code> · RFC 017</span></h2>
+      <p class="ds-lead">Read-only 270° circular gauge (<code>role="meter"</code>) with normal-range band and centre readout. Abnormal, stale and offline states appear only in the centre status row (+ optional marker), never coloring the track or fill (ISA-101).</p>
+      <div class="ds-panel"><div class="grid" id="gauges"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Arc · Dial <span class="ds-mono">· modifier <code>arc--interactive</code> · role=slider</span></h2>
+      <p class="ds-lead">Circular setpoint dial: drag anywhere along the ring, use arrow / Page / Home / End keys, or tap the −/+ step buttons. Shows desired value at the knob and reported reading as a thin tick marker.</p>
+      <div class="ds-panel"><div class="grid" id="dials"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Dial · live statechart</h2>
+      <div class="ds-panel">
+        <div class="ds-controls">
+          <span>Simulated outcome:</span><span id="outcome"></span>
+          <span id="offline-btn"></span>
+        </div>
+        <div class="live-wrap">
+          <div class="live-card" id="dial-live"></div>
+          <p class="caption" id="dial-log" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Edge cases</h2>
+      <div class="ds-panel"><div class="grid" id="edges"></div></div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">Climate detail screen: temperature setpoint dial with current reading marker beside live sensor tiles and mode rows.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    let outcome = 'ack';
+    const card = (caption, node) => el('div', { class: 'card' }, node, el('p', { class: 'caption', text: caption }));
+
+    function renderGauges() {
+      const items = [
+        ['normal', { label: DS.L({ en: 'Fan speed', vi: 'Tốc độ quạt' }), value: 65, min: 0, max: 100, unit: '%' }],
+        ['normal · with band', { label: DS.L({ en: 'Relative humidity', vi: 'Độ ẩm tương đối' }), value: 56, min: 0, max: 100, normal: [40, 60], unit: '%' }],
+        ['below band · warning', { label: DS.L({ en: 'Relative humidity', vi: 'Độ ẩm tương đối' }), value: 28, min: 0, max: 100, normal: [40, 60], unit: '%', status: 'warning', statusText: DS.L({ en: 'Too dry', vi: 'Quá khô' }) }],
+        ['critical', { label: DS.L({ en: 'CO2 level', vi: 'Nồng độ CO2' }), value: 1650, min: 400, max: 2000, normal: [400, 1000], unit: 'ppm', status: 'critical', statusText: DS.L({ en: 'High CO2', vi: 'Nồng độ CO2 cao' }) }],
+        ['stale · dimmed', { label: DS.L({ en: 'Tank level', vi: 'Mức nước bồn' }), value: 72, min: 0, max: 100, unit: '%', status: 'stale', statusText: DS.L({ en: 'Stale · 15 min ago', vi: 'Dữ liệu cũ · 15 phút trước' }) }],
+        ['offline · no reading', { label: DS.L({ en: 'Outdoor humidity', vi: 'Độ ẩm ngoài trời' }), value: null, min: 0, max: 100, unit: '%', status: 'offline', statusText: DS.L({ en: 'Sensor offline', vi: 'Cảm biến mất kết nối' }) }],
+      ];
+      document.getElementById('gauges').replaceChildren(...items.map(([c, p]) => card(c, NN.arc(p))));
+    }
+
+    function renderDials() {
+      const touch = DS.isTouch();
+      const base = { label: DS.L({ en: 'Setpoint', vi: 'Nhiệt độ cài đặt' }), value: 23.5, min: 16, max: 30, step: 0.5, decimals: 1, unit: '°C', current: 25.0, normal: [21, 25], interactive: true };
+      const states = ['default', 'hover', 'pressed', 'focused', 'pending', 'error', 'disabled'];
+      document.getElementById('dials').replaceChildren(...states.map((state) => {
+        const note = state === 'hover' && touch ? ' (n/a on touch)' : '';
+        return card(`dial · ${state}${note}`, NN.arc({ ...base, state }));
+      }));
+    }
+
+    function renderLive() {
+      let reported = 26.0;
+      let offline = false;
+      let drift = null;
+      const log = document.getElementById('dial-log');
+      const dial = NN.arc({
+        label: DS.L({ en: 'Setpoint', vi: 'Nhiệt độ cài đặt' }),
+        value: 23.5, min: 16, max: 30, step: 0.5, decimals: 1, unit: '°C',
+        current: reported, normal: [21, 25], interactive: true,
+        onInput: (v) => { log.textContent = `onInput(${NN.num(v, 1)} °C)`; },
+        onCommit: (desired) => {
+          clearInterval(drift);
+          commit(desired);
+        },
+      });
+      const commit = NN.bindSetpoint(dial, {
+        getOutcome: () => outcome,
+        onAck: (desired) => {
+          log.textContent = `ack(${NN.num(desired, 1)} °C)`;
+          drift = setInterval(() => {
+            if (Math.abs(reported - desired) < 0.25) { clearInterval(drift); return; }
+            reported = Math.round((reported + Math.sign(desired - reported) * 0.5) * 10) / 10;
+            dial.setCurrent(reported);
+          }, 1200);
+        },
+        onError: (reason) => { log.textContent = `error(${reason}) -> reverted`; },
+      });
+
+      const btn = NN.button({
+        variant: 'secondary', size: 'sm', icon: 'wifi_off', label: 'Simulate offline',
+        onClick: () => {
+          offline = !offline;
+          dial.setDisabled(offline);
+          dial.setStatus(offline ? 'offline' : 'ok', offline ? NN.t('status.offline') : '');
+          btn.querySelector('.nn-button__label').textContent = offline ? 'Restore connection' : 'Simulate offline';
+        },
+      });
+      document.getElementById('offline-btn').replaceChildren(btn);
+      document.getElementById('dial-live').replaceChildren(dial);
+    }
+
+    function renderEdges() {
+      document.getElementById('edges').replaceChildren(
+        card('at min', NN.arc({ label: DS.L({ en: 'Target temperature', vi: 'Nhiệt độ mục tiêu' }), value: 16.0, min: 16, max: 30, step: 0.5, decimals: 1, unit: '°C', interactive: true })),
+        card('at max', NN.arc({ label: DS.L({ en: 'Target temperature', vi: 'Nhiệt độ mục tiêu' }), value: 30.0, min: 16, max: 30, step: 0.5, decimals: 1, unit: '°C', interactive: true })),
+        card('outside min..max (clamped)', NN.arc({ label: DS.L({ en: 'Supply temperature', vi: 'Nhiệt độ gió cấp' }), value: 34.5, min: 10, max: 30, decimals: 1, unit: '°C', normal: [12, 22], status: 'warning', statusText: DS.L({ en: 'Over range', vi: 'Vượt dải đo' }) })),
+        card('long label wrapping inside ring', NN.arc({
+          label: DS.L({ en: 'Conference room A target cooling temperature', vi: 'Nhiệt độ làm mát mục tiêu phòng họp A tầng 3' }),
+          value: 22.5, min: 16, max: 30, step: 0.5, decimals: 1, unit: '°C', normal: [21, 25], current: 24.5,
+          interactive: true,
+        })),
+      );
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const is4in3 = DS.platform() === 'embedded-4in3';
+      const dial = NN.arc({
+        label: DS.L({ en: 'Target temperature', vi: 'Nhiệt độ mục tiêu' }),
+        value: 23.5, min: 16, max: 30, step: 0.5, decimals: 1, unit: '°C',
+        current: 25.0, normal: [21, 25], interactive: true,
+      });
+      const tiles = el('div', { class: 'climate__tiles' },
+        NN.statTile({
+          label: DS.L({ en: 'Relative humidity', vi: 'Độ ẩm tương đối' }),
+          value: 56, decimals: 0, unit: '%',
+          secondary: DS.L({ en: `Normal ${NN.num(40)}–${NN.num(60)}%`, vi: `Bình thường ${NN.num(40)}–${NN.num(60)}%` }),
+          compact: true,
+        }),
+        el('div', { class: 'climate__extra' },
+          NN.statTile({
+            label: DS.L({ en: 'CO2 level', vi: 'Nồng độ CO2' }),
+            value: 740, decimals: 0, unit: 'ppm',
+            secondary: DS.L({ en: `Normal < ${NN.num(1000)} ppm`, vi: `Bình thường < ${NN.num(1000)} ppm` }),
+            compact: true,
+          })),
+      );
+      const rows = NN.list({ items: [
+        NN.listItem({ icon: 'ac_unit', title: DS.L({ en: 'Mode', vi: 'Chế độ' }), trailing: DS.L({ en: 'Cooling', vi: 'Làm mát' }), interactive: true }),
+        NN.listItem({ icon: 'mode_fan', title: DS.L({ en: 'Fan speed', vi: 'Tốc độ quạt' }), trailing: DS.L({ en: 'Auto', vi: 'Tự động' }), interactive: true }),
+      ] });
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
+        el('div', { class: 'ds-frame__body' },
+          el('div', { class: 'climate' },
+            el('div', { class: 'climate__dial' }, dial),
+            el('div', { class: 'climate__side' }, tiles, rows))));
+    }
+
+    document.getElementById('outcome').replaceWith(NN.choice('outcome',
+      [['ack', 'Success'], ['error', 'Error'], ['timeout', 'Timeout']], outcome, (v) => { outcome = v; }));
+
+    function render() {
+      renderGauges();
+      renderDials();
+      renderEdges();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('arc'));
+    }
+    DS.onChange(render);
+    render();
+    renderLive();
+  })();
+  </script>
+</body>
+</html>

@@ -101,6 +101,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Button | `nn-button` | `button.html` | `nn_button` (sim, not on board yet) | 4 variants, icon-only, loading keeps width |
 | Toggle | `nn-toggle` | `toggle.html` | `nn_toggle` (sim, not on board yet) | role=switch, pending state, desired/reported demo |
 | Slider, Setpoint | `nn-slider`, `nn-setpoint` | `slider.html` | `nn_slider`, `nn_setpoint` (sim, not on board yet) | normal-range band, current reading, debounced commit |
+| Arc | `nn-arc` | `arc.html` | when the firmware needs it ([RFC 017](design/rfcs/017-arc.md)) | 270° circular gauge (`role=meter`) and dial (`--interactive`, `role=slider`), normal-range band, reported reading tick, desired/reported statechart |
 | List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | `nn_list` (sim, not on board yet; status web only) | interactive / with control / read-only; status warning / critical / info / offline |
 | DeviceCard | `nn-device-card` | `device-card.html` | `nn_device_card` (sim, not on board yet) | toggle / read-only / interactive; ok/warning/critical/info/offline, pending, failed command; compact; 7" dashboard |
 | StatTile | `nn-stat-tile` | `stat-tile.html` | when the firmware needs it ([RFC 015](design/rfcs/015-stat-tile.md)) | one measured, read-only value + unit; optional trend sparkline and neutral secondary line; status row only when abnormal, stale or offline; compact, interactive, aligned |

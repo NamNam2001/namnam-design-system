@@ -403,13 +403,13 @@
       current !== undefined && t('current', { value: `${fmt(current)}${unit}` }),
       normal && t('normalRange', { min: fmt(normal[0]), max: `${fmt(normal[1])}${unit}` }),
     ].filter(Boolean).join(' · ');
+    const isOff = () => root.getAttribute('aria-disabled') === 'true';
 
     function render() {
       valueEl.replaceChildren(fmt(desired), el('span', { class: 'nn-setpoint__unit', text: unit }));
-      if (!disabled) {
-        dec.disabled = desired <= min;
-        inc.disabled = desired >= max;
-      }
+      const off = isOff();
+      dec.disabled = off || desired <= min;
+      inc.disabled = off || desired >= max;
     }
     root.setMeta = (text) => { meta.textContent = text; };
     root.setPending = (on) => { if (on) root.setAttribute('aria-busy', 'true'); else root.removeAttribute('aria-busy'); };
@@ -420,6 +420,7 @@
 
     let timer = null;
     const nudge = (delta) => {
+      if (isOff()) return;
       desired = Math.min(max, Math.max(min, Math.round((desired + delta) / step) * step));
       render();
       root.setError(null);
@@ -430,12 +431,61 @@
     dec.addEventListener('click', () => nudge(-step));
     inc.addEventListener('click', () => nudge(step));
 
+    root.setDisabled = (on) => {
+      if (on) root.setAttribute('aria-disabled', 'true'); else root.removeAttribute('aria-disabled');
+      render();
+      root.setMeta(on ? t('offlineAdjust') : context());
+      return root;
+    };
+
     render();
     if (state === 'pending') { root.setPending(true); root.setMeta(t('sending')); }
     else if (state === 'error') root.setError(t('valueNoResponse'));
     else if (disabled) root.setMeta(t('offlineAdjust'));
     else root.setMeta(context());
     return root;
+  }
+
+  /**
+   * Shared desired/reported command statechart for target-value widgets (Setpoint, Arc dial; playbook §6.2):
+   *   commit(desired) -> pending + sending -> ack (keep desired) | error/timeout (revert + error) | offline (revert + disable).
+   */
+  function bindSetpoint(widget, { getOutcome, onAck, onError } = {}) {
+    let seq = 0;
+    let applied = widget.getValue();
+    return (desired) => {
+      if (widget.getAttribute('aria-disabled') === 'true') return;
+      const outcome = getOutcome ? getOutcome() : 'ack';
+      const mine = ++seq;
+      widget.setPending(true);
+      widget.setError(null);
+      widget.setMeta(t('sending'));
+      const onReject = (reason) => {
+        if (mine !== seq) return;
+        widget.setPending(false);
+        widget.setValue(applied);
+        if (reason === 'offline') {
+          widget.setError(null);
+          if (widget.setDisabled) widget.setDisabled(true);
+        } else {
+          widget.setError(t(reason === 'timeout' ? 'valueNoResponse' : 'valueRejected'));
+        }
+        if (onError) onError(reason, widget);
+      };
+      if (outcome === 'offline') {
+        onReject('offline');
+        return;
+      }
+      command(outcome)
+        .then(() => {
+          if (mine !== seq) return;
+          applied = desired;
+          widget.setPending(false);
+          widget.setError(null);
+          if (onAck) onAck(desired, widget);
+        })
+        .catch(onReject);
+    };
   }
 
   // ------------------------------------------------------------- Stepper (RFC 012)
@@ -944,6 +994,354 @@
     };
     root.update({ status, active, pending, value, unit, statusText });
     root.toggleEl = tgl;
+    return root;
+  }
+
+  // ------------------------------------------------------------- Arc (RFC 017)
+  const ARC_START = 135;
+  const ARC_SWEEP = 270;
+  /**
+   * 270-degree circular gauge (read-only) or dial (interactive setpoint, role="slider").
+   * Drawn in real CSS pixels via ResizeObserver + display.pixel-aspect so the ring stays physically round.
+   */
+  function arc({ label, value, min = 0, max = 100, step = 1, decimals = 0, unit = '', normal, current,
+    status = 'ok', statusText, interactive = false, state = 'default', onInput, onChange, onCommit } = {}) {
+    const disabled = state === 'disabled';
+    const stepDecimals = Math.max(decimals, (String(step).split('.')[1] || '').length);
+    const fmt = (v) => num(v, decimals);
+    const clampSnap = (v) => {
+      const clamped = Math.min(max, Math.max(min, v));
+      const snapped = min + Math.round((clamped - min) / step) * step;
+      return Number(Math.min(max, Math.max(min, snapped)).toFixed(stepDecimals));
+    };
+
+    const trackBorder = svgEl('path', { class: 'nn-arc__track-border' });
+    const track = svgEl('path', { class: 'nn-arc__track' });
+    const range = svgEl('path', { class: 'nn-arc__range' });
+    const fill = svgEl('path', { class: 'nn-arc__fill' });
+    const marker = svgEl('line', { class: 'nn-arc__marker' });
+    const svg = svgEl('svg', { class: 'nn-arc__svg', 'aria-hidden': 'true', focusable: 'false' });
+    svg.append(trackBorder, track, range, fill, marker);
+
+    const labelEl = el('p', { class: 'nn-arc__label', text: label });
+    const numberEl = el('span', { class: 'nn-arc__number' });
+    const unitEl = unit ? el('span', { class: 'nn-arc__unit', text: unit }) : null;
+    const valueEl = el('p', { class: 'nn-arc__value', 'aria-live': interactive ? 'polite' : null }, numberEl, unitEl || '');
+    const metaEl = el('p', { class: 'nn-arc__meta', 'aria-live': 'polite' });
+    const center = el('div', { class: 'nn-arc__center' }, labelEl, valueEl, metaEl);
+    const knob = interactive ? el('span', { class: 'nn-arc__knob' }, el('span', { class: 'nn-arc__thumb' })) : null;
+    const dialEl = el('div', {
+      class: 'nn-arc__dial',
+      role: interactive ? 'slider' : 'meter',
+      tabindex: interactive && !disabled ? '0' : null,
+      'aria-label': label || null,
+      'aria-valuemin': min,
+      'aria-valuemax': max,
+      'aria-disabled': interactive && disabled ? 'true' : null,
+    }, svg, center, knob || '');
+
+    const dec = interactive ? button({ variant: 'secondary', size: 'sm', icon: 'remove', ariaLabel: t('decrease', { label }) }) : null;
+    const inc = interactive ? button({ variant: 'secondary', size: 'sm', icon: 'add', ariaLabel: t('increase', { label }) }) : null;
+    const actionsEl = interactive ? el('div', { class: 'nn-arc__actions' }, dec, inc) : null;
+    const feedbackEl = el('p', { class: 'nn-arc__feedback', 'aria-live': 'polite' });
+    const statusEl = el('p', { class: 'nn-arc__status', 'aria-live': 'polite' });
+
+    const root = el('div', {
+      class: `nn-arc${interactive ? ' nn-arc--interactive' : ''}`,
+      role: interactive ? 'group' : null,
+      'aria-label': interactive ? label || null : null,
+      'aria-disabled': interactive && disabled ? 'true' : null,
+      'data-state': interactive && FORCED.includes(state) ? state : null,
+    }, dialEl, actionsEl || '', feedbackEl, statusEl);
+
+    const chars = Math.max(fmt(min).length, fmt(max).length);
+    root.style.setProperty('--_chars', String(chars));
+
+    let currentValue = typeof value === 'number' && Number.isFinite(value) ? (interactive ? clampSnap(value) : value) : null;
+    let currentReading = typeof current === 'number' && Number.isFinite(current) ? current : null;
+    let currentStatus = status;
+    let currentStatusText = statusText;
+    let feedbackText = null;
+    let geom = null;
+
+    const fracOf = (v) => (max > min ? Math.min(1, Math.max(0, (v - min) / (max - min))) : 0);
+    const ptAt = (cx, cy, rx, ry, deg) => {
+      const r = (deg * Math.PI) / 180;
+      return { x: cx + rx * Math.cos(r), y: cy + ry * Math.sin(r) };
+    };
+    const arcD = (cx, cy, rx, ry, a0, a1) => {
+      const p0 = ptAt(cx, cy, rx, ry, a0);
+      const p1 = ptAt(cx, cy, rx, ry, a1);
+      const large = a1 - a0 > 180 ? 1 : 0;
+      return `M${p0.x.toFixed(2)} ${p0.y.toFixed(2)} A${rx.toFixed(2)} ${ry.toFixed(2)} 0 ${large} 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`;
+    };
+
+    const metaDefault = () => {
+      if (!interactive) return '';
+      return currentReading !== null ? t('current', { value: `${fmt(currentReading)}${unit}` }) : '';
+    };
+
+    const isOff = () => root.getAttribute('aria-disabled') === 'true' || root.hasAttribute('aria-busy');
+
+    function syncButtons() {
+      if (!interactive) return;
+      const off = isOff();
+      dec.disabled = off || currentValue === null || currentValue <= min;
+      inc.disabled = off || currentValue === null || currentValue >= max;
+    }
+
+    function syncA11y() {
+      if (currentValue !== null) {
+        dialEl.setAttribute('aria-valuenow', String(currentValue));
+        dialEl.setAttribute('aria-valuetext', `${fmt(currentValue)}${unit}`);
+      } else {
+        dialEl.removeAttribute('aria-valuenow');
+        dialEl.setAttribute('aria-valuetext', t('status.offline'));
+      }
+      syncButtons();
+    }
+
+    function renderText() {
+      if (currentValue !== null) {
+        numberEl.textContent = fmt(currentValue);
+        if (unitEl) unitEl.hidden = false;
+      } else {
+        numberEl.textContent = '—';
+        if (unitEl) unitEl.hidden = true;
+      }
+      const mText = metaDefault();
+      metaEl.textContent = mText;
+      metaEl.hidden = !mText;
+      feedbackEl.textContent = feedbackText || '';
+      feedbackEl.hidden = !feedbackText;
+      syncA11y();
+    }
+
+    function draw() {
+      const W = dialEl.clientWidth;
+      const H = dialEl.clientHeight;
+      if (!(W > 0 && H > 0)) return;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const cs = getComputedStyle(root);
+      const hitArea = parseFloat(cs.getPropertyValue('--nn-arc-hit-area')) || 48;
+      const trackW = parseFloat(cs.getPropertyValue('--nn-arc-track-width')) || 8;
+      const borderW = parseFloat(cs.getPropertyValue('--nn-stroke-border')) || 1;
+      const aspect = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nn-display-pixel-aspect')) || 1;
+      const cx = W / 2;
+      const cy = H / 2;
+      const rx = Math.max(8, W / 2 - hitArea / 2);
+      const ry = rx * aspect;
+      geom = { cx, cy, rx, ry, aspect };
+
+      const fullD = arcD(cx, cy, rx, ry, ARC_START, ARC_START + ARC_SWEEP);
+      trackBorder.setAttribute('d', fullD);
+      track.setAttribute('d', fullD);
+
+      if (normal && normal.length === 2) {
+        const a0 = ARC_START + fracOf(normal[0]) * ARC_SWEEP;
+        const a1 = ARC_START + fracOf(normal[1]) * ARC_SWEEP;
+        const inset = trackW / 2 + borderW * 2 + 2;
+        if (a1 - a0 > 1 && rx > inset && ry > inset) {
+          range.setAttribute('d', arcD(cx, cy, rx - inset, ry - inset, a0, a1));
+          range.style.display = '';
+        } else {
+          range.style.display = 'none';
+        }
+      } else {
+        range.style.display = 'none';
+      }
+
+      if (currentValue !== null && fracOf(currentValue) > 0.002) {
+        const endDeg = ARC_START + fracOf(currentValue) * ARC_SWEEP;
+        fill.setAttribute('d', arcD(cx, cy, rx, ry, ARC_START, endDeg));
+        fill.style.display = '';
+      } else {
+        fill.style.display = 'none';
+      }
+
+      if (currentReading !== null) {
+        const mDeg = ARC_START + fracOf(currentReading) * ARC_SWEEP;
+        const pad = trackW / 2 + borderW + 2;
+        const pIn = ptAt(cx, cy, rx - pad, ry - pad, mDeg);
+        const pOut = ptAt(cx, cy, rx + pad, ry + pad, mDeg);
+        marker.setAttribute('x1', pIn.x.toFixed(2));
+        marker.setAttribute('y1', pIn.y.toFixed(2));
+        marker.setAttribute('x2', pOut.x.toFixed(2));
+        marker.setAttribute('y2', pOut.y.toFixed(2));
+        marker.style.display = '';
+      } else {
+        marker.style.display = 'none';
+      }
+
+      if (knob && currentValue !== null) {
+        const kDeg = ARC_START + fracOf(currentValue) * ARC_SWEEP;
+        const kp = ptAt(cx, cy, rx, ry, kDeg);
+        knob.style.left = `${kp.x.toFixed(2)}px`;
+        knob.style.top = `${kp.y.toFixed(2)}px`;
+        knob.style.display = '';
+      } else if (knob) {
+        knob.style.display = 'none';
+      }
+    }
+
+    root.setValue = (v) => {
+      currentValue = typeof v === 'number' && Number.isFinite(v) ? (interactive ? clampSnap(v) : v) : null;
+      renderText();
+      draw();
+      return root;
+    };
+    root.getValue = () => currentValue;
+    root.setCurrent = (v) => {
+      currentReading = typeof v === 'number' && Number.isFinite(v) ? v : null;
+      renderText();
+      draw();
+      return root;
+    };
+    root.setMeta = (text) => {
+      feedbackText = text ? text : null;
+      renderText();
+      return root;
+    };
+    root.setPending = (on) => {
+      if (on) root.setAttribute('aria-busy', 'true'); else root.removeAttribute('aria-busy');
+      syncButtons();
+      return root;
+    };
+    root.setError = (msg) => {
+      if (msg) {
+        root.dataset.error = '';
+        feedbackText = msg;
+      } else {
+        delete root.dataset.error;
+        if (!root.hasAttribute('aria-busy') && root.getAttribute('aria-disabled') !== 'true') feedbackText = null;
+      }
+      renderText();
+      return root;
+    };
+    root.setStatus = (nextStatus, nextText) => {
+      currentStatus = nextStatus;
+      currentStatusText = nextText;
+      if (STAT_STATUS.includes(nextStatus)) {
+        root.dataset.status = nextStatus;
+        const dotStatus = nextStatus === 'stale' ? 'offline' : nextStatus;
+        statusEl.replaceChildren(statusDot({ status: dotStatus, label: nextText || t(`status.${nextStatus}`), wrap: true }));
+        statusEl.hidden = false;
+      } else {
+        delete root.dataset.status;
+        statusEl.replaceChildren();
+        statusEl.hidden = true;
+      }
+      return root;
+    };
+    root.setDisabled = (on) => {
+      if (!interactive) return root;
+      if (on) {
+        root.setAttribute('aria-disabled', 'true');
+        dialEl.setAttribute('aria-disabled', 'true');
+        dialEl.removeAttribute('tabindex');
+        feedbackText = t('offlineAdjust');
+      } else {
+        root.removeAttribute('aria-disabled');
+        dialEl.removeAttribute('aria-disabled');
+        dialEl.setAttribute('tabindex', '0');
+        if (!('error' in root.dataset) && !root.hasAttribute('aria-busy')) feedbackText = null;
+      }
+      renderText();
+      return root;
+    };
+
+    if (interactive) {
+      let commitTimer = null;
+      const scheduleCommit = (val) => {
+        clearTimeout(commitTimer);
+        if (onCommit) commitTimer = setTimeout(() => onCommit(val, root), 600);
+      };
+      const valueFromPointer = (e) => {
+        const rect = dialEl.getBoundingClientRect();
+        const aspect = geom ? geom.aspect : 1;
+        const dx = (e.clientX - rect.left) - rect.width / 2;
+        const dy = ((e.clientY - rect.top) - rect.height / 2) / aspect;
+        let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+        if (deg < 0) deg += 360;
+        const rel = (deg - ARC_START + 360) % 360;
+        const f = rel <= ARC_SWEEP ? rel / ARC_SWEEP : rel <= 315 ? 1 : 0;
+        return clampSnap(min + f * (max - min));
+      };
+      const applyUserValue = (next, emitInput) => {
+        if (next === currentValue) return;
+        currentValue = next;
+        if ('error' in root.dataset) delete root.dataset.error;
+        feedbackText = null;
+        renderText();
+        draw();
+        if (emitInput && onInput) onInput(currentValue, root);
+      };
+      const stepBy = (delta) => {
+        if (isOff()) return;
+        const base = currentValue ?? min;
+        applyUserValue(clampSnap(base + delta), true);
+        if (onChange) onChange(currentValue, root);
+        scheduleCommit(currentValue);
+      };
+
+      dec.addEventListener('click', () => stepBy(-step));
+      inc.addEventListener('click', () => stepBy(step));
+
+      let dragging = false;
+      dialEl.addEventListener('pointerdown', (e) => {
+        if (isOff()) return;
+        const rect = dialEl.getBoundingClientRect();
+        const aspect = geom ? geom.aspect : 1;
+        const rx = geom ? geom.rx : rect.width / 2;
+        const dx = (e.clientX - rect.left) - rect.width / 2;
+        const dy = ((e.clientY - rect.top) - rect.height / 2) / aspect;
+        const onKnob = knob && knob.contains(e.target);
+        if (!onKnob && Math.hypot(dx, dy) < rx * 0.45) return;
+        dragging = true;
+        dialEl.setPointerCapture(e.pointerId);
+        root.dataset.state = 'pressed';
+        dialEl.focus();
+        applyUserValue(valueFromPointer(e), true);
+      });
+      dialEl.addEventListener('pointermove', (e) => {
+        if (dragging) applyUserValue(valueFromPointer(e), true);
+      });
+      const release = () => {
+        if (!dragging) return;
+        dragging = false;
+        delete root.dataset.state;
+        if (onChange) onChange(currentValue, root);
+        scheduleCommit(currentValue);
+      };
+      dialEl.addEventListener('pointerup', release);
+      dialEl.addEventListener('pointercancel', release);
+      dialEl.addEventListener('keydown', (e) => {
+        if (isOff()) return;
+        const base = currentValue ?? min;
+        const map = {
+          ArrowRight: base + step, ArrowUp: base + step,
+          ArrowLeft: base - step, ArrowDown: base - step,
+          PageUp: base + step * 10, PageDown: base - step * 10,
+          Home: min, End: max,
+        };
+        if (!(e.key in map)) return;
+        e.preventDefault();
+        applyUserValue(clampSnap(map[e.key]), true);
+        if (onChange) onChange(currentValue, root);
+        scheduleCommit(currentValue);
+      });
+    }
+
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(() => draw()).observe(dialEl);
+    }
+    requestAnimationFrame(() => draw());
+    root.setStatus(currentStatus, currentStatusText);
+    if (state === 'pending') { root.setPending(true); feedbackText = t('sending'); }
+    else if (state === 'error') root.setError(t('valueNoResponse'));
+    else if (disabled) feedbackText = t('offlineAdjust');
+    renderText();
     return root;
   }
 
@@ -1461,5 +1859,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
 })();

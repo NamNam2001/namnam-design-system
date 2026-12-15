@@ -6,6 +6,9 @@ major version and lists every old → new name. The version is `version` in `pac
 ## Unreleased
 
 Added:
+- `control.arc-size` (mode: 220 px web, 300 px 7", 292 px 4.3") and `arc.*` (RFC 017): component tokens only,
+  aliases of existing semantic, mode and base tokens. 12 new audit pairs (track border, fill on track, normal band,
+  thumb border, reading marker on track and surface, status text, centre text, error, and disabled state).
 - `sparkline.*` (RFC 016): component tokens only, aliases of existing semantic, mode and base tokens. 8 new audit
   pairs (line, end dot, and warning/critical dots on `bg.surface-1` and `sparkline.band-bg`).
 - `stat-tile.*` (RFC 015): component tokens only, aliases of existing semantic, mode and base tokens. 7 new audit pairs

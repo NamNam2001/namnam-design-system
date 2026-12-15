@@ -124,28 +124,21 @@
       let drift = null;
       const sp = NN.setpoint({
         label: DS.L({ en: 'Setpoint', vi: 'Nhiệt độ cài đặt' }), value: 24, min: 16, max: 30, unit: '°C', current: reported, normal: [22, 26],
-        onCommit: (desired, root) => {
-          const previous = root.dataset.applied ? Number(root.dataset.applied) : 24;
-          root.setPending(true);
-          root.setMeta(NN.t('sending'));
-          NN.command(outcome)
-            .then(() => {
-              root.dataset.applied = desired;
-              root.setPending(false);
-              root.setCurrent(reported);
-              clearInterval(drift);
-              // the room slowly follows the new setpoint (reported value changes, desired does not)
-              drift = setInterval(() => {
-                if (Math.abs(reported - desired) < 0.25) { clearInterval(drift); return; }
-                reported = Math.round((reported + Math.sign(desired - reported) * 0.5) * 10) / 10;
-                root.setCurrent(reported);
-              }, 1200);
-            })
-            .catch((reason) => {
-              root.setPending(false);
-              root.setValue(previous);
-              root.setError(NN.t(reason === 'timeout' ? 'valueNoResponse' : 'valueRejected'));
-            });
+        onCommit: (desired) => {
+          clearInterval(drift);
+          commit(desired);
+        },
+      });
+      const commit = NN.bindSetpoint(sp, {
+        getOutcome: () => outcome,
+        onAck: (desired) => {
+          sp.setCurrent(reported);
+          // the room slowly follows the new setpoint (reported value changes, desired does not)
+          drift = setInterval(() => {
+            if (Math.abs(reported - desired) < 0.25) { clearInterval(drift); return; }
+            reported = Math.round((reported + Math.sign(desired - reported) * 0.5) * 10) / 10;
+            sp.setCurrent(reported);
+          }, 1200);
         },
       });
       document.getElementById('setpoint-live').replaceChildren(sp);

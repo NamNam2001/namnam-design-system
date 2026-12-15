@@ -109,6 +109,7 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .control_track_height = 10,
     .control_thumb_size = 32,
     .control_row_height = 80,
+    .control_arc_size = 292,
     /* ---- icon ---- */
     .icon_size_md = 28,
     .icon_size_lg = 36,
@@ -120,6 +121,32 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .layout_toast_width = 640,
     /* ---- display ---- */
     .display_pixel_aspect = 1.059f,
+    /* ---- arc ---- */
+    .arc_size = 292,
+    .arc_track_width = 10,
+    .arc_track_bg = 0xECEEF0, /* #ECEEF0 */
+    .arc_track_border = 0x707780, /* #707780 */
+    .arc_fill_bg = 0x1F6FD1, /* #1F6FD1 */
+    .arc_range_bg = 0x535A62, /* #535A62 */
+    .arc_thumb_size = 32,
+    .arc_thumb_bg = 0xFFFFFF, /* #FFFFFF */
+    .arc_thumb_border = 0x707780, /* #707780 */
+    .arc_hit_area = 64,
+    .arc_marker_color = 0x15181C, /* #15181C */
+    .arc_value_fg = 0x15181C, /* #15181C */
+    .arc_value_size = 34,
+    .arc_value_line = 42,
+    .arc_value_weight = 600,
+    .arc_unit_size = 22,
+    .arc_unit_gap = 4,
+    .arc_meta_fg = 0x535A62, /* #535A62 */
+    .arc_meta_size = 18,
+    .arc_meta_line = 24,
+    .arc_error_fg = 0xC92A2A, /* #C92A2A */
+    .arc_disabled_opacity = 128, /* 0.5 */
+    .arc_dimmed_opacity = 128, /* 0.5 */
+    .arc_status_warning = 0x8F5600, /* #8F5600 */
+    .arc_status_critical = 0xC92A2A, /* #C92A2A */
     /* ---- badge ---- */
     .badge_height = 24,
     .badge_padding_x = 8,

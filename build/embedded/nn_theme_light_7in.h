@@ -152,6 +152,7 @@
 #define NN_TK_CONTROL_TRACK_HEIGHT 8
 #define NN_TK_CONTROL_THUMB_SIZE 28
 #define NN_TK_CONTROL_ROW_HEIGHT 72
+#define NN_TK_CONTROL_ARC_SIZE 300
 
 /* ---- icon ---- */
 #define NN_TK_ICON_SIZE_MD 24
@@ -167,6 +168,45 @@
 
 /* ---- display ---- */
 #define NN_TK_DISPLAY_PIXEL_ASPECT 1.052
+
+/* ---- arc ---- */
+#define NN_TK_ARC_SIZE 300
+#define NN_TK_ARC_TRACK_WIDTH 8
+#define NN_TK_ARC_TRACK_BG 0xECEEF0 /* #ECEEF0; use lv_color_hex(NN_TK_ARC_TRACK_BG) */
+#define NN_TK_ARC_TRACK_BG_565 0xEF7E
+#define NN_TK_ARC_TRACK_BORDER 0x707780 /* #707780; use lv_color_hex(NN_TK_ARC_TRACK_BORDER) */
+#define NN_TK_ARC_TRACK_BORDER_565 0x73B0
+#define NN_TK_ARC_FILL_BG 0x1F6FD1 /* #1F6FD1; use lv_color_hex(NN_TK_ARC_FILL_BG) */
+#define NN_TK_ARC_FILL_BG_565 0x1B7A
+#define NN_TK_ARC_RANGE_BG 0x535A62 /* #535A62; use lv_color_hex(NN_TK_ARC_RANGE_BG) */
+#define NN_TK_ARC_RANGE_BG_565 0x52CC
+#define NN_TK_ARC_THUMB_SIZE 28
+#define NN_TK_ARC_THUMB_BG 0xFFFFFF /* #FFFFFF; use lv_color_hex(NN_TK_ARC_THUMB_BG) */
+#define NN_TK_ARC_THUMB_BG_565 0xFFFF
+#define NN_TK_ARC_THUMB_BORDER 0x707780 /* #707780; use lv_color_hex(NN_TK_ARC_THUMB_BORDER) */
+#define NN_TK_ARC_THUMB_BORDER_565 0x73B0
+#define NN_TK_ARC_HIT_AREA 48
+#define NN_TK_ARC_MARKER_COLOR 0x15181C /* #15181C; use lv_color_hex(NN_TK_ARC_MARKER_COLOR) */
+#define NN_TK_ARC_MARKER_COLOR_565 0x10C3
+#define NN_TK_ARC_VALUE_FG 0x15181C /* #15181C; use lv_color_hex(NN_TK_ARC_VALUE_FG) */
+#define NN_TK_ARC_VALUE_FG_565 0x10C3
+#define NN_TK_ARC_VALUE_SIZE 30
+#define NN_TK_ARC_VALUE_LINE 38
+#define NN_TK_ARC_VALUE_WEIGHT 600
+#define NN_TK_ARC_UNIT_SIZE 20
+#define NN_TK_ARC_UNIT_GAP 4
+#define NN_TK_ARC_META_FG 0x535A62 /* #535A62; use lv_color_hex(NN_TK_ARC_META_FG) */
+#define NN_TK_ARC_META_FG_565 0x52CC
+#define NN_TK_ARC_META_SIZE 16
+#define NN_TK_ARC_META_LINE 22
+#define NN_TK_ARC_ERROR_FG 0xC92A2A /* #C92A2A; use lv_color_hex(NN_TK_ARC_ERROR_FG) */
+#define NN_TK_ARC_ERROR_FG_565 0xC945
+#define NN_TK_ARC_DISABLED_OPACITY 128 /* lv_opa_t, 0.5 */
+#define NN_TK_ARC_DIMMED_OPACITY 128 /* lv_opa_t, 0.5 */
+#define NN_TK_ARC_STATUS_WARNING 0x8F5600 /* #8F5600; use lv_color_hex(NN_TK_ARC_STATUS_WARNING) */
+#define NN_TK_ARC_STATUS_WARNING_565 0x8AA0
+#define NN_TK_ARC_STATUS_CRITICAL 0xC92A2A /* #C92A2A; use lv_color_hex(NN_TK_ARC_STATUS_CRITICAL) */
+#define NN_TK_ARC_STATUS_CRITICAL_565 0xC945
 
 /* ---- badge ---- */
 #define NN_TK_BADGE_HEIGHT 22

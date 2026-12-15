@@ -1,0 +1,62 @@
+{
+  "name": "Arc",
+  "block": "arc",
+  "layer": "widget",
+  "purpose": "270-degree circular gauge (read-only reading + normal range) and interactive dial (circular setpoint with desired/reported statechart). RFC 017.",
+  "css": "arc.css",
+  "specimen": "arc.html",
+  "factory": "arc",
+  "elements": {
+    "dial": "Circular ring container (width / height scaled by display.pixel-aspect); holds role=meter or role=slider.",
+    "svg": "Real-pixel SVG layer (viewBox 1:1) keeping the 270-degree ring circular on non-square panel pixels.",
+    "track-border": "Outer rim behind the recessed track.",
+    "track": "270-degree recessed arc track open at the bottom (135 to 45 deg).",
+    "range": "Optional normal operating range band inside the track.",
+    "fill": "Accent fill from min to the reading (gauge) or desired target (dial).",
+    "marker": "Thin radial tick marking the reported/current reading on the track.",
+    "knob": "Interactive dial only: hit-area wrapper (>= hit-area.min) centered on the desired angle.",
+    "thumb": "Interactive dial only: circular knob inside the hit-area wrapper with pressed/focused states.",
+    "center": "Centered readout container kept clear of the inner ring.",
+    "label": "Metric or setpoint label.",
+    "value": "Single-line numeric reading + unit.",
+    "number": "Formatted number via NN.num with stable --_chars width across min..max, or em dash when unavailable.",
+    "unit": "Smaller unit suffix; must not grow the value's line box.",
+    "meta": "Context line inside dial ring showing reported/current reading.",
+    "actions": "Interactive dial only: row of - / + secondary sm icon Buttons nestled in the 90-degree bottom opening clear of the stroke.",
+    "feedback": "Interactive dial only: pending spinner + sending, failed command error, or offline message below the dial.",
+    "status": "StatusDot (--wrap) row below the ring shown only for warning / critical / info / stale / offline."
+  },
+  "modifiers": {
+    "behavior": ["interactive"]
+  },
+  "defaults": {},
+  "states": {
+    "warning": "[data-status='warning']",
+    "critical": "[data-status='critical']",
+    "info": "[data-status='info']",
+    "stale": "[data-status='stale']",
+    "offline": "[data-status='offline']",
+    "pending": "[aria-busy='true']",
+    "error": "[data-error]",
+    "hover": ":hover",
+    "pressed": "[data-state='pressed']",
+    "focused": ":focus-visible",
+    "disabled": "[aria-disabled='true']"
+  },
+  "tokens": ["arc"],
+  "dependsOn": ["status-dot", "button"],
+  "behavior": [
+    "Gauge mode (default): read-only 270-degree arc with fill from min to reading, optional normal-range band, and optional StatusDot row.",
+    "Dial mode (--interactive): drag anywhere along the ring band, use arrow/Page/Home/End keys, or tap the -/+ secondary sm icon Buttons to adjust the desired value; commit is debounced on release and follows the desired/reported statechart (pending -> ack / error / timeout revert). Buttons disable at min/max and when offline, disabled or pending.",
+    "ISA-101 Calm Control: track, fill and normal band never turn red/amber; abnormal states appear only in the centre status row (+ optional marker color).",
+    "Drawn in real pixels via ResizeObserver + display.pixel-aspect so the ring is physically circular on non-square panels."
+  ],
+  "a11y": {
+    "role": "group (dial) wrapping role=slider, or role=meter (gauge)",
+    "notes": "Dial sets role=group on root, role=slider on dial with aria-valuemin/max/now/valuetext and aria-disabled, plus localized Decrease/Increase {label} buttons; Gauge sets role=meter with localized aria-valuetext."
+  },
+  "lvgl": {
+    "create": "nn_arc_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: lv_arc with bg_angles 135..45, LV_PART_INDICATOR for fill, LV_PART_KNOB for dial thumb, a second non-interactive lv_arc behind for the normal-range band, and lv_arc_set_mode for gauge vs dial."
+  }
+}

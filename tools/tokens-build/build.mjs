@@ -201,6 +201,19 @@ const AUDIT = [
   { fg: 'component.sparkline.status.warning', bg: 'component.sparkline.band-bg', min: 3, kind: 'ui' },
   { fg: 'component.sparkline.status.critical', bg: 'bg.surface-1', min: 3, kind: 'ui' },
   { fg: 'component.sparkline.status.critical', bg: 'component.sparkline.band-bg', min: 3, kind: 'ui' },
+  // Arc (gauge + dial) on a card surface: track, fill, normal band, thumb, marker, status, centre text, disabled.
+  { fg: 'component.arc.track-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.arc.fill-bg', bg: 'component.arc.track-bg', min: 3, kind: 'ui' },
+  { fg: 'component.arc.range-bg', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.arc.thumb-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.arc.marker-color', bg: 'component.arc.track-bg', min: 3, kind: 'ui' },
+  { fg: 'component.arc.marker-color', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.arc.status.warning', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.arc.status.critical', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.arc.value-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.arc.meta-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.arc.error-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.arc.value-fg', bg: 'bg.surface-1', alpha: 'component.arc.disabled-opacity', min: 3, kind: 'disabled' },
 ];
 
 // ---------------------------------------------------------------- loading

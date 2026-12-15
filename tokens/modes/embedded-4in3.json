@@ -21,7 +21,8 @@
     "switch-thumb":  { "$value": "32px" },
     "track-height":  { "$value": "10px" },
     "thumb-size":    { "$value": "32px" },
-    "row-height":    { "$value": "80px" }
+    "row-height":    { "$value": "80px" },
+    "arc-size":      { "$value": "292px", "$description": "Provisional diameter of the Arc widget; fits beside a list or side column on 800x480." }
   },
   "icon": {
     "$type": "dimension",
