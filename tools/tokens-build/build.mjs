@@ -95,6 +95,13 @@ const AUDIT = [
   { fg: 'component.status-bar.status.warning', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', layer: 'component.status-bar.label-fg', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // NavRail on the canvas: labels and icons, the current pill and its icon, both pressed.
+  { fg: 'component.nav-rail.fg', bg: 'component.nav-rail.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.nav-rail.selected.label', bg: 'component.nav-rail.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.nav-rail.selected.fg', bg: 'component.nav-rail.selected.bg', min: 3, kind: 'ui' },
+  { fg: 'component.nav-rail.selected.bg', bg: 'component.nav-rail.bg', min: 3, kind: 'ui' },
+  { fg: 'component.nav-rail.fg', bg: 'component.nav-rail.bg', layer: 'component.nav-rail.state-layer', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  { fg: 'component.nav-rail.selected.fg', bg: 'component.nav-rail.selected.bg', layer: 'component.nav-rail.selected.state-layer', layerAlpha: PRESSED, min: 3, kind: 'state' },
   // SegmentedControl: option words on the track, selected words on the accent, the selected fill against the track, and
   // both pressed (text.primary over the track; state.layer-fill over the accent, as the primary Button).
   { fg: 'component.segmented.fg', bg: 'component.segmented.track-bg', min: 4.5, kind: 'text' },

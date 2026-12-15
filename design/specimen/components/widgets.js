@@ -36,6 +36,12 @@
       'status.critical': 'Fault',
       'status.info': 'Info',
       'status.offline': 'Offline',
+      navigation: 'Main',
+      'nav.home': 'Home',
+      'nav.alarms': 'Alarms',
+      'nav.devices': 'Devices',
+      'nav.settings': 'Settings',
+      navWithCount: '{label}, {count}',
       cancel: 'Cancel',
       acknowledge: 'Acknowledge',
       // AlarmCenter module (RFC 003)
@@ -83,6 +89,12 @@
       'status.critical': 'Lỗi',
       'status.info': 'Thông tin',
       'status.offline': 'Mất kết nối',
+      navigation: 'Chính',
+      'nav.home': 'Trang chủ',
+      'nav.alarms': 'Cảnh báo',
+      'nav.devices': 'Thiết bị',
+      'nav.settings': 'Cài đặt',
+      navWithCount: '{label}, {count}',
       cancel: 'Hủy',
       acknowledge: 'Xác nhận',
       'level.critical': 'Nghiêm trọng',
@@ -488,6 +500,41 @@
     };
   }
 
+  // ------------------------------------------------------------- NavRail (RFC 010)
+  /**
+   * items: [{ id, icon, label, badge: { count, tone, label }, disabled }]. onSelect(id) on a tap of another item.
+   * root.setCurrent(id); root.setBadge(id, badge | null).
+   */
+  function navRail({ label = t('navigation'), items = [], current, onSelect } = {}) {
+    const root = el('nav', { class: 'nn-nav-rail', 'aria-label': label });
+    const byId = new Map();
+    for (const item of items) {
+      const indicator = el('span', { class: 'nn-nav-rail__indicator' }, icon(item.icon, 'nn-nav-rail__icon'));
+      const b = el('button', { type: 'button', class: 'nn-nav-rail__item', 'data-id': item.id, disabled: item.disabled || null },
+        indicator, el('span', { class: 'nn-nav-rail__label', text: item.label }));
+      b.addEventListener('click', () => { if (item.id !== current && onSelect) onSelect(item.id); });
+      byId.set(item.id, { item, b, indicator });
+      root.append(b);
+    }
+    root.setBadge = (id, props) => {
+      const entry = byId.get(id);
+      if (!entry) return root;
+      entry.indicator.querySelector('.nn-nav-rail__badge')?.remove();
+      const node = props ? badge(props) : null;
+      if (node) { node.classList.add('nn-nav-rail__badge'); node.removeAttribute('role'); node.removeAttribute('aria-label'); entry.indicator.append(node); }
+      const named = props && node ? t('navWithCount', { label: entry.item.label, count: props.label || node.textContent }) : null;
+      if (named) entry.b.setAttribute('aria-label', named); else entry.b.removeAttribute('aria-label');
+      return root;
+    };
+    root.setCurrent = (id) => {
+      current = id;
+      for (const [key, { b }] of byId) { if (key === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+      return root;
+    };
+    for (const item of items) if (item.badge) root.setBadge(item.id, item.badge);
+    return root.setCurrent(current);
+  }
+
   // ------------------------------------------------------------- DeviceCard
   function deviceCard({ icon: glyph, title, value, unit, status = 'ok', statusText, active = false, control = 'toggle', compact = false, pending = false, state = 'default', onToggle, onClick } = {}) {
     const interactive = control === 'chevron';
@@ -768,5 +815,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, slider, setpoint, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, slider, setpoint, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
 })();

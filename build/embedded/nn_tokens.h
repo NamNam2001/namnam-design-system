@@ -317,6 +317,27 @@ typedef struct {
     uint32_t list_item_status_critical;
     uint32_t list_item_status_info;
     uint32_t list_item_status_offline;
+    /* ---- nav-rail ---- */
+    int32_t nav_rail_item_size;
+    int32_t nav_rail_item_extra;
+    int32_t nav_rail_padding;
+    int32_t nav_rail_gap;
+    int32_t nav_rail_indicator_pad_y;
+    int32_t nav_rail_indicator_pad_x;
+    int32_t nav_rail_radius;
+    int32_t nav_rail_item_radius;
+    int32_t nav_rail_icon_size;
+    int32_t nav_rail_label_size;
+    int32_t nav_rail_label_line;
+    uint32_t nav_rail_bg;
+    uint32_t nav_rail_border;
+    uint32_t nav_rail_fg;
+    uint32_t nav_rail_state_layer;
+    uint32_t nav_rail_selected_bg;
+    uint32_t nav_rail_selected_fg;
+    uint32_t nav_rail_selected_label;
+    uint32_t nav_rail_selected_state_layer;
+    uint8_t nav_rail_disabled_opacity;
     /* ---- progress ---- */
     int32_t progress_gap;
     int32_t progress_track_height;

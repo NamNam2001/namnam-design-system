@@ -1,0 +1,122 @@
+/*
+ * NavRail widget (BEM block: nav-rail). RFC 010.
+ *   Elements: nav-rail__item (button), nav-rail__indicator, nav-rail__icon, nav-rail__label, nav-rail__badge
+ *   States (never in class names): item aria-current="page" (current screen), :disabled, :active (pressed),
+ *   :focus-visible, :hover (web only); data-state forces a state on an item in specimens.
+ * The whole item is the tap target (>= control.height.lg tall); the pill behind the icon shows the current screen.
+ */
+.nn-nav-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--nn-nav-rail-gap);
+  box-sizing: border-box;
+  padding: var(--nn-nav-rail-padding);
+  border-right: var(--nn-stroke-border) solid var(--nn-nav-rail-border);
+  background: var(--nn-nav-rail-bg);
+  font-family: var(--nn-font-family);
+}
+
+.nn-nav-rail__item {
+  --_layer: var(--nn-nav-rail-state-layer);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nn-nav-rail-gap);
+  box-sizing: border-box;
+  width: calc(var(--nn-nav-rail-item-size) + var(--nn-nav-rail-item-extra));
+  min-height: var(--nn-nav-rail-item-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--nn-nav-rail-item-radius);
+  background: transparent;
+  color: var(--nn-nav-rail-fg);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nn-nav-rail__indicator {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--nn-nav-rail-indicator-pad-y) var(--nn-nav-rail-indicator-pad-x);
+  border-radius: var(--nn-nav-rail-radius);
+}
+
+.nn-nav-rail__icon {
+  width: var(--nn-nav-rail-icon-size);
+  height: var(--nn-nav-rail-icon-size);
+  font-size: var(--nn-nav-rail-icon-size);
+}
+
+.nn-nav-rail__label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--nn-nav-rail-label-size);
+  line-height: var(--nn-nav-rail-label-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The count sits at the indicator's top end, over its corner. */
+.nn-nav-rail__badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(25%, -25%);
+}
+
+/* ---- Current screen ---- */
+.nn-nav-rail__item[aria-current='page'] {
+  --_layer: var(--nn-nav-rail-selected-state-layer);
+}
+
+.nn-nav-rail__item[aria-current='page'] .nn-nav-rail__indicator {
+  background: var(--nn-nav-rail-selected-bg);
+  color: var(--nn-nav-rail-selected-fg);
+}
+
+.nn-nav-rail__item[aria-current='page'] .nn-nav-rail__label {
+  color: var(--nn-nav-rail-selected-label);
+  font-weight: var(--nn-font-weight-semibold);
+}
+
+/* ---- Pressed / hover: a state layer on the indicator ---- */
+.nn-nav-rail__indicator::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--_layer);
+  opacity: 0;
+  transition: opacity var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+:root[data-platform='web'] .nn-nav-rail__item:hover:not(:disabled) .nn-nav-rail__indicator::after,
+.nn-nav-rail__item[data-state='hover'] .nn-nav-rail__indicator::after {
+  opacity: var(--nn-opacity-state-hover);
+}
+
+.nn-nav-rail__item:active:not(:disabled) .nn-nav-rail__indicator::after,
+.nn-nav-rail__item[data-state='pressed'] .nn-nav-rail__indicator::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+.nn-nav-rail__item:focus-visible,
+.nn-nav-rail__item[data-state='focused'] {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: calc(var(--nn-stroke-focus) * -1);
+}
+
+.nn-nav-rail__item:disabled {
+  cursor: not-allowed;
+}
+
+.nn-nav-rail__item:disabled > * {
+  opacity: var(--nn-nav-rail-disabled-opacity);
+}

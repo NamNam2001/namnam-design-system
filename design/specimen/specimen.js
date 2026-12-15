@@ -110,6 +110,7 @@
     ['badge.html', 'Badge'],
     ['empty-state.html', 'Empty state'],
     ['segmented.html', 'Segmented'],
+    ['nav-rail.html', 'Nav rail'],
     ['dialog.html', 'Dialog'],
     ['banner.html', 'Banner · Toast'],
     ['status-bar.html', 'Status bar'],
@@ -168,7 +169,7 @@
       };
       const fail = (rule, node, detail) => failures.push({ rule, el: describe(node), detail });
 
-      document.querySelectorAll('.nn-button, .nn-toggle, .nn-slider, .nn-list-item--interactive, .nn-device-card--interactive, button.nn-status-bar__item, .nn-segmented__option').forEach((n) => {
+      document.querySelectorAll('.nn-button, .nn-toggle, .nn-slider, .nn-list-item--interactive, .nn-device-card--interactive, button.nn-status-bar__item, .nn-segmented__option, .nn-nav-rail__item').forEach((n) => {
         if (!shown(n)) return;
         const r = n.getBoundingClientRect();
         if (r.width < minHit - TOLERANCE || r.height < minHit - TOLERANCE) {
@@ -176,7 +177,7 @@
         }
       });
 
-      document.querySelectorAll('.nn-device-card, .nn-list, .nn-button, .nn-setpoint, .nn-slider, .nn-dialog, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented').forEach((box) => {
+      document.querySelectorAll('.nn-device-card, .nn-list, .nn-button, .nn-setpoint, .nn-slider, .nn-dialog, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail').forEach((box) => {
         if (!shown(box)) return;
         // Compare against the padding box's inner edge (content box): parts may not sit in the padding or border.
         const rect = box.getBoundingClientRect();

@@ -112,6 +112,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | StatusDot | `nn-status-dot` | `badge.html` | when the firmware needs it (RFC 007) | ok / warning / critical / info / offline; dot + words |
 | EmptyState | `nn-empty-state` | `empty-state.html` | when the firmware needs it ([RFC 008](design/rfcs/008-empty-state.md)) | empty / error / loading; one action at most |
 | SegmentedControl | `nn-segmented` | `segmented.html` | when the firmware needs it ([RFC 009](design/rfcs/009-segmented-control.md)) | 2–5 options, words / icons; fill; device command pending; view switch |
+| NavRail | `nn-nav-rail` | `nav-rail.html` | when the firmware needs it ([RFC 010](design/rfcs/010-nav-rail.md)) | 3–5 destinations on the left; current screen; badge count; the app layout |
 
 ## Patterns / modules so far
 

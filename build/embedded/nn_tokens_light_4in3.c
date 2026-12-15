@@ -286,6 +286,27 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .list_item_status_critical = 0xC92A2A, /* #C92A2A */
     .list_item_status_info = 0x0B7FA3, /* #0B7FA3 */
     .list_item_status_offline = 0x535A62, /* #535A62 */
+    /* ---- nav-rail ---- */
+    .nav_rail_item_size = 80,
+    .nav_rail_item_extra = 24,
+    .nav_rail_padding = 8,
+    .nav_rail_gap = 4,
+    .nav_rail_indicator_pad_y = 4,
+    .nav_rail_indicator_pad_x = 16,
+    .nav_rail_radius = NN_RADIUS_CIRCLE,
+    .nav_rail_item_radius = 12,
+    .nav_rail_icon_size = 28,
+    .nav_rail_label_size = 18,
+    .nav_rail_label_line = 24,
+    .nav_rail_bg = 0xECEEF0, /* #ECEEF0 */
+    .nav_rail_border = 0xD9DCE0, /* #D9DCE0 */
+    .nav_rail_fg = 0x535A62, /* #535A62 */
+    .nav_rail_state_layer = 0x15181C, /* #15181C */
+    .nav_rail_selected_bg = 0x1F6FD1, /* #1F6FD1 */
+    .nav_rail_selected_fg = 0xFFFFFF, /* #FFFFFF */
+    .nav_rail_selected_label = 0x15181C, /* #15181C */
+    .nav_rail_selected_state_layer = 0x0E1013, /* #0E1013 */
+    .nav_rail_disabled_opacity = 128, /* 0.5 */
     /* ---- progress ---- */
     .progress_gap = 8,
     .progress_track_height = 10,

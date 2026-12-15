@@ -1785,6 +1785,146 @@ window.DS_TOKENS = {
         "cssVar": "--nn-list-item-status-offline",
         "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
       },
+      "nav-rail.item-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-nav-rail-item-size",
+        "c": "NN_TK_NAV_RAIL_ITEM_SIZE"
+      },
+      "nav-rail.item-extra": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-nav-rail-item-extra",
+        "c": "NN_TK_NAV_RAIL_ITEM_EXTRA"
+      },
+      "nav-rail.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-nav-rail-padding",
+        "c": "NN_TK_NAV_RAIL_PADDING"
+      },
+      "nav-rail.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-gap",
+        "c": "NN_TK_NAV_RAIL_GAP"
+      },
+      "nav-rail.indicator-pad-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-indicator-pad-y",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_Y"
+      },
+      "nav-rail.indicator-pad-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-nav-rail-indicator-pad-x",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_X"
+      },
+      "nav-rail.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-nav-rail-radius",
+        "c": "NN_TK_NAV_RAIL_RADIUS"
+      },
+      "nav-rail.item-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-nav-rail-item-radius",
+        "c": "NN_TK_NAV_RAIL_ITEM_RADIUS"
+      },
+      "nav-rail.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-nav-rail-icon-size",
+        "c": "NN_TK_NAV_RAIL_ICON_SIZE"
+      },
+      "nav-rail.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-nav-rail-label-size",
+        "c": "NN_TK_NAV_RAIL_LABEL_SIZE"
+      },
+      "nav-rail.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-nav-rail-label-line",
+        "c": "NN_TK_NAV_RAIL_LABEL_LINE"
+      },
+      "nav-rail.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-nav-rail-bg",
+        "c": "NN_TK_NAV_RAIL_BG"
+      },
+      "nav-rail.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-nav-rail-border",
+        "c": "NN_TK_NAV_RAIL_BORDER"
+      },
+      "nav-rail.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-nav-rail-fg",
+        "c": "NN_TK_NAV_RAIL_FG"
+      },
+      "nav-rail.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-nav-rail-state-layer",
+        "c": "NN_TK_NAV_RAIL_STATE_LAYER"
+      },
+      "nav-rail.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-nav-rail-selected-bg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_BG"
+      },
+      "nav-rail.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-nav-rail-selected-fg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_FG"
+      },
+      "nav-rail.selected.label": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-nav-rail-selected-label",
+        "c": "NN_TK_NAV_RAIL_SELECTED_LABEL"
+      },
+      "nav-rail.selected.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-nav-rail-selected-state-layer",
+        "c": "NN_TK_NAV_RAIL_SELECTED_STATE_LAYER"
+      },
+      "nav-rail.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-nav-rail-disabled-opacity",
+        "c": "NN_TK_NAV_RAIL_DISABLED_OPACITY"
+      },
       "progress.gap": {
         "type": "dimension",
         "layer": "component",
@@ -4369,6 +4509,146 @@ window.DS_TOKENS = {
         "css": "#959CA4",
         "cssVar": "--nn-list-item-status-offline",
         "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
+      },
+      "nav-rail.item-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-nav-rail-item-size",
+        "c": "NN_TK_NAV_RAIL_ITEM_SIZE"
+      },
+      "nav-rail.item-extra": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-nav-rail-item-extra",
+        "c": "NN_TK_NAV_RAIL_ITEM_EXTRA"
+      },
+      "nav-rail.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-nav-rail-padding",
+        "c": "NN_TK_NAV_RAIL_PADDING"
+      },
+      "nav-rail.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-gap",
+        "c": "NN_TK_NAV_RAIL_GAP"
+      },
+      "nav-rail.indicator-pad-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-indicator-pad-y",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_Y"
+      },
+      "nav-rail.indicator-pad-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-nav-rail-indicator-pad-x",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_X"
+      },
+      "nav-rail.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-nav-rail-radius",
+        "c": "NN_TK_NAV_RAIL_RADIUS"
+      },
+      "nav-rail.item-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-nav-rail-item-radius",
+        "c": "NN_TK_NAV_RAIL_ITEM_RADIUS"
+      },
+      "nav-rail.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-nav-rail-icon-size",
+        "c": "NN_TK_NAV_RAIL_ICON_SIZE"
+      },
+      "nav-rail.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-nav-rail-label-size",
+        "c": "NN_TK_NAV_RAIL_LABEL_SIZE"
+      },
+      "nav-rail.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-nav-rail-label-line",
+        "c": "NN_TK_NAV_RAIL_LABEL_LINE"
+      },
+      "nav-rail.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-nav-rail-bg",
+        "c": "NN_TK_NAV_RAIL_BG"
+      },
+      "nav-rail.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-nav-rail-border",
+        "c": "NN_TK_NAV_RAIL_BORDER"
+      },
+      "nav-rail.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-nav-rail-fg",
+        "c": "NN_TK_NAV_RAIL_FG"
+      },
+      "nav-rail.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-nav-rail-state-layer",
+        "c": "NN_TK_NAV_RAIL_STATE_LAYER"
+      },
+      "nav-rail.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-nav-rail-selected-bg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_BG"
+      },
+      "nav-rail.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-nav-rail-selected-fg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_FG"
+      },
+      "nav-rail.selected.label": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-nav-rail-selected-label",
+        "c": "NN_TK_NAV_RAIL_SELECTED_LABEL"
+      },
+      "nav-rail.selected.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-nav-rail-selected-state-layer",
+        "c": "NN_TK_NAV_RAIL_SELECTED_STATE_LAYER"
+      },
+      "nav-rail.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-nav-rail-disabled-opacity",
+        "c": "NN_TK_NAV_RAIL_DISABLED_OPACITY"
       },
       "progress.gap": {
         "type": "dimension",
@@ -6955,6 +7235,146 @@ window.DS_TOKENS = {
         "cssVar": "--nn-list-item-status-offline",
         "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
       },
+      "nav-rail.item-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "80px",
+        "cssVar": "--nn-nav-rail-item-size",
+        "c": "NN_TK_NAV_RAIL_ITEM_SIZE"
+      },
+      "nav-rail.item-extra": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-nav-rail-item-extra",
+        "c": "NN_TK_NAV_RAIL_ITEM_EXTRA"
+      },
+      "nav-rail.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-nav-rail-padding",
+        "c": "NN_TK_NAV_RAIL_PADDING"
+      },
+      "nav-rail.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-gap",
+        "c": "NN_TK_NAV_RAIL_GAP"
+      },
+      "nav-rail.indicator-pad-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-indicator-pad-y",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_Y"
+      },
+      "nav-rail.indicator-pad-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-nav-rail-indicator-pad-x",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_X"
+      },
+      "nav-rail.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-nav-rail-radius",
+        "c": "NN_TK_NAV_RAIL_RADIUS"
+      },
+      "nav-rail.item-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-nav-rail-item-radius",
+        "c": "NN_TK_NAV_RAIL_ITEM_RADIUS"
+      },
+      "nav-rail.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-nav-rail-icon-size",
+        "c": "NN_TK_NAV_RAIL_ICON_SIZE"
+      },
+      "nav-rail.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-nav-rail-label-size",
+        "c": "NN_TK_NAV_RAIL_LABEL_SIZE"
+      },
+      "nav-rail.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-nav-rail-label-line",
+        "c": "NN_TK_NAV_RAIL_LABEL_LINE"
+      },
+      "nav-rail.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-nav-rail-bg",
+        "c": "NN_TK_NAV_RAIL_BG"
+      },
+      "nav-rail.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-nav-rail-border",
+        "c": "NN_TK_NAV_RAIL_BORDER"
+      },
+      "nav-rail.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-nav-rail-fg",
+        "c": "NN_TK_NAV_RAIL_FG"
+      },
+      "nav-rail.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-nav-rail-state-layer",
+        "c": "NN_TK_NAV_RAIL_STATE_LAYER"
+      },
+      "nav-rail.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-nav-rail-selected-bg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_BG"
+      },
+      "nav-rail.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-nav-rail-selected-fg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_FG"
+      },
+      "nav-rail.selected.label": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-nav-rail-selected-label",
+        "c": "NN_TK_NAV_RAIL_SELECTED_LABEL"
+      },
+      "nav-rail.selected.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-nav-rail-selected-state-layer",
+        "c": "NN_TK_NAV_RAIL_SELECTED_STATE_LAYER"
+      },
+      "nav-rail.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-nav-rail-disabled-opacity",
+        "c": "NN_TK_NAV_RAIL_DISABLED_OPACITY"
+      },
       "progress.gap": {
         "type": "dimension",
         "layer": "component",
@@ -9539,6 +9959,146 @@ window.DS_TOKENS = {
         "css": "#535A62",
         "cssVar": "--nn-list-item-status-offline",
         "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
+      },
+      "nav-rail.item-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-nav-rail-item-size",
+        "c": "NN_TK_NAV_RAIL_ITEM_SIZE"
+      },
+      "nav-rail.item-extra": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-nav-rail-item-extra",
+        "c": "NN_TK_NAV_RAIL_ITEM_EXTRA"
+      },
+      "nav-rail.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-nav-rail-padding",
+        "c": "NN_TK_NAV_RAIL_PADDING"
+      },
+      "nav-rail.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-gap",
+        "c": "NN_TK_NAV_RAIL_GAP"
+      },
+      "nav-rail.indicator-pad-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-indicator-pad-y",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_Y"
+      },
+      "nav-rail.indicator-pad-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-nav-rail-indicator-pad-x",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_X"
+      },
+      "nav-rail.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-nav-rail-radius",
+        "c": "NN_TK_NAV_RAIL_RADIUS"
+      },
+      "nav-rail.item-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-nav-rail-item-radius",
+        "c": "NN_TK_NAV_RAIL_ITEM_RADIUS"
+      },
+      "nav-rail.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-nav-rail-icon-size",
+        "c": "NN_TK_NAV_RAIL_ICON_SIZE"
+      },
+      "nav-rail.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-nav-rail-label-size",
+        "c": "NN_TK_NAV_RAIL_LABEL_SIZE"
+      },
+      "nav-rail.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-nav-rail-label-line",
+        "c": "NN_TK_NAV_RAIL_LABEL_LINE"
+      },
+      "nav-rail.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-nav-rail-bg",
+        "c": "NN_TK_NAV_RAIL_BG"
+      },
+      "nav-rail.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#D9DCE0",
+        "cssVar": "--nn-nav-rail-border",
+        "c": "NN_TK_NAV_RAIL_BORDER"
+      },
+      "nav-rail.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-nav-rail-fg",
+        "c": "NN_TK_NAV_RAIL_FG"
+      },
+      "nav-rail.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-nav-rail-state-layer",
+        "c": "NN_TK_NAV_RAIL_STATE_LAYER"
+      },
+      "nav-rail.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-nav-rail-selected-bg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_BG"
+      },
+      "nav-rail.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-nav-rail-selected-fg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_FG"
+      },
+      "nav-rail.selected.label": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-nav-rail-selected-label",
+        "c": "NN_TK_NAV_RAIL_SELECTED_LABEL"
+      },
+      "nav-rail.selected.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-nav-rail-selected-state-layer",
+        "c": "NN_TK_NAV_RAIL_SELECTED_STATE_LAYER"
+      },
+      "nav-rail.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-nav-rail-disabled-opacity",
+        "c": "NN_TK_NAV_RAIL_DISABLED_OPACITY"
       },
       "progress.gap": {
         "type": "dimension",
@@ -12125,6 +12685,146 @@ window.DS_TOKENS = {
         "cssVar": "--nn-list-item-status-offline",
         "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
       },
+      "nav-rail.item-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-nav-rail-item-size",
+        "c": "NN_TK_NAV_RAIL_ITEM_SIZE"
+      },
+      "nav-rail.item-extra": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-nav-rail-item-extra",
+        "c": "NN_TK_NAV_RAIL_ITEM_EXTRA"
+      },
+      "nav-rail.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-nav-rail-padding",
+        "c": "NN_TK_NAV_RAIL_PADDING"
+      },
+      "nav-rail.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-gap",
+        "c": "NN_TK_NAV_RAIL_GAP"
+      },
+      "nav-rail.indicator-pad-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-indicator-pad-y",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_Y"
+      },
+      "nav-rail.indicator-pad-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-nav-rail-indicator-pad-x",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_X"
+      },
+      "nav-rail.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-nav-rail-radius",
+        "c": "NN_TK_NAV_RAIL_RADIUS"
+      },
+      "nav-rail.item-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-nav-rail-item-radius",
+        "c": "NN_TK_NAV_RAIL_ITEM_RADIUS"
+      },
+      "nav-rail.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-nav-rail-icon-size",
+        "c": "NN_TK_NAV_RAIL_ICON_SIZE"
+      },
+      "nav-rail.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-nav-rail-label-size",
+        "c": "NN_TK_NAV_RAIL_LABEL_SIZE"
+      },
+      "nav-rail.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-nav-rail-label-line",
+        "c": "NN_TK_NAV_RAIL_LABEL_LINE"
+      },
+      "nav-rail.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-nav-rail-bg",
+        "c": "NN_TK_NAV_RAIL_BG"
+      },
+      "nav-rail.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#D9DCE0",
+        "cssVar": "--nn-nav-rail-border",
+        "c": "NN_TK_NAV_RAIL_BORDER"
+      },
+      "nav-rail.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-nav-rail-fg",
+        "c": "NN_TK_NAV_RAIL_FG"
+      },
+      "nav-rail.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-nav-rail-state-layer",
+        "c": "NN_TK_NAV_RAIL_STATE_LAYER"
+      },
+      "nav-rail.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-nav-rail-selected-bg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_BG"
+      },
+      "nav-rail.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-nav-rail-selected-fg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_FG"
+      },
+      "nav-rail.selected.label": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-nav-rail-selected-label",
+        "c": "NN_TK_NAV_RAIL_SELECTED_LABEL"
+      },
+      "nav-rail.selected.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-nav-rail-selected-state-layer",
+        "c": "NN_TK_NAV_RAIL_SELECTED_STATE_LAYER"
+      },
+      "nav-rail.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-nav-rail-disabled-opacity",
+        "c": "NN_TK_NAV_RAIL_DISABLED_OPACITY"
+      },
       "progress.gap": {
         "type": "dimension",
         "layer": "component",
@@ -14710,6 +15410,146 @@ window.DS_TOKENS = {
         "cssVar": "--nn-list-item-status-offline",
         "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
       },
+      "nav-rail.item-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "80px",
+        "cssVar": "--nn-nav-rail-item-size",
+        "c": "NN_TK_NAV_RAIL_ITEM_SIZE"
+      },
+      "nav-rail.item-extra": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-nav-rail-item-extra",
+        "c": "NN_TK_NAV_RAIL_ITEM_EXTRA"
+      },
+      "nav-rail.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-nav-rail-padding",
+        "c": "NN_TK_NAV_RAIL_PADDING"
+      },
+      "nav-rail.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-gap",
+        "c": "NN_TK_NAV_RAIL_GAP"
+      },
+      "nav-rail.indicator-pad-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-nav-rail-indicator-pad-y",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_Y"
+      },
+      "nav-rail.indicator-pad-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-nav-rail-indicator-pad-x",
+        "c": "NN_TK_NAV_RAIL_INDICATOR_PAD_X"
+      },
+      "nav-rail.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-nav-rail-radius",
+        "c": "NN_TK_NAV_RAIL_RADIUS"
+      },
+      "nav-rail.item-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-nav-rail-item-radius",
+        "c": "NN_TK_NAV_RAIL_ITEM_RADIUS"
+      },
+      "nav-rail.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-nav-rail-icon-size",
+        "c": "NN_TK_NAV_RAIL_ICON_SIZE"
+      },
+      "nav-rail.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-nav-rail-label-size",
+        "c": "NN_TK_NAV_RAIL_LABEL_SIZE"
+      },
+      "nav-rail.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-nav-rail-label-line",
+        "c": "NN_TK_NAV_RAIL_LABEL_LINE"
+      },
+      "nav-rail.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-nav-rail-bg",
+        "c": "NN_TK_NAV_RAIL_BG"
+      },
+      "nav-rail.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#D9DCE0",
+        "cssVar": "--nn-nav-rail-border",
+        "c": "NN_TK_NAV_RAIL_BORDER"
+      },
+      "nav-rail.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-nav-rail-fg",
+        "c": "NN_TK_NAV_RAIL_FG"
+      },
+      "nav-rail.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-nav-rail-state-layer",
+        "c": "NN_TK_NAV_RAIL_STATE_LAYER"
+      },
+      "nav-rail.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-nav-rail-selected-bg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_BG"
+      },
+      "nav-rail.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-nav-rail-selected-fg",
+        "c": "NN_TK_NAV_RAIL_SELECTED_FG"
+      },
+      "nav-rail.selected.label": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-nav-rail-selected-label",
+        "c": "NN_TK_NAV_RAIL_SELECTED_LABEL"
+      },
+      "nav-rail.selected.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-nav-rail-selected-state-layer",
+        "c": "NN_TK_NAV_RAIL_SELECTED_STATE_LAYER"
+      },
+      "nav-rail.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-nav-rail-disabled-opacity",
+        "c": "NN_TK_NAV_RAIL_DISABLED_OPACITY"
+      },
       "progress.gap": {
         "type": "dimension",
         "layer": "component",
@@ -16073,6 +16913,70 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.nav-rail.fg",
+      "bg": "component.nav-rail.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 6.87,
+      "panel": 6.82,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.selected.label",
+      "bg": "component.nav-rail.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 17.76,
+      "panel": 17.4,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.selected.fg",
+      "bg": "component.nav-rail.selected.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.selected.bg",
+      "bg": "component.nav-rail.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 3.86,
+      "panel": 3.75,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.fg",
+      "bg": "component.nav-rail.bg",
+      "layer": "component.nav-rail.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 5.05,
+      "panel": 5.03,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.selected.fg",
+      "bg": "component.nav-rail.selected.bg",
+      "layer": "component.nav-rail.selected.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 5.86,
+      "panel": 5.7,
+      "pass": true
+    },
+    {
       "fg": "component.segmented.fg",
       "bg": "component.segmented.track-bg",
       "min": 4.5,
@@ -17000,6 +17904,70 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 3.67,
       "panel": 3.67,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.fg",
+      "bg": "component.nav-rail.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 6,
+      "panel": 6.09,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.selected.label",
+      "bg": "component.nav-rail.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 15.31,
+      "panel": 15.17,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.selected.fg",
+      "bg": "component.nav-rail.selected.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.selected.bg",
+      "bg": "component.nav-rail.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.25,
+      "panel": 4.32,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.fg",
+      "bg": "component.nav-rail.bg",
+      "layer": "component.nav-rail.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 4.7,
+      "panel": 4.82,
+      "pass": true
+    },
+    {
+      "fg": "component.nav-rail.selected.fg",
+      "bg": "component.nav-rail.selected.bg",
+      "layer": "component.nav-rail.selected.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 5.86,
+      "panel": 5.7,
       "pass": true
     },
     {
