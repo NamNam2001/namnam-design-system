@@ -24,6 +24,9 @@ Added:
 - Banner and Toast (RFC 002): base `motion.duration.dwell` (3 s: how long an info toast stays, §9; not an
   animation), mode `layout.toast-width` (web 480 px, embedded-7in 640 px: a Vietnamese command error on one line),
   and the `banner.*` and `toast.*` component groups. Provisional until the Gate 2 review.
+- StatusBar (RFC 004): the `status-bar.*` component group (height `control.height.sm`: 48 px on the panel, 32 px on
+  the web; the canvas as its background; caption text, `icon.size.md` icons, `status.*` for the icon of an item
+  with a status). Provisional until the Gate 2 review.
 
 Outputs (no token changes):
 - `build/embedded/nn_tokens.h` and `nn_tokens_<theme>_<panel>.c`: every token as a run-time table, so LVGL can

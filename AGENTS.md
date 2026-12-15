@@ -8,8 +8,8 @@ The full rulebook is [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md). Read the sections t
 **NamNam** is a design system for IoT control UIs: one token source → embedded UI (LVGL on ESP32-S31, 7" 1024×600 parallel-RGB touch panel, PLAYBOOK §13) and web app.
 Design philosophy: **Calm Control** (PLAYBOOK §1–§2): ISA-101 High-Performance HMI as the backbone (neutral UI, color only for abnormal states, state always visible), Apple HIG for refinement.
 
-Current state: tokens + build pipeline + web specimens for 8 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard, Dialog, Banner, Toast);
-LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching. Dialog, Banner and Toast wait at Gate 2, and so does the first pattern, AlarmCenter (RFCs in `design/rfcs/`).
+Current state: tokens + build pipeline + web specimens for 9 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard, Dialog, Banner, Toast, StatusBar);
+LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching. Dialog, Banner, Toast and StatusBar wait at Gate 2, and so does the first pattern, AlarmCenter (RFCs in `design/rfcs/`).
 **Not done yet:** the other widgets and patterns / modules of PLAYBOOK §8.4, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
 
 ## Commands

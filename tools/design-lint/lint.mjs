@@ -150,7 +150,8 @@ for (const file of specFiles) {
       if (!css.includes(hook)) report('spec', file, `state "${state}" expects ${hook} in ${spec.css}`);
       // Interaction states must also be forceable, so the specimen matrix can show them.
       const forced = `.nn-${spec.block}[data-state='${state}']`;
-      const forcedPattern = new RegExp(`\\.nn-${spec.block}(--[a-z0-9-]+)?\\[data-state='${state}'\\]`); // on the block or one of its modifiers
+      // on the block, one of its modifiers, or the element that takes the tap (a status bar's item)
+      const forcedPattern = new RegExp(`\\.nn-${spec.block}(--[a-z0-9-]+|__[a-z0-9-]+)?\\[data-state='${state}'\\]`);
       if (FORCEABLE_STATES.includes(state) && !forcedPattern.test(css)) {
         report('spec', file, `state "${state}" has no forced hook ${forced} in ${spec.css} (the specimen cannot show it)`);
       }

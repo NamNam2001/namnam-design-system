@@ -477,6 +477,66 @@
     return root;
   }
 
+  // ------------------------------------------------------------- StatusBar
+  /**
+   * The line at the top of every screen (RFC 004): the clock, then the indicators. items: [{ id, icon, label,
+   * status: 'info' | 'warning' | 'critical' (colors the icon), name (what a screen reader says; defaults to the
+   * label), onClick (makes it a button), disabled }]. It decides nothing: the AppShell passes the time and the items.
+   * .update({ time, items }) changes them in place; an item keeps its element (and its focus) while its id stays.
+   */
+  function statusBar({ time = '', items = [] } = {}) {
+    const timeEl = el('span', { class: 'nn-status-bar__time', text: time });
+    const itemsEl = el('div', { class: 'nn-status-bar__items' });
+    const root = el('header', { class: 'nn-status-bar' }, timeEl, itemsEl);
+
+    function patch(node, { icon: glyph, label, status, name, disabled }) {
+      if (status) node.dataset.status = status;
+      else delete node.dataset.status;
+      const words = name || label;
+      if (node.tagName === 'BUTTON') {
+        node.disabled = !!disabled;
+        if (words) node.setAttribute('aria-label', words);
+        else node.removeAttribute('aria-label');
+      } else if (words) {
+        node.setAttribute('role', 'img');
+        node.setAttribute('aria-label', words);
+        node.removeAttribute('aria-hidden');
+      } else {
+        node.removeAttribute('role');
+        node.removeAttribute('aria-label');
+        node.setAttribute('aria-hidden', 'true'); // a neutral icon says nothing
+      }
+      node.replaceChildren(icon(glyph, 'nn-status-bar__icon'), label ? el('span', { class: 'nn-status-bar__label', text: label }) : '');
+    }
+
+    function make(item) {
+      const node = item.onClick
+        ? el('button', { type: 'button', class: 'nn-status-bar__item' })
+        : el('span', { class: 'nn-status-bar__item' });
+      if (item.onClick) node.addEventListener('click', () => node.onTap && node.onTap());
+      return node;
+    }
+
+    root.update = ({ time: next, items: list } = {}) => {
+      if (next !== undefined) timeEl.textContent = next;
+      if (!list) return;
+      const old = new Map([...itemsEl.children].map((n) => [n.dataset.id, n]));
+      const nodes = list.map((item) => {
+        let node = old.get(String(item.id));
+        if (!node || (node.tagName === 'BUTTON') !== !!item.onClick) node = make(item);
+        node.dataset.id = item.id;
+        node.onTap = item.onClick;
+        patch(node, item);
+        return node;
+      });
+      // Only what changed moves: a node taken out of the page loses its focus.
+      for (const n of old.values()) if (!nodes.includes(n)) n.remove();
+      nodes.forEach((n, i) => { if (itemsEl.children[i] !== n) itemsEl.insertBefore(n, itemsEl.children[i] || null); });
+    };
+    root.update({ items });
+    return root;
+  }
+
   // ------------------------------------------------------------- Device command (stands in for a Module)
   /**
    * Simulated device round-trip. outcome: 'ack' | 'error' | 'timeout'.
@@ -524,5 +584,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, slider, setpoint, list, listItem, deviceCard, dialog, banner, toast, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, slider, setpoint, list, listItem, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
 })();

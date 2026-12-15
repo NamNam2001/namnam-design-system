@@ -1,0 +1,25 @@
+{
+  "$description": "Component tokens for StatusBar (BEM: status-bar): the line at the top of every screen with the clock and the indicators (connection, alarms; RFC 004). Part of the canvas; a status colors only an item's icon.",
+  "component": {
+    "status-bar": {
+      "height":      { "$value": "{control.height.sm}", "$description": "One small control tall: the touch minimum on the panel, so a tappable item needs no hit area outside the bar." },
+      "bg":          { "$value": "{bg.canvas}" },
+      "fg":          { "$value": "{text.secondary}", "$description": "The clock, neutral icons and their words." },
+      "label-fg":    { "$value": "{text.primary}", "$description": "The words of an item with a status (abnormal: it must be read)." },
+      "padding-x":   { "$value": "{space.lg}" },
+      "gap":         { "$value": "{space.xs}", "$description": "Between items." },
+      "item-gap":    { "$value": "{space.2xs}", "$description": "Between an item's icon and its words." },
+      "item-padding-x": { "$value": "{space.xs}" },
+      "item-radius": { "$value": "{radius.sm}", "$description": "The state layer of a tappable item." },
+      "text-size":   { "$value": "{type.caption.size}" },
+      "text-line":   { "$value": "{type.caption.line-height}" },
+      "icon-size":   { "$value": "{icon.size.md}" },
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" },
+      "status": {
+        "info":     { "$value": "{status.info}" },
+        "warning":  { "$value": "{status.warning}" },
+        "critical": { "$value": "{status.critical}" }
+      }
+    }
+  }
+}

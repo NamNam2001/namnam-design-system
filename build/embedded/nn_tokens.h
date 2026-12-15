@@ -302,6 +302,23 @@ typedef struct {
     int32_t setpoint_meta_line;
     uint32_t setpoint_pending_fg;
     uint32_t setpoint_error_fg;
+    /* ---- status-bar ---- */
+    int32_t status_bar_height;
+    uint32_t status_bar_bg;
+    uint32_t status_bar_fg;
+    uint32_t status_bar_label_fg;
+    int32_t status_bar_padding_x;
+    int32_t status_bar_gap;
+    int32_t status_bar_item_gap;
+    int32_t status_bar_item_padding_x;
+    int32_t status_bar_item_radius;
+    int32_t status_bar_text_size;
+    int32_t status_bar_text_line;
+    int32_t status_bar_icon_size;
+    uint8_t status_bar_disabled_opacity;
+    uint32_t status_bar_status_info;
+    uint32_t status_bar_status_warning;
+    uint32_t status_bar_status_critical;
     /* ---- toast ---- */
     uint32_t toast_bg;
     uint32_t toast_fg;

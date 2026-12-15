@@ -1686,6 +1686,118 @@ window.DS_TOKENS = {
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
       },
+      "status-bar.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-status-bar-height",
+        "c": "NN_TK_STATUS_BAR_HEIGHT"
+      },
+      "status-bar.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-status-bar-bg",
+        "c": "NN_TK_STATUS_BAR_BG"
+      },
+      "status-bar.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-status-bar-fg",
+        "c": "NN_TK_STATUS_BAR_FG"
+      },
+      "status-bar.label-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-status-bar-label-fg",
+        "c": "NN_TK_STATUS_BAR_LABEL_FG"
+      },
+      "status-bar.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-status-bar-padding-x",
+        "c": "NN_TK_STATUS_BAR_PADDING_X"
+      },
+      "status-bar.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-gap",
+        "c": "NN_TK_STATUS_BAR_GAP"
+      },
+      "status-bar.item-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-status-bar-item-gap",
+        "c": "NN_TK_STATUS_BAR_ITEM_GAP"
+      },
+      "status-bar.item-padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-item-padding-x",
+        "c": "NN_TK_STATUS_BAR_ITEM_PADDING_X"
+      },
+      "status-bar.item-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-item-radius",
+        "c": "NN_TK_STATUS_BAR_ITEM_RADIUS"
+      },
+      "status-bar.text-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-status-bar-text-size",
+        "c": "NN_TK_STATUS_BAR_TEXT_SIZE"
+      },
+      "status-bar.text-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-status-bar-text-line",
+        "c": "NN_TK_STATUS_BAR_TEXT_LINE"
+      },
+      "status-bar.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-status-bar-icon-size",
+        "c": "NN_TK_STATUS_BAR_ICON_SIZE"
+      },
+      "status-bar.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-status-bar-disabled-opacity",
+        "c": "NN_TK_STATUS_BAR_DISABLED_OPACITY"
+      },
+      "status-bar.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-status-bar-status-info",
+        "c": "NN_TK_STATUS_BAR_STATUS_INFO"
+      },
+      "status-bar.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-status-bar-status-warning",
+        "c": "NN_TK_STATUS_BAR_STATUS_WARNING"
+      },
+      "status-bar.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-status-bar-status-critical",
+        "c": "NN_TK_STATUS_BAR_STATUS_CRITICAL"
+      },
       "toast.bg": {
         "type": "color",
         "layer": "component",
@@ -3563,6 +3675,118 @@ window.DS_TOKENS = {
         "css": "#FF6B6B",
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
+      },
+      "status-bar.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-status-bar-height",
+        "c": "NN_TK_STATUS_BAR_HEIGHT"
+      },
+      "status-bar.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-status-bar-bg",
+        "c": "NN_TK_STATUS_BAR_BG"
+      },
+      "status-bar.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-status-bar-fg",
+        "c": "NN_TK_STATUS_BAR_FG"
+      },
+      "status-bar.label-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-status-bar-label-fg",
+        "c": "NN_TK_STATUS_BAR_LABEL_FG"
+      },
+      "status-bar.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-status-bar-padding-x",
+        "c": "NN_TK_STATUS_BAR_PADDING_X"
+      },
+      "status-bar.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-gap",
+        "c": "NN_TK_STATUS_BAR_GAP"
+      },
+      "status-bar.item-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-status-bar-item-gap",
+        "c": "NN_TK_STATUS_BAR_ITEM_GAP"
+      },
+      "status-bar.item-padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-item-padding-x",
+        "c": "NN_TK_STATUS_BAR_ITEM_PADDING_X"
+      },
+      "status-bar.item-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-item-radius",
+        "c": "NN_TK_STATUS_BAR_ITEM_RADIUS"
+      },
+      "status-bar.text-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-status-bar-text-size",
+        "c": "NN_TK_STATUS_BAR_TEXT_SIZE"
+      },
+      "status-bar.text-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-status-bar-text-line",
+        "c": "NN_TK_STATUS_BAR_TEXT_LINE"
+      },
+      "status-bar.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-status-bar-icon-size",
+        "c": "NN_TK_STATUS_BAR_ICON_SIZE"
+      },
+      "status-bar.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-status-bar-disabled-opacity",
+        "c": "NN_TK_STATUS_BAR_DISABLED_OPACITY"
+      },
+      "status-bar.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-status-bar-status-info",
+        "c": "NN_TK_STATUS_BAR_STATUS_INFO"
+      },
+      "status-bar.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-status-bar-status-warning",
+        "c": "NN_TK_STATUS_BAR_STATUS_WARNING"
+      },
+      "status-bar.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-status-bar-status-critical",
+        "c": "NN_TK_STATUS_BAR_STATUS_CRITICAL"
       },
       "toast.bg": {
         "type": "color",
@@ -5442,6 +5666,118 @@ window.DS_TOKENS = {
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
       },
+      "status-bar.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-status-bar-height",
+        "c": "NN_TK_STATUS_BAR_HEIGHT"
+      },
+      "status-bar.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-status-bar-bg",
+        "c": "NN_TK_STATUS_BAR_BG"
+      },
+      "status-bar.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-status-bar-fg",
+        "c": "NN_TK_STATUS_BAR_FG"
+      },
+      "status-bar.label-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-status-bar-label-fg",
+        "c": "NN_TK_STATUS_BAR_LABEL_FG"
+      },
+      "status-bar.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-status-bar-padding-x",
+        "c": "NN_TK_STATUS_BAR_PADDING_X"
+      },
+      "status-bar.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-gap",
+        "c": "NN_TK_STATUS_BAR_GAP"
+      },
+      "status-bar.item-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-status-bar-item-gap",
+        "c": "NN_TK_STATUS_BAR_ITEM_GAP"
+      },
+      "status-bar.item-padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-item-padding-x",
+        "c": "NN_TK_STATUS_BAR_ITEM_PADDING_X"
+      },
+      "status-bar.item-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-item-radius",
+        "c": "NN_TK_STATUS_BAR_ITEM_RADIUS"
+      },
+      "status-bar.text-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-status-bar-text-size",
+        "c": "NN_TK_STATUS_BAR_TEXT_SIZE"
+      },
+      "status-bar.text-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-status-bar-text-line",
+        "c": "NN_TK_STATUS_BAR_TEXT_LINE"
+      },
+      "status-bar.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-status-bar-icon-size",
+        "c": "NN_TK_STATUS_BAR_ICON_SIZE"
+      },
+      "status-bar.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-status-bar-disabled-opacity",
+        "c": "NN_TK_STATUS_BAR_DISABLED_OPACITY"
+      },
+      "status-bar.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-status-bar-status-info",
+        "c": "NN_TK_STATUS_BAR_STATUS_INFO"
+      },
+      "status-bar.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-status-bar-status-warning",
+        "c": "NN_TK_STATUS_BAR_STATUS_WARNING"
+      },
+      "status-bar.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-status-bar-status-critical",
+        "c": "NN_TK_STATUS_BAR_STATUS_CRITICAL"
+      },
       "toast.bg": {
         "type": "color",
         "layer": "component",
@@ -7320,6 +7656,118 @@ window.DS_TOKENS = {
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
       },
+      "status-bar.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-status-bar-height",
+        "c": "NN_TK_STATUS_BAR_HEIGHT"
+      },
+      "status-bar.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-status-bar-bg",
+        "c": "NN_TK_STATUS_BAR_BG"
+      },
+      "status-bar.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-status-bar-fg",
+        "c": "NN_TK_STATUS_BAR_FG"
+      },
+      "status-bar.label-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-status-bar-label-fg",
+        "c": "NN_TK_STATUS_BAR_LABEL_FG"
+      },
+      "status-bar.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-status-bar-padding-x",
+        "c": "NN_TK_STATUS_BAR_PADDING_X"
+      },
+      "status-bar.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-gap",
+        "c": "NN_TK_STATUS_BAR_GAP"
+      },
+      "status-bar.item-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-status-bar-item-gap",
+        "c": "NN_TK_STATUS_BAR_ITEM_GAP"
+      },
+      "status-bar.item-padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-item-padding-x",
+        "c": "NN_TK_STATUS_BAR_ITEM_PADDING_X"
+      },
+      "status-bar.item-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-status-bar-item-radius",
+        "c": "NN_TK_STATUS_BAR_ITEM_RADIUS"
+      },
+      "status-bar.text-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-status-bar-text-size",
+        "c": "NN_TK_STATUS_BAR_TEXT_SIZE"
+      },
+      "status-bar.text-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-status-bar-text-line",
+        "c": "NN_TK_STATUS_BAR_TEXT_LINE"
+      },
+      "status-bar.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-status-bar-icon-size",
+        "c": "NN_TK_STATUS_BAR_ICON_SIZE"
+      },
+      "status-bar.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-status-bar-disabled-opacity",
+        "c": "NN_TK_STATUS_BAR_DISABLED_OPACITY"
+      },
+      "status-bar.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-status-bar-status-info",
+        "c": "NN_TK_STATUS_BAR_STATUS_INFO"
+      },
+      "status-bar.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-status-bar-status-warning",
+        "c": "NN_TK_STATUS_BAR_STATUS_WARNING"
+      },
+      "status-bar.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-status-bar-status-critical",
+        "c": "NN_TK_STATUS_BAR_STATUS_CRITICAL"
+      },
       "toast.bg": {
         "type": "color",
         "layer": "component",
@@ -7988,6 +8436,92 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.status-bar.fg",
+      "bg": "component.status-bar.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 6.87,
+      "panel": 6.82,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.label-fg",
+      "bg": "component.status-bar.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 17.76,
+      "panel": 17.4,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.fg",
+      "bg": "component.status-bar.bg",
+      "layer": "component.status-bar.label-fg",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 5.05,
+      "panel": 5.03,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.label-fg",
+      "bg": "component.status-bar.bg",
+      "layer": "component.status-bar.label-fg",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 13.07,
+      "panel": 12.83,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.status.info",
+      "bg": "component.status-bar.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 9.91,
+      "panel": 9.89,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.status.warning",
+      "bg": "component.status-bar.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 11.86,
+      "panel": 11.56,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.status.critical",
+      "bg": "component.status-bar.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 6.87,
+      "panel": 6.57,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.status.critical",
+      "bg": "component.status-bar.bg",
+      "layer": "component.status-bar.label-fg",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 5.05,
+      "panel": 4.84,
+      "pass": true
+    },
+    {
       "fg": "text.primary",
       "bg": "bg.canvas",
       "min": 4.5,
@@ -8439,6 +8973,92 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 4.69,
       "panel": 4.64,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.fg",
+      "bg": "component.status-bar.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 6,
+      "panel": 6.09,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.label-fg",
+      "bg": "component.status-bar.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 15.31,
+      "panel": 15.17,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.fg",
+      "bg": "component.status-bar.bg",
+      "layer": "component.status-bar.label-fg",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 4.7,
+      "panel": 4.82,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.label-fg",
+      "bg": "component.status-bar.bg",
+      "layer": "component.status-bar.label-fg",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 11.99,
+      "panel": 12.02,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.status.info",
+      "bg": "component.status-bar.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 3.94,
+      "panel": 4.02,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.status.warning",
+      "bg": "component.status-bar.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 5.16,
+      "panel": 5.34,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.status.critical",
+      "bg": "component.status-bar.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.69,
+      "panel": 4.64,
+      "pass": true
+    },
+    {
+      "fg": "component.status-bar.status.critical",
+      "bg": "component.status-bar.bg",
+      "layer": "component.status-bar.label-fg",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 3.67,
+      "panel": 3.67,
       "pass": true
     }
   ]

@@ -85,6 +85,16 @@ const AUDIT = [
   { fg: 'component.toast.fg', bg: 'component.toast.bg', min: 4.5, kind: 'text' },
   { fg: 'component.toast.status.info', bg: 'component.toast.bg', min: 3, kind: 'ui' },
   { fg: 'component.toast.status.error', bg: 'component.toast.bg', min: 3, kind: 'ui' },
+  // StatusBar on the canvas: the clock and neutral words, the words of an item with a status, its icon; a tappable
+  // item's state layer (label-fg at the pressed opacity) sits behind all of them.
+  { fg: 'component.status-bar.fg', bg: 'component.status-bar.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.status-bar.label-fg', bg: 'component.status-bar.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.status-bar.fg', bg: 'component.status-bar.bg', layer: 'component.status-bar.label-fg', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.status-bar.label-fg', bg: 'component.status-bar.bg', layer: 'component.status-bar.label-fg', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.status-bar.status.info', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
+  { fg: 'component.status-bar.status.warning', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
+  { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
+  { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', layer: 'component.status-bar.label-fg', layerAlpha: PRESSED, min: 3, kind: 'state' },
 ];
 
 // ---------------------------------------------------------------- loading

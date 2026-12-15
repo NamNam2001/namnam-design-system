@@ -271,6 +271,23 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .setpoint_meta_line = 22,
     .setpoint_pending_fg = 0x959CA4, /* #959CA4 */
     .setpoint_error_fg = 0xFF6B6B, /* #FF6B6B */
+    /* ---- status-bar ---- */
+    .status_bar_height = 48,
+    .status_bar_bg = 0x0E1013, /* #0E1013 */
+    .status_bar_fg = 0x959CA4, /* #959CA4 */
+    .status_bar_label_fg = 0xF6F7F8, /* #F6F7F8 */
+    .status_bar_padding_x = 24,
+    .status_bar_gap = 8,
+    .status_bar_item_gap = 4,
+    .status_bar_item_padding_x = 8,
+    .status_bar_item_radius = 8,
+    .status_bar_text_size = 16,
+    .status_bar_text_line = 22,
+    .status_bar_icon_size = 24,
+    .status_bar_disabled_opacity = 97, /* 0.38 */
+    .status_bar_status_info = 0x4CC9F0, /* #4CC9F0 */
+    .status_bar_status_warning = 0xFFC24D, /* #FFC24D */
+    .status_bar_status_critical = 0xFF6B6B, /* #FF6B6B */
     /* ---- toast ---- */
     .toast_bg = 0x262B31, /* #262B31 */
     .toast_fg = 0xF6F7F8, /* #F6F7F8 */

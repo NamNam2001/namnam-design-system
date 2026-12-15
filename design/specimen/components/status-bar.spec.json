@@ -1,0 +1,37 @@
+{
+  "name": "StatusBar",
+  "block": "status-bar",
+  "layer": "widget",
+  "purpose": "The line at the top of every screen: the clock, then the indicators (connection, alarms). PLAYBOOK §8.4 (AppShell), §9 (the connection indicator). RFC 004.",
+  "css": "status-bar.css",
+  "specimen": "status-bar.html",
+  "factory": "statusBar",
+  "elements": {
+    "time": "The clock and the date, one line; shortened with an ellipsis before it pushes the indicators.",
+    "items": "The indicators, at the end of the line.",
+    "item": "One indicator: a span, or a button when it can be tapped (the alarm count opens the alarm list).",
+    "icon": "The indicator's icon; a status colors it.",
+    "label": "Optional short words or a count next to the icon (Offline, 3)."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "info": "[data-status='info']",
+    "warning": "[data-status='warning']",
+    "critical": "[data-status='critical']",
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": ":disabled"
+  },
+  "tokens": ["status-bar"],
+  "dependsOn": [],
+  "behavior": [
+    "One small control tall (status-bar.height = control.height.sm: 48 px on the panel, the touch minimum), so a tappable item needs no hit area outside the bar.",
+    "Decides nothing: the AppShell passes the time and the items; update() changes them in place, and an item keeps its element (and its focus) while its id stays.",
+    "A status colors only the item's icon and turns its words to the primary text color (ISA-101). An abnormal state always has words or a count next to its icon; a normal one may be an icon alone.",
+    "Part of the canvas: no border, no shadow. No animation of its own (§10)."
+  ],
+  "a11y": { "role": "banner (header); items are buttons or role=img", "notes": "A tappable item is a button named by its words (the alarm count: '3 alarms, critical'); a read-only item with words is role=img named by them; a neutral icon without words is hidden." },
+  "lvgl": { "create": "nn_status_bar_create", "notes": "Not ported yet: after Gate 2 (PLAYBOOK §16.11 step 9). Plan: a flex row at the top of the screen, outside the scrolling content; a tappable item has the ListItem's state layer." }
+}

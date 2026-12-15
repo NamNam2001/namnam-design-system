@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Status bar · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/device-card.css">
+  <link rel="stylesheet" href="components/banner.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .rows { display: grid; gap: var(--nn-space-md); }
+    /* On the 7" platform the bars are as wide as the panel. */
+    :root[data-platform='embedded-7in'] .rows { max-width: 1024px; }
+    .sample { display: grid; gap: var(--nn-space-2xs); }
+    /* The canvas behind a bar, so its edges show on the panel background. */
+    .sample__stage { border: 1px dashed var(--nn-border-subtle); border-radius: var(--nn-radius-sm); overflow: hidden; }
+    .caption { margin: 0; color: var(--nn-text-secondary); font-size: 12px; }
+    .dash { display: grid; align-content: start; gap: var(--nn-space-md); }
+    .dash__grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(3, 1fr); }
+    .frame-screen { display: grid; grid-template-rows: auto 1fr; height: 100%; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Status bar <span class="ds-mono">· widget · BEM block <code>status-bar</code> · header · RFC 004</span></h2>
+      <p class="ds-lead">The line at the top of every screen: the clock, then the indicators. A normal connection is an icon alone; anything abnormal says it in words or a count next to an icon whose color and shape say it too. The alarm count is a button that opens the alarm list. It decides nothing: the AppShell (RFC 005) passes the time and the items.</p>
+      <div class="ds-panel"><div class="rows" id="bars"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>States · tappable item</h2>
+      <p class="ds-lead">The alarm count, forced into each state: a state layer behind the icon and the count (§6). Hover is web only.</p>
+      <div class="ds-panel"><div class="rows" id="states"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Live · update in place</h2>
+      <p class="ds-lead">The bar keeps an item's element while its id stays: focus the alarm count with the keyboard, then change the alarms. The focus stays on it; the clock moves one minute.</p>
+      <div class="ds-panel">
+        <div class="ds-controls" id="live-controls"></div>
+        <div class="sample__stage" id="live"></div>
+        <p class="caption" id="live-state" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · 7" 1024×600 @1x</h2>
+      <p class="ds-lead">Over the room dashboard: a warning in the banner, the panel offline, two alarms in the count.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const when = () => DS.L({ en: '14:32 · Mon 16 Nov', vi: '14:32 · Thứ Hai 16/11' });
+    const wifi = () => ({ id: 'connection', icon: 'wifi', name: DS.L({ en: 'Connected', vi: 'Đã kết nối' }) });
+    const reconnecting = () => ({ id: 'connection', icon: 'wifi_find', label: DS.L({ en: 'Reconnecting…', vi: 'Đang kết nối lại…' }) });
+    const offline = () => ({ id: 'connection', icon: 'wifi_off', status: 'warning', label: NN.t('status.offline') });
+    const alarms = (n, level, extra = {}) => ({
+      id: 'alarms', icon: level === 'critical' ? 'error' : 'warning', status: level, label: NN.num(n, 0),
+      name: DS.L({ en: `${NN.num(n, 0)} alarms, ${level}`, vi: `${NN.num(n, 0)} cảnh báo, ${level === 'critical' ? 'nghiêm trọng' : 'cảnh báo'}` }),
+      onClick: () => {}, ...extra,
+    });
+
+    const sample = (caption, bar) => el('div', { class: 'sample' },
+      el('div', { class: 'sample__stage' }, bar), el('p', { class: 'caption', text: caption }));
+
+    function renderGalleries() {
+      document.getElementById('bars').replaceChildren(
+        sample('normal · connected, no alarms: an icon alone', NN.statusBar({ time: when(), items: [wifi()] })),
+        sample('warning alarms · the count is a button', NN.statusBar({ time: when(), items: [alarms(2, 'warning'), wifi()] })),
+        sample('a critical alarm among them · the most severe level sets the icon', NN.statusBar({ time: when(), items: [alarms(3, 'critical'), wifi()] })),
+        sample('reconnecting · neutral, words next to the icon', NN.statusBar({ time: when(), items: [reconnecting()] })),
+        sample('offline · warning icon and words', NN.statusBar({ time: when(), items: [offline()] })),
+        sample('longest · twelve alarms while it reconnects', NN.statusBar({ time: when(), items: [alarms(12, 'critical'), reconnecting()] })));
+      const forced = (state, caption) => {
+        const bar = NN.statusBar({ time: when(), items: [alarms(3, 'critical', state === 'disabled' ? { disabled: true } : {}), wifi()] });
+        if (state !== 'disabled') bar.querySelector('button').dataset.state = state;
+        return sample(caption, bar);
+      };
+      document.getElementById('states').replaceChildren(
+        forced('default', 'default'), forced('hover', 'hover · web only'), forced('pressed', 'pressed'),
+        forced('focused', 'focused · keyboard or encoder'), forced('disabled', 'disabled'));
+    }
+
+    let live = null;
+    let liveMinute = 32;
+    let liveCount = 0;
+    function renderLive() {
+      const items = () => [...(liveCount ? [alarms(liveCount, liveCount > 2 ? 'critical' : 'warning', { onClick: () => { state.textContent = 'Alarm count tapped: the AppShell opens the alarm list.'; } })] : []), wifi()];
+      const time = () => DS.L({ en: `14:${liveMinute} · Mon 16 Nov`, vi: `14:${liveMinute} · Thứ Hai 16/11` });
+      const state = document.getElementById('live-state');
+      live = NN.statusBar({ time: time(), items: items() });
+      document.getElementById('live').replaceChildren(live);
+      const step = (delta) => () => {
+        liveCount = Math.max(0, liveCount + delta);
+        liveMinute = Math.min(59, liveMinute + 1);
+        live.update({ time: time(), items: items() });
+        const focused = document.activeElement && document.activeElement.closest('.nn-status-bar') ? 'the alarm count keeps the focus' : 'nothing focused in the bar';
+        state.textContent = `${liveCount} alarm(s); ${focused}.`;
+      };
+      document.getElementById('live-controls').replaceChildren(
+        NN.button({ variant: 'secondary', size: 'sm', label: 'Add alarm', onClick: step(1) }),
+        NN.button({ variant: 'secondary', size: 'sm', label: 'Remove alarm', onClick: step(-1) }));
+      state.textContent = `${liveCount} alarm(s).`;
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = DS.platform() !== 'embedded-7in';
+      if (section.hidden) return;
+      const card = (icon, title, value, unit, status, statusText) => NN.deviceCard({ icon, title, value, unit, status, statusText, control: 'none' });
+      document.getElementById('frame').replaceChildren(el('div', { class: 'frame-screen' },
+        NN.statusBar({ time: when(), items: [alarms(2, 'warning'), offline()] }),
+        el('div', { class: 'ds-frame__body' },
+          el('div', { class: 'dash' },
+            NN.banner({ status: 'warning', title: DS.L({ en: 'High humidity · Meeting room A', vi: 'Độ ẩm cao · Phòng họp A' }), meta: '14:30', action: { label: DS.L({ en: '2 alarms', vi: '2 cảnh báo' }) } }),
+            el('div', { class: 'dash__grid' },
+              card('humidity_percentage', DS.L({ en: 'Meeting room A', vi: 'Phòng họp A' }), NN.num(72, 0), '%', 'warning', DS.L({ en: 'Above the 65% limit', vi: 'Vượt ngưỡng 65%' })),
+              card('air', DS.L({ en: 'Air handling unit 2', vi: 'Máy xử lý không khí 2' }), NN.num(70, 0), '%', 'warning', DS.L({ en: 'Filter needs cleaning', vi: 'Bộ lọc cần vệ sinh' })),
+              card('thermostat', DS.L({ en: 'Server room', vi: 'Phòng máy chủ' }), NN.num(24, 0), '°C', 'ok', NN.t('status.ok')))))));
+    }
+
+    function render() {
+      renderGalleries();
+      renderLive();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('status-bar'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>
