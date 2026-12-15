@@ -12,6 +12,8 @@ Added:
   base tokens. 9 new audit pairs (progress fill, error and words; spinner on a surface and on the canvas).
 - `badge.*`, `status-dot.*` (RFC 007): component tokens only. 12 new audit pairs (badge words on each fill, the
   fills on a surface; status-dot words and dots on a surface and the canvas).
+- `stepper.*` (RFC 012): component tokens only. 3 new audit pairs (the value and the unit on a surface, the unit on
+  the canvas).
 - `checkbox.*` (RFC 011): component tokens only. 7 new audit pairs (the empty rim and the checked fill on a surface
   and the canvas, the mark on the fill, the label, the rim under the pressed halo).
 - `nav-rail.*` (RFC 010): component tokens only. 6 new audit pairs (labels, the current pill and its icon, pressed).

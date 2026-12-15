@@ -2632,6 +2632,69 @@ window.DS_TOKENS = {
         "cssVar": "--nn-status-bar-status-critical",
         "c": "NN_TK_STATUS_BAR_STATUS_CRITICAL"
       },
+      "stepper.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-stepper-gap",
+        "c": "NN_TK_STEPPER_GAP"
+      },
+      "stepper.value-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-stepper-value-fg",
+        "c": "NN_TK_STEPPER_VALUE_FG"
+      },
+      "stepper.value-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-stepper-value-size",
+        "c": "NN_TK_STEPPER_VALUE_SIZE"
+      },
+      "stepper.value-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "26px",
+        "cssVar": "--nn-stepper-value-line",
+        "c": "NN_TK_STEPPER_VALUE_LINE"
+      },
+      "stepper.value-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "600",
+        "cssVar": "--nn-stepper-value-weight",
+        "c": "NN_TK_STEPPER_VALUE_WEIGHT"
+      },
+      "stepper.unit-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-stepper-unit-fg",
+        "c": "NN_TK_STEPPER_UNIT_FG"
+      },
+      "stepper.unit-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-stepper-unit-size",
+        "c": "NN_TK_STEPPER_UNIT_SIZE"
+      },
+      "stepper.unit-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-stepper-unit-gap",
+        "c": "NN_TK_STEPPER_UNIT_GAP"
+      },
+      "stepper.disabled-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-stepper-disabled-fg",
+        "c": "NN_TK_STEPPER_DISABLED_FG"
+      },
       "toast.bg": {
         "type": "color",
         "layer": "component",
@@ -5454,6 +5517,69 @@ window.DS_TOKENS = {
         "css": "#FF6B6B",
         "cssVar": "--nn-status-bar-status-critical",
         "c": "NN_TK_STATUS_BAR_STATUS_CRITICAL"
+      },
+      "stepper.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-stepper-gap",
+        "c": "NN_TK_STEPPER_GAP"
+      },
+      "stepper.value-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-stepper-value-fg",
+        "c": "NN_TK_STEPPER_VALUE_FG"
+      },
+      "stepper.value-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-stepper-value-size",
+        "c": "NN_TK_STEPPER_VALUE_SIZE"
+      },
+      "stepper.value-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-stepper-value-line",
+        "c": "NN_TK_STEPPER_VALUE_LINE"
+      },
+      "stepper.value-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "600",
+        "cssVar": "--nn-stepper-value-weight",
+        "c": "NN_TK_STEPPER_VALUE_WEIGHT"
+      },
+      "stepper.unit-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-stepper-unit-fg",
+        "c": "NN_TK_STEPPER_UNIT_FG"
+      },
+      "stepper.unit-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-stepper-unit-size",
+        "c": "NN_TK_STEPPER_UNIT_SIZE"
+      },
+      "stepper.unit-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-stepper-unit-gap",
+        "c": "NN_TK_STEPPER_UNIT_GAP"
+      },
+      "stepper.disabled-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-stepper-disabled-fg",
+        "c": "NN_TK_STEPPER_DISABLED_FG"
       },
       "toast.bg": {
         "type": "color",
@@ -8278,6 +8404,69 @@ window.DS_TOKENS = {
         "cssVar": "--nn-status-bar-status-critical",
         "c": "NN_TK_STATUS_BAR_STATUS_CRITICAL"
       },
+      "stepper.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-stepper-gap",
+        "c": "NN_TK_STEPPER_GAP"
+      },
+      "stepper.value-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-stepper-value-fg",
+        "c": "NN_TK_STEPPER_VALUE_FG"
+      },
+      "stepper.value-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-stepper-value-size",
+        "c": "NN_TK_STEPPER_VALUE_SIZE"
+      },
+      "stepper.value-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-stepper-value-line",
+        "c": "NN_TK_STEPPER_VALUE_LINE"
+      },
+      "stepper.value-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "600",
+        "cssVar": "--nn-stepper-value-weight",
+        "c": "NN_TK_STEPPER_VALUE_WEIGHT"
+      },
+      "stepper.unit-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-stepper-unit-fg",
+        "c": "NN_TK_STEPPER_UNIT_FG"
+      },
+      "stepper.unit-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-stepper-unit-size",
+        "c": "NN_TK_STEPPER_UNIT_SIZE"
+      },
+      "stepper.unit-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-stepper-unit-gap",
+        "c": "NN_TK_STEPPER_UNIT_GAP"
+      },
+      "stepper.disabled-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-stepper-disabled-fg",
+        "c": "NN_TK_STEPPER_DISABLED_FG"
+      },
       "toast.bg": {
         "type": "color",
         "layer": "component",
@@ -11100,6 +11289,69 @@ window.DS_TOKENS = {
         "css": "#C92A2A",
         "cssVar": "--nn-status-bar-status-critical",
         "c": "NN_TK_STATUS_BAR_STATUS_CRITICAL"
+      },
+      "stepper.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-stepper-gap",
+        "c": "NN_TK_STEPPER_GAP"
+      },
+      "stepper.value-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-stepper-value-fg",
+        "c": "NN_TK_STEPPER_VALUE_FG"
+      },
+      "stepper.value-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-stepper-value-size",
+        "c": "NN_TK_STEPPER_VALUE_SIZE"
+      },
+      "stepper.value-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "26px",
+        "cssVar": "--nn-stepper-value-line",
+        "c": "NN_TK_STEPPER_VALUE_LINE"
+      },
+      "stepper.value-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "600",
+        "cssVar": "--nn-stepper-value-weight",
+        "c": "NN_TK_STEPPER_VALUE_WEIGHT"
+      },
+      "stepper.unit-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-stepper-unit-fg",
+        "c": "NN_TK_STEPPER_UNIT_FG"
+      },
+      "stepper.unit-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-stepper-unit-size",
+        "c": "NN_TK_STEPPER_UNIT_SIZE"
+      },
+      "stepper.unit-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-stepper-unit-gap",
+        "c": "NN_TK_STEPPER_UNIT_GAP"
+      },
+      "stepper.disabled-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-stepper-disabled-fg",
+        "c": "NN_TK_STEPPER_DISABLED_FG"
       },
       "toast.bg": {
         "type": "color",
@@ -13924,6 +14176,69 @@ window.DS_TOKENS = {
         "cssVar": "--nn-status-bar-status-critical",
         "c": "NN_TK_STATUS_BAR_STATUS_CRITICAL"
       },
+      "stepper.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-stepper-gap",
+        "c": "NN_TK_STEPPER_GAP"
+      },
+      "stepper.value-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-stepper-value-fg",
+        "c": "NN_TK_STEPPER_VALUE_FG"
+      },
+      "stepper.value-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-stepper-value-size",
+        "c": "NN_TK_STEPPER_VALUE_SIZE"
+      },
+      "stepper.value-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-stepper-value-line",
+        "c": "NN_TK_STEPPER_VALUE_LINE"
+      },
+      "stepper.value-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "600",
+        "cssVar": "--nn-stepper-value-weight",
+        "c": "NN_TK_STEPPER_VALUE_WEIGHT"
+      },
+      "stepper.unit-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-stepper-unit-fg",
+        "c": "NN_TK_STEPPER_UNIT_FG"
+      },
+      "stepper.unit-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-stepper-unit-size",
+        "c": "NN_TK_STEPPER_UNIT_SIZE"
+      },
+      "stepper.unit-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-stepper-unit-gap",
+        "c": "NN_TK_STEPPER_UNIT_GAP"
+      },
+      "stepper.disabled-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-stepper-disabled-fg",
+        "c": "NN_TK_STEPPER_DISABLED_FG"
+      },
       "toast.bg": {
         "type": "color",
         "layer": "component",
@@ -16747,6 +17062,69 @@ window.DS_TOKENS = {
         "cssVar": "--nn-status-bar-status-critical",
         "c": "NN_TK_STATUS_BAR_STATUS_CRITICAL"
       },
+      "stepper.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-stepper-gap",
+        "c": "NN_TK_STEPPER_GAP"
+      },
+      "stepper.value-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-stepper-value-fg",
+        "c": "NN_TK_STEPPER_VALUE_FG"
+      },
+      "stepper.value-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-stepper-value-size",
+        "c": "NN_TK_STEPPER_VALUE_SIZE"
+      },
+      "stepper.value-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-stepper-value-line",
+        "c": "NN_TK_STEPPER_VALUE_LINE"
+      },
+      "stepper.value-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "600",
+        "cssVar": "--nn-stepper-value-weight",
+        "c": "NN_TK_STEPPER_VALUE_WEIGHT"
+      },
+      "stepper.unit-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-stepper-unit-fg",
+        "c": "NN_TK_STEPPER_UNIT_FG"
+      },
+      "stepper.unit-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-stepper-unit-size",
+        "c": "NN_TK_STEPPER_UNIT_SIZE"
+      },
+      "stepper.unit-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-stepper-unit-gap",
+        "c": "NN_TK_STEPPER_UNIT_GAP"
+      },
+      "stepper.disabled-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-stepper-disabled-fg",
+        "c": "NN_TK_STEPPER_DISABLED_FG"
+      },
       "toast.bg": {
         "type": "color",
         "layer": "component",
@@ -17570,6 +17948,36 @@ window.DS_TOKENS = {
       "theme": "dark",
       "ratio": 4.58,
       "panel": 4.68,
+      "pass": true
+    },
+    {
+      "fg": "component.stepper.value-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.stepper.unit-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 6.42,
+      "panel": 6.39,
+      "pass": true
+    },
+    {
+      "fg": "component.stepper.unit-fg",
+      "bg": "bg.canvas",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 6.87,
+      "panel": 6.82,
       "pass": true
     },
     {
@@ -18636,6 +19044,36 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 5.45,
       "panel": 5.47,
+      "pass": true
+    },
+    {
+      "fg": "component.stepper.value-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 17.81,
+      "panel": 17.39,
+      "pass": true
+    },
+    {
+      "fg": "component.stepper.unit-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 6.98,
+      "panel": 6.98,
+      "pass": true
+    },
+    {
+      "fg": "component.stepper.unit-fg",
+      "bg": "bg.canvas",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 6,
+      "panel": 6.09,
       "pass": true
     },
     {

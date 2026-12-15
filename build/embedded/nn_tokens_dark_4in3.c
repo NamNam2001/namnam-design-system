@@ -416,6 +416,16 @@ const nn_tokens_t nn_tokens_dark_4in3 = {
     .status_bar_status_info = 0x4CC9F0, /* #4CC9F0 */
     .status_bar_status_warning = 0xFFC24D, /* #FFC24D */
     .status_bar_status_critical = 0xFF6B6B, /* #FF6B6B */
+    /* ---- stepper ---- */
+    .stepper_gap = 8,
+    .stepper_value_fg = 0xF6F7F8, /* #F6F7F8 */
+    .stepper_value_size = 28,
+    .stepper_value_line = 36,
+    .stepper_value_weight = 600,
+    .stepper_unit_fg = 0x959CA4, /* #959CA4 */
+    .stepper_unit_size = 22,
+    .stepper_unit_gap = 4,
+    .stepper_disabled_fg = 0x959CA4, /* #959CA4 */
     /* ---- toast ---- */
     .toast_bg = 0x262B31, /* #262B31 */
     .toast_fg = 0xF6F7F8, /* #F6F7F8 */

@@ -447,6 +447,16 @@ typedef struct {
     uint32_t status_bar_status_info;
     uint32_t status_bar_status_warning;
     uint32_t status_bar_status_critical;
+    /* ---- stepper ---- */
+    int32_t stepper_gap;
+    uint32_t stepper_value_fg;
+    int32_t stepper_value_size;
+    int32_t stepper_value_line;
+    uint16_t stepper_value_weight;
+    uint32_t stepper_unit_fg;
+    int32_t stepper_unit_size;
+    int32_t stepper_unit_gap;
+    uint32_t stepper_disabled_fg;
     /* ---- toast ---- */
     uint32_t toast_bg;
     uint32_t toast_fg;

@@ -1,0 +1,45 @@
+/*
+ * Stepper widget (BEM block: stepper). RFC 012. A local number in steps: [-] value unit [+].
+ *   Elements:  stepper__value (number + unit), stepper__number (tabular numerals, one width for the range),
+ *              stepper__unit (must not grow the value's line box)
+ *   States (never in class names): aria-disabled="true" on the group; the step buttons are Buttons (their own
+ *   pressed / focused / disabled), and the one at the limit is :disabled.
+ * The number keeps one width for every value in range (the factory sets --_chars), so the buttons never move.
+ */
+.nn-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nn-stepper-gap);
+  max-width: 100%;
+  font-family: var(--nn-font-family);
+}
+
+.nn-stepper__value {
+  flex: none;
+  margin: 0;
+  color: var(--nn-stepper-value-fg);
+  font-size: var(--nn-stepper-value-size);
+  font-weight: var(--nn-stepper-value-weight);
+  line-height: var(--nn-stepper-value-line);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.nn-stepper__number {
+  display: inline-block;
+  min-width: calc(var(--_chars, 2) * 1ch);
+}
+
+.nn-stepper__unit {
+  /* smaller inline text must not grow the value's line box */
+  line-height: 1;
+  margin-left: var(--nn-stepper-unit-gap);
+  color: var(--nn-stepper-unit-fg);
+  font-size: var(--nn-stepper-unit-size);
+  font-weight: var(--nn-font-weight-regular);
+}
+
+.nn-stepper[aria-disabled='true'] .nn-stepper__value {
+  color: var(--nn-stepper-disabled-fg);
+}

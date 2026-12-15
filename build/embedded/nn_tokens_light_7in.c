@@ -416,6 +416,16 @@ const nn_tokens_t nn_tokens_light_7in = {
     .status_bar_status_info = 0x0B7FA3, /* #0B7FA3 */
     .status_bar_status_warning = 0x8F5600, /* #8F5600 */
     .status_bar_status_critical = 0xC92A2A, /* #C92A2A */
+    /* ---- stepper ---- */
+    .stepper_gap = 8,
+    .stepper_value_fg = 0x15181C, /* #15181C */
+    .stepper_value_size = 24,
+    .stepper_value_line = 32,
+    .stepper_value_weight = 600,
+    .stepper_unit_fg = 0x535A62, /* #535A62 */
+    .stepper_unit_size = 20,
+    .stepper_unit_gap = 4,
+    .stepper_disabled_fg = 0x535A62, /* #535A62 */
     /* ---- toast ---- */
     .toast_bg = 0xECEEF0, /* #ECEEF0 */
     .toast_fg = 0x15181C, /* #15181C */

@@ -105,6 +105,7 @@
     ['toggle.html', 'Toggle'],
     ['checkbox.html', 'Checkbox'],
     ['slider.html', 'Slider · Setpoint'],
+    ['stepper.html', 'Stepper'],
     ['list-item.html', 'List item'],
     ['device-card.html', 'Device card'],
     ['progress.html', 'Progress'],
@@ -190,7 +191,7 @@
         }
       });
 
-      document.querySelectorAll('.nn-device-card, .nn-list, .nn-button, .nn-setpoint, .nn-slider, .nn-dialog, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail').forEach((box) => {
+      document.querySelectorAll('.nn-device-card, .nn-list, .nn-button, .nn-setpoint, .nn-stepper, .nn-slider, .nn-dialog, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail').forEach((box) => {
         if (!shown(box)) return;
         // Compare against the padding box's inner edge (content box): parts may not sit in the padding or border.
         const rect = box.getBoundingClientRect();
@@ -211,7 +212,7 @@
         });
       });
 
-      document.querySelectorAll('.nn-device-card__value, .nn-setpoint__value').forEach((n) => {
+      document.querySelectorAll('.nn-device-card__value, .nn-setpoint__value, .nn-stepper__value').forEach((n) => {
         if (!shown(n)) return;
         const line = parseFloat(getComputedStyle(n).lineHeight);
         const height = n.getBoundingClientRect().height;

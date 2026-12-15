@@ -115,6 +115,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | EmptyState | `nn-empty-state` | `empty-state.html` | when the firmware needs it ([RFC 008](design/rfcs/008-empty-state.md)) | empty / error / loading; one action at most |
 | SegmentedControl | `nn-segmented` | `segmented.html` | when the firmware needs it ([RFC 009](design/rfcs/009-segmented-control.md)) | 2–5 options, words / icons; fill; device command pending; view switch |
 | Checkbox | `nn-checkbox` | `checkbox.html` | when the firmware needs it ([RFC 011](design/rfcs/011-checkbox.md)) | checked / mixed; box + words one tap target; forms and filters, not device on/off |
+| Stepper | `nn-stepper` | `stepper.html` | when the firmware needs it ([RFC 012](design/rfcs/012-stepper.md)) | a local number in steps (settings, times); one width for the range; not a device target (that is the Setpoint) |
 | NavRail | `nn-nav-rail` | `nav-rail.html` | when the firmware needs it ([RFC 010](design/rfcs/010-nav-rail.md)) | 3–5 destinations on the left; current screen; badge count; the app layout |
 
 ## Patterns / modules so far

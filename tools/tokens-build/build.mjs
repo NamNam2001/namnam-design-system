@@ -104,6 +104,10 @@ const AUDIT = [
   { fg: 'component.checkbox.checked.mark', bg: 'component.checkbox.checked.bg', min: 3, kind: 'ui' },
   { fg: 'component.checkbox.label-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
   { fg: 'component.checkbox.border', bg: 'bg.surface-1', layer: 'component.checkbox.state-layer', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // Stepper on a card surface and on the canvas: the value and its unit.
+  { fg: 'component.stepper.value-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.stepper.unit-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.stepper.unit-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
   // NavRail on the canvas: labels and icons, the current pill and its icon, both pressed.
   { fg: 'component.nav-rail.fg', bg: 'component.nav-rail.bg', min: 4.5, kind: 'text' },
   { fg: 'component.nav-rail.selected.label', bg: 'component.nav-rail.bg', min: 4.5, kind: 'text' },

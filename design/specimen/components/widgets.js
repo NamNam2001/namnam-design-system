@@ -404,6 +404,45 @@
     return root;
   }
 
+  // ------------------------------------------------------------- Stepper (RFC 012)
+  /**
+   * A local number in steps (a setting, a form field): onChange(value, el) on every tap; no device command
+   * (a device target is the Setpoint). format(v) returns the words for a value (default: NN.num with decimals).
+   * root.setValue(v), root.getValue(), root.setDisabled(on).
+   */
+  function stepper({ label, value = 0, min = 0, max = 100, step = 1, decimals = 0, unit = '', format, disabled = false, onChange } = {}) {
+    const fmt = format || ((v) => num(v, decimals));
+    const valueEl = el('p', { class: 'nn-stepper__value', 'aria-live': 'polite', 'aria-atomic': 'true' });
+    const dec = button({ variant: 'secondary', icon: 'remove', ariaLabel: t('decrease', { label }) });
+    const inc = button({ variant: 'secondary', icon: 'add', ariaLabel: t('increase', { label }) });
+    const root = el('div', { class: 'nn-stepper', role: 'group', 'aria-label': label }, dec, valueEl, inc);
+    // One width for the whole range, so the buttons never move.
+    root.style.setProperty('--_chars', String(Math.max(fmt(min).length, fmt(max).length)));
+    let current = value;
+    const off = () => root.getAttribute('aria-disabled') === 'true';
+    function render() {
+      valueEl.replaceChildren(el('span', { class: 'nn-stepper__number', text: fmt(current) }), unit ? el('span', { class: 'nn-stepper__unit', text: unit }) : '');
+      dec.disabled = off() || current <= min;
+      inc.disabled = off() || current >= max;
+    }
+    const stepDecimals = (String(step).split('.')[1] || '').length;
+    const nudge = (delta) => {
+      if (off()) return;
+      const next = Number(Math.min(max, Math.max(min, Math.round((current + delta) / step) * step)).toFixed(stepDecimals));
+      if (next === current) return;
+      current = next;
+      render();
+      if (onChange) onChange(current, root);
+    };
+    dec.addEventListener('click', () => nudge(-step));
+    inc.addEventListener('click', () => nudge(step));
+    root.setValue = (v) => { current = v; render(); return root; };
+    root.getValue = () => current;
+    root.setDisabled = (on) => { if (on) root.setAttribute('aria-disabled', 'true'); else root.removeAttribute('aria-disabled'); render(); return root; };
+    root.setDisabled(disabled);
+    return root;
+  }
+
   // ------------------------------------------------------------- List / ListItem
   function list({ header, items = [] } = {}) {
     // Rows live in a role=list wrapper; button rows get a role=listitem wrapper (display: contents).
@@ -918,5 +957,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
 })();

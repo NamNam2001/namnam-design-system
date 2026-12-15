@@ -1,0 +1,41 @@
+{
+  "name": "Stepper",
+  "block": "stepper",
+  "layer": "widget",
+  "purpose": "A local number in steps, [-] value [+], for a setting or a form field (screen-off delay, a schedule's start time, a count). A device target with its reading stays the Setpoint. RFC 012.",
+  "css": "stepper.css",
+  "specimen": "stepper.html",
+  "factory": "stepper",
+  "elements": {
+    "value": "Number + unit, tabular numerals.",
+    "number": "The number (or a formatted value such as a time); one width for the whole range (the longer of min and max).",
+    "unit": "Unit suffix; must not grow the value's line box."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "disabled": "[aria-disabled='true']"
+  },
+  "tokens": [
+    "stepper"
+  ],
+  "dependsOn": [
+    "button"
+  ],
+  "behavior": [
+    "The step buttons are secondary md icon Buttons (remove / add), at least control.height.md.",
+    "A tap changes the value at once and reports it (onChange) on every tap: the value is local (a form saves it, or the setting applies at once). No pending state; a device target is the Setpoint, which waits for the device.",
+    "At min the decrease button is disabled, at max the increase button.",
+    "The value keeps one width for every value in range (the longest formatted min or max), so the buttons never move.",
+    "format(value) may show the value as words or a time; numbers use NN.num (locale).",
+    "aria-disabled on the group disables both buttons and greys the value."
+  ],
+  "a11y": {
+    "role": "group",
+    "notes": "Named by the caller (aria-label). The buttons carry localized aria-labels (Decrease / Increase {label}); the value is aria-live=polite."
+  },
+  "lvgl": {
+    "create": "nn_stepper_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: two nn_button (secondary, md, icon) around an lv_label, as nn_setpoint without its context line; LV_EVENT_VALUE_CHANGED on every tap."
+  }
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stepper · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/list-item.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/stepper.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .rows { display: grid; gap: var(--nn-space-lg); }
+    .sample { display: grid; gap: var(--nn-space-xs); justify-items: start; }
+    .caption { color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .note { margin: 0; color: var(--nn-text-secondary); font-size: var(--nn-type-caption-size); line-height: var(--nn-type-caption-line-height); }
+    .detail { display: grid; gap: var(--nn-space-md); }
+    .detail__name { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Stepper <span class="ds-mono">· widget · BEM block <code>stepper</code> · RFC 012</span></h2>
+      <p class="ds-lead">A local number in steps, for a setting or a form field. It changes at once; a device target that waits for the device is the Setpoint. The value keeps one width for the whole range, so the buttons never move.</p>
+      <div class="ds-panel"><div class="rows" id="states"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Variants</h2>
+      <div class="ds-panel"><div class="rows" id="variants"></div></div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">Settings rows with a stepper at the end, and a schedule's start time.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, node) => el('div', { class: 'sample' }, el('span', { class: 'caption', text: caption }), node);
+    const minutes = () => DS.L({ en: 'min', vi: 'phút' });
+    const delay = () => DS.L({ en: 'Screen off after', vi: 'Tắt màn hình sau' });
+    // A time of day in minutes after midnight, shown as hh:mm (24-hour, both locales).
+    const clock = (v) => `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
+
+    function renderStates() {
+      const base = () => ({ label: delay(), min: 1, max: 60, unit: minutes() });
+      document.getElementById('states').replaceChildren(
+        sample('default · 5', NN.stepper({ ...base(), value: 5 })),
+        sample('at min · decrease disabled', NN.stepper({ ...base(), value: 1 })),
+        sample('at max · increase disabled', NN.stepper({ ...base(), value: 60 })),
+        sample('disabled (aria-disabled on the group)', NN.stepper({ ...base(), value: 5, disabled: true })));
+    }
+
+    function renderVariants() {
+      const note = el('p', { class: 'note', 'aria-live': 'polite' });
+      const live = NN.stepper({ label: delay(), value: 5, min: 1, max: 60, unit: minutes(), onChange: (v) => { note.textContent = `onChange(${v})`; } });
+      document.getElementById('variants').replaceChildren(
+        sample('live · reports every tap', el('div', { class: 'sample' }, live, note)),
+        sample('time of day · step 15 min, format hh:mm', NN.stepper({ label: DS.L({ en: 'Start', vi: 'Bắt đầu' }), value: 7 * 60 + 30, min: 0, max: 23 * 60 + 45, step: 15, format: clock })),
+        sample('decimals · step 0.5, locale separator', NN.stepper({ label: DS.L({ en: 'Hysteresis', vi: 'Độ trễ' }), value: 1.5, min: 0.5, max: 5, step: 0.5, decimals: 1, unit: '°C' })),
+        sample('no unit · a count', NN.stepper({ label: DS.L({ en: 'Retries', vi: 'Số lần thử lại' }), value: 3, min: 0, max: 10 })));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: DS.L({ en: 'Connected', vi: 'Đã kết nối' }) }] }),
+        el('div', { class: 'ds-frame__body' }, el('div', { class: 'detail' },
+          el('h3', { class: 'detail__name', text: NN.t('nav.settings') }),
+          NN.list({ header: NN.t('settings.display'), items: [
+            NN.listItem({ icon: 'bedtime', title: delay(), trailing: NN.stepper({ label: delay(), value: 5, min: 1, max: 60, unit: minutes() }) }),
+            NN.listItem({ icon: 'schedule', title: DS.L({ en: 'Night mode from', vi: 'Chế độ ban đêm từ' }), trailing: NN.stepper({ label: DS.L({ en: 'Night mode from', vi: 'Chế độ ban đêm từ' }), value: 22 * 60, min: 0, max: 23 * 60 + 45, step: 15, format: clock }) }),
+          ] }))));
+    }
+
+    function render() {
+      renderStates();
+      renderVariants();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('stepper'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

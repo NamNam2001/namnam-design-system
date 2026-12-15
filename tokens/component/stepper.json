@@ -1,0 +1,16 @@
+{
+  "$description": "Component tokens for Stepper (BEM: stepper, role=group): a local number in steps, - value +, for a setting or a form field; a device target stays the Setpoint (RFC 012).",
+  "component": {
+    "stepper": {
+      "gap":          { "$value": "{control.gap}" },
+      "value-fg":     { "$value": "{text.primary}" },
+      "value-size":   { "$value": "{type.title.size}" },
+      "value-line":   { "$value": "{type.title.line-height}" },
+      "value-weight": { "$value": "{font.weight.semibold}" },
+      "unit-fg":      { "$value": "{text.secondary}" },
+      "unit-size":    { "$value": "{type.body.size}" },
+      "unit-gap":     { "$value": "{space.2xs}" },
+      "disabled-fg":  { "$value": "{text.secondary}" }
+    }
+  }
+}
