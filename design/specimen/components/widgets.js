@@ -378,6 +378,25 @@
     return lines_;
   }
 
+  // ------------------------------------------------------------- Badge / StatusDot (RFC 007)
+  /** count (a number, max default 99) or text; returns null for a count of zero. */
+  function badge({ count, text, tone = 'neutral', max = 99, label } = {}) {
+    if (typeof count === 'number' && count <= 0) return null;
+    const words = typeof count === 'number' ? (count > max ? `${num(max, 0)}+` : num(count, 0)) : text;
+    return el('span', {
+      class: `nn-badge nn-badge--${['neutral', 'accent', 'critical'].includes(tone) ? tone : 'neutral'}`,
+      'aria-label': label || null,
+      role: label ? 'img' : null,
+      text: words,
+    });
+  }
+
+  function statusDot({ status = 'ok', label } = {}) {
+    return el('span', { class: 'nn-status-dot', 'data-status': status },
+      el('span', { class: 'nn-status-dot__dot', 'aria-hidden': 'true' }),
+      el('span', { class: 'nn-status-dot__label', text: label }));
+  }
+
   // ------------------------------------------------------------- DeviceCard
   function deviceCard({ icon: glyph, title, value, unit, status = 'ok', statusText, active = false, control = 'toggle', compact = false, pending = false, state = 'default', onToggle, onClick } = {}) {
     const interactive = control === 'chevron';
@@ -658,5 +677,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, slider, setpoint, list, listItem, progress, spinner, skeleton, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, slider, setpoint, list, listItem, progress, spinner, skeleton, badge, statusDot, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
 })();

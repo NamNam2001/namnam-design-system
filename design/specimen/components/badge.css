@@ -1,0 +1,77 @@
+/*
+ * Badge (BEM block: badge) and StatusDot (BEM block: status-dot). RFC 007.
+ *   badge modifiers:     badge--neutral | --accent | --critical (tone)
+ *   status-dot elements: status-dot__dot, status-dot__label
+ *   status-dot status:   data-status = ok | warning | critical | info | offline. The dot takes the color; for warning
+ *                        and critical the words too. Never color alone: the label is always there.
+ * Neither is interactive.
+ */
+
+/* ---- Badge ---- */
+.nn-badge {
+  --_bg: var(--nn-badge-neutral-bg);
+  --_fg: var(--nn-badge-neutral-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: var(--nn-badge-height);
+  /* never narrower than tall: a one-digit count is a circle on the glass */
+  min-width: calc(var(--nn-badge-height) / var(--nn-display-pixel-aspect));
+  padding: 0 var(--nn-badge-padding-x);
+  border-radius: var(--nn-badge-radius);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--nn-font-family);
+  font-size: var(--nn-badge-font-size);
+  font-weight: var(--nn-badge-font-weight);
+  /* sits on a line of text without growing its line box */
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.nn-badge--neutral { --_bg: var(--nn-badge-neutral-bg); --_fg: var(--nn-badge-neutral-fg); }
+.nn-badge--accent { --_bg: var(--nn-badge-accent-bg); --_fg: var(--nn-badge-accent-fg); }
+.nn-badge--critical { --_bg: var(--nn-badge-critical-bg); --_fg: var(--nn-badge-critical-fg); }
+
+/* ---- StatusDot ---- */
+.nn-status-dot {
+  --_status: var(--nn-status-dot-status-ok);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nn-status-dot-gap);
+  min-width: 0;
+  color: var(--nn-status-dot-label-fg);
+  font-family: var(--nn-font-family);
+  font-size: var(--nn-status-dot-label-size);
+  line-height: var(--nn-status-dot-label-line);
+}
+
+.nn-status-dot__dot {
+  flex: none;
+  width: calc(var(--nn-status-dot-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-status-dot-size);
+  border-radius: var(--nn-radius-pill);
+  background: var(--_status);
+}
+
+.nn-status-dot__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nn-status-dot[data-status='ok'] { --_status: var(--nn-status-dot-status-ok); }
+.nn-status-dot[data-status='warning'] { --_status: var(--nn-status-dot-status-warning); }
+.nn-status-dot[data-status='critical'] { --_status: var(--nn-status-dot-status-critical); }
+.nn-status-dot[data-status='info'] { --_status: var(--nn-status-dot-status-info); }
+.nn-status-dot[data-status='offline'] { --_status: var(--nn-status-dot-status-offline); }
+
+/* Abnormal: the words take the status color too (icon + color + text, as the DeviceCard's status row). */
+.nn-status-dot[data-status='warning'],
+.nn-status-dot[data-status='critical'] {
+  color: var(--_status);
+}

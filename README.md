@@ -108,6 +108,8 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Progress | `nn-progress` | `progress.html` | when the firmware needs it ([RFC 006](design/rfcs/006-progress-spinner-skeleton.md)) | determinate / indeterminate / error; label and value |
 | Spinner | `nn-spinner` | `progress.html` | when the firmware needs it (RFC 006) | sm / md / lg; neutral, round on the glass |
 | Skeleton | `nn-skeleton` | `progress.html` | when the firmware needs it (RFC 006) | text (one type role's line box) / block / circle; static, no shimmer |
+| Badge | `nn-badge` | `badge.html` | when the firmware needs it ([RFC 007](design/rfcs/007-badge-status-dot.md)) | neutral / accent / critical; count with 99+ |
+| StatusDot | `nn-status-dot` | `badge.html` | when the firmware needs it (RFC 007) | ok / warning / critical / info / offline; dot + words |
 
 ## Patterns / modules so far
 

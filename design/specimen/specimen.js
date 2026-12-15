@@ -107,6 +107,7 @@
     ['list-item.html', 'List item'],
     ['device-card.html', 'Device card'],
     ['progress.html', 'Progress'],
+    ['badge.html', 'Badge'],
     ['dialog.html', 'Dialog'],
     ['banner.html', 'Banner · Toast'],
     ['status-bar.html', 'Status bar'],

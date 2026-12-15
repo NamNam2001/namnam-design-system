@@ -1,0 +1,40 @@
+{
+  "name": "StatusDot",
+  "block": "status-dot",
+  "layer": "widget",
+  "purpose": "A device's health as a colored dot and words, outside a DeviceCard: a detail screen header, a table row, an event in the history. RFC 007.",
+  "css": "badge.css",
+  "specimen": "badge.html",
+  "factory": "statusDot",
+  "elements": {
+    "dot": "The colored dot; aria-hidden.",
+    "label": "The words; always there, one line with ellipsis."
+  },
+  "modifiers": {},
+  "defaults": {
+    "status": "ok"
+  },
+  "states": {
+    "ok": "[data-status='ok']",
+    "warning": "[data-status='warning']",
+    "critical": "[data-status='critical']",
+    "info": "[data-status='info']",
+    "offline": "[data-status='offline']"
+  },
+  "tokens": [
+    "status-dot"
+  ],
+  "behavior": [
+    "The dot takes the status color; for warning and critical the words do too (as the DeviceCard status row).",
+    "The dot is round on the glass: status-dot.size / display.pixel-aspect wide (§13).",
+    "Not interactive."
+  ],
+  "a11y": {
+    "role": "none",
+    "notes": "The label carries the state; the dot is aria-hidden."
+  },
+  "lvgl": {
+    "create": "nn_status_dot_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: a flex row of a small lv_obj (the dot) and an lv_label."
+  }
+}

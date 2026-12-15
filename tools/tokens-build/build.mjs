@@ -95,6 +95,20 @@ const AUDIT = [
   { fg: 'component.status-bar.status.warning', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', layer: 'component.status-bar.label-fg', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // Badge: its words on its own fill, and the fill against the surface it sits on. StatusDot on a surface: the words
+  // (neutral, warning, critical are text) and the dot (ui).
+  { fg: 'component.badge.neutral.fg', bg: 'component.badge.neutral.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.badge.accent.fg', bg: 'component.badge.accent.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.badge.critical.fg', bg: 'component.badge.critical.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.badge.accent.bg', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.badge.critical.bg', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.status-dot.label-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.status-dot.status.warning', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.status-dot.status.critical', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.status-dot.status.ok', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.status-dot.status.info', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.status-dot.status.warning', bg: 'bg.canvas', min: 4.5, kind: 'text' },
+  { fg: 'component.status-dot.status.critical', bg: 'bg.canvas', min: 4.5, kind: 'text' },
   // Progress on a card surface: the fill and an error fill against the track, the words; the spinner on a surface
   // and on the canvas. Skeletons are decorative placeholders (aria-hidden) and are not audited.
   { fg: 'component.progress.fill-bg', bg: 'component.progress.track-bg', min: 3, kind: 'ui' },

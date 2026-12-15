@@ -151,6 +151,29 @@ typedef struct {
     int32_t layout_toast_width;
     /* ---- display ---- */
     float display_pixel_aspect;
+    /* ---- badge ---- */
+    int32_t badge_height;
+    int32_t badge_padding_x;
+    int32_t badge_radius;
+    int32_t badge_font_size;
+    uint16_t badge_font_weight;
+    uint32_t badge_neutral_bg;
+    uint32_t badge_neutral_fg;
+    uint32_t badge_accent_bg;
+    uint32_t badge_accent_fg;
+    uint32_t badge_critical_bg;
+    uint32_t badge_critical_fg;
+    /* ---- status-dot ---- */
+    int32_t status_dot_size;
+    int32_t status_dot_gap;
+    int32_t status_dot_label_size;
+    int32_t status_dot_label_line;
+    uint32_t status_dot_label_fg;
+    uint32_t status_dot_status_ok;
+    uint32_t status_dot_status_warning;
+    uint32_t status_dot_status_critical;
+    uint32_t status_dot_status_info;
+    uint32_t status_dot_status_offline;
     /* ---- banner ---- */
     uint32_t banner_bg;
     uint32_t banner_fg;

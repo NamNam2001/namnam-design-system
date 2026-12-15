@@ -120,6 +120,29 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .layout_toast_width = 640,
     /* ---- display ---- */
     .display_pixel_aspect = 1.052f,
+    /* ---- badge ---- */
+    .badge_height = 22,
+    .badge_padding_x = 8,
+    .badge_radius = NN_RADIUS_CIRCLE,
+    .badge_font_size = 16,
+    .badge_font_weight = 600,
+    .badge_neutral_bg = 0x262B31, /* #262B31 */
+    .badge_neutral_fg = 0xF6F7F8, /* #F6F7F8 */
+    .badge_accent_bg = 0x1F6FD1, /* #1F6FD1 */
+    .badge_accent_fg = 0xFFFFFF, /* #FFFFFF */
+    .badge_critical_bg = 0xC92A2A, /* #C92A2A */
+    .badge_critical_fg = 0xFFFFFF, /* #FFFFFF */
+    /* ---- status-dot ---- */
+    .status_dot_size = 8,
+    .status_dot_gap = 8,
+    .status_dot_label_size = 16,
+    .status_dot_label_line = 22,
+    .status_dot_label_fg = 0x959CA4, /* #959CA4 */
+    .status_dot_status_ok = 0x3FCF8E, /* #3FCF8E */
+    .status_dot_status_warning = 0xFFC24D, /* #FFC24D */
+    .status_dot_status_critical = 0xFF6B6B, /* #FF6B6B */
+    .status_dot_status_info = 0x4CC9F0, /* #4CC9F0 */
+    .status_dot_status_offline = 0x959CA4, /* #959CA4 */
     /* ---- banner ---- */
     .banner_bg = 0x1D2126, /* #1D2126 */
     .banner_fg = 0xF6F7F8, /* #F6F7F8 */
