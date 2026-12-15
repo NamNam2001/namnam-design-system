@@ -1351,6 +1351,181 @@ window.DS_TOKENS = {
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
       },
+      "calendar.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-calendar-cell",
+        "c": "NN_TK_CALENDAR_CELL"
+      },
+      "calendar.inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-inset",
+        "c": "NN_TK_CALENDAR_INSET"
+      },
+      "calendar.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-calendar-gap",
+        "c": "NN_TK_CALENDAR_GAP"
+      },
+      "calendar.side-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-calendar-side-gap",
+        "c": "NN_TK_CALENDAR_SIDE_GAP"
+      },
+      "calendar.title-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-title-fg",
+        "c": "NN_TK_CALENDAR_TITLE_FG"
+      },
+      "calendar.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-calendar-title-size",
+        "c": "NN_TK_CALENDAR_TITLE_SIZE"
+      },
+      "calendar.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "26px",
+        "cssVar": "--nn-calendar-title-line",
+        "c": "NN_TK_CALENDAR_TITLE_LINE"
+      },
+      "calendar.weekday-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-weekday-fg",
+        "c": "NN_TK_CALENDAR_WEEKDAY_FG"
+      },
+      "calendar.weekday-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-calendar-weekday-size",
+        "c": "NN_TK_CALENDAR_WEEKDAY_SIZE"
+      },
+      "calendar.weekday-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-calendar-weekday-line",
+        "c": "NN_TK_CALENDAR_WEEKDAY_LINE"
+      },
+      "calendar.day-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-day-fg",
+        "c": "NN_TK_CALENDAR_DAY_FG"
+      },
+      "calendar.day-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-calendar-day-size",
+        "c": "NN_TK_CALENDAR_DAY_SIZE"
+      },
+      "calendar.day-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-calendar-day-line",
+        "c": "NN_TK_CALENDAR_DAY_LINE"
+      },
+      "calendar.outside-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-outside-fg",
+        "c": "NN_TK_CALENDAR_OUTSIDE_FG"
+      },
+      "calendar.today-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-today-ring",
+        "c": "NN_TK_CALENDAR_TODAY_RING"
+      },
+      "calendar.ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-calendar-ring-width",
+        "c": "NN_TK_CALENDAR_RING_WIDTH"
+      },
+      "calendar.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-calendar-selected-bg",
+        "c": "NN_TK_CALENDAR_SELECTED_BG"
+      },
+      "calendar.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-calendar-selected-fg",
+        "c": "NN_TK_CALENDAR_SELECTED_FG"
+      },
+      "calendar.range.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1D2126",
+        "cssVar": "--nn-calendar-range-bg",
+        "c": "NN_TK_CALENDAR_RANGE_BG"
+      },
+      "calendar.range.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-range-fg",
+        "c": "NN_TK_CALENDAR_RANGE_FG"
+      },
+      "calendar.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-mark",
+        "c": "NN_TK_CALENDAR_MARK"
+      },
+      "calendar.mark-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-mark-size",
+        "c": "NN_TK_CALENDAR_MARK_SIZE"
+      },
+      "calendar.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-calendar-radius",
+        "c": "NN_TK_CALENDAR_RADIUS"
+      },
+      "calendar.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-state-layer",
+        "c": "NN_TK_CALENDAR_STATE_LAYER"
+      },
+      "calendar.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-calendar-disabled-opacity",
+        "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
+      },
       "checkbox.box-size": {
         "type": "dimension",
         "layer": "component",
@@ -5286,6 +5461,181 @@ window.DS_TOKENS = {
         "css": "0.38",
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
+      },
+      "calendar.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-calendar-cell",
+        "c": "NN_TK_CALENDAR_CELL"
+      },
+      "calendar.inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-inset",
+        "c": "NN_TK_CALENDAR_INSET"
+      },
+      "calendar.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-calendar-gap",
+        "c": "NN_TK_CALENDAR_GAP"
+      },
+      "calendar.side-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-calendar-side-gap",
+        "c": "NN_TK_CALENDAR_SIDE_GAP"
+      },
+      "calendar.title-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-title-fg",
+        "c": "NN_TK_CALENDAR_TITLE_FG"
+      },
+      "calendar.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-calendar-title-size",
+        "c": "NN_TK_CALENDAR_TITLE_SIZE"
+      },
+      "calendar.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-calendar-title-line",
+        "c": "NN_TK_CALENDAR_TITLE_LINE"
+      },
+      "calendar.weekday-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-weekday-fg",
+        "c": "NN_TK_CALENDAR_WEEKDAY_FG"
+      },
+      "calendar.weekday-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-calendar-weekday-size",
+        "c": "NN_TK_CALENDAR_WEEKDAY_SIZE"
+      },
+      "calendar.weekday-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-calendar-weekday-line",
+        "c": "NN_TK_CALENDAR_WEEKDAY_LINE"
+      },
+      "calendar.day-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-day-fg",
+        "c": "NN_TK_CALENDAR_DAY_FG"
+      },
+      "calendar.day-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-calendar-day-size",
+        "c": "NN_TK_CALENDAR_DAY_SIZE"
+      },
+      "calendar.day-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-calendar-day-line",
+        "c": "NN_TK_CALENDAR_DAY_LINE"
+      },
+      "calendar.outside-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-outside-fg",
+        "c": "NN_TK_CALENDAR_OUTSIDE_FG"
+      },
+      "calendar.today-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-today-ring",
+        "c": "NN_TK_CALENDAR_TODAY_RING"
+      },
+      "calendar.ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-calendar-ring-width",
+        "c": "NN_TK_CALENDAR_RING_WIDTH"
+      },
+      "calendar.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-calendar-selected-bg",
+        "c": "NN_TK_CALENDAR_SELECTED_BG"
+      },
+      "calendar.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-calendar-selected-fg",
+        "c": "NN_TK_CALENDAR_SELECTED_FG"
+      },
+      "calendar.range.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1D2126",
+        "cssVar": "--nn-calendar-range-bg",
+        "c": "NN_TK_CALENDAR_RANGE_BG"
+      },
+      "calendar.range.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-range-fg",
+        "c": "NN_TK_CALENDAR_RANGE_FG"
+      },
+      "calendar.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-mark",
+        "c": "NN_TK_CALENDAR_MARK"
+      },
+      "calendar.mark-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-mark-size",
+        "c": "NN_TK_CALENDAR_MARK_SIZE"
+      },
+      "calendar.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-calendar-radius",
+        "c": "NN_TK_CALENDAR_RADIUS"
+      },
+      "calendar.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-state-layer",
+        "c": "NN_TK_CALENDAR_STATE_LAYER"
+      },
+      "calendar.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-calendar-disabled-opacity",
+        "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
       },
       "checkbox.box-size": {
         "type": "dimension",
@@ -9223,6 +9573,181 @@ window.DS_TOKENS = {
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
       },
+      "calendar.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "64px",
+        "cssVar": "--nn-calendar-cell",
+        "c": "NN_TK_CALENDAR_CELL"
+      },
+      "calendar.inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-inset",
+        "c": "NN_TK_CALENDAR_INSET"
+      },
+      "calendar.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-calendar-gap",
+        "c": "NN_TK_CALENDAR_GAP"
+      },
+      "calendar.side-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-calendar-side-gap",
+        "c": "NN_TK_CALENDAR_SIDE_GAP"
+      },
+      "calendar.title-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-title-fg",
+        "c": "NN_TK_CALENDAR_TITLE_FG"
+      },
+      "calendar.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-calendar-title-size",
+        "c": "NN_TK_CALENDAR_TITLE_SIZE"
+      },
+      "calendar.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-calendar-title-line",
+        "c": "NN_TK_CALENDAR_TITLE_LINE"
+      },
+      "calendar.weekday-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-weekday-fg",
+        "c": "NN_TK_CALENDAR_WEEKDAY_FG"
+      },
+      "calendar.weekday-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-calendar-weekday-size",
+        "c": "NN_TK_CALENDAR_WEEKDAY_SIZE"
+      },
+      "calendar.weekday-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-calendar-weekday-line",
+        "c": "NN_TK_CALENDAR_WEEKDAY_LINE"
+      },
+      "calendar.day-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-day-fg",
+        "c": "NN_TK_CALENDAR_DAY_FG"
+      },
+      "calendar.day-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-calendar-day-size",
+        "c": "NN_TK_CALENDAR_DAY_SIZE"
+      },
+      "calendar.day-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "30px",
+        "cssVar": "--nn-calendar-day-line",
+        "c": "NN_TK_CALENDAR_DAY_LINE"
+      },
+      "calendar.outside-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-outside-fg",
+        "c": "NN_TK_CALENDAR_OUTSIDE_FG"
+      },
+      "calendar.today-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-today-ring",
+        "c": "NN_TK_CALENDAR_TODAY_RING"
+      },
+      "calendar.ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-calendar-ring-width",
+        "c": "NN_TK_CALENDAR_RING_WIDTH"
+      },
+      "calendar.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-calendar-selected-bg",
+        "c": "NN_TK_CALENDAR_SELECTED_BG"
+      },
+      "calendar.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-calendar-selected-fg",
+        "c": "NN_TK_CALENDAR_SELECTED_FG"
+      },
+      "calendar.range.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1D2126",
+        "cssVar": "--nn-calendar-range-bg",
+        "c": "NN_TK_CALENDAR_RANGE_BG"
+      },
+      "calendar.range.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-range-fg",
+        "c": "NN_TK_CALENDAR_RANGE_FG"
+      },
+      "calendar.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-calendar-mark",
+        "c": "NN_TK_CALENDAR_MARK"
+      },
+      "calendar.mark-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-mark-size",
+        "c": "NN_TK_CALENDAR_MARK_SIZE"
+      },
+      "calendar.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-calendar-radius",
+        "c": "NN_TK_CALENDAR_RADIUS"
+      },
+      "calendar.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-state-layer",
+        "c": "NN_TK_CALENDAR_STATE_LAYER"
+      },
+      "calendar.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-calendar-disabled-opacity",
+        "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
+      },
       "checkbox.box-size": {
         "type": "dimension",
         "layer": "component",
@@ -13158,6 +13683,181 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
+      },
+      "calendar.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-calendar-cell",
+        "c": "NN_TK_CALENDAR_CELL"
+      },
+      "calendar.inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-inset",
+        "c": "NN_TK_CALENDAR_INSET"
+      },
+      "calendar.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-calendar-gap",
+        "c": "NN_TK_CALENDAR_GAP"
+      },
+      "calendar.side-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-calendar-side-gap",
+        "c": "NN_TK_CALENDAR_SIDE_GAP"
+      },
+      "calendar.title-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-title-fg",
+        "c": "NN_TK_CALENDAR_TITLE_FG"
+      },
+      "calendar.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-calendar-title-size",
+        "c": "NN_TK_CALENDAR_TITLE_SIZE"
+      },
+      "calendar.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "26px",
+        "cssVar": "--nn-calendar-title-line",
+        "c": "NN_TK_CALENDAR_TITLE_LINE"
+      },
+      "calendar.weekday-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-weekday-fg",
+        "c": "NN_TK_CALENDAR_WEEKDAY_FG"
+      },
+      "calendar.weekday-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-calendar-weekday-size",
+        "c": "NN_TK_CALENDAR_WEEKDAY_SIZE"
+      },
+      "calendar.weekday-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-calendar-weekday-line",
+        "c": "NN_TK_CALENDAR_WEEKDAY_LINE"
+      },
+      "calendar.day-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-day-fg",
+        "c": "NN_TK_CALENDAR_DAY_FG"
+      },
+      "calendar.day-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-calendar-day-size",
+        "c": "NN_TK_CALENDAR_DAY_SIZE"
+      },
+      "calendar.day-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-calendar-day-line",
+        "c": "NN_TK_CALENDAR_DAY_LINE"
+      },
+      "calendar.outside-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-outside-fg",
+        "c": "NN_TK_CALENDAR_OUTSIDE_FG"
+      },
+      "calendar.today-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-today-ring",
+        "c": "NN_TK_CALENDAR_TODAY_RING"
+      },
+      "calendar.ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-calendar-ring-width",
+        "c": "NN_TK_CALENDAR_RING_WIDTH"
+      },
+      "calendar.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-calendar-selected-bg",
+        "c": "NN_TK_CALENDAR_SELECTED_BG"
+      },
+      "calendar.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-calendar-selected-fg",
+        "c": "NN_TK_CALENDAR_SELECTED_FG"
+      },
+      "calendar.range.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-range-bg",
+        "c": "NN_TK_CALENDAR_RANGE_BG"
+      },
+      "calendar.range.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-range-fg",
+        "c": "NN_TK_CALENDAR_RANGE_FG"
+      },
+      "calendar.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-mark",
+        "c": "NN_TK_CALENDAR_MARK"
+      },
+      "calendar.mark-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-mark-size",
+        "c": "NN_TK_CALENDAR_MARK_SIZE"
+      },
+      "calendar.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-calendar-radius",
+        "c": "NN_TK_CALENDAR_RADIUS"
+      },
+      "calendar.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-state-layer",
+        "c": "NN_TK_CALENDAR_STATE_LAYER"
+      },
+      "calendar.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-calendar-disabled-opacity",
+        "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
       },
       "checkbox.box-size": {
         "type": "dimension",
@@ -17095,6 +17795,181 @@ window.DS_TOKENS = {
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
       },
+      "calendar.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-calendar-cell",
+        "c": "NN_TK_CALENDAR_CELL"
+      },
+      "calendar.inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-inset",
+        "c": "NN_TK_CALENDAR_INSET"
+      },
+      "calendar.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-calendar-gap",
+        "c": "NN_TK_CALENDAR_GAP"
+      },
+      "calendar.side-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-calendar-side-gap",
+        "c": "NN_TK_CALENDAR_SIDE_GAP"
+      },
+      "calendar.title-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-title-fg",
+        "c": "NN_TK_CALENDAR_TITLE_FG"
+      },
+      "calendar.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-calendar-title-size",
+        "c": "NN_TK_CALENDAR_TITLE_SIZE"
+      },
+      "calendar.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-calendar-title-line",
+        "c": "NN_TK_CALENDAR_TITLE_LINE"
+      },
+      "calendar.weekday-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-weekday-fg",
+        "c": "NN_TK_CALENDAR_WEEKDAY_FG"
+      },
+      "calendar.weekday-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-calendar-weekday-size",
+        "c": "NN_TK_CALENDAR_WEEKDAY_SIZE"
+      },
+      "calendar.weekday-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-calendar-weekday-line",
+        "c": "NN_TK_CALENDAR_WEEKDAY_LINE"
+      },
+      "calendar.day-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-day-fg",
+        "c": "NN_TK_CALENDAR_DAY_FG"
+      },
+      "calendar.day-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-calendar-day-size",
+        "c": "NN_TK_CALENDAR_DAY_SIZE"
+      },
+      "calendar.day-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-calendar-day-line",
+        "c": "NN_TK_CALENDAR_DAY_LINE"
+      },
+      "calendar.outside-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-outside-fg",
+        "c": "NN_TK_CALENDAR_OUTSIDE_FG"
+      },
+      "calendar.today-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-today-ring",
+        "c": "NN_TK_CALENDAR_TODAY_RING"
+      },
+      "calendar.ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-calendar-ring-width",
+        "c": "NN_TK_CALENDAR_RING_WIDTH"
+      },
+      "calendar.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-calendar-selected-bg",
+        "c": "NN_TK_CALENDAR_SELECTED_BG"
+      },
+      "calendar.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-calendar-selected-fg",
+        "c": "NN_TK_CALENDAR_SELECTED_FG"
+      },
+      "calendar.range.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-range-bg",
+        "c": "NN_TK_CALENDAR_RANGE_BG"
+      },
+      "calendar.range.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-range-fg",
+        "c": "NN_TK_CALENDAR_RANGE_FG"
+      },
+      "calendar.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-mark",
+        "c": "NN_TK_CALENDAR_MARK"
+      },
+      "calendar.mark-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-mark-size",
+        "c": "NN_TK_CALENDAR_MARK_SIZE"
+      },
+      "calendar.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-calendar-radius",
+        "c": "NN_TK_CALENDAR_RADIUS"
+      },
+      "calendar.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-state-layer",
+        "c": "NN_TK_CALENDAR_STATE_LAYER"
+      },
+      "calendar.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-calendar-disabled-opacity",
+        "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
+      },
       "checkbox.box-size": {
         "type": "dimension",
         "layer": "component",
@@ -21030,6 +21905,181 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
+      },
+      "calendar.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "64px",
+        "cssVar": "--nn-calendar-cell",
+        "c": "NN_TK_CALENDAR_CELL"
+      },
+      "calendar.inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-inset",
+        "c": "NN_TK_CALENDAR_INSET"
+      },
+      "calendar.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-calendar-gap",
+        "c": "NN_TK_CALENDAR_GAP"
+      },
+      "calendar.side-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-calendar-side-gap",
+        "c": "NN_TK_CALENDAR_SIDE_GAP"
+      },
+      "calendar.title-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-title-fg",
+        "c": "NN_TK_CALENDAR_TITLE_FG"
+      },
+      "calendar.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-calendar-title-size",
+        "c": "NN_TK_CALENDAR_TITLE_SIZE"
+      },
+      "calendar.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-calendar-title-line",
+        "c": "NN_TK_CALENDAR_TITLE_LINE"
+      },
+      "calendar.weekday-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-weekday-fg",
+        "c": "NN_TK_CALENDAR_WEEKDAY_FG"
+      },
+      "calendar.weekday-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-calendar-weekday-size",
+        "c": "NN_TK_CALENDAR_WEEKDAY_SIZE"
+      },
+      "calendar.weekday-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-calendar-weekday-line",
+        "c": "NN_TK_CALENDAR_WEEKDAY_LINE"
+      },
+      "calendar.day-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-day-fg",
+        "c": "NN_TK_CALENDAR_DAY_FG"
+      },
+      "calendar.day-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-calendar-day-size",
+        "c": "NN_TK_CALENDAR_DAY_SIZE"
+      },
+      "calendar.day-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "30px",
+        "cssVar": "--nn-calendar-day-line",
+        "c": "NN_TK_CALENDAR_DAY_LINE"
+      },
+      "calendar.outside-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-outside-fg",
+        "c": "NN_TK_CALENDAR_OUTSIDE_FG"
+      },
+      "calendar.today-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-today-ring",
+        "c": "NN_TK_CALENDAR_TODAY_RING"
+      },
+      "calendar.ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-calendar-ring-width",
+        "c": "NN_TK_CALENDAR_RING_WIDTH"
+      },
+      "calendar.selected.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-calendar-selected-bg",
+        "c": "NN_TK_CALENDAR_SELECTED_BG"
+      },
+      "calendar.selected.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-calendar-selected-fg",
+        "c": "NN_TK_CALENDAR_SELECTED_FG"
+      },
+      "calendar.range.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-calendar-range-bg",
+        "c": "NN_TK_CALENDAR_RANGE_BG"
+      },
+      "calendar.range.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-range-fg",
+        "c": "NN_TK_CALENDAR_RANGE_FG"
+      },
+      "calendar.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-calendar-mark",
+        "c": "NN_TK_CALENDAR_MARK"
+      },
+      "calendar.mark-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-calendar-mark-size",
+        "c": "NN_TK_CALENDAR_MARK_SIZE"
+      },
+      "calendar.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "9999px",
+        "cssVar": "--nn-calendar-radius",
+        "c": "NN_TK_CALENDAR_RADIUS"
+      },
+      "calendar.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-calendar-state-layer",
+        "c": "NN_TK_CALENDAR_STATE_LAYER"
+      },
+      "calendar.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-calendar-disabled-opacity",
+        "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
       },
       "checkbox.box-size": {
         "type": "dimension",
@@ -25346,6 +26396,169 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.calendar.title-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.weekday-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 6.42,
+      "panel": 6.39,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.weekday-fg",
+      "bg": "bg.canvas",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 6.87,
+      "panel": 6.82,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.day-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.day-fg",
+      "bg": "bg.canvas",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 17.76,
+      "panel": 17.4,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.outside-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 6.42,
+      "panel": 6.39,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.today-ring",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 6.42,
+      "panel": 6.39,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.selected.bg",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 3.61,
+      "panel": 3.51,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.selected.bg",
+      "bg": "component.calendar.range.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 3.28,
+      "panel": 3.23,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.selected.fg",
+      "bg": "component.calendar.selected.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.range.fg",
+      "bg": "component.calendar.range.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 15.09,
+      "panel": 15,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.mark",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 6.42,
+      "panel": 6.39,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.mark",
+      "bg": "component.calendar.range.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 5.83,
+      "panel": 5.88,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.selected.fg",
+      "bg": "component.calendar.selected.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.day-fg",
+      "bg": "bg.surface-1",
+      "layer": "component.calendar.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 11.85,
+      "panel": 11.94,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.day-fg",
+      "bg": "bg.surface-1",
+      "alpha": "component.calendar.disabled-opacity",
+      "min": 3,
+      "kind": "disabled",
+      "theme": "dark",
+      "ratio": 3.43,
+      "panel": 3.4,
+      "pass": true
+    },
+    {
       "fg": "text.primary",
       "bg": "bg.canvas",
       "min": 4.5,
@@ -27050,6 +28263,169 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 4.94,
       "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.title-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 17.81,
+      "panel": 17.39,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.weekday-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 6.98,
+      "panel": 6.98,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.weekday-fg",
+      "bg": "bg.canvas",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 6,
+      "panel": 6.09,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.day-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 17.81,
+      "panel": 17.39,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.day-fg",
+      "bg": "bg.canvas",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 15.31,
+      "panel": 15.17,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.outside-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 6.98,
+      "panel": 6.98,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.today-ring",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6.98,
+      "panel": 6.98,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.selected.bg",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.selected.bg",
+      "bg": "component.calendar.range.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.6,
+      "panel": 4.64,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.selected.fg",
+      "bg": "component.calendar.selected.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.range.fg",
+      "bg": "component.calendar.range.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.mark",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6.98,
+      "panel": 6.98,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.mark",
+      "bg": "component.calendar.range.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6.51,
+      "panel": 6.54,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.selected.fg",
+      "bg": "component.calendar.selected.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.day-fg",
+      "bg": "bg.surface-1",
+      "layer": "component.calendar.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 13.88,
+      "panel": 13.64,
+      "pass": true
+    },
+    {
+      "fg": "component.calendar.day-fg",
+      "bg": "bg.surface-1",
+      "alpha": "component.calendar.disabled-opacity",
+      "min": 3,
+      "kind": "disabled",
+      "theme": "light",
+      "ratio": 3.37,
+      "panel": 3.29,
       "pass": true
     }
   ]

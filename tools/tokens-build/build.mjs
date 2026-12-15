@@ -231,6 +231,25 @@ const AUDIT = [
   { fg: 'component.picker.icon-fg', bg: 'component.picker.bg', min: 3, kind: 'ui' },
   { fg: 'component.picker.fg', bg: 'component.picker.bg', alpha: 'component.picker.disabled-opacity', min: 3, kind: 'disabled' },
   { fg: 'component.picker.check-fg', bg: 'component.list.bg', min: 3, kind: 'ui' },
+  // Calendar on a card surface and on the canvas: month title, weekday names, day numbers, days outside the month,
+  // today's ring, the selected fill and its number, the range band and its numbers, the event mark (on the surface
+  // and on the selected fill), the pressed state, and a disabled day.
+  { fg: 'component.calendar.title-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.calendar.weekday-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.calendar.weekday-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
+  { fg: 'component.calendar.day-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.calendar.day-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
+  { fg: 'component.calendar.outside-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.calendar.today-ring', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.calendar.selected.bg', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.calendar.selected.bg', bg: 'component.calendar.range.bg', min: 3, kind: 'ui' },
+  { fg: 'component.calendar.selected.fg', bg: 'component.calendar.selected.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.calendar.range.fg', bg: 'component.calendar.range.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.calendar.mark', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.calendar.mark', bg: 'component.calendar.range.bg', min: 3, kind: 'ui' },
+  { fg: 'component.calendar.selected.fg', bg: 'component.calendar.selected.bg', min: 3, kind: 'ui' },
+  { fg: 'component.calendar.day-fg', bg: 'bg.surface-1', layer: 'component.calendar.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.calendar.day-fg', bg: 'bg.surface-1', alpha: 'component.calendar.disabled-opacity', min: 3, kind: 'disabled' },
 ];
 
 // ---------------------------------------------------------------- loading

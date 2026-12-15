@@ -1,0 +1,234 @@
+/*
+ * Calendar widget (BEM block: calendar). RFC 020.
+ * A month grid for picking one date or a date range: inline on a screen, or inside a Sheet.
+ *   Elements:  calendar__header (title + nav), calendar__title, calendar__nav (two NN.button icon buttons),
+ *              calendar__aside (optional slot: a summary or an action, beside the grid in the side layout),
+ *              calendar__grid (role=grid), calendar__row (role=row, display: contents), calendar__weekday,
+ *              calendar__day (<button role=gridcell>, the tap target), calendar__disc (the round day number),
+ *              calendar__mark (inside the disc, under the number: a neutral dot, the day has a schedule or an event)
+ *   Modifiers: --side (title and nav beside the grid, for short landscape screens such as the 4.3" panel)
+ *   States (never in class names): [aria-selected='true'] (selected; in a range, every day of it),
+ *     [data-range='start|middle|end'] (range band), [aria-current='date'] (today), [data-outside] (day of the
+ *     next or previous month), [aria-disabled='true'] (outside min/max or not allowed; stays focusable, APG), :hover (web only), :active (pressed),
+ *     :focus-visible; data-state forces hover / pressed / focused in specimens.
+ * Six week rows always, like lv_calendar: the height never jumps when the month changes. Each day cell is
+ * calendar.cell (control.height.sm, at least hit-area.min) tall and wide; cells sit edge to edge, so selection and
+ * focus are drawn inside the disc, an inset smaller than the cell, and never spill into a neighbour.
+ */
+.nn-calendar {
+  display: grid;
+  grid-template-columns: minmax(calc(7 * var(--nn-calendar-cell)), 1fr);
+  gap: var(--nn-calendar-gap);
+  min-width: 0;
+  font-family: var(--nn-font-family);
+}
+
+.nn-calendar--side {
+  grid-template-columns: minmax(0, 1fr) minmax(calc(7 * var(--nn-calendar-cell)), auto);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--nn-calendar-side-gap);
+}
+
+.nn-calendar__header {
+  display: flex;
+  align-items: center;
+  gap: var(--nn-calendar-gap);
+  min-width: 0;
+}
+
+.nn-calendar--side .nn-calendar__header {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.nn-calendar__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--nn-calendar-title-fg);
+  font-size: var(--nn-calendar-title-size);
+  font-weight: 600;
+  line-height: var(--nn-calendar-title-line);
+  overflow-wrap: anywhere;
+}
+
+.nn-calendar--side .nn-calendar__title {
+  flex: none;
+}
+
+.nn-calendar__nav {
+  display: flex;
+  flex: none;
+  gap: var(--nn-calendar-inset);
+}
+
+.nn-calendar__aside {
+  display: grid;
+  align-content: start;
+  gap: var(--nn-calendar-gap);
+  min-width: 0;
+}
+
+.nn-calendar--side .nn-calendar__aside {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.nn-calendar--side .nn-calendar__grid {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.nn-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(var(--nn-calendar-cell), 1fr));
+  min-width: 0;
+}
+
+.nn-calendar__row {
+  display: contents;
+}
+
+.nn-calendar__weekday {
+  color: var(--nn-calendar-weekday-fg);
+  font-size: var(--nn-calendar-weekday-size);
+  line-height: var(--nn-calendar-weekday-line);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---- Day cell: the whole cell is the tap target ---- */
+.nn-calendar__day {
+  --_fg: var(--nn-calendar-day-fg);
+  --_fill: transparent;
+  --_ring: transparent;
+  --_band: transparent;
+  --_mark: var(--nn-calendar-mark);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: var(--nn-calendar-cell);
+  height: var(--nn-calendar-cell);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--_fg);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The range band: behind the discs, from the start disc's centre to the end disc's centre. */
+.nn-calendar__day::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--nn-calendar-inset);
+  inset-inline: 0;
+  z-index: -1;
+  background: var(--_band);
+}
+
+.nn-calendar__day[data-range] {
+  --_band: var(--nn-calendar-range-bg);
+  --_fg: var(--nn-calendar-range-fg);
+}
+
+.nn-calendar__day[data-range='start']::before {
+  inset-inline-start: 50%;
+}
+
+.nn-calendar__day[data-range='end']::before {
+  inset-inline-end: 50%;
+}
+
+.nn-calendar__day[data-outside] {
+  --_fg: var(--nn-calendar-outside-fg);
+}
+
+.nn-calendar__day[aria-current='date'] {
+  --_ring: var(--nn-calendar-today-ring);
+}
+
+/* Selected (a single date, or a range's start and end): the accent fill, the number and mark on it. */
+.nn-calendar__day[aria-selected='true']:not([data-range='middle']) {
+  --_fg: var(--nn-calendar-selected-fg);
+  --_fill: var(--nn-calendar-selected-bg);
+  --_ring: var(--nn-calendar-selected-bg);
+  --_mark: var(--nn-calendar-selected-fg);
+}
+
+.nn-calendar__disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc((var(--nn-calendar-cell) - 2 * var(--nn-calendar-inset)) / var(--nn-display-pixel-aspect)); /* round on the glass */
+  height: calc(var(--nn-calendar-cell) - 2 * var(--nn-calendar-inset));
+  border: var(--nn-calendar-ring-width) solid var(--_ring);
+  border-radius: var(--nn-calendar-radius);
+  background: var(--_fill);
+  /* the number on one line, the mark's row under it: every number sits at the same height, marked or not, and the
+     mark never touches the digits, even in the 32 px web cell (24 px disc = 20 px line + 4 px mark) */
+  grid-template-rows: var(--nn-calendar-day-line) var(--nn-calendar-mark-size);
+  align-content: center;
+  font-size: var(--nn-calendar-day-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--nn-calendar-day-line);
+  transition: background-color var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+.nn-calendar__mark {
+  width: calc(var(--nn-calendar-mark-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-calendar-mark-size);
+  border-radius: var(--nn-calendar-radius);
+  background: var(--_mark);
+}
+
+/* ---- Pressed / hover: a state layer over the disc ---- */
+.nn-calendar__disc::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--nn-calendar-ring-width));
+  border-radius: inherit;
+  background: var(--nn-calendar-state-layer);
+  opacity: 0;
+  transition: opacity var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+:root[data-platform='web'] .nn-calendar__day:hover:not([aria-disabled='true']) .nn-calendar__disc::after,
+.nn-calendar__day[data-state='hover'] .nn-calendar__disc::after {
+  opacity: var(--nn-opacity-state-hover);
+}
+
+.nn-calendar__day:active:not([aria-disabled='true']) .nn-calendar__disc::after,
+.nn-calendar__day[data-state='pressed'] .nn-calendar__disc::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+.nn-calendar__day:focus-visible,
+.nn-calendar__day[data-state='focused'] {
+  outline: none;
+}
+
+.nn-calendar__day:focus-visible .nn-calendar__disc,
+.nn-calendar__day[data-state='focused'] .nn-calendar__disc {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: var(--nn-stroke-focus-offset);
+}
+
+.nn-calendar__day[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.nn-calendar__day[aria-disabled='true'] > * {
+  opacity: var(--nn-calendar-disabled-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-calendar__disc,
+  .nn-calendar__disc::after {
+    transition: none;
+  }
+}

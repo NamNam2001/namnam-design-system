@@ -121,6 +121,9 @@
       'key.letters': 'Letters',
       'key.done': 'Done',
       'key.decimal': 'Decimal separator',
+      'calendar.prev': 'Previous month',
+      'calendar.next': 'Next month',
+      'calendar.marked': 'has a schedule',
     },
     vi: {
       decrease: 'Giảm {label}',
@@ -222,6 +225,9 @@
       'key.letters': 'Chữ cái',
       'key.done': 'Xong',
       'key.decimal': 'Dấu thập phân',
+      'calendar.prev': 'Tháng trước',
+      'calendar.next': 'Tháng sau',
+      'calendar.marked': 'có lịch',
     },
   };
   const locale = () => document.documentElement.lang || 'en';
@@ -2087,6 +2093,194 @@
     return root;
   }
 
+  // ------------------------------------------------------------- Calendar (RFC 020)
+  // Dates are ISO 'YYYY-MM-DD' strings in and out: a calendar day, not an instant, so no time zone can shift it.
+  // Arithmetic runs on UTC midnights; ISO strings compare in date order as plain strings.
+  const DAY_MS = 86400000;
+  const isoToUtc = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+  const utcToIso = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const addDays = (iso, n) => utcToIso(isoToUtc(iso) + n * DAY_MS);
+  const isoDow = (iso) => ((new Date(isoToUtc(iso)).getUTCDay() + 6) % 7) + 1; // 1 = Monday ... 7 = Sunday
+  function addMonths(iso, n) {
+    const d = new Date(isoToUtc(iso));
+    const y = d.getUTCFullYear();
+    const m = d.getUTCMonth() + n;
+    const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return utcToIso(Date.UTC(y, m, Math.min(d.getUTCDate(), last)));
+  }
+  const monthOf = (iso) => `${iso.slice(0, 7)}-01`;
+  const todayIso = () => { const n = new Date(); return utcToIso(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())); };
+  /** First day of the week for a locale (1 = Monday ... 7 = Sunday) from Intl week info; Monday when unknown. */
+  function weekStart(loc) {
+    try {
+      const l = new Intl.Locale(loc);
+      const info = typeof l.getWeekInfo === 'function' ? l.getWeekInfo() : l.weekInfo;
+      if (info && info.firstDay) return info.firstDay;
+    } catch (err) { /* an old engine without Intl.Locale: fall through to Monday */ }
+    return 1;
+  }
+  const fmtDate = (iso, opts) => new Intl.DateTimeFormat(locale(), { ...opts, timeZone: 'UTC' }).format(isoToUtc(iso));
+  const capitalize = (s) => s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
+
+  /**
+   * A month grid (RFC 020). mode: 'single' (value: ISO date or null) | 'range' (value: { start, end }, end null while
+   * the second tap is pending). min / max: ISO bounds; disabledDates / marked: ISO lists. month: 'YYYY-MM' shown first.
+   * firstDay: 1 (Monday) ... 7 (Sunday), default from the locale. layout: 'stacked' | 'side'. aside: a node shown under
+   * the title in the side layout (a summary, an action). today: pins "today" (specimens). forced: { iso: 'hover' |
+   * 'pressed' | 'focused' } forces a day's state (specimens). onChange(value, el) after every tap.
+   * Methods: value (getter), setValue(v), setMonth('YYYY-MM'), setMarked(list), focusDay(iso).
+   */
+  let calendarSeq = 0;
+  function calendar({ mode = 'single', value = null, month, min, max, disabledDates = [], marked = [], firstDay,
+    layout = 'stacked', aside, today = todayIso(), forced = {}, label, onChange } = {}) {
+    const id = `nn-calendar-${++calendarSeq}`;
+    let current = mode === 'range' ? { start: value?.start ?? null, end: value?.end ?? null } : (value ?? null);
+    const anchor = () => (mode === 'range' ? current.start : current);
+    let view = monthOf(month ? `${month}-01` : anchor() || today);
+    let focusIso = null;
+    let markSet = new Set(marked);
+    const disabledSet = new Set(disabledDates);
+    const start = () => firstDay || weekStart(locale());
+
+    const title = el('h3', { class: 'nn-calendar__title', id: `${id}-title`, 'aria-live': 'polite' });
+    const navBtn = (dir) => button({
+      variant: 'ghost', size: 'sm', icon: dir < 0 ? 'chevron_left' : 'chevron_right',
+      ariaLabel: t(dir < 0 ? 'calendar.prev' : 'calendar.next'),
+      onClick: () => { view = addMonths(view, dir); focusIso = null; render(); },
+    });
+    const prev = navBtn(-1);
+    const next = navBtn(1);
+    const grid = el('div', { class: 'nn-calendar__grid', role: 'grid', 'aria-labelledby': `${id}-title` });
+    if (label) grid.setAttribute('aria-label', label);
+    const root = el('div', { class: `nn-calendar${layout === 'side' ? ' nn-calendar--side' : ''}`, id },
+      el('div', { class: 'nn-calendar__header' }, title, el('div', { class: 'nn-calendar__nav' }, prev, next)),
+      aside ? el('div', { class: 'nn-calendar__aside' }, aside) : '',
+      grid);
+
+    const isDisabled = (iso) => (min && iso < min) || (max && iso > max) || disabledSet.has(iso);
+    const clamp = (iso) => (min && iso < min ? min : max && iso > max ? max : iso);
+    const gridStart = () => addDays(view, -((isoDow(view) - start() + 7) % 7));
+    const inView = (iso) => monthOf(iso) === view;
+
+    function rangeOf(iso) {
+      if (mode !== 'range' || !current.start || !current.end || current.start === current.end) return null;
+      if (iso === current.start) return 'start';
+      if (iso === current.end) return 'end';
+      return iso > current.start && iso < current.end ? 'middle' : null;
+    }
+    function isSelected(iso) {
+      if (mode !== 'range') return iso === current;
+      if (!current.start) return false;
+      if (!current.end) return iso === current.start;
+      return iso >= current.start && iso <= current.end;
+    }
+    function rovingDay() {
+      // keyboard focus may rest on a disabled day (APG: it stays focusable, aria-disabled); a fresh entry prefers one that works
+      if (focusIso && inView(focusIso)) return focusIso;
+      const candidates = [anchor(), today].filter((d) => d && inView(d) && !isDisabled(d));
+      if (candidates.length) return candidates[0];
+      for (let d = view; inView(d); d = addDays(d, 1)) if (!isDisabled(d)) return d;
+      return view;
+    }
+
+    function render() {
+      const keepFocus = grid.contains(document.activeElement);
+      title.textContent = capitalize(fmtDate(view, { month: 'long', year: 'numeric' }));
+      prev.disabled = Boolean(min && addDays(view, -1) < min);
+      next.disabled = Boolean(max && addMonths(view, 1) > max);
+      const first = gridStart();
+      const roving = rovingDay();
+      const head = el('div', { class: 'nn-calendar__row', role: 'row' });
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(first, i);
+        head.append(el('span', { class: 'nn-calendar__weekday', role: 'columnheader', 'aria-label': fmtDate(d, { weekday: 'long' }), text: fmtDate(d, { weekday: 'short' }) }));
+      }
+      const rows = [head];
+      for (let w = 0; w < 6; w++) {
+        const row = el('div', { class: 'nn-calendar__row', role: 'row' });
+        for (let i = 0; i < 7; i++) {
+          const iso = addDays(first, w * 7 + i);
+          const markedDay = markSet.has(iso);
+          const day = el('button', {
+            type: 'button',
+            class: 'nn-calendar__day',
+            role: 'gridcell',
+            tabindex: iso === roving ? '0' : '-1',
+            'aria-disabled': isDisabled(iso) ? 'true' : null,
+            'aria-selected': String(isSelected(iso)),
+            'aria-current': iso === today ? 'date' : null,
+            'aria-label': fmtDate(iso, { dateStyle: 'full' }) + (markedDay ? `, ${t('calendar.marked')}` : ''),
+            'data-date': iso,
+            'data-outside': inView(iso) ? null : '',
+            'data-range': rangeOf(iso),
+            'data-state': FORCED.includes(forced[iso]) ? forced[iso] : null,
+          }, el('span', { class: 'nn-calendar__disc' }, document.createTextNode(num(Number(iso.slice(8)), 0)),
+            markedDay ? el('span', { class: 'nn-calendar__mark', 'aria-hidden': 'true' }) : ''));
+          row.append(day);
+        }
+        rows.push(row);
+      }
+      grid.replaceChildren(...rows);
+      if (keepFocus) grid.querySelector(`[data-date="${roving}"]`)?.focus();
+    }
+
+    function select(iso) {
+      if (isDisabled(iso)) return;
+      if (mode !== 'range') current = iso;
+      else if (!current.start || current.end) current = { start: iso, end: null };
+      else current = iso < current.start ? { start: iso, end: current.start } : { start: current.start, end: iso };
+      focusIso = iso;
+      view = monthOf(iso);
+      render();
+      if (onChange) onChange(root.value, root);
+    }
+
+    grid.addEventListener('click', (e) => {
+      const day = e.target.closest('.nn-calendar__day');
+      if (day) select(day.dataset.date);
+    });
+    grid.addEventListener('keydown', (e) => {
+      const day = e.target.closest('.nn-calendar__day');
+      if (!day) return;
+      const from = day.dataset.date;
+      const back = (isoDow(from) - start() + 7) % 7;
+      const moves = {
+        ArrowLeft: () => addDays(from, -1),
+        ArrowRight: () => addDays(from, 1),
+        ArrowUp: () => addDays(from, -7),
+        ArrowDown: () => addDays(from, 7),
+        Home: () => addDays(from, -back),
+        End: () => addDays(from, 6 - back),
+        PageUp: () => addMonths(from, e.shiftKey ? -12 : -1),
+        PageDown: () => addMonths(from, e.shiftKey ? 12 : 1),
+      };
+      if (!moves[e.key]) return;
+      e.preventDefault();
+      root.focusDay(clamp(moves[e.key]()));
+    });
+
+    Object.defineProperty(root, 'value', {
+      get: () => (mode === 'range' ? { ...current } : current),
+    });
+    root.setValue = (v) => {
+      current = mode === 'range' ? { start: v?.start ?? null, end: v?.end ?? null } : (v ?? null);
+      if (anchor()) view = monthOf(anchor());
+      render();
+      return root;
+    };
+    root.setMonth = (ym) => { view = `${ym}-01`; focusIso = null; render(); return root; };
+    root.setMarked = (list) => { markSet = new Set(list); render(); return root; };
+    root.focusDay = (iso) => {
+      focusIso = iso;
+      view = monthOf(iso);
+      render();
+      grid.querySelector(`[data-date="${iso}"]`)?.focus();
+      return root;
+    };
+    render();
+    return root;
+  }
+
   // ------------------------------------------------------------- Banner (RFC 002)
   /**
    * A persistent status row at the top of the content area: a warning until it clears (§9), an acknowledged alarm
@@ -2265,5 +2459,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, banner, toast, statusBar, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, banner, toast, statusBar, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
 })();

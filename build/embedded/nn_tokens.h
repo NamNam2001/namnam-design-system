@@ -251,6 +251,32 @@ typedef struct {
     uint32_t button_disabled_fg;
     uint32_t button_disabled_border;
     uint8_t button_disabled_opacity;
+    /* ---- calendar ---- */
+    int32_t calendar_cell;
+    int32_t calendar_inset;
+    int32_t calendar_gap;
+    int32_t calendar_side_gap;
+    uint32_t calendar_title_fg;
+    int32_t calendar_title_size;
+    int32_t calendar_title_line;
+    uint32_t calendar_weekday_fg;
+    int32_t calendar_weekday_size;
+    int32_t calendar_weekday_line;
+    uint32_t calendar_day_fg;
+    int32_t calendar_day_size;
+    int32_t calendar_day_line;
+    uint32_t calendar_outside_fg;
+    uint32_t calendar_today_ring;
+    int32_t calendar_ring_width;
+    uint32_t calendar_selected_bg;
+    uint32_t calendar_selected_fg;
+    uint32_t calendar_range_bg;
+    uint32_t calendar_range_fg;
+    uint32_t calendar_mark;
+    int32_t calendar_mark_size;
+    int32_t calendar_radius;
+    uint32_t calendar_state_layer;
+    uint8_t calendar_disabled_opacity;
     /* ---- checkbox ---- */
     int32_t checkbox_box_size;
     int32_t checkbox_hit_area;

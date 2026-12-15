@@ -6,6 +6,10 @@ major version and lists every old → new name. The version is `version` in `pac
 ## Unreleased
 
 Added:
+- `calendar.*` (RFC 020): component tokens aliasing existing semantic, mode and base tokens; the day cell is
+  `control.height.sm` (32 / 48 / 64 px). 16 new audit pairs (title, weekday and day text on surface and canvas, outside
+  days, today ring, selected fill on surface and on the range band, number on the fill, range text, mark on surface /
+  band / fill, pressed state, disabled day).
 - `picker.*` (RFC 019): component tokens aliasing existing semantic, mode and base tokens. 12 new audit pairs
   (value, placeholder, pressed state, rim on surface/field, label on surface/canvas, error text/rim, option icon, disabled state, check icon on list bg).
 - `layout.sheet-width` (mode: 420 px web, 480 px 7", 420 px 4.3"), `layout.sheet-max-height` (0.85), and `sheet.*` (RFC 018):
