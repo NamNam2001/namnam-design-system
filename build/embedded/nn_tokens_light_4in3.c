@@ -250,6 +250,38 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .list_item_status_critical = 0xC92A2A, /* #C92A2A */
     .list_item_status_info = 0x0B7FA3, /* #0B7FA3 */
     .list_item_status_offline = 0x535A62, /* #535A62 */
+    /* ---- progress ---- */
+    .progress_gap = 8,
+    .progress_track_height = 10,
+    .progress_radius = NN_RADIUS_CIRCLE,
+    .progress_track_bg = 0xECEEF0, /* #ECEEF0 */
+    .progress_track_border = 0x707780, /* #707780 */
+    .progress_fill_bg = 0x1F6FD1, /* #1F6FD1 */
+    .progress_error_bg = 0xC92A2A, /* #C92A2A */
+    .progress_label_fg = 0x15181C, /* #15181C */
+    .progress_label_size = 22,
+    .progress_label_line = 30,
+    .progress_value_fg = 0x535A62, /* #535A62 */
+    .progress_error_fg = 0xC92A2A, /* #C92A2A */
+    .progress_value_size = 18,
+    .progress_value_line = 24,
+    /* ---- spinner ---- */
+    .spinner_fg = 0x535A62, /* #535A62 */
+    .spinner_stroke = 2,
+    .spinner_size_sm = 28,
+    .spinner_size_md = 36,
+    .spinner_size_lg = 44,
+    /* ---- skeleton ---- */
+    .skeleton_bg = 0xD9DCE0, /* #D9DCE0 */
+    .skeleton_radius = 8,
+    .skeleton_inset = 4,
+    .skeleton_circle_size = 36,
+    .skeleton_block_min_height = 72,
+    .skeleton_line_caption = 24,
+    .skeleton_line_body = 30,
+    .skeleton_line_title = 36,
+    .skeleton_line_headline = 42,
+    .skeleton_line_display = 50,
     /* ---- slider ---- */
     .slider_track_height = 10,
     .slider_thumb_size = 32,

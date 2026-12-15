@@ -95,6 +95,16 @@ const AUDIT = [
   { fg: 'component.status-bar.status.warning', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', layer: 'component.status-bar.label-fg', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // Progress on a card surface: the fill and an error fill against the track, the words; the spinner on a surface
+  // and on the canvas. Skeletons are decorative placeholders (aria-hidden) and are not audited.
+  { fg: 'component.progress.fill-bg', bg: 'component.progress.track-bg', min: 3, kind: 'ui' },
+  { fg: 'component.progress.error-bg', bg: 'component.progress.track-bg', min: 3, kind: 'ui' },
+  { fg: 'component.progress.track-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.progress.label-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.progress.value-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.progress.error-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.spinner.fg', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.spinner.fg', bg: 'bg.canvas', min: 3, kind: 'ui' },
   // ListItem status: the leading icon on the list surface, and under an interactive row's pressed layer (text.primary
   // at the pressed opacity); offline greys the title, which is text.
   { fg: 'component.list-item.status.warning', bg: 'component.list.bg', min: 3, kind: 'ui' },

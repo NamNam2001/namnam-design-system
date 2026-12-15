@@ -8,6 +8,8 @@ major version and lists every old → new name. The version is `version` in `pac
 Added:
 - `list-item.status.{warning,critical,info,offline}`: the leading icon of a ListItem with a status (offline also
   greys the title). Audited on the list surface and under a pressed row.
+- `progress.*`, `spinner.*`, `skeleton.*` (RFC 006): component tokens only, aliases of existing semantic, mode and
+  base tokens. 9 new audit pairs (progress fill, error and words; spinner on a surface and on the canvas).
 
 ## 0.3.0 (2026-12-15)
 

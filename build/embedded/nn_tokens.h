@@ -281,6 +281,38 @@ typedef struct {
     uint32_t list_item_status_critical;
     uint32_t list_item_status_info;
     uint32_t list_item_status_offline;
+    /* ---- progress ---- */
+    int32_t progress_gap;
+    int32_t progress_track_height;
+    int32_t progress_radius;
+    uint32_t progress_track_bg;
+    uint32_t progress_track_border;
+    uint32_t progress_fill_bg;
+    uint32_t progress_error_bg;
+    uint32_t progress_label_fg;
+    int32_t progress_label_size;
+    int32_t progress_label_line;
+    uint32_t progress_value_fg;
+    uint32_t progress_error_fg;
+    int32_t progress_value_size;
+    int32_t progress_value_line;
+    /* ---- spinner ---- */
+    uint32_t spinner_fg;
+    int32_t spinner_stroke;
+    int32_t spinner_size_sm;
+    int32_t spinner_size_md;
+    int32_t spinner_size_lg;
+    /* ---- skeleton ---- */
+    uint32_t skeleton_bg;
+    int32_t skeleton_radius;
+    int32_t skeleton_inset;
+    int32_t skeleton_circle_size;
+    int32_t skeleton_block_min_height;
+    int32_t skeleton_line_caption;
+    int32_t skeleton_line_body;
+    int32_t skeleton_line_title;
+    int32_t skeleton_line_headline;
+    int32_t skeleton_line_display;
     /* ---- slider ---- */
     int32_t slider_track_height;
     int32_t slider_thumb_size;

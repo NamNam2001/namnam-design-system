@@ -21,6 +21,7 @@
       current: 'Now {value}',
       normalRange: 'normal {min}–{max}',
       sending: 'Sending to device…',
+      loading: 'Loading',
       valueNoResponse: 'Device not responding · kept previous value',
       valueRejected: 'Command rejected · kept previous value',
       offlineAdjust: 'Offline · cannot adjust',
@@ -67,6 +68,7 @@
       current: 'Hiện tại {value}',
       normalRange: 'bình thường {min}–{max}',
       sending: 'Đang gửi tới thiết bị…',
+      loading: 'Đang tải',
       valueNoResponse: 'Thiết bị không phản hồi · đã giữ giá trị cũ',
       valueRejected: 'Lệnh bị từ chối · đã giữ giá trị cũ',
       offlineAdjust: 'Mất kết nối · không thể điều chỉnh',
@@ -321,6 +323,59 @@
       tabindex: interactive && state !== 'default' ? '-1' : null,
       onclick: interactive && !disabled ? onClick : null,
     }, ...children);
+  }
+
+  // ------------------------------------------------------------- Progress / Spinner / Skeleton (RFC 006)
+  /** value: 0..1, or null for indeterminate. valueText: words for the value (default: the percentage). */
+  function progress({ label, value = null, valueText, status } = {}) {
+    const labelEl = el('span', { class: 'nn-progress__label' });
+    const valueEl = el('span', { class: 'nn-progress__value' });
+    const root = el('div', { class: 'nn-progress', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' },
+      el('div', { class: 'nn-progress__header' }, labelEl, valueEl),
+      el('div', { class: 'nn-progress__track' }, el('div', { class: 'nn-progress__fill' })));
+    const percent = (v) => new Intl.NumberFormat(locale(), { style: 'percent', maximumFractionDigits: 0 }).format(v);
+    root.set = (next = {}) => {
+      if ('label' in next) label = next.label;
+      if ('value' in next) value = next.value;
+      if ('valueText' in next) valueText = next.valueText;
+      if ('status' in next) status = next.status;
+      const known = typeof value === 'number';
+      const clamped = known ? Math.min(1, Math.max(0, value)) : 0;
+      labelEl.textContent = label || '';
+      const words = valueText ?? (known ? percent(clamped) : '');
+      valueEl.textContent = words;
+      root.firstChild.hidden = !label && !words;
+      root.style.setProperty('--_value', String(clamped));
+      if (known) root.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
+      else root.removeAttribute('aria-valuenow');
+      if (words) root.setAttribute('aria-valuetext', words); else root.removeAttribute('aria-valuetext');
+      if (label) root.setAttribute('aria-label', label); else root.removeAttribute('aria-label');
+      if (status === 'error') root.dataset.status = 'error'; else delete root.dataset.status;
+      return root;
+    };
+    return root.set({});
+  }
+
+  function spinner({ size = 'md', label = t('loading'), decorative = false } = {}) {
+    return el('span', {
+      class: `nn-spinner nn-spinner--${['sm', 'md', 'lg'].includes(size) ? size : 'md'}`,
+      role: decorative ? null : 'status',
+      'aria-label': decorative ? null : label,
+      'aria-hidden': decorative ? 'true' : null,
+    });
+  }
+
+  /** shape: text | block | circle; size (text only): caption | body | title | headline | display; lines > 1 returns a fragment. */
+  function skeleton({ shape = 'text', size = 'body', lines = 1 } = {}) {
+    const one = () => el('span', {
+      class: `nn-skeleton nn-skeleton--${shape}${shape === 'text' ? ` nn-skeleton--${size}` : ''}`,
+      'aria-hidden': 'true',
+    });
+    if (shape !== 'text' || lines <= 1) return one();
+    // Several lines: a fragment, appended into the caller's own container (the last line is the short one).
+    const lines_ = document.createDocumentFragment();
+    for (let i = 0; i < lines; i++) lines_.append(one());
+    return lines_;
   }
 
   // ------------------------------------------------------------- DeviceCard
@@ -603,5 +658,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, slider, setpoint, list, listItem, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, slider, setpoint, list, listItem, progress, spinner, skeleton, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
 })();

@@ -1,0 +1,37 @@
+{
+  "name": "Spinner",
+  "block": "spinner",
+  "layer": "widget",
+  "purpose": "Something is loading and its shape is not known yet (a Wi-Fi scan, a panel waiting for data). RFC 006.",
+  "css": "progress.css",
+  "specimen": "progress.html",
+  "factory": "spinner",
+  "elements": {},
+  "modifiers": {
+    "size": [
+      "sm",
+      "md",
+      "lg"
+    ]
+  },
+  "defaults": {
+    "size": "md"
+  },
+  "states": {},
+  "tokens": [
+    "spinner"
+  ],
+  "behavior": [
+    "Turns once per motion.duration.spin, like the Button's spinner; slower with reduced motion.",
+    "Round on the glass: height / display.pixel-aspect wide (§13).",
+    "Neutral color (text.secondary): loading is normal, so it does not take the accent (ISA-101)."
+  ],
+  "a11y": {
+    "role": "status",
+    "notes": "Named \"Loading\" from the catalog; decorative (aria-hidden) when a label next to it already says it."
+  },
+  "lvgl": {
+    "create": "nn_spinner_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: lv_spinner with the arc width from spinner.stroke and the size from spinner.size.*."
+  }
+}

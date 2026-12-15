@@ -105,6 +105,9 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Banner | `nn-banner` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | warning until it clears, acknowledged alarm still active, system notice; one row tall |
 | Toast | `nn-toast` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | info event or failed command; hides itself after 3 s; one at a time; never takes a tap |
 | StatusBar | `nn-status-bar` | `status-bar.html` | after Gate 2 ([RFC 004](design/rfcs/004-status-bar.md)) | clock + indicators (connection, alarm count as a button); one small control tall; updates in place |
+| Progress | `nn-progress` | `progress.html` | when the firmware needs it ([RFC 006](design/rfcs/006-progress-spinner-skeleton.md)) | determinate / indeterminate / error; label and value |
+| Spinner | `nn-spinner` | `progress.html` | when the firmware needs it (RFC 006) | sm / md / lg; neutral, round on the glass |
+| Skeleton | `nn-skeleton` | `progress.html` | when the firmware needs it (RFC 006) | text (one type role's line box) / block / circle; static, no shimmer |
 
 ## Patterns / modules so far
 

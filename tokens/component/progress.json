@@ -1,0 +1,44 @@
+{
+  "$description": "Component tokens for Progress (BEM: progress), Spinner (BEM: spinner) and Skeleton (BEM: skeleton): showing that something is under way or still loading (RFC 006).",
+  "component": {
+    "progress": {
+      "gap":          { "$value": "{space.xs}" },
+      "track-height": { "$value": "{control.track-height}" },
+      "radius":       { "$value": "{radius.pill}" },
+      "track-bg":     { "$value": "{bg.canvas}" },
+      "track-border": { "$value": "{border.strong}" },
+      "fill-bg":      { "$value": "{accent.default}" },
+      "error-bg":     { "$value": "{status.critical}" },
+      "label-fg":     { "$value": "{text.primary}" },
+      "label-size":   { "$value": "{type.body.size}" },
+      "label-line":   { "$value": "{type.body.line-height}" },
+      "value-fg":     { "$value": "{text.secondary}" },
+      "error-fg":     { "$value": "{status.critical}" },
+      "value-size":   { "$value": "{type.caption.size}" },
+      "value-line":   { "$value": "{type.caption.line-height}" }
+    },
+    "spinner": {
+      "fg":     { "$value": "{text.secondary}" },
+      "stroke": { "$value": "{stroke.icon}" },
+      "size": {
+        "sm": { "$value": "{icon.size.md}" },
+        "md": { "$value": "{icon.size.lg}" },
+        "lg": { "$value": "{icon.size.xl}" }
+      }
+    },
+    "skeleton": {
+      "bg":     { "$value": "{border.subtle}" },
+      "radius": { "$value": "{radius.sm}" },
+      "inset":  { "$value": "{space.2xs}", "$description": "Taken off a text skeleton's line box above and below, so it reads as a line of text." },
+      "circle-size": { "$value": "{icon.size.lg}" },
+      "block-min-height": { "$value": "{control.height.md}" },
+      "line": {
+        "caption":  { "$value": "{type.caption.line-height}" },
+        "body":     { "$value": "{type.body.line-height}" },
+        "title":    { "$value": "{type.title.line-height}" },
+        "headline": { "$value": "{type.headline.line-height}" },
+        "display":  { "$value": "{type.display.line-height}" }
+      }
+    }
+  }
+}
