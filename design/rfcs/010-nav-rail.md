@@ -50,9 +50,15 @@ of the item's name ("Alarms, 3 critical").
 area and keeps the rail and the status bar.
 
 **Open for review.**
-1. **Side rail rather than a bottom tab bar** (above). Nam's call.
+1. **Side rail rather than a bottom tab bar** (above). Nam's call: Nam answered "oke" to the summary that proposed the rail
+   (2026-12-15), so the AppShell now uses it; confirm at the Gate 2 review.
 2. Four destinations to start: Home, Alarms, Devices, Settings.
 3. The current item uses the accent fill, as the SegmentedControl and the Toggle's on state.
+
+**In the AppShell.** `NN.appShell({ nav: { slot, items, current, onSelect } })` runs the rail: it keeps the Alarms
+item's badge in step with the status bar's count (critical tone when one is critical, else neutral) and exposes
+`navigate(id)`; the count's tap and the banner's action open the Alarms screen. Navigation is local, so it stays usable
+while the panel is offline. The AppShell specimen shows it, and its scenario test drives it.
 
 **Code.** `tokens/component/nav-rail.json`, `design/specimen/components/nav-rail.css`, `nav-rail.spec.json`, factory
 `NN.navRail`, specimen `design/specimen/nav-rail.html`.

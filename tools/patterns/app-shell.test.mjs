@@ -191,6 +191,76 @@ expect('fan reverted', s.fanChecked, 'true');
 expect('fan says why', s.cardStatus[2], /not responding/i);
 await press('Link up');
 
+// ---------------------------------------------------------------- the nav rail (RFC 010)
+scenario = 'nav rail';
+await press('Reset');
+const rail = () => page.evaluate(() => {
+  const item = document.querySelector('#rail-slot .nn-nav-rail__item[data-id="alarms"]');
+  const badge = item?.querySelector('.nn-badge');
+  const visible = [...document.querySelectorAll('#frame [data-view]')].filter((v) => !v.hidden).map((v) => v.dataset.view);
+  return {
+    items: document.querySelectorAll('#rail-slot .nn-nav-rail__item').length,
+    current: document.querySelector('#rail-slot [aria-current="page"]')?.dataset.id ?? null,
+    badge: badge?.textContent ?? null,
+    critical: badge?.classList.contains('nn-badge--critical') ?? null,
+    name: item?.getAttribute('aria-label') ?? null,
+    disabled: item?.disabled ?? null,
+    visible: visible.join(','),
+    alarmRows: document.querySelectorAll('#alarm-list .nn-list-item').length,
+    alarmEmpty: !!document.querySelector('#alarm-list .nn-empty-state'),
+    screen: document.querySelector('[data-readout="Screen"]')?.textContent ?? null,
+    audit: DS.audit().map((f) => `${f.rule}: ${f.el} ${f.detail}`),
+  };
+});
+const tapRail = (id) => page.locator(`#rail-slot .nn-nav-rail__item[data-id="${id}"]`).click();
+let n = await rail();
+expect('four destinations', n.items, 4);
+expect('home is current', n.current, 'home');
+expect('only home shows', n.visible, 'home');
+expect('no badge without alarms', n.badge, null);
+expect('audit', n.audit.join('; '), '');
+await press('Raise humidity');
+n = await rail();
+expect('badge: one warning', `${n.badge}|${n.critical}`, '1|false');
+expect('item name carries the count', n.name, 'Alarms, 1 alarms, warning');
+await press('Raise temperature');
+await acknowledge();
+n = await rail();
+expect('badge: critical tone', `${n.badge}|${n.critical}`, '2|true');
+await tapRail('alarms');
+n = await rail();
+expect('alarms is current', n.current, 'alarms');
+expect('only alarms shows', n.visible, 'alarms');
+expect('readout', n.screen, 'alarms');
+expect('the active alarms listed', n.alarmRows, 2);
+expect('audit on the alarms screen', n.audit.join('; '), '');
+await tapRail('home');
+n = await rail();
+expect('back home', `${n.current}|${n.visible}`, 'home|home');
+// Navigation is local: it stays usable while the controls are locked.
+await press('Link down');
+await press('+30 s');
+n = await rail();
+expect('rail enabled offline', n.disabled, false);
+expect('the panel warning counts too', n.badge, '3');
+await page.locator('#bar-slot [data-id="alarms"]').click();
+n = await rail();
+expect('the status bar count opens alarms', `${n.current}|${n.visible}`, 'alarms|alarms');
+await tapRail('settings');
+n = await rail();
+expect('settings placeholder', n.visible, 'settings');
+expect('audit on a placeholder', n.audit.join('; '), '');
+await press('Link up');
+await press('Clear temperature');
+await press('Clear humidity');
+await tapRail('alarms');
+n = await rail();
+expect('no alarms: empty state', `${n.alarmRows}|${n.alarmEmpty}`, '0|true');
+expect('badge gone', n.badge, null);
+await press('Reset');
+n = await rail();
+expect('reset goes home', `${n.current}|${n.visible}`, 'home|home');
+
 // ---------------------------------------------------------------- a language switch keeps the state
 scenario = 'locale switch';
 await press('Reset');

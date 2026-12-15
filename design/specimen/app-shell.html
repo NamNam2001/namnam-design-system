@@ -19,6 +19,9 @@
   <link rel="stylesheet" href="components/banner.css">
   <link rel="stylesheet" href="components/toast.css">
   <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/badge.css">
+  <link rel="stylesheet" href="components/empty-state.css">
+  <link rel="stylesheet" href="components/nav-rail.css">
   <script src="../../build/web/tokens.js"></script>
   <script src="specimen.js"></script>
   <script src="components/widgets.js"></script>
@@ -29,9 +32,17 @@
     .sim { display: grid; gap: var(--nn-space-xs); }
     .sim__row { display: flex; flex-wrap: wrap; gap: var(--nn-space-xs); align-items: center; }
     .sim__label { min-width: 200px; color: var(--nn-text-secondary); font-size: 13px; }
-    .screen { display: grid; grid-template-rows: auto 1fr; height: 100%; }
-    .dash { display: grid; align-content: start; gap: var(--nn-space-md); }
-    .dash__grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(3, 1fr); }
+    .screen { grid-row: 1 / -1; display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+    .app { display: grid; grid-template-columns: auto 1fr; min-height: 0; }
+    .app__content { display: flex; flex-direction: column; gap: var(--nn-space-md); min-height: 0; overflow: auto; padding: var(--nn-space-sm) var(--nn-space-lg) var(--nn-space-lg); }
+    .app__content > [hidden] { display: none; }
+    .view { display: grid; flex: 1 0 auto; align-content: start; gap: var(--nn-space-md); }
+    .view:has(> .nn-empty-state) { align-content: center; }
+    .view__title { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); }
+    #banner-slot:empty { display: none; }
+    /* The Alarms screen lists them all: the banner would repeat its first row. */
+    .app__content:has(> [data-view='alarms']:not([hidden])) > #banner-slot { display: none; }
+    .dash__grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
     .toast-layer { position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; padding: var(--nn-toast-margin); pointer-events: none; }
     .columns { display: grid; gap: var(--nn-space-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); align-items: start; }
     .caption { margin: 8px 0 0; color: var(--nn-text-secondary); font-size: 12px; }
@@ -55,7 +66,7 @@
 
     <section class="ds-section">
       <h2>Screen · <span data-ds-screen>7" 1024×600 @1x</span></h2>
-      <p class="ds-lead">A room dashboard in the shell. While the controls are locked, each card keeps its last value and says why it cannot be used; the fan's toggle is disabled. The alarm count opens the history below.</p>
+      <p class="ds-lead">A room dashboard in the shell, with the nav rail (RFC 010) on the left. While the controls are locked, each card keeps its last value and says why it cannot be used; the fan's toggle is disabled. The Alarms item carries the same count as the status bar; the count, the banner's action and the rail all open the Alarms screen. Navigation is local, so it still works offline.</p>
       <div class="ds-frame-wrap"><div class="ds-frame ds-frame--overlay" id="frame"></div></div>
     </section>
 
@@ -138,6 +149,20 @@ the times count from the first drop: a link that keeps dropping does not reset t
     let shell = null;
     let dom = {};
     let fanOn = true;
+    let screen = 'home';
+    try { screen = sessionStorage.getItem(STORE + '.screen') || 'home'; } catch { /* no storage */ }
+    const destinations = () => [
+      { id: 'home', icon: 'home', label: NN.t('nav.home') },
+      { id: 'alarms', icon: 'notifications', label: NN.t('nav.alarms') },
+      { id: 'devices', icon: 'devices', label: NN.t('nav.devices') },
+      { id: 'settings', icon: 'settings', label: NN.t('nav.settings') },
+    ];
+    /** The screen shows one view; the cards stay built while hidden, so a command in flight keeps its state. */
+    function show(id) {
+      screen = id;
+      try { sessionStorage.setItem(STORE + '.screen', id); } catch { /* no storage */ }
+      for (const [key, node] of Object.entries(dom.views)) node.hidden = key !== id;
+    }
 
     function send(entry) {
       log.push(entry);
@@ -153,7 +178,7 @@ the times count from the first drop: a link that keeps dropping does not reset t
         row('Panel clock', btn('+1 s', advance(1000)), btn('+5 s', advance(5000)), btn('+30 s', advance(30000))),
         row('Alarms', btn('Raise temperature', () => send({ type: 'raise', key: 'temperature', at: clock })), btn('Clear temperature', () => send({ type: 'clear', key: 'temperature', at: clock })),
           btn('Raise humidity', () => send({ type: 'raise', key: 'humidity', at: clock })), btn('Clear humidity', () => send({ type: 'clear', key: 'humidity', at: clock }))),
-        row('Events', btn('Info event', () => send({ type: 'info', at: clock })), btn('Reset', () => { log = []; clock = START; fanOn = true; makeCards(); shell.replay([]); })));
+        row('Events', btn('Info event', () => send({ type: 'info', at: clock })), btn('Reset', () => { log = []; clock = START; fanOn = true; makeCards(); shell.navigate('home'); show('home'); shell.replay([]); })));
     }
 
     /* The cards are built once per render and then updated in place, so a command in flight keeps its pending state. */
@@ -195,6 +220,19 @@ the times count from the first drop: a link that keeps dropping does not reset t
       wasLocked = !!locked;
     }
 
+    function renderAlarms(v) {
+      const hm = (at) => new Intl.DateTimeFormat(NN.locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+      const alarms = v.alarmState.alarms.slice().reverse(); // the newest first
+      const rows = alarms.map((a) => NN.listItem({
+        status: a.level, icon: a.level === 'critical' ? 'error' : 'warning', interactive: true,
+        title: a.title,
+        subtitle: [NN.t(`level.${a.level}`), a.source, a.active ? null : NN.t('backToNormalAt', { time: hm(a.clearedAt) }), a.ackedAt ? NN.t('acknowledgedAt', { time: hm(a.ackedAt) }) : null].filter(Boolean).join(' · '),
+        trailing: hm(a.raisedAt),
+      }));
+      dom.alarmList.replaceChildren(rows.length ? NN.list({ items: rows })
+        : NN.emptyState({ icon: 'notifications_off', title: DS.L({ en: 'No active alarms', vi: 'Không có cảnh báo nào' }), body: DS.L({ en: 'New alarms appear here and on the status bar.', vi: 'Cảnh báo mới sẽ hiện ở đây và trên thanh trạng thái.' }) }));
+    }
+
     function renderReadout(v) {
       const c = v.connection;
       const name = (a) => (a ? `${a.title} · ${a.source}` : '-');
@@ -206,6 +244,7 @@ the times count from the first drop: a link that keeps dropping does not reset t
         ['Controls locked', c.locked ? 'yes' : 'no'],
         ['Status bar connection', conn ? (conn.textContent.replace(/^\S+/, '').trim() || '(icon only)') : '-'],
         ['Alarm count', String(v.alarms.count)],
+        ['Screen', v.screen],
         ['Banner', name(v.alarms.banner)],
         ['Dialog', name(v.alarms.dialog)],
       ];
@@ -217,13 +256,23 @@ the times count from the first drop: a link that keeps dropping does not reset t
     function renderFrame() {
       dom = {
         bar: el('div', { id: 'bar-slot' }),
+        rail: el('div', { id: 'rail-slot', style: 'display:contents' }),
         banner: el('div', { id: 'banner-slot' }),
         cards: el('div', { class: 'dash__grid' }),
+        alarmList: el('div', { class: 'view', id: 'alarm-list' }),
         overlay: el('div', { class: 'ds-stage ds-stage--cover', id: 'overlay', hidden: '' }),
         toasts: el('div', { class: 'toast-layer', id: 'toasts' }),
       };
+      const placeholder = (id) => el('div', { class: 'view', 'data-view': id },
+        NN.emptyState({ icon: 'construction', title: DS.L({ en: 'Not part of this specimen', vi: 'Không có trong mẫu này' }), body: DS.L({ en: 'The shell only: this screen has its own spec.', vi: 'Chỉ có khung: màn hình này có đặc tả riêng.' }) }));
+      dom.views = {
+        home: el('div', { class: 'view', 'data-view': 'home' }, dom.cards),
+        alarms: el('div', { class: 'view', 'data-view': 'alarms' }, el('h3', { class: 'view__title', text: NN.t('nav.alarms') }), dom.alarmList),
+        devices: placeholder('devices'),
+        settings: placeholder('settings'),
+      };
       document.getElementById('frame').replaceChildren(
-        el('div', { class: 'screen' }, dom.bar, el('div', { class: 'ds-frame__body' }, el('div', { class: 'dash' }, dom.banner, dom.cards))),
+        el('div', { class: 'screen' }, dom.bar, el('div', { class: 'app' }, dom.rail, el('div', { class: 'app__content' }, dom.banner, ...Object.values(dom.views)))),
         dom.overlay,
         dom.toasts);
     }
@@ -238,15 +287,18 @@ the times count from the first drop: a link that keeps dropping does not reset t
         toastHost: dom.toasts,
         history: document.getElementById('history'),
         now,
-        onOpenAlarms: () => document.getElementById('history-section').scrollIntoView({ behavior: 'smooth' }),
+        onOpenAlarms: () => { shell.navigate('alarms'); show('alarms'); renderReadout(shell.view()); },
+        nav: { slot: dom.rail, items: destinations(), current: screen, onSelect: (id) => { show(id); renderReadout(shell.view()); } },
         onChange: (v, event) => {
           if (event && event.type === 'acknowledge') log.push({ ...event, at: +event.at });
           save();
           renderCards(v);
+          renderAlarms(v);
           renderReadout(v);
         },
       });
       makeCards();
+      show(screen);
       shell.replay(log.map(build));
     }
 
