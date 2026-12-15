@@ -1,6 +1,7 @@
 /*
- * NamNam -> Figma sync: variables, the Foundations page, and the Components page (a Button component set bound to
- * the variables, and a spec sheet per widget from design/specimen/components/*.spec.json).
+ * NamNam -> Figma sync: variables, the Foundations page, and the Components page (component sets for Button and the
+ * other widgets, every value bound to the variables, and a spec sheet per widget from
+ * design/specimen/components/*.spec.json).
  *
  * Source file. `npm run tokens` prepends the token data (const NN_DATA = ...) and writes the runnable
  * plugin to build/figma/code.js. Run it in Figma desktop: Plugins > Development > Import plugin from
@@ -33,7 +34,7 @@ var FIGMA_TYPE = {
 var ALIAS = /^\{([^}]+)\}$/;
 var PAGE_NAME = 'NamNam · Foundations';
 var COMPONENTS_PAGE = 'NamNam · Components';
-var report = { created: 0, updated: 0, retyped: 0, unresolved: [], fallback: [], bindings: 0, bindingFailures: 0 };
+var report = { created: 0, updated: 0, retyped: 0, unresolved: [], fallback: [], bindings: 0, bindingFailures: 0, missing: [] };
 
 function publicName(id) { return id.replace(/^component\./, ''); }
 function variableName(id) { return publicName(id).split('.').join('/'); }
@@ -577,6 +578,400 @@ function specSheet(spec, v) {
   return sheet;
 }
 
+// ------------------------------------------------------------------ widget component sets
+
+/*
+ * A small declarative builder, so each widget below is a description, not drawing code. A value written as a token id
+ * ('component.toggle.width', 'text.primary') is bound to its variable; a plain number is a fixed value (used only for
+ * sizes the specimen computes, such as the toggle thumb's inset, and for sample widths).
+ *   frame: { name, dir: 'H' | 'V', main, cross, gap, padX, padY, pad, w, h, minH, radius, fill, layers: [{ fill, opacity }],
+ *            stroke, strokeW, strokeAlign, opacity, grow, stretch, abs: { x, y }, kids: [] }
+ *   text:  { text, size, line, strong, color, opacity, grow }
+ *   icon:  { icon: 'home', size, color, opacity }: a Material Symbols Rounded glyph when the font is installed, else an
+ *          outlined square of the icon's size named icon/<name> (swap it for the glyph).
+ */
+var ICON_FONT = null;
+
+async function loadIconFont() {
+  try {
+    await figma.loadFontAsync({ family: 'Material Symbols Rounded', style: 'Regular' });
+    ICON_FONT = 'Material Symbols Rounded';
+  } catch (err) {
+    ICON_FONT = null;
+  }
+}
+
+function tokenVar(ctx, id) {
+  var variable = ctx.byId[id];
+  if (!variable && report.missing.indexOf(id) < 0) report.missing.push(id);
+  return variable || null;
+}
+
+function val(value) {
+  if (typeof value === 'number') return value;
+  var n = parseFloat(resolvedDefault(publicName(value)));
+  return isFinite(n) ? n : 0;
+}
+
+function setNum(ctx, node, field, value) {
+  node[field] = val(value);
+  if (typeof value === 'string') bind(node, field, tokenVar(ctx, value));
+}
+
+function paintOf(ctx, id, opacity) {
+  var paint = solidBound(tokenVar(ctx, id));
+  if (opacity !== undefined) paint.opacity = opacity;
+  return paint;
+}
+
+function makeText(ctx, s) {
+  var t = figma.createText();
+  t.fontName = { family: FONT.family, style: s.strong ? FONT.strong : FONT.regular };
+  t.characters = s.text;
+  t.name = s.name || s.text;
+  setNum(ctx, t, 'fontSize', s.size);
+  if (s.line) {
+    t.lineHeight = { value: val(s.line), unit: 'PIXELS' };
+    bind(t, 'lineHeight', tokenVar(ctx, s.line));
+  }
+  t.fills = [paintOf(ctx, s.color)];
+  return t;
+}
+
+function makeIcon(ctx, s) {
+  if (ICON_FONT) {
+    var t = figma.createText();
+    t.fontName = { family: ICON_FONT, style: 'Regular' };
+    t.characters = s.icon;
+    t.name = 'icon/' + s.icon;
+    setNum(ctx, t, 'fontSize', s.size);
+    t.lineHeight = { value: val(s.size), unit: 'PIXELS' };
+    bind(t, 'lineHeight', tokenVar(ctx, s.size));
+    t.fills = [paintOf(ctx, s.color)];
+    return t;
+  }
+  var f = figma.createFrame();
+  f.name = 'icon/' + s.icon;
+  f.resize(val(s.size), val(s.size));
+  bind(f, 'width', tokenVar(ctx, s.size));
+  bind(f, 'height', tokenVar(ctx, s.size));
+  f.fills = [];
+  f.strokes = [paintOf(ctx, s.color)];
+  f.strokeWeight = 1.5;
+  f.strokeAlign = 'INSIDE';
+  for (var c = 0; c < CORNERS.length; c++) f[CORNERS[c]] = 4;
+  return f;
+}
+
+function make(ctx, s, component) {
+  var node;
+  if (s.text !== undefined) node = makeText(ctx, s);
+  else if (s.icon) node = makeIcon(ctx, s);
+  else {
+    var f = component ? figma.createComponent() : figma.createFrame();
+    node = f;
+    f.name = s.name || 'frame';
+    f.fills = [];
+    // resize() fixes both axes: size first, then say which axes hug their content.
+    if (s.w !== undefined || s.h !== undefined) {
+      f.resize(s.w !== undefined ? val(s.w) : 100, s.h !== undefined ? val(s.h) : 100);
+      if (typeof s.w === 'string') bind(f, 'width', tokenVar(ctx, s.w));
+      if (typeof s.h === 'string') bind(f, 'height', tokenVar(ctx, s.h));
+    }
+    if (s.dir) {
+      var horizontal = s.dir === 'H';
+      f.layoutMode = horizontal ? 'HORIZONTAL' : 'VERTICAL';
+      f.primaryAxisAlignItems = s.main || 'MIN';
+      f.counterAxisAlignItems = s.cross || (horizontal ? 'CENTER' : 'MIN');
+      f.primaryAxisSizingMode = (horizontal ? s.w : s.h) !== undefined ? 'FIXED' : 'AUTO';
+      f.counterAxisSizingMode = (horizontal ? s.h : s.w) !== undefined ? 'FIXED' : 'AUTO';
+      if (s.gap !== undefined) setNum(ctx, f, 'itemSpacing', s.gap);
+      var py = s.padY !== undefined ? s.padY : s.pad;
+      var px = s.padX !== undefined ? s.padX : s.pad;
+      if (py !== undefined) { setNum(ctx, f, 'paddingTop', py); setNum(ctx, f, 'paddingBottom', py); }
+      if (px !== undefined) { setNum(ctx, f, 'paddingLeft', px); setNum(ctx, f, 'paddingRight', px); }
+    }
+    if (s.minH !== undefined) setNum(ctx, f, 'minHeight', s.minH);
+    if (s.radius !== undefined) for (var c = 0; c < CORNERS.length; c++) setNum(ctx, f, CORNERS[c], s.radius);
+    var fills = s.fill ? [paintOf(ctx, s.fill)] : [];
+    var layers = s.layers || [];
+    for (var l = 0; l < layers.length; l++) fills.push(paintOf(ctx, layers[l].fill, layers[l].opacity));
+    f.fills = fills;
+    if (s.stroke) {
+      f.strokes = [paintOf(ctx, s.stroke)];
+      f.strokeAlign = s.strokeAlign || 'INSIDE';
+      setNum(ctx, f, 'strokeWeight', s.strokeW || 'stroke.border');
+    }
+    var kids = s.kids || [];
+    for (var k = 0; k < kids.length; k++) {
+      if (!kids[k]) continue;
+      var child = make(ctx, kids[k], false);
+      f.appendChild(child);
+      if (kids[k].grow) child.layoutGrow = 1;
+      if (kids[k].stretch) child.layoutAlign = 'STRETCH';
+      if (kids[k].abs) {
+        child.layoutPositioning = 'ABSOLUTE';
+        child.x = kids[k].abs.x;
+        child.y = kids[k].abs.y;
+      }
+    }
+  }
+  if (s.opacity !== undefined) setNum(ctx, node, 'opacity', s.opacity);
+  return node;
+}
+
+/* Every combination of the axes, as 'a=x, b=y' names in the axes' order. */
+function combos(axes) {
+  var out = [{}];
+  var keys = Object.keys(axes);
+  for (var i = 0; i < keys.length; i++) {
+    var next = [];
+    for (var j = 0; j < out.length; j++) {
+      for (var k = 0; k < axes[keys[i]].length; k++) {
+        var o = {};
+        for (var key in out[j]) o[key] = out[j][key];
+        o[keys[i]] = axes[keys[i]][k];
+        next.push(o);
+      }
+    }
+    out = next;
+  }
+  return out;
+}
+
+function variantName(props) {
+  var parts = [];
+  for (var key in props) parts.push(key + '=' + props[key]);
+  return parts.join(', ');
+}
+
+var STATES = ['default', 'pressed', 'focused', 'disabled'];
+var STATUS_ICON = { ok: 'check_circle', info: 'info', warning: 'warning', critical: 'error', offline: 'cloud_off' };
+
+function cv(block, path) { return 'component.' + block + '.' + path; }
+function pressedLayer(fill) { return [{ fill: fill, opacity: val('opacity.state.pressed') }]; }
+function focusRing(s, align) {
+  s.stroke = 'focus.ring';
+  s.strokeW = 'stroke.focus';
+  s.strokeAlign = align || 'INSIDE';
+  return s;
+}
+
+/* The widgets: each returns { name, note, axes, tree(props) }. Sample copy is English; the specimen pages hold VI. */
+var WIDGETS = [
+  {
+    name: 'Toggle', note: 'checked x state; the hit area is the component frame, the track sits inside it',
+    axes: { checked: ['off', 'on'], state: STATES },
+    tree: function (p) { return toggleTree(p.checked === 'on', p.state); },
+  },
+  {
+    name: 'Badge', note: 'tone; a count or a short tag',
+    axes: { tone: ['neutral', 'accent', 'critical'] },
+    tree: function (p) {
+      var b = function (x) { return cv('badge', x); };
+      return { name: 'badge', dir: 'H', main: 'CENTER', h: b('height'), padX: b('padding-x'), radius: b('radius'), fill: b(p.tone + '.bg'),
+        kids: [{ text: p.tone === 'accent' ? 'New' : '3', size: b('font-size'), line: b('height'), strong: true, color: b(p.tone + '.fg') }] };
+    },
+  },
+  {
+    name: 'StatusDot', note: 'status; never color alone: the dot always has its words',
+    axes: { status: ['ok', 'info', 'warning', 'critical', 'offline'] },
+    tree: function (p) {
+      var d = function (x) { return cv('status-dot', x); };
+      var words = { ok: 'Running', info: 'Updating', warning: 'Filter needs cleaning', critical: 'Above the limit', offline: 'Offline' };
+      var strong = p.status === 'warning' || p.status === 'critical';
+      return { name: 'status-dot', dir: 'H', gap: d('gap'), kids: [
+        { name: 'dot', w: d('size'), h: d('size'), radius: 'radius.pill', fill: d('status.' + p.status) },
+        { text: words[p.status], size: d('label-size'), line: d('label-line'), color: strong ? d('status.' + p.status) : d('label-fg') }] };
+    },
+  },
+  {
+    name: 'ListItem', note: 'status x state; only the leading icon takes the status color (offline also dims the title)',
+    axes: { status: ['none', 'info', 'warning', 'critical', 'offline'], state: ['default', 'pressed', 'focused', 'disabled'] },
+    tree: function (p) {
+      var li = function (x) { return cv('list-item', x); };
+      var none = p.status === 'none';
+      var dim = p.state === 'disabled' ? li('disabled-opacity') : undefined;
+      var s = { name: 'list-item', dir: 'H', w: 480, minH: li('min-height'), padX: li('padding-x'), padY: li('padding-y'), gap: li('gap'),
+        fill: cv('list', 'bg'), layers: p.state === 'pressed' ? pressedLayer('text.primary') : [], kids: [
+          { icon: none ? 'thermostat' : STATUS_ICON[p.status], size: li('icon-size'), color: none ? li('icon-fg') : li('status.' + p.status), opacity: dim },
+          { name: 'text', dir: 'V', grow: true, opacity: dim, kids: [
+            { text: none ? 'Server room' : 'High temperature', size: li('title-size'), line: li('title-line'), color: p.status === 'offline' ? li('status.offline') : 'text.primary' },
+            { text: none ? 'Temperature sensor' : 'Server room · 41 °C', size: li('subtitle-size'), line: li('subtitle-line'), color: li('subtitle-fg') }] },
+          { text: '14:32', size: li('title-size'), line: li('title-line'), color: li('trailing-fg'), opacity: dim },
+          { icon: 'chevron_right', size: li('icon-size'), color: li('trailing-fg'), opacity: dim }] };
+      return p.state === 'focused' ? focusRing(s) : s;
+    },
+  },
+  {
+    name: 'DeviceCard', note: 'status x control; the surface never changes color, only the status row (ISA-101)',
+    axes: { status: ['ok', 'info', 'warning', 'critical', 'offline'], control: ['toggle', 'chevron', 'none'] },
+    tree: function (p) {
+      var dc = function (x) { return cv('device-card', x); };
+      var offline = p.status === 'offline';
+      var words = { ok: 'Cooling', info: 'Updating', warning: 'Filter needs cleaning', critical: 'Above the 35 °C limit', offline: 'Offline since 14:30' };
+      var strong = p.status === 'warning' || p.status === 'critical';
+      var control = p.control === 'toggle' ? toggleTree(true, offline ? 'disabled' : 'default', true)
+        : p.control === 'chevron' ? { icon: 'chevron_right', size: dc('chevron-size'), color: dc('meta-fg') } : null;
+      return { name: 'device-card', dir: 'V', w: 280, pad: dc('padding'), gap: dc('gap'), radius: dc('radius'), fill: dc('bg'), stroke: dc('border'), kids: [
+        { name: 'header', dir: 'H', main: 'SPACE_BETWEEN', stretch: true, gap: dc('gap'), kids: [
+          { icon: 'ac_unit', size: dc('icon-size'), color: p.control === 'toggle' && !offline ? dc('icon-on') : dc('icon-off') }, control] },
+        { text: 'Air conditioner', size: dc('title-size'), line: dc('title-line'), color: 'text.primary' },
+        { name: 'value', dir: 'H', gap: 'space.2xs', cross: 'MAX', kids: [
+          { text: '24', size: dc('value-size'), line: dc('value-line'), strong: true, color: offline ? dc('meta-fg') : 'text.primary' },
+          { text: '°C', size: dc('unit-size'), line: dc('title-line'), color: dc('meta-fg') }] },
+        { name: 'status', dir: 'H', gap: 'space.xs', kids: [
+          { name: 'dot', w: dc('dot-size'), h: dc('dot-size'), radius: 'radius.pill', fill: dc('status.' + p.status) },
+          { text: words[p.status], size: dc('meta-size'), line: dc('meta-line'), color: strong ? dc('status.' + p.status) : dc('meta-fg') }] }] };
+    },
+  },
+  {
+    name: 'SegmentedOption', note: 'selected x state; the parts of a SegmentedControl',
+    axes: { selected: ['false', 'true'], state: STATES },
+    tree: function (p) { return segmentedOption('Cool', p.selected === 'true', p.state); },
+  },
+  {
+    name: 'SegmentedControl', note: 'a sample: three options on the track, the first selected',
+    axes: { options: ['3'] },
+    tree: function () {
+      var sg = function (x) { return cv('segmented', x); };
+      return { name: 'segmented', dir: 'H', pad: sg('inset'), gap: sg('gap'), radius: sg('radius'), fill: sg('track-bg'), stroke: sg('track-border'),
+        kids: [segmentedOption('Cool', true, 'default'), segmentedOption('Heat', false, 'default'), segmentedOption('Auto', false, 'default')] };
+    },
+  },
+  {
+    name: 'NavItem', note: 'current x state; the parts of a NavRail; the whole item is the tap target',
+    axes: { current: ['false', 'true'], state: STATES },
+    tree: function (p) { return navItem('home', 'Home', p.current === 'true', p.state, null); },
+  },
+  {
+    name: 'NavRail', note: 'a sample: four destinations, Home current, the alarm count on Alarms',
+    axes: { items: ['4'] },
+    tree: function () {
+      var nr = function (x) { return cv('nav-rail', x); };
+      return { name: 'nav-rail', dir: 'V', cross: 'CENTER', pad: nr('padding'), gap: nr('gap'), fill: nr('bg'), stroke: nr('border'), kids: [
+        navItem('home', 'Home', true, 'default', null), navItem('notifications', 'Alarms', false, 'default', '3'),
+        navItem('devices', 'Devices', false, 'default', null), navItem('settings', 'Settings', false, 'default', null)] };
+    },
+  },
+  {
+    name: 'StatusBar', note: 'alarms; the count shows the most severe level, the connection an icon alone while online',
+    axes: { alarms: ['none', 'warning', 'critical'] },
+    tree: function (p) {
+      var sb = function (x) { return cv('status-bar', x); };
+      var alarm = p.alarms === 'none' ? null : { name: 'alarms', dir: 'H', gap: sb('item-gap'), padX: sb('item-padding-x'), radius: sb('item-radius'), kids: [
+        { icon: p.alarms === 'critical' ? 'error' : 'warning', size: sb('icon-size'), color: sb('status.' + p.alarms) },
+        { text: '2', size: sb('text-size'), line: sb('text-line'), color: sb('label-fg') }] };
+      return { name: 'status-bar', dir: 'H', w: 1024, h: sb('height'), main: 'SPACE_BETWEEN', padX: sb('padding-x'), fill: sb('bg'), kids: [
+        { text: '09:41 · Mon 16 Nov', size: sb('text-size'), line: sb('text-line'), color: sb('fg') },
+        { name: 'items', dir: 'H', gap: sb('gap'), kids: [alarm, { icon: 'wifi', size: sb('icon-size'), color: sb('fg') }] }] };
+    },
+  },
+  {
+    name: 'Banner', note: 'status; a persistent row at the top of the content',
+    axes: { status: ['info', 'warning', 'critical'] },
+    tree: function (p) {
+      var bn = function (x) { return cv('banner', x); };
+      var title = { info: 'Software update ready', warning: 'High humidity · Meeting room A', critical: 'High temperature · Server room' };
+      return { name: 'banner', dir: 'H', w: 720, minH: bn('min-height'), padX: bn('padding-x'), padY: bn('padding-y'), gap: bn('gap'), radius: bn('radius'),
+        fill: bn('bg'), stroke: bn('border'), kids: [
+          { icon: STATUS_ICON[p.status], size: bn('icon-size'), color: bn('status.' + p.status) },
+          { text: title[p.status], size: bn('title-size'), line: bn('title-line'), color: bn('fg'), grow: true },
+          { text: '14:30', size: bn('meta-size'), line: bn('meta-line'), color: bn('meta-fg') }] };
+    },
+  },
+  {
+    name: 'Progress', note: 'state; a determinate bar at 60 %, or its failure',
+    axes: { state: ['determinate', 'error'] },
+    tree: function (p) {
+      var pg = function (x) { return cv('progress', x); };
+      var error = p.state === 'error';
+      return { name: 'progress', dir: 'V', w: 360, gap: pg('gap'), kids: [
+        { name: 'row', dir: 'H', main: 'SPACE_BETWEEN', stretch: true, kids: [
+          { text: 'Downloading update', size: pg('label-size'), line: pg('label-line'), color: pg('label-fg') },
+          { text: error ? 'Failed' : '60%', size: pg('value-size'), line: pg('value-line'), color: error ? pg('error-fg') : pg('value-fg') }] },
+        { name: 'track', dir: 'H', h: pg('track-height'), stretch: true, radius: pg('radius'), fill: pg('track-bg'), stroke: pg('track-border'), kids: [
+          { name: 'fill', w: 216, h: pg('track-height'), radius: pg('radius'), fill: error ? pg('error-bg') : pg('fill-bg') }] }] };
+    },
+  },
+  {
+    name: 'EmptyState', note: 'kind; empty stays neutral, an error colors the icon only',
+    axes: { kind: ['empty', 'error'] },
+    tree: function (p) {
+      var es = function (x) { return cv('empty-state', x); };
+      var error = p.kind === 'error';
+      return { name: 'empty-state', dir: 'V', w: 480, cross: 'CENTER', pad: es('padding'), gap: es('gap'), kids: [
+        { icon: error ? 'error' : 'devices_off', size: es('icon-size'), color: error ? es('error-fg') : es('icon-fg') },
+        { text: error ? 'Could not load the devices' : 'No devices added yet', size: es('title-size'), line: es('title-line'), strong: true, color: es('title-fg') },
+        { text: error ? 'Check the connection, then try again.' : 'Add devices from the web app.', size: es('body-size'), line: es('body-line'), color: es('body-fg') }] };
+    },
+  },
+];
+
+/* bare: the track alone (in a card the control's hit area spills into the padding, as in the CSS). */
+function toggleTree(on, state, bare) {
+  var tg = function (x) { return cv('toggle', x); };
+  var side = on ? 'on' : 'off';
+  var inset = (val(tg('height')) - val(tg('thumb-size'))) / 2;
+  var track = { name: 'track', dir: 'H', main: on ? 'MAX' : 'MIN', w: tg('width'), h: tg('height'), pad: inset, radius: tg('radius'),
+    fill: tg(side + '.track-bg'), stroke: tg(side + '.track-border'),
+    layers: state === 'pressed' ? pressedLayer(tg(side + '.thumb')) : [], kids: [
+      { name: 'thumb', w: tg('thumb-size'), h: tg('thumb-size'), radius: tg('radius'), fill: tg(side + '.thumb') }] };
+  if (state === 'focused') focusRing(track, 'OUTSIDE');
+  if (bare) { track.opacity = state === 'disabled' ? tg('disabled-opacity') : undefined; return track; }
+  return { name: 'toggle', dir: 'H', main: 'CENTER', h: tg('hit-area'), opacity: state === 'disabled' ? tg('disabled-opacity') : undefined, kids: [track] };
+}
+
+function segmentedOption(text, selected, state) {
+  var sg = function (x) { return cv('segmented', x); };
+  var s = { name: 'option', dir: 'H', main: 'CENTER', h: sg('option-height'), padX: sg('padding-x'), gap: sg('icon-gap'), radius: sg('option-radius'),
+    fill: selected ? sg('selected.bg') : undefined, layers: state === 'pressed' ? pressedLayer(selected ? sg('selected.state-layer') : sg('state-layer')) : [],
+    opacity: state === 'disabled' ? sg('disabled-opacity') : undefined, kids: [
+      { text: text, size: sg('font-size'), line: sg('option-height'), color: selected ? sg('selected.fg') : sg('fg') }] };
+  return state === 'focused' ? focusRing(s) : s;
+}
+
+function navItem(icon, text, current, state, count) {
+  var nr = function (x) { return cv('nav-rail', x); };
+  var dim = state === 'disabled' ? nr('disabled-opacity') : undefined;
+  var badge = count ? { name: 'badge', dir: 'H', main: 'CENTER', h: cv('badge', 'height'), padX: cv('badge', 'padding-x'), radius: cv('badge', 'radius'),
+    fill: cv('badge', 'critical.bg'), abs: { x: val(nr('icon-size')) + val(nr('indicator-pad-x')) * 2 - 12, y: -6 }, kids: [
+      { text: count, size: cv('badge', 'font-size'), line: cv('badge', 'height'), strong: true, color: cv('badge', 'critical.fg') }] } : null;
+  var s = { name: 'nav-item', dir: 'V', main: 'CENTER', cross: 'CENTER', w: val(nr('item-size')) + val(nr('item-extra')), minH: nr('item-size'), gap: nr('gap'), radius: nr('item-radius'), kids: [
+    { name: 'indicator', dir: 'H', padX: nr('indicator-pad-x'), padY: nr('indicator-pad-y'), radius: nr('radius'), opacity: dim,
+      fill: current ? nr('selected.bg') : undefined, layers: state === 'pressed' ? pressedLayer(current ? nr('selected.state-layer') : nr('state-layer')) : [], kids: [
+        { icon: icon, size: nr('icon-size'), color: current ? nr('selected.fg') : nr('fg') }, badge] },
+    { text: text, size: nr('label-size'), line: nr('label-line'), strong: current, color: current ? nr('selected.label') : nr('fg'), opacity: dim }] };
+  return state === 'focused' ? focusRing(s) : s;
+}
+
+/* One component set per widget, laid out in a grid: the first axis down, the others across. */
+function widgetSet(ctx, w, parent) {
+  var list = combos(w.axes);
+  var keys = Object.keys(w.axes);
+  var across = 1;
+  for (var i = 1; i < keys.length; i++) across *= w.axes[keys[i]].length;
+  var nodes = [];
+  var widths = [];
+  var heights = [];
+  for (var n = 0; n < list.length; n++) {
+    var c = make(ctx, w.tree(list[n]), true);
+    c.name = variantName(list[n]);
+    nodes.push(c);
+    widths.push(c.width || 0);
+    heights.push(c.height || 0);
+  }
+  var cellW = Math.max.apply(null, widths.concat([40])) + 32;
+  var cellH = Math.max.apply(null, heights.concat([24])) + 32;
+  for (var m = 0; m < nodes.length; m++) {
+    nodes[m].x = (m % across) * cellW;
+    nodes[m].y = Math.floor(m / across) * cellH;
+  }
+  var set = figma.combineAsVariants(nodes, parent);
+  set.name = w.name;
+  return set;
+}
+
 async function renderComponents(ctx) {
   function v(id) { return ctx.byId[id] || null; }
   var page = await freshPage(COMPONENTS_PAGE);
@@ -596,6 +991,14 @@ async function renderComponents(ctx) {
   root.appendChild(buttons);
   var set = figma.combineAsVariants(buttonComponents(ctx), buttons);
   set.name = 'Button';
+
+  await loadIconFont();
+  for (var w = 0; w < WIDGETS.length; w++) {
+    var holder = section(WIDGETS[w].name, v);
+    holder.appendChild(label(WIDGETS[w].note + (ICON_FONT ? '' : '; icons are placeholders: install Material Symbols Rounded and re-run'), 13, false, v('text.secondary')));
+    root.appendChild(holder);
+    widgetSet(ctx, WIDGETS[w], holder);
+  }
 
   var sheets = section('Widget specs', v);
   var row = autoFrame('sheets', 'HORIZONTAL', 24, 0);
@@ -618,6 +1021,7 @@ async function run() {
   if (report.unresolved.length) parts.push(report.unresolved.length + ' unresolved aliases');
   if (report.fallback.length) parts.push('one collection per mode (plan limit): ' + report.fallback.join(', '));
   if (report.bindingFailures) parts.push(report.bindingFailures + ' bindings fell back to fixed values');
+  if (report.missing.length) parts.push(report.missing.length + ' missing tokens: ' + report.missing.slice(0, 5).join(', '));
   return 'NamNam: variables ' + parts.join(', ') + '. Foundations and Components pages regenerated.';
 }
 

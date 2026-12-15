@@ -32,8 +32,10 @@ Either attribute may be omitted: a missing theme falls back to `dark`, a missing
 ## Figma
 
 The Figma file is generated from the tokens and the widget specs by the NamNam Figma plugin: variables, a Foundations
-page, and a Components page (a Button component set with every value bound to a variable, and a spec sheet per
-widget from `design/specimen/components/*.spec.json`).
+page, and a Components page (component sets for Button, Toggle, Badge, StatusDot, ListItem, DeviceCard, SegmentedControl,
+NavRail, StatusBar, Banner, Progress and EmptyState with every value bound to a variable, and a spec sheet per widget from
+`design/specimen/components/*.spec.json`). Icons are Material Symbols Rounded glyphs when that font is installed on the
+machine running Figma, else outlined placeholders named `icon/<name>`.
 
 1. `npm run tokens` (builds `build/figma/code.js` with the current tokens).
 2. Figma **desktop** app, in the target file: **Plugins → Development → Import plugin from manifest…** → `build/figma/manifest.json` (once).

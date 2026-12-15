@@ -10,8 +10,8 @@ Design philosophy: **Calm Control** (PLAYBOOK §1–§2): ISA-101 High-Performan
 
 Current state: tokens + build pipeline + web specimens for 17 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard, Dialog, Banner, Toast, StatusBar, Progress, Spinner, Skeleton, Badge, StatusDot, EmptyState, SegmentedControl, NavRail);
 LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching. Dialog, Banner, Toast and StatusBar wait at Gate 2, and so do the patterns AlarmCenter, ConnectionState and AppShell (RFCs in `design/rfcs/`).
-Screen specs for Home and Alarms wait at Gate 1 (`design/screens/`, brief in `design/requests/`). The Figma plugin generates variables, a Foundations page and a Components page (Button component set + a spec sheet per widget).
-**Not done yet:** the other widgets and patterns / modules of PLAYBOOK §8.4 (AppShell navigation, ListItem status icon, Progress, Empty/ErrorState first: the screens need them), composed screens, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
+Screen specs for Home and Alarms wait at Gate 1 (`design/screens/`, brief in `design/requests/`). The Figma plugin generates variables, a Foundations page and a Components page (14 component sets: Button, Toggle, Badge, StatusDot, ListItem, DeviceCard, SegmentedControl, NavRail, StatusBar, Banner, Progress, EmptyState; + a spec sheet per widget).
+**Not done yet:** LVGL code for the widgets after DeviceCard (deferred until the firmware starts), composed screens, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
 
 ## Commands
 
