@@ -327,6 +327,31 @@ typedef struct {
     uint32_t input_state_layer;
     uint32_t input_error;
     uint8_t input_disabled_opacity;
+    /* ---- keyboard ---- */
+    uint32_t keyboard_bg;
+    uint32_t keyboard_border;
+    int32_t keyboard_padding;
+    int32_t keyboard_gap;
+    int32_t keyboard_key_height;
+    int32_t keyboard_hit_area;
+    int32_t keyboard_key_radius;
+    uint32_t keyboard_key_bg;
+    uint32_t keyboard_key_border;
+    uint32_t keyboard_key_fg;
+    int32_t keyboard_key_size;
+    int32_t keyboard_label_size;
+    uint16_t keyboard_label_weight;
+    int32_t keyboard_icon_size;
+    uint32_t keyboard_action_bg;
+    uint32_t keyboard_state_layer;
+    uint32_t keyboard_latched_bg;
+    uint32_t keyboard_latched_fg;
+    uint32_t keyboard_primary_bg;
+    uint32_t keyboard_primary_fg;
+    uint32_t keyboard_primary_state_layer;
+    int32_t keyboard_numeric_key_height;
+    int32_t keyboard_numeric_key_size;
+    uint8_t keyboard_disabled_opacity;
     /* ---- list ---- */
     uint32_t list_bg;
     uint32_t list_border;

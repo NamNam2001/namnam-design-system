@@ -105,6 +105,17 @@
       showPassword: 'Show password',
       hidePassword: 'Hide password',
       clearText: 'Clear',
+      // Keyboard (RFC 014)
+      keyboard: 'Keyboard',
+      'key.shift': 'Shift',
+      'key.capsLock': 'Caps lock',
+      'key.delete': 'Delete',
+      'key.space': 'Space',
+      'key.symbols': 'Numbers and symbols',
+      'key.more': 'More symbols',
+      'key.letters': 'Letters',
+      'key.done': 'Done',
+      'key.decimal': 'Decimal separator',
     },
     vi: {
       decrease: 'Giảm {label}',
@@ -191,6 +202,16 @@
       showPassword: 'Hiện mật khẩu',
       hidePassword: 'Ẩn mật khẩu',
       clearText: 'Xoá',
+      keyboard: 'Bàn phím',
+      'key.shift': 'Viết hoa',
+      'key.capsLock': 'Khoá viết hoa',
+      'key.delete': 'Xoá',
+      'key.space': 'Dấu cách',
+      'key.symbols': 'Số và ký hiệu',
+      'key.more': 'Thêm ký hiệu',
+      'key.letters': 'Chữ cái',
+      'key.done': 'Xong',
+      'key.decimal': 'Dấu thập phân',
     },
   };
   const locale = () => document.documentElement.lang || 'en';
@@ -515,6 +536,123 @@
     Object.defineProperty(root, 'value', { get: () => control.value });
     sync();
     root.setError(error || null);
+    return root;
+  }
+
+  // ------------------------------------------------------------- Keyboard (RFC 014)
+  // Text pages: rows of keys; a key is a character, or [kind, ...] for the special keys. Together the three pages
+  // hold every printable ASCII character (a Wi-Fi password can use any of them).
+  const KEY_PAGES = {
+    letters: [['qwertyuiop'], ['asdfghjkl', 'inset'], ['SHIFT', 'zxcvbnm', 'DELETE'], ['SYMBOLS', ',', 'SPACE', '.', 'DONE']],
+    symbols: [['1234567890'], ['@#$%&-+()', 'inset'], ['MORE', '*"\':;!?', 'DELETE'], ['LETTERS', ',', 'SPACE', '.', 'DONE']],
+    more: [['~`|\\{}[]<>'], ['^_=/', 'inset'], ['SYMBOLS', '', 'DELETE'], ['LETTERS', ',', 'SPACE', '.', 'DONE']],
+  };
+  const LOCK_WINDOW = 400; // ms: a second tap on shift within this locks capitals
+  /**
+   * The on-screen keyboard. layout: 'text' | 'numeric' (the keypad; decimal adds the locale's separator).
+   * target: an NN.input (or an <input>); setTarget(t) moves it. Keys never take the focus.
+   * onDone(value) on Done (text layout); the Input also gets Enter (its onSubmit).
+   */
+  function keyboard({ layout = 'text', target, decimal = false, label = t('keyboard'), doneLabel = t('key.done'), state = 'default', onDone } = {}) {
+    const root = el('div', { class: `nn-keyboard${layout === 'numeric' ? ' nn-keyboard--numeric' : ''}`, role: 'group', 'aria-label': label });
+    let ctrl = null;
+    let page = 'letters';
+    let shift = 'off'; // off | once | lock
+    let lastShift = 0;
+    root.setTarget = (tg) => { ctrl = tg && tg.control ? tg.control : tg || null; return root; };
+    root.setTarget(target);
+
+    const fire = () => ctrl.dispatchEvent(new Event('input', { bubbles: true }));
+    function type(ch) {
+      if (!ctrl || ctrl.disabled) return;
+      const start = ctrl.selectionStart ?? ctrl.value.length;
+      const end = ctrl.selectionEnd ?? start;
+      if (ctrl.maxLength > 0 && ctrl.value.length - (end - start) + ch.length > ctrl.maxLength) return;
+      ctrl.setRangeText(ch, start, end, 'end');
+      fire();
+      if (shift === 'once') { shift = 'off'; render(); }
+    }
+    function erase() {
+      if (!ctrl || ctrl.disabled) return;
+      const start = ctrl.selectionStart ?? ctrl.value.length;
+      const end = ctrl.selectionEnd ?? start;
+      if (start === end && start === 0) return;
+      ctrl.setRangeText('', start === end ? start - 1 : start, end, 'end');
+      fire();
+    }
+    function done() {
+      if (!ctrl) return;
+      ctrl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      if (onDone) onDone(ctrl.value);
+    }
+    function pressShift() {
+      const now = Date.now();
+      shift = shift === 'off' ? 'once' : shift === 'once' && now - lastShift < LOCK_WINDOW ? 'lock' : 'off';
+      lastShift = now;
+      render();
+    }
+
+    const forced = FORCED.includes(state) ? state : null;
+    let forcedDone = false;
+    function key(content, { mod = '', aria, pressed, run, disabled = false } = {}) {
+      const b = el('button', {
+        type: 'button', tabindex: '-1', class: `nn-keyboard__key${mod ? ` nn-keyboard__key--${mod}` : ''}`,
+        'aria-label': aria || null, 'aria-pressed': pressed === undefined ? null : String(pressed), disabled: disabled || state === 'disabled',
+        'data-state': forced && !forcedDone ? forced : null,
+      }, content instanceof Node ? content : el('span', { text: content }));
+      if (forced) forcedDone = true; // the specimen forces the state on the first key only
+      // Keep the focus (and the caret) in the Input.
+      b.addEventListener('pointerdown', (e) => e.preventDefault());
+      b.addEventListener('mousedown', (e) => e.preventDefault());
+      b.addEventListener('click', () => run());
+      return b;
+    }
+    const glyph = (name) => icon(name, '');
+    const special = {
+      SHIFT: () => key(glyph(shift === 'lock' ? 'keyboard_capslock' : 'shift'), { mod: 'wide', aria: t(shift === 'lock' ? 'key.capsLock' : 'key.shift'), pressed: shift !== 'off', run: pressShift }),
+      DELETE: () => key(glyph('backspace'), { mod: 'wide', aria: t('key.delete'), run: erase }),
+      SYMBOLS: () => key('?123', { mod: 'wide', aria: t('key.symbols'), run: () => { page = 'symbols'; render(); } }),
+      MORE: () => key('=\\<', { mod: 'wide', aria: t('key.more'), run: () => { page = 'more'; render(); } }),
+      LETTERS: () => key('ABC', { mod: 'wide', aria: t('key.letters'), run: () => { page = 'letters'; render(); } }),
+      SPACE: () => key(glyph('space_bar'), { mod: 'space', aria: t('key.space'), run: () => type(' ') }),
+      DONE: () => key(doneLabel, { mod: 'primary', run: done }),
+    };
+    const ACTION = new Set(['SHIFT', 'DELETE', 'SYMBOLS', 'MORE', 'LETTERS']);
+    function render() {
+      forcedDone = false;
+      if (layout === 'numeric') {
+        const sep = num(1.5, 1).replace(/\d/g, '');
+        const digits = (s) => [...s].map((d) => key(d, { run: () => type(d) }));
+        root.replaceChildren(
+          el('div', { class: 'nn-keyboard__row' }, ...digits('123')),
+          el('div', { class: 'nn-keyboard__row' }, ...digits('456')),
+          el('div', { class: 'nn-keyboard__row' }, ...digits('789')),
+          el('div', { class: 'nn-keyboard__row' },
+            decimal ? key(sep, { mod: 'action', aria: t('key.decimal'), run: () => type(sep) }) : el('span', { class: 'nn-keyboard__spacer' }),
+            ...digits('0'),
+            key(glyph('backspace'), { mod: 'action', aria: t('key.delete'), run: erase })));
+        return;
+      }
+      const upper = page === 'letters' && shift !== 'off';
+      root.replaceChildren(...KEY_PAGES[page].map((row) => {
+        const inset = row[row.length - 1] === 'inset';
+        const keys = (inset ? row.slice(0, -1) : row).flatMap((part) => {
+          if (special[part]) {
+            const k = special[part]();
+            if (ACTION.has(part)) k.classList.add('nn-keyboard__key--action');
+            return [k];
+          }
+          return [...part].map((ch) => {
+            const out = upper ? ch.toUpperCase() : ch;
+            return key(out, { run: () => type(out) });
+          });
+        });
+        return el('div', { class: `nn-keyboard__row${inset ? ' nn-keyboard__row--inset' : ''}` }, ...keys);
+      }));
+    }
+    root.setPage = (p) => { page = p; render(); return root; };
+    root.setShift = (s) => { shift = s; render(); return root; };
+    render();
     return root;
   }
 
@@ -1032,5 +1170,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
 })();

@@ -120,6 +120,15 @@ const AUDIT = [
   { fg: 'component.input.error', bg: 'component.input.bg', min: 3, kind: 'ui' },
   { fg: 'component.input.icon-fg', bg: 'component.input.bg', min: 3, kind: 'ui' },
   { fg: 'component.input.icon-fg', bg: 'component.input.bg', layer: 'component.input.state-layer', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // Keyboard: the words on a key, on an action key (shift, delete, mode), on a latched shift and on the primary key
+  // (Done); each pressed (text.primary over the keys, state.layer-fill over the accent).
+  { fg: 'component.keyboard.key-fg', bg: 'component.keyboard.key-bg', min: 4.5, kind: 'text' },
+  { fg: 'component.keyboard.key-fg', bg: 'component.keyboard.action-bg', min: 4.5, kind: 'text' },
+  { fg: 'component.keyboard.latched.fg', bg: 'component.keyboard.latched.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.keyboard.primary.fg', bg: 'component.keyboard.primary.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.keyboard.key-fg', bg: 'component.keyboard.key-bg', layer: 'component.keyboard.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.keyboard.key-fg', bg: 'component.keyboard.action-bg', layer: 'component.keyboard.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.keyboard.primary.fg', bg: 'component.keyboard.primary.bg', layer: 'component.keyboard.primary.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
   // NavRail on the canvas: labels and icons, the current pill and its icon, both pressed.
   { fg: 'component.nav-rail.fg', bg: 'component.nav-rail.bg', min: 4.5, kind: 'text' },
   { fg: 'component.nav-rail.selected.label', bg: 'component.nav-rail.bg', min: 4.5, kind: 'text' },

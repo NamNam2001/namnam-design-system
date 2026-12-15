@@ -1,0 +1,37 @@
+{
+  "$description": "Component tokens for Keyboard (BEM: keyboard): the on-screen keyboard docked at the bottom of a screen, a text layout (letters, symbols) and a numeric layout (the keypad), typing into the focused Input (RFC 014).",
+  "component": {
+    "keyboard": {
+      "bg":           { "$value": "{bg.canvas}" },
+      "border":       { "$value": "{border.default}" },
+      "padding":      { "$value": "{space.xs}" },
+      "gap":          { "$value": "{space.2xs}" },
+      "key-height":   { "$value": "{control.height.sm}" },
+      "hit-area":     { "$value": "{hit-area.min}" },
+      "key-radius":   { "$value": "{radius.sm}" },
+      "key-bg":       { "$value": "{bg.surface-1}" },
+      "key-border":   { "$value": "{border.default}" },
+      "key-fg":       { "$value": "{text.primary}" },
+      "key-size":     { "$value": "{type.title.size}" },
+      "label-size":   { "$value": "{type.label.size}" },
+      "label-weight": { "$value": "{font.weight.medium}" },
+      "icon-size":    { "$value": "{icon.size.md}" },
+      "action-bg":    { "$value": "{bg.surface-3}" },
+      "state-layer":  { "$value": "{text.primary}" },
+      "latched": {
+        "bg":         { "$value": "{text.primary}" },
+        "fg":         { "$value": "{bg.surface-1}" }
+      },
+      "primary": {
+        "bg":          { "$value": "{accent.default}" },
+        "fg":          { "$value": "{on.accent}" },
+        "state-layer": { "$value": "{state.layer-fill}" }
+      },
+      "numeric": {
+        "key-height": { "$value": "{control.height.md}" },
+        "key-size":   { "$value": "{type.headline.size}" }
+      },
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" }
+    }
+  }
+}

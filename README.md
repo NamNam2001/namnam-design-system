@@ -117,6 +117,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Checkbox | `nn-checkbox` | `checkbox.html` | when the firmware needs it ([RFC 011](design/rfcs/011-checkbox.md)) | checked / mixed; box + words one tap target; forms and filters, not device on/off |
 | Stepper | `nn-stepper` | `stepper.html` | when the firmware needs it ([RFC 012](design/rfcs/012-stepper.md)) | a local number in steps (settings, times); one width for the range; not a device target (that is the Setpoint) |
 | Input | `nn-input` | `input.html` | when the firmware needs it ([RFC 013](design/rfcs/013-input.md)) | label above, helper / error line; password show / hide, clear; no system keyboard on the panel |
+| Keyboard | `nn-keyboard` | `keyboard.html` | when the firmware needs it ([RFC 014](design/rfcs/014-keyboard.md)) | on-screen keyboard: letters + 2 symbol pages (all printable ASCII), shift / caps lock; `--numeric` keypad with the locale's decimal key |
 | NavRail | `nn-nav-rail` | `nav-rail.html` | when the firmware needs it ([RFC 010](design/rfcs/010-nav-rail.md)) | 3–5 destinations on the left; current screen; badge count; the app layout |
 
 ## Patterns / modules so far

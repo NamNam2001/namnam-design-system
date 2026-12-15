@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keyboard · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/input.css">
+  <link rel="stylesheet" href="components/keyboard.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .rows { display: grid; gap: var(--nn-space-xl); }
+    .sample { display: grid; gap: var(--nn-space-xs); align-content: start; }
+    .caption { color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .note { margin: 0; color: var(--nn-text-secondary); font-size: var(--nn-type-caption-size); line-height: var(--nn-type-caption-line-height); }
+    .scroll { overflow-x: auto; }
+    .pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--nn-space-lg); }
+    .frame--keyboard { grid-template-rows: auto 1fr auto; }
+    /* A text-entry screen is one field and the keyboard: on the 4.3" panel the keyboard takes 60 % of the height.
+       The title goes into the field's label; Back sits beside the field. */
+    .frame--keyboard .ds-frame__body { padding-bottom: var(--nn-space-xs); }
+    .entry { display: flex; align-items: flex-end; gap: var(--nn-space-xs); }
+    .entry > .nn-input { flex: 1; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Keyboard <span class="ds-mono">· widget · BEM block <code>keyboard</code> · RFC 014</span></h2>
+      <p class="ds-lead">The on-screen keyboard, docked at the bottom of a screen. It types into the focused Input and never takes the focus. Letters, numbers and symbols hold every printable ASCII character, so any Wi-Fi password can be typed. Vietnamese letters (Telex) are an open question.</p>
+      <div class="ds-panel"><div class="rows" id="text"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Numeric layout · the keypad</h2>
+      <p class="ds-lead">Bigger keys for a PIN or an exact value; the decimal key is the locale's separator.</p>
+      <div class="ds-panel"><div class="pads" id="numeric"></div></div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">Joining a Wi-Fi network: one field on top, the keyboard docked at the bottom; Done is "Join". On the 4.3" panel the keyboard takes 60 % of the height, so the title is the field's label and Back sits beside the field.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame frame--keyboard" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, ...nodes) => el('div', { class: 'sample' }, el('span', { class: 'caption', text: caption }), ...nodes);
+    const wide = (node) => el('div', { class: 'scroll' }, node);
+    const password = () => DS.L({ en: 'Password', vi: 'Mật khẩu' });
+
+    function renderText() {
+      const note = el('p', { class: 'note', 'aria-live': 'polite' });
+      const field = NN.input({ label: password(), type: 'password', virtualKeyboard: DS.isTouch() });
+      const kb = NN.keyboard({ target: field, onDone: (v) => { note.textContent = `onDone(${v.length})`; } });
+      document.getElementById('text').replaceChildren(
+        sample('live · letters; shift once for a capital, twice for caps lock', field, wide(kb), note),
+        sample('shift latched (once) · inverted, never color alone', wide(NN.keyboard().setShift('once'))),
+        sample('caps lock', wide(NN.keyboard().setShift('lock'))),
+        sample('?123 · numbers and symbols', wide(NN.keyboard().setPage('symbols'))),
+        sample('=\\< · more symbols', wide(NN.keyboard().setPage('more'))),
+        sample('key pressed (forced on the first key)', wide(NN.keyboard({ state: 'pressed' }))),
+        sample(`key hover${DS.isTouch() ? ' (n/a on touch)' : ''}`, wide(NN.keyboard({ state: 'hover' }))),
+        sample('disabled (the target is disabled)', wide(NN.keyboard({ state: 'disabled' }))));
+    }
+
+    function renderNumeric() {
+      const value = NN.input({ label: DS.L({ en: 'Setpoint', vi: 'Nhiệt độ cài đặt' }), placeholder: NN.num(22.5, 1), virtualKeyboard: DS.isTouch() });
+      const pin = NN.input({ label: DS.L({ en: 'PIN (6 digits)', vi: 'Mã PIN (6 số)' }), type: 'password', maxLength: 6, virtualKeyboard: DS.isTouch() });
+      document.getElementById('numeric').replaceChildren(
+        sample('live · decimal, locale separator', value, NN.keyboard({ layout: 'numeric', decimal: true, target: value })),
+        sample('live · PIN, maxlength 6, no decimal key', pin, NN.keyboard({ layout: 'numeric', target: pin })),
+        sample('key pressed', NN.keyboard({ layout: 'numeric', state: 'pressed' })));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const field = NN.input({ label: DS.L({ en: 'Password for "Office-5G"', vi: 'Mật khẩu của "Office-5G"' }), type: 'password', virtualKeyboard: true });
+      const kb = NN.keyboard({ target: field, doneLabel: DS.L({ en: 'Join', vi: 'Kết nối' }) });
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi_off', name: DS.L({ en: 'Not connected', vi: 'Chưa kết nối' }) }] }),
+        el('div', { class: 'ds-frame__body' }, el('div', { class: 'entry' },
+          NN.button({ variant: 'ghost', icon: 'arrow_back', ariaLabel: NN.t('back') }),
+          field)),
+        kb);
+      field.control.focus();
+    }
+
+    function render() {
+      renderText();
+      renderNumeric();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('keyboard'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

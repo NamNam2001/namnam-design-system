@@ -1855,6 +1855,174 @@ window.DS_TOKENS = {
         "cssVar": "--nn-input-disabled-opacity",
         "c": "NN_TK_INPUT_DISABLED_OPACITY"
       },
+      "keyboard.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-keyboard-bg",
+        "c": "NN_TK_KEYBOARD_BG"
+      },
+      "keyboard.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-keyboard-border",
+        "c": "NN_TK_KEYBOARD_BORDER"
+      },
+      "keyboard.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-padding",
+        "c": "NN_TK_KEYBOARD_PADDING"
+      },
+      "keyboard.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-keyboard-gap",
+        "c": "NN_TK_KEYBOARD_GAP"
+      },
+      "keyboard.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-keyboard-key-height",
+        "c": "NN_TK_KEYBOARD_KEY_HEIGHT"
+      },
+      "keyboard.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-keyboard-hit-area",
+        "c": "NN_TK_KEYBOARD_HIT_AREA"
+      },
+      "keyboard.key-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-key-radius",
+        "c": "NN_TK_KEYBOARD_KEY_RADIUS"
+      },
+      "keyboard.key-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-key-bg",
+        "c": "NN_TK_KEYBOARD_KEY_BG"
+      },
+      "keyboard.key-border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-keyboard-key-border",
+        "c": "NN_TK_KEYBOARD_KEY_BORDER"
+      },
+      "keyboard.key-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-keyboard-key-fg",
+        "c": "NN_TK_KEYBOARD_KEY_FG"
+      },
+      "keyboard.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-keyboard-key-size",
+        "c": "NN_TK_KEYBOARD_KEY_SIZE"
+      },
+      "keyboard.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "14px",
+        "cssVar": "--nn-keyboard-label-size",
+        "c": "NN_TK_KEYBOARD_LABEL_SIZE"
+      },
+      "keyboard.label-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "500",
+        "cssVar": "--nn-keyboard-label-weight",
+        "c": "NN_TK_KEYBOARD_LABEL_WEIGHT"
+      },
+      "keyboard.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-keyboard-icon-size",
+        "c": "NN_TK_KEYBOARD_ICON_SIZE"
+      },
+      "keyboard.action-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-keyboard-action-bg",
+        "c": "NN_TK_KEYBOARD_ACTION_BG"
+      },
+      "keyboard.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-keyboard-state-layer",
+        "c": "NN_TK_KEYBOARD_STATE_LAYER"
+      },
+      "keyboard.latched.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-keyboard-latched-bg",
+        "c": "NN_TK_KEYBOARD_LATCHED_BG"
+      },
+      "keyboard.latched.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-latched-fg",
+        "c": "NN_TK_KEYBOARD_LATCHED_FG"
+      },
+      "keyboard.primary.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-keyboard-primary-bg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_BG"
+      },
+      "keyboard.primary.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-primary-fg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_FG"
+      },
+      "keyboard.primary.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-keyboard-primary-state-layer",
+        "c": "NN_TK_KEYBOARD_PRIMARY_STATE_LAYER"
+      },
+      "keyboard.numeric.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "40px",
+        "cssVar": "--nn-keyboard-numeric-key-height",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_HEIGHT"
+      },
+      "keyboard.numeric.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-keyboard-numeric-key-size",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_SIZE"
+      },
+      "keyboard.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-keyboard-disabled-opacity",
+        "c": "NN_TK_KEYBOARD_DISABLED_OPACITY"
+      },
       "list.bg": {
         "type": "color",
         "layer": "component",
@@ -4887,6 +5055,174 @@ window.DS_TOKENS = {
         "css": "0.38",
         "cssVar": "--nn-input-disabled-opacity",
         "c": "NN_TK_INPUT_DISABLED_OPACITY"
+      },
+      "keyboard.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-keyboard-bg",
+        "c": "NN_TK_KEYBOARD_BG"
+      },
+      "keyboard.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-keyboard-border",
+        "c": "NN_TK_KEYBOARD_BORDER"
+      },
+      "keyboard.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-padding",
+        "c": "NN_TK_KEYBOARD_PADDING"
+      },
+      "keyboard.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-keyboard-gap",
+        "c": "NN_TK_KEYBOARD_GAP"
+      },
+      "keyboard.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-keyboard-key-height",
+        "c": "NN_TK_KEYBOARD_KEY_HEIGHT"
+      },
+      "keyboard.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-keyboard-hit-area",
+        "c": "NN_TK_KEYBOARD_HIT_AREA"
+      },
+      "keyboard.key-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-key-radius",
+        "c": "NN_TK_KEYBOARD_KEY_RADIUS"
+      },
+      "keyboard.key-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-key-bg",
+        "c": "NN_TK_KEYBOARD_KEY_BG"
+      },
+      "keyboard.key-border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-keyboard-key-border",
+        "c": "NN_TK_KEYBOARD_KEY_BORDER"
+      },
+      "keyboard.key-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-keyboard-key-fg",
+        "c": "NN_TK_KEYBOARD_KEY_FG"
+      },
+      "keyboard.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-keyboard-key-size",
+        "c": "NN_TK_KEYBOARD_KEY_SIZE"
+      },
+      "keyboard.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-keyboard-label-size",
+        "c": "NN_TK_KEYBOARD_LABEL_SIZE"
+      },
+      "keyboard.label-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "500",
+        "cssVar": "--nn-keyboard-label-weight",
+        "c": "NN_TK_KEYBOARD_LABEL_WEIGHT"
+      },
+      "keyboard.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-keyboard-icon-size",
+        "c": "NN_TK_KEYBOARD_ICON_SIZE"
+      },
+      "keyboard.action-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-keyboard-action-bg",
+        "c": "NN_TK_KEYBOARD_ACTION_BG"
+      },
+      "keyboard.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-keyboard-state-layer",
+        "c": "NN_TK_KEYBOARD_STATE_LAYER"
+      },
+      "keyboard.latched.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-keyboard-latched-bg",
+        "c": "NN_TK_KEYBOARD_LATCHED_BG"
+      },
+      "keyboard.latched.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-latched-fg",
+        "c": "NN_TK_KEYBOARD_LATCHED_FG"
+      },
+      "keyboard.primary.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-keyboard-primary-bg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_BG"
+      },
+      "keyboard.primary.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-primary-fg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_FG"
+      },
+      "keyboard.primary.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-keyboard-primary-state-layer",
+        "c": "NN_TK_KEYBOARD_PRIMARY_STATE_LAYER"
+      },
+      "keyboard.numeric.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "60px",
+        "cssVar": "--nn-keyboard-numeric-key-height",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_HEIGHT"
+      },
+      "keyboard.numeric.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "30px",
+        "cssVar": "--nn-keyboard-numeric-key-size",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_SIZE"
+      },
+      "keyboard.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-keyboard-disabled-opacity",
+        "c": "NN_TK_KEYBOARD_DISABLED_OPACITY"
       },
       "list.bg": {
         "type": "color",
@@ -7921,6 +8257,174 @@ window.DS_TOKENS = {
         "cssVar": "--nn-input-disabled-opacity",
         "c": "NN_TK_INPUT_DISABLED_OPACITY"
       },
+      "keyboard.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-keyboard-bg",
+        "c": "NN_TK_KEYBOARD_BG"
+      },
+      "keyboard.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-keyboard-border",
+        "c": "NN_TK_KEYBOARD_BORDER"
+      },
+      "keyboard.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-padding",
+        "c": "NN_TK_KEYBOARD_PADDING"
+      },
+      "keyboard.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-keyboard-gap",
+        "c": "NN_TK_KEYBOARD_GAP"
+      },
+      "keyboard.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "64px",
+        "cssVar": "--nn-keyboard-key-height",
+        "c": "NN_TK_KEYBOARD_KEY_HEIGHT"
+      },
+      "keyboard.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "64px",
+        "cssVar": "--nn-keyboard-hit-area",
+        "c": "NN_TK_KEYBOARD_HIT_AREA"
+      },
+      "keyboard.key-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-key-radius",
+        "c": "NN_TK_KEYBOARD_KEY_RADIUS"
+      },
+      "keyboard.key-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-key-bg",
+        "c": "NN_TK_KEYBOARD_KEY_BG"
+      },
+      "keyboard.key-border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-keyboard-key-border",
+        "c": "NN_TK_KEYBOARD_KEY_BORDER"
+      },
+      "keyboard.key-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-keyboard-key-fg",
+        "c": "NN_TK_KEYBOARD_KEY_FG"
+      },
+      "keyboard.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-keyboard-key-size",
+        "c": "NN_TK_KEYBOARD_KEY_SIZE"
+      },
+      "keyboard.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-keyboard-label-size",
+        "c": "NN_TK_KEYBOARD_LABEL_SIZE"
+      },
+      "keyboard.label-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "500",
+        "cssVar": "--nn-keyboard-label-weight",
+        "c": "NN_TK_KEYBOARD_LABEL_WEIGHT"
+      },
+      "keyboard.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-keyboard-icon-size",
+        "c": "NN_TK_KEYBOARD_ICON_SIZE"
+      },
+      "keyboard.action-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-keyboard-action-bg",
+        "c": "NN_TK_KEYBOARD_ACTION_BG"
+      },
+      "keyboard.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-keyboard-state-layer",
+        "c": "NN_TK_KEYBOARD_STATE_LAYER"
+      },
+      "keyboard.latched.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-keyboard-latched-bg",
+        "c": "NN_TK_KEYBOARD_LATCHED_BG"
+      },
+      "keyboard.latched.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-latched-fg",
+        "c": "NN_TK_KEYBOARD_LATCHED_FG"
+      },
+      "keyboard.primary.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-keyboard-primary-bg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_BG"
+      },
+      "keyboard.primary.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-primary-fg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_FG"
+      },
+      "keyboard.primary.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-keyboard-primary-state-layer",
+        "c": "NN_TK_KEYBOARD_PRIMARY_STATE_LAYER"
+      },
+      "keyboard.numeric.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-keyboard-numeric-key-height",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_HEIGHT"
+      },
+      "keyboard.numeric.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "34px",
+        "cssVar": "--nn-keyboard-numeric-key-size",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_SIZE"
+      },
+      "keyboard.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-keyboard-disabled-opacity",
+        "c": "NN_TK_KEYBOARD_DISABLED_OPACITY"
+      },
       "list.bg": {
         "type": "color",
         "layer": "component",
@@ -10953,6 +11457,174 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-input-disabled-opacity",
         "c": "NN_TK_INPUT_DISABLED_OPACITY"
+      },
+      "keyboard.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-keyboard-bg",
+        "c": "NN_TK_KEYBOARD_BG"
+      },
+      "keyboard.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-keyboard-border",
+        "c": "NN_TK_KEYBOARD_BORDER"
+      },
+      "keyboard.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-padding",
+        "c": "NN_TK_KEYBOARD_PADDING"
+      },
+      "keyboard.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-keyboard-gap",
+        "c": "NN_TK_KEYBOARD_GAP"
+      },
+      "keyboard.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-keyboard-key-height",
+        "c": "NN_TK_KEYBOARD_KEY_HEIGHT"
+      },
+      "keyboard.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-keyboard-hit-area",
+        "c": "NN_TK_KEYBOARD_HIT_AREA"
+      },
+      "keyboard.key-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-key-radius",
+        "c": "NN_TK_KEYBOARD_KEY_RADIUS"
+      },
+      "keyboard.key-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-key-bg",
+        "c": "NN_TK_KEYBOARD_KEY_BG"
+      },
+      "keyboard.key-border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-keyboard-key-border",
+        "c": "NN_TK_KEYBOARD_KEY_BORDER"
+      },
+      "keyboard.key-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-key-fg",
+        "c": "NN_TK_KEYBOARD_KEY_FG"
+      },
+      "keyboard.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-keyboard-key-size",
+        "c": "NN_TK_KEYBOARD_KEY_SIZE"
+      },
+      "keyboard.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "14px",
+        "cssVar": "--nn-keyboard-label-size",
+        "c": "NN_TK_KEYBOARD_LABEL_SIZE"
+      },
+      "keyboard.label-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "500",
+        "cssVar": "--nn-keyboard-label-weight",
+        "c": "NN_TK_KEYBOARD_LABEL_WEIGHT"
+      },
+      "keyboard.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-keyboard-icon-size",
+        "c": "NN_TK_KEYBOARD_ICON_SIZE"
+      },
+      "keyboard.action-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-keyboard-action-bg",
+        "c": "NN_TK_KEYBOARD_ACTION_BG"
+      },
+      "keyboard.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-state-layer",
+        "c": "NN_TK_KEYBOARD_STATE_LAYER"
+      },
+      "keyboard.latched.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-latched-bg",
+        "c": "NN_TK_KEYBOARD_LATCHED_BG"
+      },
+      "keyboard.latched.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-latched-fg",
+        "c": "NN_TK_KEYBOARD_LATCHED_FG"
+      },
+      "keyboard.primary.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-keyboard-primary-bg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_BG"
+      },
+      "keyboard.primary.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-primary-fg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_FG"
+      },
+      "keyboard.primary.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-keyboard-primary-state-layer",
+        "c": "NN_TK_KEYBOARD_PRIMARY_STATE_LAYER"
+      },
+      "keyboard.numeric.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "40px",
+        "cssVar": "--nn-keyboard-numeric-key-height",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_HEIGHT"
+      },
+      "keyboard.numeric.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-keyboard-numeric-key-size",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_SIZE"
+      },
+      "keyboard.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-keyboard-disabled-opacity",
+        "c": "NN_TK_KEYBOARD_DISABLED_OPACITY"
       },
       "list.bg": {
         "type": "color",
@@ -13987,6 +14659,174 @@ window.DS_TOKENS = {
         "cssVar": "--nn-input-disabled-opacity",
         "c": "NN_TK_INPUT_DISABLED_OPACITY"
       },
+      "keyboard.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-keyboard-bg",
+        "c": "NN_TK_KEYBOARD_BG"
+      },
+      "keyboard.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-keyboard-border",
+        "c": "NN_TK_KEYBOARD_BORDER"
+      },
+      "keyboard.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-padding",
+        "c": "NN_TK_KEYBOARD_PADDING"
+      },
+      "keyboard.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-keyboard-gap",
+        "c": "NN_TK_KEYBOARD_GAP"
+      },
+      "keyboard.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-keyboard-key-height",
+        "c": "NN_TK_KEYBOARD_KEY_HEIGHT"
+      },
+      "keyboard.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-keyboard-hit-area",
+        "c": "NN_TK_KEYBOARD_HIT_AREA"
+      },
+      "keyboard.key-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-key-radius",
+        "c": "NN_TK_KEYBOARD_KEY_RADIUS"
+      },
+      "keyboard.key-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-key-bg",
+        "c": "NN_TK_KEYBOARD_KEY_BG"
+      },
+      "keyboard.key-border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-keyboard-key-border",
+        "c": "NN_TK_KEYBOARD_KEY_BORDER"
+      },
+      "keyboard.key-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-key-fg",
+        "c": "NN_TK_KEYBOARD_KEY_FG"
+      },
+      "keyboard.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-keyboard-key-size",
+        "c": "NN_TK_KEYBOARD_KEY_SIZE"
+      },
+      "keyboard.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-keyboard-label-size",
+        "c": "NN_TK_KEYBOARD_LABEL_SIZE"
+      },
+      "keyboard.label-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "500",
+        "cssVar": "--nn-keyboard-label-weight",
+        "c": "NN_TK_KEYBOARD_LABEL_WEIGHT"
+      },
+      "keyboard.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-keyboard-icon-size",
+        "c": "NN_TK_KEYBOARD_ICON_SIZE"
+      },
+      "keyboard.action-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-keyboard-action-bg",
+        "c": "NN_TK_KEYBOARD_ACTION_BG"
+      },
+      "keyboard.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-state-layer",
+        "c": "NN_TK_KEYBOARD_STATE_LAYER"
+      },
+      "keyboard.latched.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-latched-bg",
+        "c": "NN_TK_KEYBOARD_LATCHED_BG"
+      },
+      "keyboard.latched.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-latched-fg",
+        "c": "NN_TK_KEYBOARD_LATCHED_FG"
+      },
+      "keyboard.primary.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-keyboard-primary-bg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_BG"
+      },
+      "keyboard.primary.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-primary-fg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_FG"
+      },
+      "keyboard.primary.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-keyboard-primary-state-layer",
+        "c": "NN_TK_KEYBOARD_PRIMARY_STATE_LAYER"
+      },
+      "keyboard.numeric.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "60px",
+        "cssVar": "--nn-keyboard-numeric-key-height",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_HEIGHT"
+      },
+      "keyboard.numeric.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "30px",
+        "cssVar": "--nn-keyboard-numeric-key-size",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_SIZE"
+      },
+      "keyboard.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-keyboard-disabled-opacity",
+        "c": "NN_TK_KEYBOARD_DISABLED_OPACITY"
+      },
       "list.bg": {
         "type": "color",
         "layer": "component",
@@ -17020,6 +17860,174 @@ window.DS_TOKENS = {
         "cssVar": "--nn-input-disabled-opacity",
         "c": "NN_TK_INPUT_DISABLED_OPACITY"
       },
+      "keyboard.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-keyboard-bg",
+        "c": "NN_TK_KEYBOARD_BG"
+      },
+      "keyboard.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-keyboard-border",
+        "c": "NN_TK_KEYBOARD_BORDER"
+      },
+      "keyboard.padding": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-padding",
+        "c": "NN_TK_KEYBOARD_PADDING"
+      },
+      "keyboard.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-keyboard-gap",
+        "c": "NN_TK_KEYBOARD_GAP"
+      },
+      "keyboard.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "64px",
+        "cssVar": "--nn-keyboard-key-height",
+        "c": "NN_TK_KEYBOARD_KEY_HEIGHT"
+      },
+      "keyboard.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "64px",
+        "cssVar": "--nn-keyboard-hit-area",
+        "c": "NN_TK_KEYBOARD_HIT_AREA"
+      },
+      "keyboard.key-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-keyboard-key-radius",
+        "c": "NN_TK_KEYBOARD_KEY_RADIUS"
+      },
+      "keyboard.key-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-key-bg",
+        "c": "NN_TK_KEYBOARD_KEY_BG"
+      },
+      "keyboard.key-border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-keyboard-key-border",
+        "c": "NN_TK_KEYBOARD_KEY_BORDER"
+      },
+      "keyboard.key-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-key-fg",
+        "c": "NN_TK_KEYBOARD_KEY_FG"
+      },
+      "keyboard.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-keyboard-key-size",
+        "c": "NN_TK_KEYBOARD_KEY_SIZE"
+      },
+      "keyboard.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-keyboard-label-size",
+        "c": "NN_TK_KEYBOARD_LABEL_SIZE"
+      },
+      "keyboard.label-weight": {
+        "type": "fontWeight",
+        "layer": "component",
+        "css": "500",
+        "cssVar": "--nn-keyboard-label-weight",
+        "c": "NN_TK_KEYBOARD_LABEL_WEIGHT"
+      },
+      "keyboard.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-keyboard-icon-size",
+        "c": "NN_TK_KEYBOARD_ICON_SIZE"
+      },
+      "keyboard.action-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-keyboard-action-bg",
+        "c": "NN_TK_KEYBOARD_ACTION_BG"
+      },
+      "keyboard.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-state-layer",
+        "c": "NN_TK_KEYBOARD_STATE_LAYER"
+      },
+      "keyboard.latched.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-keyboard-latched-bg",
+        "c": "NN_TK_KEYBOARD_LATCHED_BG"
+      },
+      "keyboard.latched.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-latched-fg",
+        "c": "NN_TK_KEYBOARD_LATCHED_FG"
+      },
+      "keyboard.primary.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-keyboard-primary-bg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_BG"
+      },
+      "keyboard.primary.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-keyboard-primary-fg",
+        "c": "NN_TK_KEYBOARD_PRIMARY_FG"
+      },
+      "keyboard.primary.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-keyboard-primary-state-layer",
+        "c": "NN_TK_KEYBOARD_PRIMARY_STATE_LAYER"
+      },
+      "keyboard.numeric.key-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-keyboard-numeric-key-height",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_HEIGHT"
+      },
+      "keyboard.numeric.key-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "34px",
+        "cssVar": "--nn-keyboard-numeric-key-size",
+        "c": "NN_TK_KEYBOARD_NUMERIC_KEY_SIZE"
+      },
+      "keyboard.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-keyboard-disabled-opacity",
+        "c": "NN_TK_KEYBOARD_DISABLED_OPACITY"
+      },
       "list.bg": {
         "type": "color",
         "layer": "component",
@@ -18965,6 +19973,82 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.keyboard.key-fg",
+      "bg": "component.keyboard.key-bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.key-fg",
+      "bg": "component.keyboard.action-bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 13.3,
+      "panel": 13.5,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.latched.fg",
+      "bg": "component.keyboard.latched.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.primary.fg",
+      "bg": "component.keyboard.primary.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.key-fg",
+      "bg": "component.keyboard.key-bg",
+      "layer": "component.keyboard.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 11.85,
+      "panel": 11.94,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.key-fg",
+      "bg": "component.keyboard.action-bg",
+      "layer": "component.keyboard.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 9.28,
+      "panel": 9.52,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.primary.fg",
+      "bg": "component.keyboard.primary.bg",
+      "layer": "component.keyboard.primary.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 5.86,
+      "panel": 5.7,
+      "pass": true
+    },
+    {
       "fg": "component.nav-rail.fg",
       "bg": "component.nav-rail.bg",
       "min": 4.5,
@@ -20160,6 +21244,82 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 4.7,
       "panel": 4.82,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.key-fg",
+      "bg": "component.keyboard.key-bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 17.81,
+      "panel": 17.39,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.key-fg",
+      "bg": "component.keyboard.action-bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 15.31,
+      "panel": 15.17,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.latched.fg",
+      "bg": "component.keyboard.latched.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 17.81,
+      "panel": 17.39,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.primary.fg",
+      "bg": "component.keyboard.primary.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.key-fg",
+      "bg": "component.keyboard.key-bg",
+      "layer": "component.keyboard.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 13.88,
+      "panel": 13.64,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.key-fg",
+      "bg": "component.keyboard.action-bg",
+      "layer": "component.keyboard.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 11.99,
+      "panel": 12.02,
+      "pass": true
+    },
+    {
+      "fg": "component.keyboard.primary.fg",
+      "bg": "component.keyboard.primary.bg",
+      "layer": "component.keyboard.primary.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 4.5,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 5.86,
+      "panel": 5.7,
       "pass": true
     },
     {
