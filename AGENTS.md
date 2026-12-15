@@ -9,7 +9,7 @@ The full rulebook is [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md). Read the sections t
 Design philosophy: **Calm Control** (PLAYBOOK §1–§2): ISA-101 High-Performance HMI as the backbone (neutral UI, color only for abnormal states, state always visible), Apple HIG for refinement.
 
 Current state: tokens + build pipeline + web specimens for 9 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard, Dialog, Banner, Toast, StatusBar);
-LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching. Dialog, Banner, Toast and StatusBar wait at Gate 2, and so does the first pattern, AlarmCenter (RFCs in `design/rfcs/`).
+LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching. Dialog, Banner, Toast and StatusBar wait at Gate 2, and so do the patterns AlarmCenter, ConnectionState and AppShell (RFCs in `design/rfcs/`).
 **Not done yet:** the other widgets and patterns / modules of PLAYBOOK §8.4, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
 
 ## Commands

@@ -105,6 +105,7 @@
     ['banner.html', 'Banner · Toast'],
     ['status-bar.html', 'Status bar'],
     ['alarm-center.html', 'Alarms'],
+    ['app-shell.html', 'App shell'],
   ];
 
   function renderNav() {

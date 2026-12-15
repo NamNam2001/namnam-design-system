@@ -51,6 +51,15 @@
       acknowledgedAt: 'Acknowledged {time}',
       eventHistory: 'Event history',
       noEvents: 'No events yet',
+      // ConnectionState and AppShell (RFC 005)
+      'connection.online': 'Connected',
+      'connection.reconnecting': 'Reconnecting…',
+      'connection.offline': 'Offline',
+      'connection.offlineSince': 'Offline since {time}',
+      'connection.alarmTitle': 'Panel offline: controls are locked',
+      'connection.alarmBody': 'The panel cannot reach the controller and keeps trying. Values and alarms on screen are from {time}.',
+      'connection.source': 'Network',
+      alarmIndicator: '{n} alarms, {level}',
     },
     vi: {
       decrease: 'Giảm {label}',
@@ -87,6 +96,14 @@
       acknowledgedAt: 'Đã xác nhận {time}',
       eventHistory: 'Lịch sử sự kiện',
       noEvents: 'Chưa có sự kiện',
+      'connection.online': 'Đã kết nối',
+      'connection.reconnecting': 'Đang kết nối lại…',
+      'connection.offline': 'Mất kết nối',
+      'connection.offlineSince': 'Mất kết nối từ {time}',
+      'connection.alarmTitle': 'Bảng điều khiển mất kết nối: các điều khiển bị khoá',
+      'connection.alarmBody': 'Bảng điều khiển không kết nối được bộ điều khiển và vẫn đang thử lại. Giá trị và cảnh báo trên màn hình là lúc {time}.',
+      'connection.source': 'Mạng',
+      alarmIndicator: '{n} cảnh báo, {level}',
     },
   };
   const locale = () => document.documentElement.lang || 'en';
