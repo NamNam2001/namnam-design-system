@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../build/web/tokens.css">
   <link rel="stylesheet" href="specimen.css">
   <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/status-bar.css">
   <link rel="stylesheet" href="components/button.css">
   <link rel="stylesheet" href="components/list-item.css">
   <link rel="stylesheet" href="components/device-card.css">
@@ -217,22 +218,20 @@ buzzer  = on while a critical alarm waits for its acknowledgment</pre>
         el('tbody', {}, ...rows.map(([k, val]) => el('tr', {}, el('th', { text: k, scope: 'row' }), el('td', { text: val, 'data-readout': k }))))));
       const hm = new Intl.DateTimeFormat(NN.locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(START + minute * 60000);
       document.getElementById('clock').textContent = `Panel clock: ${hm} (one minute per event)`;
-      dom.clock.textContent = `${hm} · ${DS.L({ en: 'Mon 16 Nov', vi: 'Thứ Hai 16/11' })}`;
+      dom.bar.update({ time: `${hm} · ${DS.L({ en: 'Mon 16 Nov', vi: 'Thứ Hai 16/11' })}` });
     }
 
     function renderFrame() {
       const frame = document.getElementById('frame');
       dom = {
-        clock: el('span'),
+        bar: NN.statusBar({ items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
         banner: el('div', { id: 'banner-slot' }),
         cards: el('div', { class: 'dash__grid' }),
         overlay: el('div', { class: 'ds-stage ds-stage--cover', id: 'overlay', hidden: '' }),
         toasts: el('div', { class: 'toast-layer', id: 'toasts' }),
       };
       frame.replaceChildren(
-        el('div', { class: 'ds-frame__bar' },
-          dom.clock,
-          el('span', { class: 'material-symbols-rounded', 'aria-hidden': 'true', text: 'wifi' })),
+        dom.bar,
         el('div', { class: 'ds-frame__body' }, el('div', { class: 'dash' }, dom.banner, dom.cards)),
         dom.overlay,
         dom.toasts);

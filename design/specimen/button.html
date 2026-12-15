@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../build/web/tokens.css">
   <link rel="stylesheet" href="specimen.css">
   <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/status-bar.css">
   <link rel="stylesheet" href="components/button.css">
   <script src="../../build/web/tokens.js"></script>
   <script src="specimen.js"></script>
@@ -25,9 +26,6 @@
     .sizes { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
     .sizes__item { display: grid; gap: 10px; justify-items: start; }
     .playground { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-    .frame-wrap { overflow-x: auto; }
-    .frame { position: relative; width: 1024px; height: 600px; background: var(--nn-bg-canvas); border: var(--nn-stroke-border) solid var(--nn-border-default); border-radius: 4px; display: grid; grid-template-rows: auto 1fr auto; }
-    .frame__bar { display: flex; justify-content: space-between; align-items: center; padding: var(--nn-space-sm) var(--nn-space-lg); color: var(--nn-text-secondary); font-size: var(--nn-type-caption-size); }
     .frame__body { display: grid; place-items: center; }
     .frame__card { width: 560px; padding: var(--nn-space-lg); background: var(--nn-bg-surface-1); border: var(--nn-stroke-border) solid var(--nn-border-subtle); border-radius: var(--nn-radius-lg); display: grid; gap: var(--nn-space-md); }
     .frame__title { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); }
@@ -67,7 +65,7 @@
     <section class="ds-section" id="frame-section">
       <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
       <p class="ds-lead">Real panel frame at 1:1 pixels. Scroll sideways if the window is narrower than 1024px.</p>
-      <div class="frame-wrap"><div class="frame" id="frame"></div></div>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
     </section>
 
     <section class="ds-section">
@@ -138,9 +136,7 @@
       section.hidden = !DS.isTouch();
       if (section.hidden) return;
       document.getElementById('frame').replaceChildren(
-        el('div', { class: 'frame__bar' },
-          el('span', { text: DS.L({ en: '09:41 · Meeting room A', vi: '09:41 · Phòng họp A' }) }),
-          el('span', { class: 'material-symbols-rounded', 'aria-hidden': 'true', text: 'wifi' })),
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
         el('div', { class: 'frame__body' },
           el('div', { class: 'frame__card' },
             el('p', { class: 'frame__title', text: DS.L({ en: 'Air conditioner', vi: 'Điều hoà' }) }),
@@ -148,8 +144,7 @@
             el('div', { class: 'frame__hint', text: DS.L({ en: 'Room 26°C · Fan auto', vi: 'Nhiệt độ phòng 26°C · Quạt tự động' }) }),
             el('div', { class: 'frame__actions' },
               button({ variant: 'secondary', label: DS.L({ en: 'Mode', vi: 'Chế độ' }), icon: 'mode_fan' }),
-              button({ label: DS.L({ en: 'Turn on', vi: 'Bật' }), icon: 'power_settings_new' })))),
-        el('div'));
+              button({ label: DS.L({ en: 'Turn on', vi: 'Bật' }), icon: 'power_settings_new' })))));
     }
 
     function renderTokens() {

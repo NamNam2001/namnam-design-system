@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../build/web/tokens.css">
   <link rel="stylesheet" href="specimen.css">
   <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/status-bar.css">
   <link rel="stylesheet" href="components/button.css">
   <link rel="stylesheet" href="components/toggle.css">
   <link rel="stylesheet" href="components/device-card.css">
@@ -180,9 +181,7 @@
       if (section.hidden) return;
       const card = (icon, title, value, unit, active, status, statusText) => NN.deviceCard({ icon, title, value, unit, active, status, statusText });
       document.getElementById('frame').replaceChildren(
-        el('div', { class: 'ds-frame__bar' },
-          el('span', { text: DS.L({ en: '14:32 · Mon 16 Nov', vi: '14:32 · Thứ Hai 16/11' }) }),
-          el('span', { class: 'material-symbols-rounded', 'aria-hidden': 'true', text: 'wifi' })),
+        NN.statusBar({ time: DS.L({ en: '14:32 · Mon 16 Nov', vi: '14:32 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
         el('div', { class: 'ds-frame__body' },
           el('div', { class: 'dash' },
             NN.banner(humidity()),

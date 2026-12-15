@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../build/web/tokens.css">
   <link rel="stylesheet" href="specimen.css">
   <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/status-bar.css">
   <link rel="stylesheet" href="components/button.css">
   <link rel="stylesheet" href="components/slider.css">
   <link rel="stylesheet" href="components/list-item.css">
@@ -156,9 +157,7 @@
       if (section.hidden) return;
       const sp = NN.setpoint({ label: DS.L({ en: 'Setpoint', vi: 'Nhiệt độ cài đặt' }), value: 24, min: 16, max: 30, unit: '°C', current: 26, normal: [22, 26] });
       document.getElementById('frame').replaceChildren(
-        el('div', { class: 'ds-frame__bar' },
-          el('span', { text: DS.L({ en: '09:41 · Meeting room A · Air conditioner', vi: '09:41 · Phòng họp A · Điều hoà' }) }),
-          el('span', { class: 'material-symbols-rounded', 'aria-hidden': 'true', text: 'wifi' })),
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
         el('div', { class: 'ds-frame__body' },
           el('div', { class: 'thermo' },
             el('div', { class: 'surface', style: 'display:grid; align-content:center' }, sp),
