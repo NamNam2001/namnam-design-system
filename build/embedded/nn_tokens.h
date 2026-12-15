@@ -63,6 +63,11 @@ typedef struct {
     /* ---- icon ---- */
     float icon_weight;
     float icon_grade;
+    /* ---- display ---- */
+    float display_backlight_full;
+    float display_backlight_dim;
+    float display_backlight_night;
+    float display_backlight_off;
     /* ---- opacity ---- */
     uint8_t opacity_state_hover;
     uint8_t opacity_state_pressed;
@@ -126,6 +131,8 @@ typedef struct {
     int32_t type_display_line_height;
     int32_t type_hero_size;
     int32_t type_hero_line_height;
+    int32_t type_idle_clock_size;
+    int32_t type_idle_clock_line_height;
     /* ---- control ---- */
     int32_t control_height_sm;
     int32_t control_height_md;
@@ -364,6 +371,23 @@ typedef struct {
     uint32_t empty_state_body_fg;
     int32_t empty_state_body_size;
     int32_t empty_state_body_line;
+    /* ---- idle-face ---- */
+    uint32_t idle_face_bg;
+    uint32_t idle_face_time_fg;
+    int32_t idle_face_time_size;
+    int32_t idle_face_time_line;
+    uint16_t idle_face_time_weight;
+    uint32_t idle_face_date_fg;
+    int32_t idle_face_date_size;
+    int32_t idle_face_date_line;
+    uint32_t idle_face_night_time_fg;
+    int32_t idle_face_night_time_size;
+    int32_t idle_face_night_time_line;
+    int32_t idle_face_night_date_size;
+    int32_t idle_face_night_date_line;
+    int32_t idle_face_padding;
+    int32_t idle_face_gap;
+    int32_t idle_face_status_margin;
     /* ---- input ---- */
     int32_t input_height;
     int32_t input_padding_x;

@@ -111,6 +111,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Picker | `nn-picker` | `picker.html` | when the firmware needs it ([RFC 019](design/rfcs/019-picker.md)) | single-choice field (`Input` look) opening a Sheet of `ListItem` radio rows; disabled reasons, scrolling, desired/reported statechart |
 | Calendar | `nn-calendar` | `calendar.html` | when the firmware needs it ([RFC 020](design/rfcs/020-calendar.md)) | month grid: one date or a range (ISO dates), today ring, marked days, min/max and disabled days, locale week start, APG keyboard grid; `--side` layout for the 4.3" screen |
 | QrCode | `nn-qr-code` | `qr-code.html` | when the firmware needs it ([RFC 021](design/rfcs/021-qr-code.md)) | QR code on a light plate in both themes, whole pixels per module, caption + typed fallback, loading / expired; modules identical to `lv_qrcode` (`npm run test:qr`) |
+| IdleFace | `nn-idle-face` | `idle.html` | when the firmware needs it ([RFC 022](design/rfcs/022-idle.md)) | full-frame time and date, optional status, day and night typography, optional wake target |
 | Banner | `nn-banner` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | warning until it clears, acknowledged alarm still active, system notice; one row tall |
 | Toast | `nn-toast` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | info event or failed command; hides itself after 3 s; one at a time; never takes a tap |
 | StatusBar | `nn-status-bar` | `status-bar.html` | after Gate 2 ([RFC 004](design/rfcs/004-status-bar.md)) | clock + indicators (connection, alarm count as a button); one small control tall; updates in place |
@@ -133,6 +134,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 |---|---|---|---|---|
 | AlarmCenter | `NN.alarmCenter` (`design/specimen/modules/alarm-center.js`) | `alarm-center.html` | after Gate 2 ([RFC 003](design/rfcs/003-alarm-center.md)) | which alarm shows where (§9): critical dialog until acknowledged (latching, first out), banner, toast, history; every branch simulated and tested |
 | ConnectionState, AppShell | `NN.connection`, `NN.appShell` (`design/specimen/modules/`) | `app-shell.html` | after Gate 2 ([RFC 005](design/rfcs/005-connection-app-shell.md)) | link lost → 3 s → reconnecting (controls locked) → 30 s → offline (the panel's own warning); status bar with clock, alarm count and connection; fake clock |
+| Idle Display | `NNIdle` (`design/specimen/modules/idle.js`) | `idle.html` | after Gate 2 ([RFC 022](design/rfcs/022-idle.md)) | composes IdleFace and StatusDot for scheduled night dimming, optional screen-off, alarm priority and touch to wake |
 
 ## Screens so far
 

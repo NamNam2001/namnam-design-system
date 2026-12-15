@@ -1,0 +1,92 @@
+.nn-idle-face {
+  position: absolute;
+  inset: 0;
+}
+
+.nn-idle-face__content:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--nn-idle-face-gap);
+  padding: var(--nn-idle-face-padding);
+  background: var(--nn-idle-face-bg);
+  text-align: center;
+}
+
+.nn-idle-face__time {
+  color: var(--nn-idle-face-time-fg);
+  font-size: var(--nn-idle-face-time-size);
+  line-height: var(--nn-idle-face-time-line);
+  font-weight: var(--nn-idle-face-time-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.nn-idle-face__date {
+  color: var(--nn-idle-face-date-fg);
+  font-size: var(--nn-idle-face-date-size);
+  line-height: var(--nn-idle-face-date-line);
+}
+
+.nn-idle-face__status {
+  margin-block-start: var(--nn-idle-face-status-margin);
+}
+
+.nn-idle-face--night .nn-idle-face__time {
+  color: var(--nn-idle-face-night-time-fg);
+  font-size: var(--nn-idle-face-night-time-size);
+  line-height: var(--nn-idle-face-night-time-line);
+}
+
+.nn-idle-face--night .nn-idle-face__date {
+  font-size: var(--nn-idle-face-night-date-size);
+  line-height: var(--nn-idle-face-night-date-line);
+}
+
+.nn-idle-face__wake {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Feedback at the perimeter keeps the clock and its status at their audited contrast. */
+.nn-idle-face__content:not([hidden]) + .nn-idle-face__wake::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: var(--nn-stroke-focus) solid var(--nn-idle-face-time-fg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .nn-idle-face__wake:hover:not(:disabled):where([data-platform='web'] *):not(:where([data-platform^='embedded'] *))::after {
+    opacity: var(--nn-opacity-state-hover);
+  }
+}
+
+.nn-idle-face__wake[data-state='hover']::after {
+  opacity: var(--nn-opacity-state-hover);
+}
+
+.nn-idle-face__wake:active:not(:disabled)::after,
+.nn-idle-face__wake[data-state='pressed']::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+.nn-idle-face__wake:focus-visible,
+.nn-idle-face__wake[data-state='focused'] {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: calc(-1 * (var(--nn-stroke-focus) + var(--nn-stroke-focus-offset)));
+}
+
+.nn-idle-face__wake:disabled {
+  cursor: not-allowed;
+}

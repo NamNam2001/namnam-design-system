@@ -10,7 +10,7 @@
     "check": "npm run tokens:check && npm run lint && npm run test:figma",
     "test:figma": "node tools/figma-plugin/test-sync.mjs",
     "test:browser": "node tools/design-lint/browser-audit.mjs",
-    "test:patterns": "node tools/patterns/alarm-center.test.mjs && node tools/patterns/app-shell.test.mjs && node tools/patterns/panel.test.mjs",
+    "test:patterns": "node tools/patterns/alarm-center.test.mjs && node tools/patterns/app-shell.test.mjs && node tools/patterns/panel.test.mjs && node tools/patterns/idle.test.mjs",
     "sim": "node tools/sim/sim.mjs",
     "test:parity": "node tools/sim/parity.mjs",
     "test:qr": "node tools/sim/qr-check.mjs",

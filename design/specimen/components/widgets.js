@@ -85,6 +85,10 @@
       'home.error.body': 'Last try {time}. The panel keeps trying.',
       'alarms.active': 'Active',
       'alarms.none': 'No active alarms',
+      'idle.wake': 'Wake display',
+      'idle.activeAlarms.one': '{n} alarm active',
+      'idle.activeAlarms.other': '{n} alarms active',
+      'idle.alarmSummary': '{count} · {level}',
       waitingAck: 'Back to normal, waiting for acknowledgment',
       'settings.display': 'Display',
       'settings.theme': 'Theme',
@@ -196,6 +200,9 @@
       'home.error.body': 'Lần thử gần nhất {time}. Màn hình vẫn đang thử lại.',
       'alarms.active': 'Đang có',
       'alarms.none': 'Không có cảnh báo nào',
+      'idle.wake': 'Đánh thức màn hình',
+      'idle.activeAlarms.other': '{n} cảnh báo đang có',
+      'idle.alarmSummary': '{count} · {level}',
       waitingAck: 'Đã bình thường lại, chờ xác nhận',
       'settings.display': 'Hiển thị',
       'settings.theme': 'Giao diện',
@@ -2785,5 +2792,42 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
+  /** Full-frame clock with optional status content and a separate wake target (RFC 022). */
+  function idleFace({ time, date, dateTime, status, night = false, onWake, state = 'default' } = {}) {
+    const timeEl = el('time', { class: 'nn-idle-face__time' });
+    const dateEl = el('time', { class: 'nn-idle-face__date' });
+    const statusEl = el('div', { class: 'nn-idle-face__status' });
+    const content = el('div', { class: 'nn-idle-face__content' }, timeEl, dateEl, statusEl);
+    const root = el('div', { class: 'nn-idle-face' }, content);
+    if (onWake) {
+      root.append(el('button', {
+        class: 'nn-idle-face__wake', type: 'button', 'aria-label': t('idle.wake'),
+        disabled: state === 'disabled',
+        'data-state': FORCED.includes(state) ? state : null,
+        onclick: (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          onWake();
+        },
+      }));
+    }
+    root.setContent = ({ time, date, dateTime, status, night = false } = {}) => {
+      root.classList.toggle('nn-idle-face--night', night);
+      content.hidden = !time && !date && !status;
+      timeEl.hidden = !time;
+      dateEl.hidden = !date;
+      timeEl.textContent = time ?? '';
+      dateEl.textContent = date ?? '';
+      for (const node of [timeEl, dateEl]) {
+        if (dateTime) node.dateTime = dateTime;
+        else node.removeAttribute('datetime');
+      }
+      statusEl.hidden = !status;
+      statusEl.replaceChildren(...(status ? [status] : []));
+    };
+    root.setContent({ time, date, dateTime, status, night });
+    return root;
+  }
+
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, idleFace, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
 })();

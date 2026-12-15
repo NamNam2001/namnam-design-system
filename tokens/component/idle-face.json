@@ -1,0 +1,23 @@
+{
+  "$description": "IdleFace typography, canvas and wake feedback (RFC 022).",
+  "component": {
+    "idle-face": {
+      "bg": { "$value": "{bg.canvas}" },
+      "time-fg": { "$value": "{text.primary}" },
+      "time-size": { "$value": "{type.idle-clock.size}" },
+      "time-line": { "$value": "{type.idle-clock.line-height}" },
+      "time-weight": { "$value": "{font.weight.semibold}" },
+      "date-fg": { "$value": "{text.secondary}" },
+      "date-size": { "$value": "{type.title.size}" },
+      "date-line": { "$value": "{type.title.line-height}" },
+      "night-time-fg": { "$value": "{text.secondary}" },
+      "night-time-size": { "$value": "{type.hero.size}" },
+      "night-time-line": { "$value": "{type.hero.line-height}" },
+      "night-date-size": { "$value": "{type.body.size}" },
+      "night-date-line": { "$value": "{type.body.line-height}" },
+      "padding": { "$value": "{space.md}" },
+      "gap": { "$value": "{space.xs}" },
+      "status-margin": { "$value": "{space.sm}" }
+    }
+  }
+}

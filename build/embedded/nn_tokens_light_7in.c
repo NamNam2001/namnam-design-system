@@ -32,6 +32,11 @@ const nn_tokens_t nn_tokens_light_7in = {
     /* ---- icon ---- */
     .icon_weight = 500.0f,
     .icon_grade = 0.0f,
+    /* ---- display ---- */
+    .display_backlight_full = 100.0f,
+    .display_backlight_dim = 40.0f,
+    .display_backlight_night = 10.0f,
+    .display_backlight_off = 0.0f,
     /* ---- opacity ---- */
     .opacity_state_hover = 20, /* 0.08 */
     .opacity_state_pressed = 31, /* 0.12 */
@@ -95,6 +100,8 @@ const nn_tokens_t nn_tokens_light_7in = {
     .type_display_line_height = 46,
     .type_hero_size = 48,
     .type_hero_line_height = 56,
+    .type_idle_clock_size = 104,
+    .type_idle_clock_line_height = 120,
     /* ---- control ---- */
     .control_height_sm = 48,
     .control_height_md = 60,
@@ -333,6 +340,23 @@ const nn_tokens_t nn_tokens_light_7in = {
     .empty_state_body_fg = 0x535A62, /* #535A62 */
     .empty_state_body_size = 20,
     .empty_state_body_line = 28,
+    /* ---- idle-face ---- */
+    .idle_face_bg = 0xECEEF0, /* #ECEEF0 */
+    .idle_face_time_fg = 0x15181C, /* #15181C */
+    .idle_face_time_size = 104,
+    .idle_face_time_line = 120,
+    .idle_face_time_weight = 600,
+    .idle_face_date_fg = 0x535A62, /* #535A62 */
+    .idle_face_date_size = 24,
+    .idle_face_date_line = 32,
+    .idle_face_night_time_fg = 0x535A62, /* #535A62 */
+    .idle_face_night_time_size = 48,
+    .idle_face_night_time_line = 56,
+    .idle_face_night_date_size = 20,
+    .idle_face_night_date_line = 28,
+    .idle_face_padding = 16,
+    .idle_face_gap = 8,
+    .idle_face_status_margin = 12,
     /* ---- input ---- */
     .input_height = 60,
     .input_padding_x = 20,

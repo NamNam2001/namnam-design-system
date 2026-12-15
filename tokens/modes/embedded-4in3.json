@@ -8,7 +8,8 @@
     "title":    { "size": { "$value": "28px" }, "line-height": { "$value": "36px" } },
     "headline": { "size": { "$value": "34px" }, "line-height": { "$value": "42px" } },
     "display":  { "size": { "$value": "42px" }, "line-height": { "$value": "50px" } },
-    "hero":     { "size": { "$value": "48px" }, "line-height": { "$value": "56px" } }
+    "hero":     { "size": { "$value": "48px" }, "line-height": { "$value": "56px" } },
+    "idle-clock": { "size": { "$value": "88px" }, "line-height": { "$value": "104px" } }
   },
   "control": {
     "$type": "dimension",

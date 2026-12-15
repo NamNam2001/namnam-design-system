@@ -6,6 +6,9 @@ major version and lists every old → new name. The version is `version` in `pac
 ## Unreleased
 
 Added:
+- `display.backlight.{full,dim,night,off}` (provisional duty percentages 100 / 40 / 10 / 0),
+  `type.idle-clock.*` by platform, and `idle-face.*` component aliases (RFC 022). Three audit pairs cover the
+  day time, date, and night time against the widget canvas.
 - `scan.plate` / `scan.module` (semantic, both themes `color.white` / `color.gray.950`), `control.qr-size` (mode: 176 px web,
   264 px 7", 256 px 4.3") and `qr-code.*` (RFC 021). 5 new audit pairs (modules on the plate, caption and meta text on
   surface and canvas); the expired, dimmed code is not audited on purpose (it must not be scanned).

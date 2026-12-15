@@ -228,13 +228,14 @@ body {
   font: 12px/1.6 ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
 
-/* Native-resolution device frame: the panel of the active embedded platform, at 1x. */
-:root {
+/* Nested platform scopes give each display its native 1x frame dimensions. */
+:root,
+[data-platform='embedded-7in'] {
   --ds-screen-w: 1024px;
   --ds-screen-h: 600px;
 }
 
-:root[data-platform='embedded-4in3'] {
+[data-platform='embedded-4in3'] {
   --ds-screen-w: 800px;
   --ds-screen-h: 480px;
 }
