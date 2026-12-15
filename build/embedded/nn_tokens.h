@@ -349,6 +349,26 @@ typedef struct {
     int32_t skeleton_line_title;
     int32_t skeleton_line_headline;
     int32_t skeleton_line_display;
+    /* ---- segmented ---- */
+    int32_t segmented_option_height;
+    int32_t segmented_hit_area;
+    int32_t segmented_inset;
+    int32_t segmented_gap;
+    int32_t segmented_radius;
+    int32_t segmented_option_radius;
+    int32_t segmented_padding_x;
+    int32_t segmented_icon_gap;
+    int32_t segmented_icon_size;
+    int32_t segmented_font_size;
+    uint16_t segmented_font_weight;
+    uint32_t segmented_track_bg;
+    uint32_t segmented_track_border;
+    uint32_t segmented_fg;
+    uint32_t segmented_state_layer;
+    uint32_t segmented_selected_bg;
+    uint32_t segmented_selected_fg;
+    uint32_t segmented_selected_state_layer;
+    uint8_t segmented_disabled_opacity;
     /* ---- slider ---- */
     int32_t slider_track_height;
     int32_t slider_thumb_size;

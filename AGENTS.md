@@ -8,7 +8,7 @@ The full rulebook is [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md). Read the sections t
 **NamNam** is a design system for IoT control UIs: one token source → embedded UI (LVGL on ESP32-S31, 7" 1024×600 parallel-RGB touch panel, PLAYBOOK §13) and web app.
 Design philosophy: **Calm Control** (PLAYBOOK §1–§2): ISA-101 High-Performance HMI as the backbone (neutral UI, color only for abnormal states, state always visible), Apple HIG for refinement.
 
-Current state: tokens + build pipeline + web specimens for 15 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard, Dialog, Banner, Toast, StatusBar, Progress, Spinner, Skeleton, Badge, StatusDot, EmptyState);
+Current state: tokens + build pipeline + web specimens for 16 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard, Dialog, Banner, Toast, StatusBar, Progress, Spinner, Skeleton, Badge, StatusDot, EmptyState, SegmentedControl);
 LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching. Dialog, Banner, Toast and StatusBar wait at Gate 2, and so do the patterns AlarmCenter, ConnectionState and AppShell (RFCs in `design/rfcs/`).
 Screen specs for Home and Alarms wait at Gate 1 (`design/screens/`, brief in `design/requests/`). The Figma plugin generates variables, a Foundations page and a Components page (Button component set + a spec sheet per widget).
 **Not done yet:** the other widgets and patterns / modules of PLAYBOOK §8.4 (AppShell navigation, ListItem status icon, Progress, Empty/ErrorState first: the screens need them), composed screens, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).

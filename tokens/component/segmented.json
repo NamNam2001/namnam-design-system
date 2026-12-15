@@ -1,0 +1,28 @@
+{
+  "$description": "Component tokens for SegmentedControl (BEM: segmented, role=radiogroup): one choice out of a few, a device value or a view (RFC 009).",
+  "component": {
+    "segmented": {
+      "option-height": { "$value": "{control.height.sm}" },
+      "hit-area":      { "$value": "{hit-area.min}" },
+      "inset":         { "$value": "{space.2xs}" },
+      "gap":           { "$value": "{space.2xs}" },
+      "radius":        { "$value": "{radius.md}" },
+      "option-radius": { "$value": "{radius.sm}" },
+      "padding-x":     { "$value": "{space.md}" },
+      "icon-gap":      { "$value": "{space.xs}" },
+      "icon-size":     { "$value": "{icon.size.md}" },
+      "font-size":     { "$value": "{type.label.size}" },
+      "font-weight":   { "$value": "{font.weight.medium}" },
+      "track-bg":      { "$value": "{bg.canvas}" },
+      "track-border":  { "$value": "{border.default}" },
+      "fg":            { "$value": "{text.secondary}" },
+      "state-layer":   { "$value": "{text.primary}" },
+      "selected": {
+        "bg":          { "$value": "{accent.default}" },
+        "fg":          { "$value": "{on.accent}" },
+        "state-layer": { "$value": "{state.layer-fill}" }
+      },
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" }
+    }
+  }
+}

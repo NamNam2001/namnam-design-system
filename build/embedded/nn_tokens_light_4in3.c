@@ -318,6 +318,26 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .skeleton_line_title = 36,
     .skeleton_line_headline = 42,
     .skeleton_line_display = 50,
+    /* ---- segmented ---- */
+    .segmented_option_height = 64,
+    .segmented_hit_area = 64,
+    .segmented_inset = 4,
+    .segmented_gap = 4,
+    .segmented_radius = 12,
+    .segmented_option_radius = 8,
+    .segmented_padding_x = 16,
+    .segmented_icon_gap = 8,
+    .segmented_icon_size = 28,
+    .segmented_font_size = 22,
+    .segmented_font_weight = 500,
+    .segmented_track_bg = 0xECEEF0, /* #ECEEF0 */
+    .segmented_track_border = 0xBCC1C7, /* #BCC1C7 */
+    .segmented_fg = 0x535A62, /* #535A62 */
+    .segmented_state_layer = 0x15181C, /* #15181C */
+    .segmented_selected_bg = 0x1F6FD1, /* #1F6FD1 */
+    .segmented_selected_fg = 0xFFFFFF, /* #FFFFFF */
+    .segmented_selected_state_layer = 0x0E1013, /* #0E1013 */
+    .segmented_disabled_opacity = 128, /* 0.5 */
     /* ---- slider ---- */
     .slider_track_height = 10,
     .slider_thumb_size = 32,

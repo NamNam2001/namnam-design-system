@@ -95,6 +95,13 @@ const AUDIT = [
   { fg: 'component.status-bar.status.warning', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', layer: 'component.status-bar.label-fg', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // SegmentedControl: option words on the track, selected words on the accent, the selected fill against the track, and
+  // both pressed (text.primary over the track; state.layer-fill over the accent, as the primary Button).
+  { fg: 'component.segmented.fg', bg: 'component.segmented.track-bg', min: 4.5, kind: 'text' },
+  { fg: 'component.segmented.selected.fg', bg: 'component.segmented.selected.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.segmented.selected.bg', bg: 'component.segmented.track-bg', min: 3, kind: 'ui' },
+  { fg: 'component.segmented.fg', bg: 'component.segmented.track-bg', layer: 'component.segmented.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.segmented.selected.fg', bg: 'component.segmented.selected.bg', layer: 'component.segmented.selected.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
   // EmptyState on the canvas and on a card surface: title, body, the neutral and the error icon.
   { fg: 'component.empty-state.title-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
   { fg: 'component.empty-state.body-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },

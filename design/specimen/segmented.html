@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Segmented control · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/toast.css">
+  <link rel="stylesheet" href="components/segmented.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .rows { display: grid; gap: var(--nn-space-lg); }
+    .sample { display: grid; gap: var(--nn-space-xs); justify-items: start; }
+    .sample--wide { justify-items: stretch; max-width: 640px; }
+    .caption { color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .note { margin: 0; color: var(--nn-text-secondary); font-size: var(--nn-type-caption-size); line-height: var(--nn-type-caption-line-height); }
+    .note[data-status='error'] { color: var(--nn-status-critical); }
+    .detail { display: grid; gap: var(--nn-space-lg); }
+    .detail__name { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); }
+    .field { display: grid; gap: var(--nn-space-xs); }
+    .field__label { color: var(--nn-text-secondary); font-size: var(--nn-type-caption-size); line-height: var(--nn-type-caption-line-height); }
+    .toast-host { position: relative; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Segmented control <span class="ds-mono">· widget · BEM block <code>segmented</code> · RFC 009</span></h2>
+      <p class="ds-lead">One choice out of two to five, side by side: a device value or a view. Selected = accent fill. A device choice is pending (spinner) until the device answers; on error it returns to the reported option.</p>
+      <div class="ds-panel"><div class="rows" id="states"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Live: a device command</h2>
+      <p class="ds-lead">Pick a mode. The answer from the simulated device: <span id="outcome"></span></p>
+      <div class="ds-panel"><div class="rows" id="live"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Variants</h2>
+      <div class="ds-panel"><div class="rows" id="variants"></div></div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">An air conditioner's controls: mode and fan speed send commands; the view switch at the top does not.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, node, wide) => el('div', { class: `sample${wide ? ' sample--wide' : ''}` }, el('span', { class: 'caption', text: caption }), node);
+    const modes = () => [
+      { value: 'cool', icon: 'ac_unit', label: DS.L({ en: 'Cool', vi: 'Làm mát' }) },
+      { value: 'heat', icon: 'local_fire_department', label: DS.L({ en: 'Heat', vi: 'Sưởi' }) },
+      { value: 'auto', icon: 'autorenew', label: DS.L({ en: 'Auto', vi: 'Tự động' }) },
+      { value: 'fan', icon: 'mode_fan', label: DS.L({ en: 'Fan', vi: 'Quạt' }) },
+    ];
+    const speeds = () => [
+      { value: 1, label: DS.L({ en: 'Low', vi: 'Thấp' }) },
+      { value: 2, label: DS.L({ en: 'Medium', vi: 'Vừa' }) },
+      { value: 3, label: DS.L({ en: 'High', vi: 'Cao' }) },
+    ];
+    const name = DS.L({ en: 'Mode', vi: 'Chế độ' });
+
+    function renderStates() {
+      const forced = (state) => {
+        const seg = NN.segmented({ label: name, options: modes(), value: 'cool' });
+        const heat = seg.querySelector('[data-value="heat"]');
+        if (state === 'pending') seg.setPending('heat');
+        else if (state === 'disabled') heat.disabled = true;
+        else if (state !== 'default') heat.dataset.state = state;
+        return sample(`option "Heat" · ${state}${state === 'hover' && DS.isTouch() ? ' (n/a on touch)' : ''}`, seg);
+      };
+      const selectedPressed = NN.segmented({ label: name, options: modes(), value: 'cool' });
+      selectedPressed.querySelector('[data-value="cool"]').dataset.state = 'pressed';
+      document.getElementById('states').replaceChildren(
+        ...['default', 'hover', 'pressed', 'focused', 'pending', 'disabled'].map(forced),
+        sample('selected option "Cool" · pressed', selectedPressed),
+        sample('group aria-disabled · device offline', NN.segmented({ label: name, options: modes(), value: 'cool', disabled: true })));
+    }
+
+    let outcome = 'ack';
+    function renderLive() {
+      document.getElementById('outcome').replaceChildren(NN.choice('outcome', [['ack', 'ack'], ['error', 'error'], ['timeout', 'timeout']], outcome, (v) => { outcome = v; }));
+      const note = el('p', { class: 'note', 'aria-live': 'polite', text: DS.L({ en: 'Reported: Cool', vi: 'Thiết bị báo: Làm mát' }) });
+      const words = (v) => modes().find((m) => m.value === v).label;
+      // The widget only reports intent; bindChoice runs the desired/reported statechart against the simulated device.
+      const seg = NN.segmented({ label: name, options: modes(), value: 'cool', onChange: (v) => { note.removeAttribute('data-status'); note.textContent = NN.t('sending'); send(v); } });
+      const send = NN.bindChoice(seg, {
+        getOutcome: () => outcome,
+        onAck: (v) => { note.removeAttribute('data-status'); note.textContent = DS.L({ en: 'Reported: ', vi: 'Thiết bị báo: ' }) + words(v); },
+        onError: (reason) => { note.dataset.status = 'error'; note.textContent = NN.t(reason === 'timeout' ? 'stateNoResponse' : 'stateRejected'); },
+      });
+      document.getElementById('live').replaceChildren(el('div', { class: 'field' }, seg, note));
+    }
+
+    function renderVariants() {
+      document.getElementById('variants').replaceChildren(
+        sample('words only · fan speed', NN.segmented({ label: DS.L({ en: 'Fan speed', vi: 'Tốc độ quạt' }), options: speeds(), value: 2 })),
+        sample('icons only · aria-label on each option', NN.segmented({ label: name, options: modes().map(({ value, icon, label }) => ({ value, icon, ariaLabel: label })), value: 'auto' })),
+        sample('width fill · view switch (no pending state)', NN.segmented({ label: DS.L({ en: 'View', vi: 'Chế độ xem' }), options: [{ value: 'active', label: DS.L({ en: 'Active', vi: 'Đang hoạt động' }) }, { value: 'history', label: DS.L({ en: 'History', vi: 'Lịch sử' }) }], value: 'active', fill: true }), true),
+        sample('longest · five options, Vietnamese, fill', NN.segmented({ label: DS.L({ en: 'Schedule', vi: 'Lịch' }), options: [
+          { value: 'off', label: DS.L({ en: 'Off', vi: 'Tắt' }) },
+          { value: 'office', label: DS.L({ en: 'Office hours', vi: 'Giờ hành chính' }) },
+          { value: 'night', label: DS.L({ en: 'Night', vi: 'Ban đêm' }) },
+          { value: 'weekend', label: DS.L({ en: 'Weekend', vi: 'Cuối tuần' }) },
+          { value: 'custom', label: DS.L({ en: 'Custom', vi: 'Tuỳ chỉnh' }) },
+        ], value: 'office', fill: true }), true));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const field = (labelText, node) => el('div', { class: 'field' }, el('span', { class: 'field__label', text: labelText }), node);
+      const mode = NN.segmented({ label: name, options: modes(), value: 'cool', fill: true, onChange: (v) => bindMode(v) });
+      const bindMode = NN.bindChoice(mode, {});
+      const fan = NN.segmented({ label: DS.L({ en: 'Fan speed', vi: 'Tốc độ quạt' }), options: speeds(), value: 2, fill: true, onChange: (v) => bindFan(v) });
+      const bindFan = NN.bindChoice(fan, {});
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: DS.L({ en: 'Connected', vi: 'Đã kết nối' }) }] }),
+        el('div', { class: 'ds-frame__body' }, el('div', { class: 'detail' },
+          el('h3', { class: 'detail__name', text: DS.L({ en: 'Air conditioner · Meeting room A', vi: 'Điều hoà · Phòng họp A' }) }),
+          NN.segmented({ label: DS.L({ en: 'View', vi: 'Chế độ xem' }), options: [{ value: 'controls', label: DS.L({ en: 'Controls', vi: 'Điều khiển' }) }, { value: 'schedule', label: DS.L({ en: 'Schedule', vi: 'Lịch' }) }, { value: 'history', label: DS.L({ en: 'History', vi: 'Lịch sử' }) }], value: 'controls' }),
+          field(name, mode),
+          field(DS.L({ en: 'Fan speed', vi: 'Tốc độ quạt' }), fan))));
+    }
+
+    function render() {
+      renderStates();
+      renderLive();
+      renderVariants();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('segmented'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

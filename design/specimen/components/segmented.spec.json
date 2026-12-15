@@ -1,0 +1,48 @@
+{
+  "name": "SegmentedControl",
+  "block": "segmented",
+  "layer": "widget",
+  "purpose": "One choice out of two to five, side by side: a device value (AC mode, fan speed) or a view of a screen (active / history). RFC 009.",
+  "css": "segmented.css",
+  "specimen": "segmented.html",
+  "factory": "segmented",
+  "elements": {
+    "option": "One choice: a button with role=radio.",
+    "icon": "Optional icon of an option.",
+    "label": "Words of an option; optional with an icon (then aria-label names it)."
+  },
+  "modifiers": {
+    "width": [
+      "fill"
+    ]
+  },
+  "defaults": {},
+  "states": {
+    "selected": "[aria-checked='true']",
+    "pending": "[aria-busy='true']",
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": ":disabled"
+  },
+  "tokens": [
+    "segmented"
+  ],
+  "behavior": [
+    "Each option is at least segmented.option-height (control.height.sm, >= hit-area.min) tall; the track adds segmented.inset around them.",
+    "As wide as its options (fit-content), even as a grid or flex item; --fill takes the full width and shares it by content, so a long label gets more room. An option is never narrower than tall on the glass, nor than segmented.hit-area.",
+    "Selected: accent fill with on.accent words; the others stay neutral on the track.",
+    "Device commands (§6.2): the tapped option shows selected at once with a spinner (desired); ack removes the spinner; error or timeout returns to the reported option and the caller says why. The newest tap wins.",
+    "Switching views has no pending state.",
+    "Arrow keys move the choice within the group (web); only the selected option is in the tab order.",
+    "aria-disabled on the group disables every option (device offline)."
+  ],
+  "a11y": {
+    "role": "radiogroup of radio",
+    "notes": "Named by the caller (aria-label). Icon-only options take aria-label. Roving tabindex."
+  },
+  "lvgl": {
+    "create": "nn_segmented_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: a flex row of lv_buttons in a radio group (one checked); not lv_buttonmatrix, whose options cannot hold a spinner."
+  }
+}

@@ -416,6 +416,78 @@
       action && k !== 'loading' ? el('div', { class: 'nn-empty-state__action' }, button({ variant: 'secondary', label: action.label, onClick: action.onClick })) : '');
   }
 
+  // ------------------------------------------------------------- SegmentedControl (RFC 009)
+  /**
+   * options: [{ value, label, icon, ariaLabel, disabled }]. onChange(value, root) on a tap or an arrow key.
+   * root.setValue(v) sets the reported choice; root.setPending(v) shows v as the desired choice with a spinner.
+   */
+  function segmented({ label, options = [], value, fill = false, disabled = false, onChange } = {}) {
+    const root = el('div', {
+      class: `nn-segmented${fill ? ' nn-segmented--fill' : ''}`,
+      role: 'radiogroup',
+      'aria-label': label || null,
+      'aria-disabled': disabled ? 'true' : null,
+    });
+    let reported = value;
+    let pending = null;
+    const buttons = options.map((o) => {
+      const b = el('button', {
+        type: 'button', class: 'nn-segmented__option', role: 'radio',
+        'aria-label': o.label ? null : o.ariaLabel || null,
+        disabled: o.disabled || null,
+        'data-value': String(o.value),
+      },
+      o.icon ? icon(o.icon, 'nn-segmented__icon') : '',
+      o.label ? el('span', { class: 'nn-segmented__label', text: o.label }) : '');
+      b.addEventListener('click', () => pick(o.value));
+      b.addEventListener('keydown', (e) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const live = options.filter((x) => !x.disabled);
+        const at = live.findIndex((x) => x.value === shown());
+        const next = live[(at + step + live.length) % live.length];
+        pick(next.value);
+        buttons[options.indexOf(next)].focus();
+      });
+      return b;
+    });
+    root.append(...buttons);
+    const shown = () => (pending ?? reported);
+    function render() {
+      buttons.forEach((b, i) => {
+        const on = options[i].value === shown();
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (pending !== null && options[i].value === pending) b.setAttribute('aria-busy', 'true');
+        else b.removeAttribute('aria-busy');
+      });
+    }
+    function pick(v) {
+      if (root.getAttribute('aria-disabled') === 'true' || v === shown()) return;
+      if (onChange) onChange(v, root);
+      else { reported = v; render(); }
+    }
+    root.setValue = (v) => { reported = v; pending = null; render(); return root; };
+    root.setPending = (v) => { pending = v; render(); return root; };
+    root.setDisabled = (on) => { if (on) root.setAttribute('aria-disabled', 'true'); else root.removeAttribute('aria-disabled'); return root; };
+    Object.defineProperty(root, 'value', { get: () => reported });
+    render();
+    return root;
+  }
+
+  /** Desired/reported for a SegmentedControl that sends a device command (§6.2). onError(reason) says why. */
+  function bindChoice(seg, { getOutcome, onAck, onError } = {}) {
+    let seq = 0;
+    return (next) => {
+      const mine = ++seq;
+      seg.setPending(next);
+      command(getOutcome ? getOutcome() : 'ack')
+        .then(() => { if (mine === seq) { seg.setValue(next); if (onAck) onAck(next); } })
+        .catch((reason) => { if (mine === seq) { seg.setValue(seg.value); if (onError) onError(reason); } });
+    };
+  }
+
   // ------------------------------------------------------------- DeviceCard
   function deviceCard({ icon: glyph, title, value, unit, status = 'ok', statusText, active = false, control = 'toggle', compact = false, pending = false, state = 'default', onToggle, onClick } = {}) {
     const interactive = control === 'chevron';
@@ -696,5 +768,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, slider, setpoint, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, slider, setpoint, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
 })();

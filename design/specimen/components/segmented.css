@@ -1,0 +1,143 @@
+/*
+ * SegmentedControl widget (BEM block: segmented). RFC 009.
+ *   Elements:  segmented__option (button, role=radio), segmented__icon, segmented__label
+ *   Modifier:  segmented--fill (options share the full width)
+ *   States (never in class names): option aria-checked (selected), aria-busy="true" (pending device command),
+ *   :disabled, :active (pressed), :focus-visible, :hover (web only); group aria-disabled="true";
+ *   data-state forces a state on an option in specimens.
+ * Each option is at least control.height.sm (>= hit-area.min) tall; the track adds the inset around them.
+ */
+.nn-segmented {
+  display: inline-flex;
+  gap: var(--nn-segmented-gap);
+  box-sizing: border-box;
+  width: fit-content; /* as wide as its options, also as a grid or flex item that would stretch it */
+  max-width: 100%;
+  padding: var(--nn-segmented-inset);
+  border: var(--nn-stroke-border) solid var(--nn-segmented-track-border);
+  border-radius: var(--nn-segmented-radius);
+  background: var(--nn-segmented-track-bg);
+  font-family: var(--nn-font-family);
+}
+
+.nn-segmented--fill {
+  display: flex;
+  width: 100%;
+}
+
+/* Share the width by content: a long label gets more room than "Off", so fewer labels are cut. */
+.nn-segmented--fill > .nn-segmented__option {
+  flex: 1 1 auto;
+}
+
+.nn-segmented__option {
+  --_layer: var(--nn-segmented-state-layer);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nn-segmented-icon-gap);
+  box-sizing: border-box;
+  /* square on the glass (an icon-only option), never narrower than the touch minimum (§13) */
+  min-width: max(calc(var(--nn-segmented-option-height) / var(--nn-display-pixel-aspect)), var(--nn-segmented-hit-area));
+  min-height: var(--nn-segmented-option-height);
+  padding: 0 var(--nn-segmented-padding-x);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--nn-segmented-option-radius);
+  background: transparent;
+  color: var(--nn-segmented-fg);
+  font: inherit;
+  font-size: var(--nn-segmented-font-size);
+  font-weight: var(--nn-segmented-font-weight);
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nn-segmented__option[aria-checked='true'] {
+  --_layer: var(--nn-segmented-selected-state-layer);
+  background: var(--nn-segmented-selected-bg);
+  color: var(--nn-segmented-selected-fg);
+}
+
+.nn-segmented__icon {
+  flex: none;
+  width: var(--nn-segmented-icon-size);
+  height: var(--nn-segmented-icon-size);
+  font-size: var(--nn-segmented-icon-size);
+}
+
+.nn-segmented__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Pressed / hover: a state layer under the content ---- */
+.nn-segmented__option::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--_layer);
+  opacity: 0;
+  transition: opacity var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+:root[data-platform='web'] .nn-segmented__option:hover:not(:disabled)::after,
+.nn-segmented__option[data-state='hover']::after {
+  opacity: var(--nn-opacity-state-hover);
+}
+
+.nn-segmented__option:active:not(:disabled)::after,
+.nn-segmented__option[data-state='pressed']::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+.nn-segmented__option:focus-visible,
+.nn-segmented__option[data-state='focused'] {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: calc(var(--nn-stroke-focus) * -1);
+}
+
+/* ---- Pending device command: selected, with a spinner in place of the icon (or before the words) ---- */
+.nn-segmented__option[aria-busy='true'] {
+  cursor: progress;
+}
+
+.nn-segmented__option[aria-busy='true']::before {
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--nn-segmented-icon-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-segmented-icon-size);
+  border: var(--nn-stroke-icon) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--nn-radius-pill);
+  animation: nn-spin var(--nn-motion-duration-spin) linear infinite;
+}
+
+.nn-segmented__option[aria-busy='true'] .nn-segmented__icon {
+  display: none;
+}
+
+/* ---- Disabled: one option, or the whole group (device offline) ---- */
+.nn-segmented__option:disabled,
+.nn-segmented[aria-disabled='true'] .nn-segmented__option {
+  cursor: not-allowed;
+}
+
+.nn-segmented__option:disabled > *,
+.nn-segmented[aria-disabled='true'] .nn-segmented__option > * {
+  opacity: var(--nn-segmented-disabled-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-segmented__option[aria-busy='true']::before {
+    animation-duration: calc(var(--nn-motion-duration-spin) * 2.5);
+  }
+}
