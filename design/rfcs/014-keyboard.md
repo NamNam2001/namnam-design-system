@@ -52,9 +52,8 @@ Numbers and symbols, More symbols, Letters, Decimal separator); shift has `aria-
 `lv_keyboard_set_textarea` to the Input's `lv_textarea`; the key look from `keyboard.*` on `LV_PART_ITEMS`.
 
 **Open for review.**
-1. **Vietnamese letters.** The keyboard types ASCII only: a device or room name in Vietnamese cannot be typed yet.
-   Telex (aa → â, dd → đ, s f r x j for the tones) is the usual choice on Vietnamese keyboards and needs no new keys;
-   it also has to be written in C for the firmware. Nam's decision: Telex, VNI, or later.
+1. ~~**Vietnamese letters.**~~ Decided 2026-12-15 (Nam): not needed, dropped. The keyboard types ASCII only; names
+   typed on the panel are unaccented. No Telex or VNI input method.
 2. An error under the field does not fit on 4.3" with the keyboard open (24 px short). Proposal: the error replaces
    the label line while the keyboard is open.
 3. Hold-to-repeat on Delete; a key preview above the finger (a redraw outside the key on the MCU) is left out.
