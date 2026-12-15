@@ -277,6 +277,19 @@ typedef struct {
     uint32_t dialog_status_info;
     uint32_t dialog_status_warning;
     uint32_t dialog_status_critical;
+    /* ---- empty-state ---- */
+    int32_t empty_state_gap;
+    int32_t empty_state_padding;
+    int32_t empty_state_max_width;
+    int32_t empty_state_icon_size;
+    uint32_t empty_state_icon_fg;
+    uint32_t empty_state_error_fg;
+    uint32_t empty_state_title_fg;
+    int32_t empty_state_title_size;
+    int32_t empty_state_title_line;
+    uint32_t empty_state_body_fg;
+    int32_t empty_state_body_size;
+    int32_t empty_state_body_line;
     /* ---- list ---- */
     uint32_t list_bg;
     uint32_t list_border;

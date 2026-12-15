@@ -95,6 +95,13 @@ const AUDIT = [
   { fg: 'component.status-bar.status.warning', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', layer: 'component.status-bar.label-fg', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // EmptyState on the canvas and on a card surface: title, body, the neutral and the error icon.
+  { fg: 'component.empty-state.title-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
+  { fg: 'component.empty-state.body-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
+  { fg: 'component.empty-state.body-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.empty-state.icon-fg', bg: 'bg.canvas', min: 3, kind: 'ui' },
+  { fg: 'component.empty-state.error-fg', bg: 'bg.canvas', min: 3, kind: 'ui' },
+  { fg: 'component.empty-state.error-fg', bg: 'bg.surface-1', min: 3, kind: 'ui' },
   // Badge: its words on its own fill, and the fill against the surface it sits on. StatusDot on a surface: the words
   // (neutral, warning, critical are text) and the dot (ui).
   { fg: 'component.badge.neutral.fg', bg: 'component.badge.neutral.bg', min: 4.5, kind: 'text' },

@@ -1,0 +1,43 @@
+{
+  "name": "EmptyState",
+  "block": "empty-state",
+  "layer": "widget",
+  "purpose": "Stands in for the content of an area that has nothing to show, failed to load, or is loading with no known shape. RFC 008.",
+  "css": "empty-state.css",
+  "specimen": "empty-state.html",
+  "factory": "emptyState",
+  "elements": {
+    "icon": "Large icon (decorative), or a Spinner when loading.",
+    "title": "One short sentence: what is (not) here.",
+    "body": "Optional: why, or what to do. Wraps, centered.",
+    "action": "Optional: one Button (secondary, md)."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "error": "[data-status='error']",
+    "loading": "[aria-busy='true']"
+  },
+  "tokens": [
+    "empty-state"
+  ],
+  "dependsOn": [
+    "button",
+    "spinner"
+  ],
+  "behavior": [
+    "Centered in the area it replaces, at most empty-state.max-width wide. Status bar, screen title and navigation stay.",
+    "Empty (default): neutral icon, even for good news (\"No alarms\"). Error (data-status=\"error\"): the icon in the critical color, the words say what failed and what to do. Loading (aria-busy=\"true\"): a Spinner, no action. The factory takes kind: empty | error | loading.",
+    "The error kind never retries by itself; the caller decides (an action \"Try again\").",
+    "Not interactive itself; only its action takes a tap.",
+    "Title and body use text-wrap: balance on the web (no one-word last line); LVGL wraps normally, so keep the copy short."
+  ],
+  "a11y": {
+    "role": "status (empty, loading) or alert (error)",
+    "notes": "The icon is aria-hidden; the title says it."
+  },
+  "lvgl": {
+    "create": "nn_empty_state_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: a flex column centered in its parent; the icon an lv_label in the icon font or an lv_spinner; the action an nn_button."
+  }
+}

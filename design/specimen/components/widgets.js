@@ -397,6 +397,25 @@
       el('span', { class: 'nn-status-dot__label', text: label }));
   }
 
+  // ------------------------------------------------------------- EmptyState (RFC 008)
+  /** kind: empty | error | loading. action: { label, onClick } (one at most; none when loading). */
+  function emptyState({ kind = 'empty', icon: glyph, title, body, action } = {}) {
+    const k = ['empty', 'error', 'loading'].includes(kind) ? kind : 'empty';
+    const iconEl = k === 'loading'
+      ? el('span', { class: 'nn-empty-state__icon' }, spinner({ size: 'lg', decorative: true }))
+      : icon(glyph || (k === 'error' ? 'error' : 'inbox'), 'nn-empty-state__icon');
+    return el('div', {
+      class: 'nn-empty-state',
+      role: k === 'error' ? 'alert' : 'status',
+      'data-status': k === 'error' ? 'error' : null,
+      'aria-busy': k === 'loading' ? 'true' : null,
+    },
+      iconEl,
+      el('p', { class: 'nn-empty-state__title', text: title }),
+      body ? el('p', { class: 'nn-empty-state__body', text: body }) : '',
+      action && k !== 'loading' ? el('div', { class: 'nn-empty-state__action' }, button({ variant: 'secondary', label: action.label, onClick: action.onClick })) : '');
+  }
+
   // ------------------------------------------------------------- DeviceCard
   function deviceCard({ icon: glyph, title, value, unit, status = 'ok', statusText, active = false, control = 'toggle', compact = false, pending = false, state = 'default', onToggle, onClick } = {}) {
     const interactive = control === 'chevron';
@@ -677,5 +696,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, slider, setpoint, list, listItem, progress, spinner, skeleton, badge, statusDot, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, slider, setpoint, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, choice, icon, t, num, locale, MESSAGES };
 })();

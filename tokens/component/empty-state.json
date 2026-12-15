@@ -1,0 +1,19 @@
+{
+  "$description": "Component tokens for EmptyState (BEM: empty-state): an area with nothing to show, an error in place of content, or loading of unknown shape (RFC 008).",
+  "component": {
+    "empty-state": {
+      "gap":        { "$value": "{space.md}" },
+      "padding":    { "$value": "{space.xl}" },
+      "max-width":  { "$value": "{layout.dialog-width}" },
+      "icon-size":  { "$value": "{icon.size.xl}" },
+      "icon-fg":    { "$value": "{text.secondary}" },
+      "error-fg":   { "$value": "{status.critical}" },
+      "title-fg":   { "$value": "{text.primary}" },
+      "title-size": { "$value": "{type.title.size}" },
+      "title-line": { "$value": "{type.title.line-height}" },
+      "body-fg":    { "$value": "{text.secondary}" },
+      "body-size":  { "$value": "{type.body.size}" },
+      "body-line":  { "$value": "{type.body.line-height}" }
+    }
+  }
+}

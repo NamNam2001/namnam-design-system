@@ -1,0 +1,58 @@
+/*
+ * EmptyState widget (BEM block: empty-state). RFC 008.
+ *   Elements:  empty-state__icon, empty-state__title, empty-state__body, empty-state__action
+ *   States:    empty (default), data-status="error", aria-busy="true" (loading)
+ * Replaces the content of one area; the surface never changes color: an error colors only the icon (ISA-101).
+ */
+.nn-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nn-empty-state-gap);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--nn-empty-state-max-width);
+  margin-inline: auto;
+  padding: var(--nn-empty-state-padding);
+  font-family: var(--nn-font-family);
+  text-align: center;
+}
+
+.nn-empty-state__icon {
+  flex: none;
+  width: var(--nn-empty-state-icon-size);
+  height: var(--nn-empty-state-icon-size);
+  color: var(--nn-empty-state-icon-fg);
+  font-size: var(--nn-empty-state-icon-size);
+}
+
+.nn-empty-state__title {
+  margin: 0;
+  color: var(--nn-empty-state-title-fg);
+  font-size: var(--nn-empty-state-title-size);
+  font-weight: var(--nn-font-weight-semibold);
+  line-height: var(--nn-empty-state-title-line);
+  text-wrap: balance; /* centered lines of even length, no one-word last line */
+}
+
+.nn-empty-state__body {
+  margin: 0;
+  color: var(--nn-empty-state-body-fg);
+  font-size: var(--nn-empty-state-body-size);
+  line-height: var(--nn-empty-state-body-line);
+  text-wrap: balance;
+}
+
+.nn-empty-state__action {
+  display: flex;
+  justify-content: center;
+}
+
+.nn-empty-state[data-status='error'] .nn-empty-state__icon { color: var(--nn-empty-state-error-fg); }
+
+/* Loading: the icon slot holds a Spinner, which sizes itself. */
+.nn-empty-state[aria-busy='true'] .nn-empty-state__icon {
+  display: grid;
+  place-items: center;
+}

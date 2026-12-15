@@ -246,6 +246,19 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .dialog_status_info = 0x4CC9F0, /* #4CC9F0 */
     .dialog_status_warning = 0xFFC24D, /* #FFC24D */
     .dialog_status_critical = 0xFF6B6B, /* #FF6B6B */
+    /* ---- empty-state ---- */
+    .empty_state_gap = 16,
+    .empty_state_padding = 32,
+    .empty_state_max_width = 560,
+    .empty_state_icon_size = 40,
+    .empty_state_icon_fg = 0x959CA4, /* #959CA4 */
+    .empty_state_error_fg = 0xFF6B6B, /* #FF6B6B */
+    .empty_state_title_fg = 0xF6F7F8, /* #F6F7F8 */
+    .empty_state_title_size = 24,
+    .empty_state_title_line = 32,
+    .empty_state_body_fg = 0x959CA4, /* #959CA4 */
+    .empty_state_body_size = 20,
+    .empty_state_body_line = 28,
     /* ---- list ---- */
     .list_bg = 0x15181C, /* #15181C */
     .list_border = 0x262B31, /* #262B31 */
