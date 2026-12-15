@@ -96,6 +96,8 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 
 ## Widgets so far
 
+The [production checklist](docs/PRODUCTION.md) records the simulator and parity baseline for the LVGL entries below.
+
 | Widget | Block(s) | Specimen | LVGL | Notes |
 |---|---|---|---|---|
 | Button | `nn-button` | `button.html` | `nn_button` (sim, not on board yet) | 4 variants, icon-only, loading keeps width |

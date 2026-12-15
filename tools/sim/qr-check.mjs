@@ -6,7 +6,7 @@
  * (every error correction level, versions 1..40, UTF-8 Vietnamese, Wi-Fi join strings) on both sides and compares
  * version and every module.
  *
- *   node tools/sim/qr-check.mjs [--lvgl <lvgl dir>]   (default: NN_LVGL_DIR from the simulator's CMake cache)
+ *   node tools/sim/qr-check.mjs [--lvgl <lvgl dir>]   (default: source configured by the simulator)
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -15,15 +15,15 @@ import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const BUILD = join(ROOT, 'ui-embedded', 'sim', 'build', 'qr-check');
+const SIM_BUILD = join(ROOT, 'ui-embedded', 'sim', 'build');
+const BUILD = join(SIM_BUILD, 'qr-check');
 const fail = (msg) => { console.error(`FAIL qr-check: ${msg}`); process.exit(1); };
 
 const args = process.argv.slice(2);
 let lvgl = args.includes('--lvgl') ? resolve(args[args.indexOf('--lvgl') + 1]) : null;
 if (!lvgl) {
-  const cache = join(ROOT, 'ui-embedded', 'sim', 'build', 'CMakeCache.txt');
-  const m = existsSync(cache) && /NN_LVGL_DIR:PATH=(.*)/.exec(readFileSync(cache, 'utf8'));
-  lvgl = m ? m[1].trim() : null;
+  const sourceFile = join(SIM_BUILD, 'lvgl-source.txt');
+  lvgl = existsSync(sourceFile) ? readFileSync(sourceFile, 'utf8').trim() : null;
 }
 const qrDir = lvgl && join(lvgl, 'src', 'libs', 'qrcode');
 if (!qrDir || !existsSync(join(qrDir, 'qrcodegen.c'))) fail('LVGL source with src/libs/qrcode not found: run "npm run sim" first or pass --lvgl <dir>');

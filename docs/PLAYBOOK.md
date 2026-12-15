@@ -397,6 +397,8 @@ Accessibility: touch target ≥ 60px (7"), disabled still ≥ 3:1
 
 ### 8.4 Minimum list
 
+The [production checklist](PRODUCTION.md) records the P0 LVGL baseline, 4.3-inch coverage gaps, and the remaining ports.
+
 Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted; none reviewed on the board yet):
 - [~] Button / IconButton: web specimen (2026-11-15); LVGL widget, simulator specimen and behaviour tests (2026-12-13); board review pending
 - [~] Toggle: web specimen; LVGL widget, simulator specimen, behaviour tests and parity (2026-12-13); board review pending. Checkbox: web specimen (RFC 011, 2026-12-15), Gate 2 pending; Radio not needed yet (Nam)
@@ -1164,6 +1166,7 @@ General principles when assigning work:
 | 2026-12-15 | **QrCode** (RFC 021): own QR encoder in `widgets.js` (byte mode, versions 1-40, L/M/Q/H, auto mask) checked module for module against the qrcodegen that LVGL 9 ships (`npm run test:qr`, 197 codes, 0 mismatches); dark modules on a light plate in both themes (new semantic `scan.*`); whole pixels per module; always a caption and a typed fallback; loading and expired states | Pairing with the app and joining the setup Wi-Fi need a scannable code; matching `lv_qrcode` exactly means the panel and the web show the same code, and no dependency is added | coord (Claude), written directly while the agy worker was out of quota; Gate 2 pending (open questions in RFC 021) |
 | 2026-12-15 | **Idle Display** (RFC 022) composes IdleFace and StatusDot for a localized clock with a wake cover, scheduled dark night mode, and optional screen-off. Unacknowledged alarms take priority. Backlight duty uses provisional `display.backlight.*` tokens. | Reduce display brightness when unattended while keeping alarms and control access visible when needed | codex-nn, pending coord and Gate 2 review |
 | 2026-12-16 | **Nested display scopes** (RFC 022): generated explicit theme/platform selectors omit `:root` (specificity `0,3,0` → `0,2,0`). Specimen frame-size rules also accept nested platform attributes, lowering the 4.3" override's specificity from `0,2,0` to `0,1,0`. | Each night frame can use dark tokens and its native panel dimensions on a page displaying other frames and themes | codex-nn, pending coord and Gate 2 review |
+| 2026-12-16 | **Production baseline (P0)**: record the 7" LVGL baseline and open 4.3" coverage in `docs/PRODUCTION.md`. Write the configured LVGL source path for the QR reference check. | Preserve repeatable evidence for the remaining ports and match the QR reference to either simulator dependency setup | codex-nn, pending coord review |
 
 ---
 

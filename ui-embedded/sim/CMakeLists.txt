@@ -21,6 +21,7 @@ set(LV_BUILD_INSTALL OFF CACHE BOOL "" FORCE)
 
 if(NN_LVGL_DIR)
     add_subdirectory(${NN_LVGL_DIR} ${CMAKE_BINARY_DIR}/lvgl EXCLUDE_FROM_ALL)
+    set(nn_lvgl_source_dir "${NN_LVGL_DIR}")
 else()
     include(FetchContent)
     FetchContent_Declare(lvgl
@@ -29,7 +30,11 @@ else()
         GIT_SHALLOW TRUE
         GIT_PROGRESS TRUE)
     FetchContent_MakeAvailable(lvgl)
+    set(nn_lvgl_source_dir "${lvgl_SOURCE_DIR}")
 endif()
+
+# Let the QR reference check use the source actually configured for the simulator.
+file(WRITE "${CMAKE_BINARY_DIR}/lvgl-source.txt" "${nn_lvgl_source_dir}\n")
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/.. ${CMAKE_BINARY_DIR}/namnam_ui)
 
