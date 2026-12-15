@@ -192,6 +192,15 @@ const AUDIT = [
   { fg: 'component.stat-tile.label-fg', bg: 'component.stat-tile.bg', layer: 'component.stat-tile.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
   { fg: 'component.stat-tile.meta-fg', bg: 'component.stat-tile.bg', layer: 'component.stat-tile.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
   { fg: 'component.stat-tile.value-fg', bg: 'component.stat-tile.bg', alpha: 'component.stat-tile.disabled-opacity', min: 3, kind: 'disabled' },
+  // Sparkline on a card surface and over its normal-range band: line, end dot, and warning/critical dots.
+  { fg: 'component.sparkline.line-color', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.sparkline.line-color', bg: 'component.sparkline.band-bg', min: 3, kind: 'ui' },
+  { fg: 'component.sparkline.dot-color', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.sparkline.dot-color', bg: 'component.sparkline.band-bg', min: 3, kind: 'ui' },
+  { fg: 'component.sparkline.status.warning', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.sparkline.status.warning', bg: 'component.sparkline.band-bg', min: 3, kind: 'ui' },
+  { fg: 'component.sparkline.status.critical', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.sparkline.status.critical', bg: 'component.sparkline.band-bg', min: 3, kind: 'ui' },
 ];
 
 // ---------------------------------------------------------------- loading

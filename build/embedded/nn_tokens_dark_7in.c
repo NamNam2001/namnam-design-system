@@ -446,6 +446,18 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .setpoint_meta_line = 22,
     .setpoint_pending_fg = 0x959CA4, /* #959CA4 */
     .setpoint_error_fg = 0xFF6B6B, /* #FF6B6B */
+    /* ---- sparkline ---- */
+    .sparkline_height = 32,
+    .sparkline_line_color = 0x959CA4, /* #959CA4 */
+    .sparkline_line_width = 2,
+    .sparkline_band_bg = 0x262B31, /* #262B31 */
+    .sparkline_dot_size = 8,
+    .sparkline_dot_color = 0xF6F7F8, /* #F6F7F8 */
+    .sparkline_dot_ring = 0x15181C, /* #15181C */
+    .sparkline_dot_ring_width = 2,
+    .sparkline_dimmed_opacity = 97, /* 0.38 */
+    .sparkline_status_warning = 0xFFC24D, /* #FFC24D */
+    .sparkline_status_critical = 0xFF6B6B, /* #FF6B6B */
     /* ---- stat-tile ---- */
     .stat_tile_bg = 0x15181C, /* #15181C */
     .stat_tile_border = 0x262B31, /* #262B31 */

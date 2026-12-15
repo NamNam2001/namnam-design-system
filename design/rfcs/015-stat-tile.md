@@ -12,13 +12,14 @@ Status: draft (Gate 2: specimen review)      Type: E (new widget)
 - `__header`: holds `__label` and (on interactive tiles only) `__chevron` (`chevron_right`).
 - `__label`: metric name; wraps cleanly for long localized copy.
 - `__value`: single-line reading container with tabular numerals, holding `__number` (`NN.num(value, decimals)`, or `—` when missing) and optional `__unit` (smaller inline suffix, `line-height: 1` so it never grows the value's line box).
+- `__trend`: optional Sparkline (`NN.sparkline`, RFC 016) between `__value` and `__secondary`. Hidden when omitted.
 - `__secondary`: optional neutral context line (setpoint, last updated timestamp, or neutral delta). Hidden when empty.
 - `__status`: `StatusDot` with `--wrap` modifier (`aria-live="polite"`), hidden when normal and shown only for `warning`, `critical`, `info`, `stale`, or `offline`. Wrapping ensures abnormal messages are never truncated with an ellipsis.
 
 **Modifiers.**
 - `--compact`: tighter padding (`space.sm`), tighter gap (`space.2xs`), and `type.headline` value size for dense grids.
 - `--interactive`: whole tile is a `<button>` with `chevron_right` in the header, `hit-area.min` floor, state-layer hover/pressed, focus ring, and disabled opacity. Enabled automatically when `onPress` is passed.
-- `--aligned` (`aligned: true`): opts the tile into CSS subgrid (`grid-row: span 4; grid-template-rows: subgrid`) so values align horizontally across a dashboard row when labels wrap; the parent only sets `display: grid` with columns.
+- `--aligned` (`aligned: true`): opts the tile into CSS subgrid (`grid-row: span 5; grid-template-rows: subgrid`) so values align horizontally across a dashboard row when labels wrap or some tiles omit a trend; the parent sets `display: grid` with columns and `row-gap: 0` (stack multiple rows via a flex/grid column wrapper).
 
 **States.** `data-status` = `warning` | `critical` | `info` | `stale` | `offline` (absent when normal). Interactive states: `:hover` (web only), `:active` (pressed), `:focus-visible`, `:disabled`, plus `[data-state='hover'|'pressed'|'focused']` for specimen forcing.
 
@@ -28,7 +29,7 @@ Status: draft (Gate 2: specimen review)      Type: E (new widget)
 - **Stale / offline readings:** Provisional choice — when a last reading is still known, `StatTile` keeps the value visible and dimmed (`meta-fg`, `text.secondary`) alongside the `StatusDot` row ("Stale · 15 min ago" / "Offline · 12 min ago"); when no reading exists (`value: null`), it renders an em dash `—` without a unit.
 - **No chart / sparkline:** Deferred to T2 so the tile stays simple and composable.
 - **Localization:** Numeric formatting uses `NN.num(value, decimals)`. Long Vietnamese labels and secondary lines wrap (`overflow-wrap: anywhere`) without breaking layout or overflowing the tile.
-- **Row alignment:** `--aligned` (`aligned: true`) uses CSS subgrid (`grid-row: span 4; grid-template-rows: subgrid`) inside the widget so values stay horizontally aligned even when one tile's label wraps onto two lines.
+- **Row alignment:** `--aligned` (`aligned: true`) uses CSS subgrid (`grid-row: span 5; grid-template-rows: subgrid`) inside the widget so values stay horizontally aligned even when one tile's label wraps onto two lines or another tile omits a trend.
 
 **New tokens.** Component `stat-tile.*` (aliases only — no new semantic, mode, or base tokens): `bg` (`bg.surface-1`), `border` (`border.subtle`), `radius` (`radius.lg`), `padding` (`space.md`), `gap` (`space.xs`), `hit-area` (`hit-area.min`), `label-{fg,size,line,weight}` (`text.secondary`, `type.label`, `font.weight.medium`), `chevron-size` (`icon.size.md`), `value-{fg,size,line,weight}` (`text.primary`, `type.display`, `font.weight.semibold`), `unit-{size,gap}` (`type.body.size`, `space.2xs`), `meta-{fg,size,line}` (`text.secondary`, `type.caption`), `state-layer` (`text.primary`), `disabled-opacity` (`opacity.state.disabled`), and `compact.{padding,gap,value-size,value-line}`. 7 new contrast audit pairs in `build.mjs`.
 

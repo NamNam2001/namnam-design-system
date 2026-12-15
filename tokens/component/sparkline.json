@@ -1,0 +1,20 @@
+{
+  "$description": "Component tokens for Sparkline (BEM: sparkline): a bare single-series trend line for StatTile and list rows (ISA-101, RFC 016).",
+  "component": {
+    "sparkline": {
+      "height":          { "$value": "{icon.size.lg}", "$description": "Provisional: 24 px web, 32 px 7in, 36 px 4.3in." },
+      "line-color":      { "$value": "{text.secondary}" },
+      "line-width":      { "$value": "{stroke.icon}" },
+      "band-bg":         { "$value": "{bg.surface-3}" },
+      "dot-size":        { "$value": "{space.xs}" },
+      "dot-color":       { "$value": "{text.primary}" },
+      "dot-ring":        { "$value": "{bg.surface-1}" },
+      "dot-ring-width":  { "$value": "{stroke.icon}" },
+      "dimmed-opacity":  { "$value": "{opacity.state.disabled}" },
+      "status": {
+        "warning":       { "$value": "{status.warning}" },
+        "critical":      { "$value": "{status.critical}" }
+      }
+    }
+  }
+}

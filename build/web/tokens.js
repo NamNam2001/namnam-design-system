@@ -2835,6 +2835,83 @@ window.DS_TOKENS = {
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
       },
+      "sparkline.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-sparkline-height",
+        "c": "NN_TK_SPARKLINE_HEIGHT"
+      },
+      "sparkline.line-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-sparkline-line-color",
+        "c": "NN_TK_SPARKLINE_LINE_COLOR"
+      },
+      "sparkline.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-line-width",
+        "c": "NN_TK_SPARKLINE_LINE_WIDTH"
+      },
+      "sparkline.band-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-sparkline-band-bg",
+        "c": "NN_TK_SPARKLINE_BAND_BG"
+      },
+      "sparkline.dot-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-sparkline-dot-size",
+        "c": "NN_TK_SPARKLINE_DOT_SIZE"
+      },
+      "sparkline.dot-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sparkline-dot-color",
+        "c": "NN_TK_SPARKLINE_DOT_COLOR"
+      },
+      "sparkline.dot-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sparkline-dot-ring",
+        "c": "NN_TK_SPARKLINE_DOT_RING"
+      },
+      "sparkline.dot-ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-dot-ring-width",
+        "c": "NN_TK_SPARKLINE_DOT_RING_WIDTH"
+      },
+      "sparkline.dimmed-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-sparkline-dimmed-opacity",
+        "c": "NN_TK_SPARKLINE_DIMMED_OPACITY"
+      },
+      "sparkline.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-sparkline-status-warning",
+        "c": "NN_TK_SPARKLINE_STATUS_WARNING"
+      },
+      "sparkline.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-sparkline-status-critical",
+        "c": "NN_TK_SPARKLINE_STATUS_CRITICAL"
+      },
       "stat-tile.bg": {
         "type": "color",
         "layer": "component",
@@ -6217,6 +6294,83 @@ window.DS_TOKENS = {
         "css": "#FF6B6B",
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
+      },
+      "sparkline.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-sparkline-height",
+        "c": "NN_TK_SPARKLINE_HEIGHT"
+      },
+      "sparkline.line-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-sparkline-line-color",
+        "c": "NN_TK_SPARKLINE_LINE_COLOR"
+      },
+      "sparkline.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-line-width",
+        "c": "NN_TK_SPARKLINE_LINE_WIDTH"
+      },
+      "sparkline.band-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-sparkline-band-bg",
+        "c": "NN_TK_SPARKLINE_BAND_BG"
+      },
+      "sparkline.dot-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-sparkline-dot-size",
+        "c": "NN_TK_SPARKLINE_DOT_SIZE"
+      },
+      "sparkline.dot-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sparkline-dot-color",
+        "c": "NN_TK_SPARKLINE_DOT_COLOR"
+      },
+      "sparkline.dot-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sparkline-dot-ring",
+        "c": "NN_TK_SPARKLINE_DOT_RING"
+      },
+      "sparkline.dot-ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-dot-ring-width",
+        "c": "NN_TK_SPARKLINE_DOT_RING_WIDTH"
+      },
+      "sparkline.dimmed-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-sparkline-dimmed-opacity",
+        "c": "NN_TK_SPARKLINE_DIMMED_OPACITY"
+      },
+      "sparkline.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-sparkline-status-warning",
+        "c": "NN_TK_SPARKLINE_STATUS_WARNING"
+      },
+      "sparkline.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-sparkline-status-critical",
+        "c": "NN_TK_SPARKLINE_STATUS_CRITICAL"
       },
       "stat-tile.bg": {
         "type": "color",
@@ -9601,6 +9755,83 @@ window.DS_TOKENS = {
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
       },
+      "sparkline.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-sparkline-height",
+        "c": "NN_TK_SPARKLINE_HEIGHT"
+      },
+      "sparkline.line-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-sparkline-line-color",
+        "c": "NN_TK_SPARKLINE_LINE_COLOR"
+      },
+      "sparkline.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-line-width",
+        "c": "NN_TK_SPARKLINE_LINE_WIDTH"
+      },
+      "sparkline.band-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-sparkline-band-bg",
+        "c": "NN_TK_SPARKLINE_BAND_BG"
+      },
+      "sparkline.dot-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-sparkline-dot-size",
+        "c": "NN_TK_SPARKLINE_DOT_SIZE"
+      },
+      "sparkline.dot-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sparkline-dot-color",
+        "c": "NN_TK_SPARKLINE_DOT_COLOR"
+      },
+      "sparkline.dot-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sparkline-dot-ring",
+        "c": "NN_TK_SPARKLINE_DOT_RING"
+      },
+      "sparkline.dot-ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-dot-ring-width",
+        "c": "NN_TK_SPARKLINE_DOT_RING_WIDTH"
+      },
+      "sparkline.dimmed-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-sparkline-dimmed-opacity",
+        "c": "NN_TK_SPARKLINE_DIMMED_OPACITY"
+      },
+      "sparkline.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-sparkline-status-warning",
+        "c": "NN_TK_SPARKLINE_STATUS_WARNING"
+      },
+      "sparkline.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-sparkline-status-critical",
+        "c": "NN_TK_SPARKLINE_STATUS_CRITICAL"
+      },
       "stat-tile.bg": {
         "type": "color",
         "layer": "component",
@@ -12983,6 +13214,83 @@ window.DS_TOKENS = {
         "css": "#C92A2A",
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
+      },
+      "sparkline.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-sparkline-height",
+        "c": "NN_TK_SPARKLINE_HEIGHT"
+      },
+      "sparkline.line-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-sparkline-line-color",
+        "c": "NN_TK_SPARKLINE_LINE_COLOR"
+      },
+      "sparkline.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-line-width",
+        "c": "NN_TK_SPARKLINE_LINE_WIDTH"
+      },
+      "sparkline.band-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-sparkline-band-bg",
+        "c": "NN_TK_SPARKLINE_BAND_BG"
+      },
+      "sparkline.dot-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-sparkline-dot-size",
+        "c": "NN_TK_SPARKLINE_DOT_SIZE"
+      },
+      "sparkline.dot-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sparkline-dot-color",
+        "c": "NN_TK_SPARKLINE_DOT_COLOR"
+      },
+      "sparkline.dot-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-sparkline-dot-ring",
+        "c": "NN_TK_SPARKLINE_DOT_RING"
+      },
+      "sparkline.dot-ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-dot-ring-width",
+        "c": "NN_TK_SPARKLINE_DOT_RING_WIDTH"
+      },
+      "sparkline.dimmed-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-sparkline-dimmed-opacity",
+        "c": "NN_TK_SPARKLINE_DIMMED_OPACITY"
+      },
+      "sparkline.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-sparkline-status-warning",
+        "c": "NN_TK_SPARKLINE_STATUS_WARNING"
+      },
+      "sparkline.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-sparkline-status-critical",
+        "c": "NN_TK_SPARKLINE_STATUS_CRITICAL"
       },
       "stat-tile.bg": {
         "type": "color",
@@ -16367,6 +16675,83 @@ window.DS_TOKENS = {
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
       },
+      "sparkline.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-sparkline-height",
+        "c": "NN_TK_SPARKLINE_HEIGHT"
+      },
+      "sparkline.line-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-sparkline-line-color",
+        "c": "NN_TK_SPARKLINE_LINE_COLOR"
+      },
+      "sparkline.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-line-width",
+        "c": "NN_TK_SPARKLINE_LINE_WIDTH"
+      },
+      "sparkline.band-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-sparkline-band-bg",
+        "c": "NN_TK_SPARKLINE_BAND_BG"
+      },
+      "sparkline.dot-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-sparkline-dot-size",
+        "c": "NN_TK_SPARKLINE_DOT_SIZE"
+      },
+      "sparkline.dot-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sparkline-dot-color",
+        "c": "NN_TK_SPARKLINE_DOT_COLOR"
+      },
+      "sparkline.dot-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-sparkline-dot-ring",
+        "c": "NN_TK_SPARKLINE_DOT_RING"
+      },
+      "sparkline.dot-ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-dot-ring-width",
+        "c": "NN_TK_SPARKLINE_DOT_RING_WIDTH"
+      },
+      "sparkline.dimmed-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-sparkline-dimmed-opacity",
+        "c": "NN_TK_SPARKLINE_DIMMED_OPACITY"
+      },
+      "sparkline.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-sparkline-status-warning",
+        "c": "NN_TK_SPARKLINE_STATUS_WARNING"
+      },
+      "sparkline.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-sparkline-status-critical",
+        "c": "NN_TK_SPARKLINE_STATUS_CRITICAL"
+      },
       "stat-tile.bg": {
         "type": "color",
         "layer": "component",
@@ -19750,6 +20135,83 @@ window.DS_TOKENS = {
         "cssVar": "--nn-setpoint-error-fg",
         "c": "NN_TK_SETPOINT_ERROR_FG"
       },
+      "sparkline.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-sparkline-height",
+        "c": "NN_TK_SPARKLINE_HEIGHT"
+      },
+      "sparkline.line-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-sparkline-line-color",
+        "c": "NN_TK_SPARKLINE_LINE_COLOR"
+      },
+      "sparkline.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-line-width",
+        "c": "NN_TK_SPARKLINE_LINE_WIDTH"
+      },
+      "sparkline.band-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-sparkline-band-bg",
+        "c": "NN_TK_SPARKLINE_BAND_BG"
+      },
+      "sparkline.dot-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-sparkline-dot-size",
+        "c": "NN_TK_SPARKLINE_DOT_SIZE"
+      },
+      "sparkline.dot-color": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sparkline-dot-color",
+        "c": "NN_TK_SPARKLINE_DOT_COLOR"
+      },
+      "sparkline.dot-ring": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-sparkline-dot-ring",
+        "c": "NN_TK_SPARKLINE_DOT_RING"
+      },
+      "sparkline.dot-ring-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-sparkline-dot-ring-width",
+        "c": "NN_TK_SPARKLINE_DOT_RING_WIDTH"
+      },
+      "sparkline.dimmed-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-sparkline-dimmed-opacity",
+        "c": "NN_TK_SPARKLINE_DIMMED_OPACITY"
+      },
+      "sparkline.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-sparkline-status-warning",
+        "c": "NN_TK_SPARKLINE_STATUS_WARNING"
+      },
+      "sparkline.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-sparkline-status-critical",
+        "c": "NN_TK_SPARKLINE_STATUS_CRITICAL"
+      },
       "stat-tile.bg": {
         "type": "color",
         "layer": "component",
@@ -21672,6 +22134,86 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.sparkline.line-color",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 6.42,
+      "panel": 6.39,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.line-color",
+      "bg": "component.sparkline.band-bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 5.14,
+      "panel": 5.29,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.dot-color",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.dot-color",
+      "bg": "component.sparkline.band-bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 13.3,
+      "panel": 13.5,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.status.warning",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 11.09,
+      "panel": 10.83,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.status.warning",
+      "bg": "component.sparkline.band-bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 8.88,
+      "panel": 8.97,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.status.critical",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 6.42,
+      "panel": 6.15,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.status.critical",
+      "bg": "component.sparkline.band-bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 5.14,
+      "panel": 5.09,
+      "pass": true
+    },
+    {
       "fg": "text.primary",
       "bg": "bg.canvas",
       "min": 4.5,
@@ -23020,6 +23562,86 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 3.37,
       "panel": 3.29,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.line-color",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6.98,
+      "panel": 6.98,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.line-color",
+      "bg": "component.sparkline.band-bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6,
+      "panel": 6.09,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.dot-color",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 17.81,
+      "panel": 17.39,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.dot-color",
+      "bg": "component.sparkline.band-bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 15.31,
+      "panel": 15.17,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.status.warning",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6,
+      "panel": 6.11,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.status.warning",
+      "bg": "component.sparkline.band-bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 5.16,
+      "panel": 5.34,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.status.critical",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 5.46,
+      "panel": 5.3,
+      "pass": true
+    },
+    {
+      "fg": "component.sparkline.status.critical",
+      "bg": "component.sparkline.band-bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.69,
+      "panel": 4.64,
       "pass": true
     }
   ]

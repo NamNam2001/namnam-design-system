@@ -37,6 +37,8 @@
       'status.info': 'Info',
       'status.offline': 'Offline',
       'status.stale': 'Stale',
+      trendSummary: 'Trend: low {low}, high {high}, now {now}',
+      trendNoData: 'Trend: no data',
       navigation: 'Main',
       'nav.home': 'Home',
       'nav.alarms': 'Alarms',
@@ -140,6 +142,8 @@
       'status.info': 'Thông tin',
       'status.offline': 'Mất kết nối',
       'status.stale': 'Dữ liệu cũ',
+      trendSummary: 'Xu hướng: thấp {low}, cao {high}, hiện tại {now}',
+      trendNoData: 'Xu hướng: chưa có dữ liệu',
       navigation: 'Chính',
       'nav.home': 'Trang chủ',
       'nav.alarms': 'Cảnh báo',
@@ -943,13 +947,191 @@
     return root;
   }
 
+  // ------------------------------------------------------------- Sparkline (RFC 016)
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs = {}) => {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v !== null && v !== undefined) node.setAttribute(k, String(v));
+    }
+    return node;
+  };
+
+  /**
+   * Bare single-series trend line (no axes, no tooltips, ISA-101). Measures its host in real pixels via
+   * ResizeObserver so stroke width never distorts across container widths.
+   */
+  function sparkline({ points = [], low, high, min, max, status = 'ok', decimals = 1, unit = '', label } = {}) {
+    const band = svgEl('rect', { class: 'nn-sparkline__band' });
+    const line = svgEl('path', { class: 'nn-sparkline__line' });
+    const dot = svgEl('ellipse', { class: 'nn-sparkline__dot' });
+    const svg = svgEl('svg', { class: 'nn-sparkline__svg', 'aria-hidden': 'true', focusable: 'false' });
+    svg.append(band, line, dot);
+
+    const root = el('span', { class: 'nn-sparkline', role: 'img' }, svg);
+    let data = { points: [...points], low, high, min, max, decimals, unit, label };
+
+    function updateA11y() {
+      if (data.label) {
+        root.setAttribute('aria-label', data.label);
+        return;
+      }
+      const valid = data.points.filter((v) => typeof v === 'number' && Number.isFinite(v));
+      if (!valid.length) {
+        root.setAttribute('aria-label', t('trendNoData'));
+        return;
+      }
+      const dec = data.decimals ?? 1;
+      const lo = num(Math.min(...valid), dec);
+      const hi = num(Math.max(...valid), dec);
+      const cur = num(valid[valid.length - 1], dec);
+      const now = data.unit ? `${cur} ${data.unit}` : cur;
+      root.setAttribute('aria-label', t('trendSummary', { low: lo, high: hi, now }));
+    }
+
+    function draw() {
+      const W = root.clientWidth;
+      const H = root.clientHeight;
+      if (!(W > 0 && H > 0)) return;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const cs = getComputedStyle(root);
+      const dotSize = parseFloat(cs.getPropertyValue('--nn-sparkline-dot-size')) || 8;
+      const ringW = parseFloat(cs.getPropertyValue('--nn-sparkline-dot-ring-width')) || 2;
+      const aspect = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nn-display-pixel-aspect')) || 1;
+      const dotRy = dotSize / 2;
+      const dotRx = dotRy / aspect;
+      const padX = Math.ceil(dotRx + ringW);
+      const padY = Math.ceil(dotRy + ringW);
+      const plotW = Math.max(1, W - padX * 2);
+      const plotH = Math.max(1, H - padY * 2);
+
+      const pts = data.points;
+      const valid = pts.filter((v) => typeof v === 'number' && Number.isFinite(v));
+      const hasBand = typeof data.low === 'number' && Number.isFinite(data.low) && typeof data.high === 'number' && Number.isFinite(data.high);
+
+      const domainPts = [...valid];
+      if (hasBand) domainPts.push(data.low, data.high);
+
+      let yMin = typeof data.min === 'number' && Number.isFinite(data.min) ? data.min : (domainPts.length ? Math.min(...domainPts) : 0);
+      let yMax = typeof data.max === 'number' && Number.isFinite(data.max) ? data.max : (domainPts.length ? Math.max(...domainPts) : 1);
+      const rawSpan = yMax - yMin;
+      if (rawSpan >= 1e-9 && !(typeof data.min === 'number' && Number.isFinite(data.min)) && !(typeof data.max === 'number' && Number.isFinite(data.max))) {
+        const bandSpan = hasBand ? Math.abs(data.high - data.low) : 0;
+        const extra = Math.max(rawSpan * 0.1, bandSpan * 0.3);
+        yMin -= extra;
+        yMax += extra;
+      }
+
+      const span = yMax - yMin;
+      const yOf = (v) => {
+        if (span < 1e-9) return padY + plotH / 2;
+        const norm = (v - yMin) / span;
+        const y = padY + (1 - norm) * plotH;
+        return Math.max(padY, Math.min(H - padY, y));
+      };
+
+      if (hasBand && domainPts.length) {
+        const yTop = Math.max(0, Math.min(H, yOf(Math.max(data.low, data.high))));
+        const yBot = Math.max(0, Math.min(H, yOf(Math.min(data.low, data.high))));
+        if (yBot - yTop > 0.5) {
+          band.setAttribute('x', '0');
+          band.setAttribute('y', yTop.toFixed(2));
+          band.setAttribute('width', String(W));
+          band.setAttribute('height', (yBot - yTop).toFixed(2));
+          band.style.display = '';
+        } else {
+          band.style.display = 'none';
+        }
+      } else {
+        band.style.display = 'none';
+      }
+
+      const dParts = [];
+      let inRun = false;
+      let runStart = null;
+      let runCount = 0;
+      let lastPt = null;
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const v = pts[i];
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          const x = n <= 1 ? padX + plotW / 2 : padX + (i / (n - 1)) * plotW;
+          const y = yOf(v);
+          if (!inRun) {
+            dParts.push(`M${x.toFixed(2)} ${y.toFixed(2)}`);
+            inRun = true;
+            runStart = { x, y };
+            runCount = 1;
+          } else {
+            dParts.push(`L${x.toFixed(2)} ${y.toFixed(2)}`);
+            runCount += 1;
+          }
+          lastPt = { x, y };
+        } else {
+          if (inRun && runCount === 1 && runStart) {
+            dParts.push(`L${runStart.x.toFixed(2)} ${runStart.y.toFixed(2)}`);
+          }
+          inRun = false;
+          runStart = null;
+          runCount = 0;
+        }
+      }
+      if (inRun && runCount === 1 && runStart) {
+        dParts.push(`L${runStart.x.toFixed(2)} ${runStart.y.toFixed(2)}`);
+      }
+      line.setAttribute('d', dParts.join(' '));
+
+      if (lastPt) {
+        dot.setAttribute('cx', lastPt.x.toFixed(2));
+        dot.setAttribute('cy', lastPt.y.toFixed(2));
+        dot.setAttribute('rx', dotRx.toFixed(2));
+        dot.setAttribute('ry', dotRy.toFixed(2));
+        dot.style.display = '';
+      } else {
+        dot.style.display = 'none';
+      }
+    }
+
+    root.setStatus = (nextStatus) => {
+      if (['warning', 'critical', 'stale', 'offline'].includes(nextStatus)) root.dataset.status = nextStatus;
+      else delete root.dataset.status;
+      return root;
+    };
+
+    root.setData = (next = {}) => {
+      data = { ...data, ...next, points: next.points ? [...next.points] : data.points };
+      if ('status' in next) root.setStatus(next.status);
+      updateA11y();
+      draw();
+      return root;
+    };
+
+    root.push = (value, maxPoints = data.points.length || 24) => {
+      const next = [...data.points, value];
+      while (next.length > maxPoints) next.shift();
+      data.points = next;
+      updateA11y();
+      draw();
+      return root;
+    };
+
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(() => draw()).observe(root);
+    }
+    requestAnimationFrame(() => draw());
+    root.setStatus(status);
+    updateA11y();
+    return root;
+  }
+
   // ------------------------------------------------------------- StatTile (RFC 015)
   const STAT_STATUS = ['warning', 'critical', 'info', 'stale', 'offline'];
   /**
    * One measured, read-only value: label, formatted number + unit, optional neutral secondary line, and a StatusDot
    * row shown only when abnormal, stale or offline (ISA-101). Renders as <button> when interactive / onPress is given.
    */
-  function statTile({ label, value, decimals = 0, unit = '', secondary, status = 'ok', statusText, compact = false, interactive, aligned = false, state = 'default', onPress } = {}) {
+  function statTile({ label, value, decimals = 0, unit = '', trend = null, secondary, status = 'ok', statusText, compact = false, interactive, aligned = false, state = 'default', onPress } = {}) {
     const isInteractive = interactive ?? Boolean(onPress);
     const classes = ['nn-stat-tile'];
     if (compact) classes.push('nn-stat-tile--compact');
@@ -962,6 +1144,7 @@
       el(para, { class: 'nn-stat-tile__label', text: label }),
       isInteractive ? icon('chevron_right', 'nn-stat-tile__chevron') : '');
     const valueEl = el(para, { class: 'nn-stat-tile__value' });
+    const trendEl = el(box, { class: 'nn-stat-tile__trend' });
     const secondaryEl = el(para, { class: 'nn-stat-tile__secondary' });
     const statusEl = el(para, { class: 'nn-stat-tile__status', 'aria-live': 'polite' });
 
@@ -972,10 +1155,11 @@
       'data-state': isInteractive && FORCED.includes(state) ? state : null,
       tabindex: isInteractive && state !== 'default' && state !== 'disabled' ? '-1' : null,
       onclick: isInteractive && onPress ? onPress : null,
-    }, header, valueEl, secondaryEl, statusEl);
+    }, header, valueEl, trendEl, secondaryEl, statusEl);
 
     let currentDecimals = decimals;
     let currentUnit = unit;
+    let spark = null;
 
     root.setValue = (nextValue, opts = {}) => {
       if ('decimals' in opts) currentDecimals = opts.decimals;
@@ -987,6 +1171,30 @@
         hasNum && currentUnit ? el('span', { class: 'nn-stat-tile__unit', text: currentUnit }) : '',
       );
       if ('secondary' in opts) root.setSecondary(opts.secondary);
+      if ('trend' in opts) root.setTrend(opts.trend);
+      return root;
+    };
+
+    root.setTrend = (nextTrend) => {
+      if (nextTrend && Array.isArray(nextTrend.points)) {
+        const opts = {
+          ...nextTrend,
+          status: root.dataset.status || 'ok',
+          decimals: nextTrend.decimals ?? currentDecimals,
+          unit: nextTrend.unit ?? currentUnit,
+        };
+        if (!spark) {
+          spark = sparkline(opts);
+          trendEl.replaceChildren(spark);
+        } else {
+          spark.setData(opts);
+        }
+        trendEl.hidden = false;
+      } else {
+        spark = null;
+        trendEl.replaceChildren();
+        trendEl.hidden = true;
+      }
       return root;
     };
 
@@ -1002,10 +1210,12 @@
         const dotStatus = nextStatus === 'stale' ? 'offline' : nextStatus;
         statusEl.replaceChildren(statusDot({ status: dotStatus, label: nextStatusText || t(`status.${nextStatus}`), wrap: true }));
         statusEl.hidden = false;
+        if (spark) spark.setStatus(nextStatus);
       } else {
         delete root.dataset.status;
         statusEl.replaceChildren();
         statusEl.hidden = true;
+        if (spark) spark.setStatus('ok');
       }
       return root;
     };
@@ -1016,6 +1226,7 @@
     };
 
     root.setValue(value);
+    root.setTrend(trend);
     root.setSecondary(secondary);
     root.setStatus(status, statusText);
     return root;
@@ -1250,5 +1461,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
 })();

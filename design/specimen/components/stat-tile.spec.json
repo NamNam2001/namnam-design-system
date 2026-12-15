@@ -13,6 +13,7 @@
     "value": "Single-line reading container (number + unit) with tabular numerals.",
     "number": "Formatted numeric reading via NN.num, or em dash when unavailable.",
     "unit": "Smaller unit suffix; must not grow the value's line box.",
+    "trend": "Optional Sparkline slot between the value and secondary line.",
     "secondary": "Optional neutral context line (setpoint, last updated, or neutral delta).",
     "status": "StatusDot + text, hidden when normal and shown only for warning / critical / info / stale / offline."
   },
@@ -34,12 +35,12 @@
     "disabled": ":disabled"
   },
   "tokens": ["stat-tile"],
-  "dependsOn": ["status-dot"],
+  "dependsOn": ["status-dot", "sparkline"],
   "behavior": [
     "ISA-101 Calm Control: tile surface, border and normal value remain neutral; abnormal states show only the status row (dot + color + text), never color alone.",
     "No colored trend arrows: any delta shown in the secondary line is neutral text.",
     "Stale or offline readings dim the last known value (or show an em dash when no reading exists) alongside a StatusDot row.",
-    "Modifier --aligned opts the tile into CSS subgrid (4 row tracks) so values align horizontally across a dashboard row; the parent provides only display: grid with columns.",
+    "Modifier --aligned opts the tile into CSS subgrid (5 row tracks) so values align horizontally across a dashboard row even when labels wrap or some tiles omit a trend; the parent provides display: grid with columns and row-gap: 0.",
     "Interactive tiles render as a button with onPress, showing a chevron and supporting default / pressed / focused / disabled (+ hover on web) via the state layer; read-only tiles render as a plain div."
   ],
   "a11y": {

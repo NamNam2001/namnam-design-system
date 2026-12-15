@@ -477,6 +477,18 @@ typedef struct {
     int32_t setpoint_meta_line;
     uint32_t setpoint_pending_fg;
     uint32_t setpoint_error_fg;
+    /* ---- sparkline ---- */
+    int32_t sparkline_height;
+    uint32_t sparkline_line_color;
+    int32_t sparkline_line_width;
+    uint32_t sparkline_band_bg;
+    int32_t sparkline_dot_size;
+    uint32_t sparkline_dot_color;
+    uint32_t sparkline_dot_ring;
+    int32_t sparkline_dot_ring_width;
+    uint8_t sparkline_dimmed_opacity;
+    uint32_t sparkline_status_warning;
+    uint32_t sparkline_status_critical;
     /* ---- stat-tile ---- */
     uint32_t stat_tile_bg;
     uint32_t stat_tile_border;

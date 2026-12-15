@@ -6,6 +6,8 @@ major version and lists every old → new name. The version is `version` in `pac
 ## Unreleased
 
 Added:
+- `sparkline.*` (RFC 016): component tokens only, aliases of existing semantic, mode and base tokens. 8 new audit
+  pairs (line, end dot, and warning/critical dots on `bg.surface-1` and `sparkline.band-bg`).
 - `stat-tile.*` (RFC 015): component tokens only, aliases of existing semantic, mode and base tokens. 7 new audit pairs
   (label, value and meta text on `stat-tile.bg`, each under the interactive pressed layer, and disabled value text).
 - `list-item.status.{warning,critical,info,offline}`: the leading icon of a ListItem with a status (offline also

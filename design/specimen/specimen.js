@@ -111,6 +111,7 @@
     ['list-item.html', 'List item'],
     ['device-card.html', 'Device card'],
     ['stat-tile.html', 'Stat tile'],
+    ['sparkline.html', 'Sparkline'],
     ['progress.html', 'Progress'],
     ['badge.html', 'Badge'],
     ['empty-state.html', 'Empty state'],
@@ -194,7 +195,7 @@
         }
       });
 
-      document.querySelectorAll('.nn-device-card, .nn-stat-tile, .nn-list, .nn-button, .nn-setpoint, .nn-stepper, .nn-input, .nn-keyboard, .nn-slider, .nn-dialog, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail').forEach((box) => {
+      document.querySelectorAll('.nn-device-card, .nn-stat-tile, .nn-sparkline, .nn-list, .nn-button, .nn-setpoint, .nn-stepper, .nn-input, .nn-keyboard, .nn-slider, .nn-dialog, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail').forEach((box) => {
         if (!shown(box)) return;
         // Compare against the padding box's inner edge (content box): parts may not sit in the padding or border.
         const rect = box.getBoundingClientRect();

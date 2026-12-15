@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sparkline · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/badge.css">
+  <link rel="stylesheet" href="components/list-item.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/sparkline.css">
+  <link rel="stylesheet" href="components/stat-tile.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    .sample { display: grid; gap: var(--nn-space-xs); align-content: start; padding: var(--nn-space-md); border: var(--nn-stroke-border) solid var(--nn-border-subtle); border-radius: var(--nn-radius-lg); background: var(--nn-bg-surface-1); }
+    .caption { margin: 0; color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .widths { display: flex; flex-wrap: wrap; gap: var(--nn-space-lg); align-items: flex-start; margin-top: var(--nn-space-md); }
+    .w-narrow { width: 120px; }
+    .w-wide { width: 320px; }
+    .live-box { max-width: 360px; display: grid; gap: var(--nn-space-sm); }
+    .dash { display: grid; gap: var(--nn-space-md); align-content: start; }
+    .dash__grid { display: grid; gap: 0 var(--nn-space-md); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dash__extra { display: contents; }
+    .trail-spark { width: calc(var(--nn-space-3xl) * 2); }
+    :root[data-platform='embedded-4in3'] .dash__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :root[data-platform='embedded-4in3'] .dash__extra { display: none; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Sparkline <span class="ds-mono">· widget · BEM block <code>sparkline</code> · RFC 016</span></h2>
+      <p class="ds-lead">A bare single-series trend line with no axes, gridlines or tooltips. Neutral ink by default; warning and critical color only the current-point dot. Missing samples break the line; stale and offline dim the graphic.</p>
+      <div class="ds-panel">
+        <div class="grid" id="gallery"></div>
+        <div class="widths" id="widths"></div>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Live · push samples</h2>
+      <div class="ds-panel">
+        <div class="ds-controls" id="live-controls"></div>
+        <div class="live-box" id="live"></div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">Sparklines inside StatTile cards and standalone inside ListItem trailing slots.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, node, extraClass = '') =>
+      el('div', { class: `sample${extraClass ? ` ${extraClass}` : ''}` }, node, el('p', { class: 'caption', text: caption }));
+
+    function renderGallery() {
+      const items = [
+        ['neutral · daily wave (no band)', { points: [20.4, 21.1, 22.6, 24.2, 24.8, 23.5, 22.1, 21.6, 22.9, 23.5], decimals: 1, unit: '°C' }],
+        ['with normal-range band', { points: [21.2, 22.4, 23.8, 22.9, 21.4, 21.9, 23.5, 22.5], low: 21.0, high: 24.0, decimals: 1, unit: '°C' }],
+        ['out of band · warning spike', { points: [580, 620, 710, 650, 740, 890, 1080, 1240, 1180], low: 400, high: 1000, status: 'warning', decimals: 0, unit: 'ppm' }],
+        ['out of band · critical step', { points: [8.4, 8.6, 8.5, 11.2, 15.8, 17.6, 18.0, 18.2], low: 6.0, high: 12.0, status: 'critical', decimals: 1, unit: '°C' }],
+        ['gaps · null breaks line', { points: [21.3, 22.8, 23.7, null, null, 21.5, 22.4, 23.2], low: 21.0, high: 24.0, decimals: 1, unit: '°C' }],
+        ['flat series · centered', { points: [22.0, 22.0, 22.0, 22.0, 22.0, 22.0], decimals: 1, unit: '°C' }],
+        ['stale · dimmed', { points: [21.6, 22.9, 24.3, 24.8, 23.2, 24.1], low: 21.0, high: 25.0, status: 'stale', decimals: 1, unit: '°C' }],
+        ['offline · dimmed', { points: [11.4, 9.2, 10.6, 7.8, 8.6], status: 'offline', decimals: 1, unit: 'kW' }],
+        ['short · 2 points', { points: [19.5, 23.2], decimals: 1, unit: '°C' }],
+      ];
+      document.getElementById('gallery').replaceChildren(...items.map(([caption, props]) => sample(caption, NN.sparkline(props))));
+
+      const sharedPts = [21.1, 23.6, 22.2, 21.4, 23.9, 22.8, 21.8, 23.5];
+      document.getElementById('widths').replaceChildren(
+        sample('width 120 px · same stroke', NN.sparkline({ points: sharedPts, low: 21.0, high: 24.0, decimals: 1, unit: '°C' }), 'w-narrow'),
+        sample('width 320 px · same stroke', NN.sparkline({ points: sharedPts, low: 21.0, high: 24.0, decimals: 1, unit: '°C' }), 'w-wide'),
+      );
+    }
+
+    function renderLive() {
+      const seed = [21.2, 22.4, 23.6, 22.8, 21.5, 22.1, 23.7, 23.5];
+      const spark = NN.sparkline({ points: seed, low: 21.0, high: 24.0, decimals: 1, unit: '°C' });
+      const a11yOut = el('p', { class: 'caption', 'aria-live': 'polite', text: spark.getAttribute('aria-label') });
+      const syncLabel = () => { a11yOut.textContent = spark.getAttribute('aria-label'); };
+
+      let step = 0;
+      const normalSamples = [23.7, 23.4, 22.9, 22.3, 22.6];
+      document.getElementById('live-controls').replaceChildren(
+        NN.button({
+          variant: 'secondary', size: 'sm', label: DS.L({ en: 'Push normal', vi: 'Thêm mẫu bình thường' }),
+          onClick: () => {
+            spark.setStatus('ok');
+            spark.push(normalSamples[step++ % normalSamples.length], 12);
+            syncLabel();
+          },
+        }),
+        NN.button({
+          variant: 'secondary', size: 'sm', label: DS.L({ en: 'Push warning', vi: 'Thêm mẫu cảnh báo' }),
+          onClick: () => {
+            spark.setStatus('warning');
+            spark.push(25.2, 12);
+            syncLabel();
+          },
+        }),
+        NN.button({
+          variant: 'secondary', size: 'sm', label: DS.L({ en: 'Push gap', vi: 'Thêm khoảng trống' }),
+          onClick: () => {
+            spark.push(null, 12);
+            syncLabel();
+          },
+        }),
+        NN.button({
+          variant: 'secondary', size: 'sm', label: DS.L({ en: 'Reset', vi: 'Đặt lại' }),
+          onClick: () => {
+            spark.setData({ points: seed, status: 'ok' });
+            syncLabel();
+          },
+        }),
+      );
+      document.getElementById('live').replaceChildren(
+        el('div', { class: 'sample' }, spark),
+        a11yOut,
+      );
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const is4in3 = DS.platform() === 'embedded-4in3';
+      const tiles = el('div', { class: 'dash__grid' },
+        NN.statTile({
+          label: DS.L({ en: 'Indoor temperature', vi: 'Nhiệt độ trong phòng' }),
+          value: 23.5, decimals: 1, unit: '°C',
+          trend: { points: [21.2, 22.5, 23.8, 22.9, 21.4, 21.9, 23.4, 23.5], low: 21.0, high: 24.0 },
+          secondary: DS.L({ en: `Setpoint ${NN.num(22.0, 1)} °C`, vi: `Đặt ${NN.num(22.0, 1)} °C` }),
+          compact: is4in3,
+          aligned: true,
+        }),
+        NN.statTile({
+          label: DS.L({ en: 'CO2 level', vi: 'Nồng độ CO2' }),
+          value: 1180, decimals: 0, unit: 'ppm',
+          trend: { points: [580, 630, 710, 660, 760, 920, 1110, 1230, 1180], low: 400, high: 1000 },
+          status: 'warning',
+          statusText: DS.L({ en: 'Above target', vi: 'Vượt ngưỡng mục tiêu' }),
+          compact: is4in3,
+          aligned: true,
+        }),
+        el('div', { class: 'dash__extra' },
+          NN.statTile({
+            label: DS.L({ en: 'Power demand', vi: 'Công suất tiêu thụ' }),
+            value: 12.4, decimals: 1, unit: 'kW',
+            trend: { points: [9.4, 11.8, 10.2, 13.1, 11.5, 10.9, 12.4] },
+            secondary: DS.L({ en: `+${NN.num(0.6, 1)} kW vs 1 h ago`, vi: `+${NN.num(0.6, 1)} kW so với 1 giờ trước` }),
+            aligned: true,
+          })),
+      );
+      const listItems = [
+        NN.listItem({
+          icon: 'thermostat',
+          title: DS.L({ en: 'Return air temperature', vi: 'Nhiệt độ gió hồi' }),
+          subtitle: DS.L({ en: `${NN.num(24.1, 1)} °C · last 6 h`, vi: `${NN.num(24.1, 1)} °C · 6 giờ qua` }),
+          trailing: el('div', { class: 'trail-spark' }, NN.sparkline({ points: [21.4, 23.2, 24.6, 23.1, 22.0, 24.1], low: 21.0, high: 25.0, decimals: 1, unit: '°C' })),
+        }),
+      ];
+      if (!is4in3) {
+        listItems.push(NN.listItem({
+          icon: 'air',
+          title: DS.L({ en: 'Supply air pressure', vi: 'Áp suất gió cấp' }),
+          subtitle: DS.L({ en: `${NN.num(145)} Pa · filter check`, vi: `${NN.num(145)} Pa · kiểm tra lọc gió` }),
+          status: 'warning',
+          trailing: el('div', { class: 'trail-spark' }, NN.sparkline({ points: [98, 105, 101, 124, 138, 145], low: 90, high: 130, status: 'warning', decimals: 0, unit: 'Pa' })),
+        }));
+      }
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
+        el('div', { class: 'ds-frame__body' },
+          el('div', { class: 'dash' }, tiles, NN.list({ items: listItems }))));
+    }
+
+    function render() {
+      renderGallery();
+      renderLive();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('sparkline'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>
