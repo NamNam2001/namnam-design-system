@@ -22,7 +22,8 @@
     "Over the bottom of the screen, centered, toast.margin above the edge, at most toast.max-width wide.",
     "Hides itself after toast.duration (§9: 3 s). One at a time: a new toast replaces the one on screen at once and starts the time again.",
     "Never takes a tap or the focus, so it has no buttons (WCAG 2.2.1): to try a failed command again, the user taps the control again.",
-    "Fades in over motion.duration.enter and out over motion.duration.exit (§10: opacity only)."
+    "Fades in over motion.duration.enter and out over motion.duration.exit (§10: opacity only).",
+    "show({ duration, host }): in the top layer over the page by default; with host, appended to that element instead (a screen that is not the whole page, as in the alarm specimen)."
   ],
   "a11y": { "role": "status for info, alert for error", "notes": "Not focusable. Status is icon + color + text; the message is also kept in the event history (the alarm pattern)." },
   "lvgl": { "create": "nn_toast_show", "notes": "Not ported yet: after Gate 2 (PLAYBOOK §16.11 step 9). Plan: an object on lv_layer_top() aligned bottom-middle, not clickable (taps pass to the screen), hidden by an lv_timer; the fades animate opa." }

@@ -281,6 +281,11 @@ body {
 }
 
 /* In place, not in the top layer: no fixed position, and no max-height against a stage sized by the dialog itself. */
+/* An overlay with nothing to show (an alarm module's screen with no dialog waiting). */
+.ds-stage[hidden] {
+  display: none;
+}
+
 .ds-stage > .nn-dialog {
   position: static;
   max-height: none;

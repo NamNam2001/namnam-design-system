@@ -9,8 +9,8 @@ The full rulebook is [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md). Read the sections t
 Design philosophy: **Calm Control** (PLAYBOOK §1–§2): ISA-101 High-Performance HMI as the backbone (neutral UI, color only for abnormal states, state always visible), Apple HIG for refinement.
 
 Current state: tokens + build pipeline + web specimens for 8 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard, Dialog, Banner, Toast);
-LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching. Dialog, Banner and Toast wait at Gate 2 (RFCs in `design/rfcs/`).
-**Not done yet:** the other widgets and the patterns / modules of PLAYBOOK §8.4, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
+LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching. Dialog, Banner and Toast wait at Gate 2, and so does the first pattern, AlarmCenter (RFCs in `design/rfcs/`).
+**Not done yet:** the other widgets and patterns / modules of PLAYBOOK §8.4, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
 
 ## Commands
 
@@ -18,7 +18,8 @@ LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, 
 npm run tokens          # build tokens -> build/ (CSS, JS, LVGL headers) + contrast audit
 npm run check           # tokens (strict contrast audit) + static design lint
 npm run test:browser    # geometry audit of every specimen: hit areas, containment, line boxes (needs Chrome)
-npm run verify          # check + test:browser; run before every commit
+npm run test:patterns   # drive every statechart branch of each pattern specimen and check what the screen shows
+npm run verify          # check + test:browser + test:patterns; run before every commit
 npm run sim             # LVGL: build the PC simulator, run widget behaviour tests + geometry audit, render specimens to PNG
 npm run test:parity     # after sim: compare LVGL widgets with their web specimens (size, radius, border, ring, pixel colors)
 ```
@@ -37,6 +38,8 @@ npm run test:parity     # after sim: compare LVGL widgets with their web specime
 | `tools/design-lint/` | `lint.mjs` (static rules) and `browser-audit.mjs` (runs `DS.audit()` on every specimen) | Yes, when adding a rule |
 | `tools/figma-plugin/` | Figma plugin source (`plugin.js`, `manifest.json`) and `test-sync.mjs` (runs it against a fake Figma API). Built to `build/figma/` by `npm run tokens` | Yes; Figma output is generated, never edited by hand |
 | `design/specimen/components/widgets.js` | Widget factories `NN.*` + simulated device command | Yes |
+| `design/specimen/modules/<name>.js` | Modules (patterns): a pure statechart (`reduce`, `view`) + a renderer that composes widgets; no colors or sizes of their own | Yes, after its RFC (`design/rfcs/`) |
+| `tools/patterns/` | `<name>.test.mjs`: drives every branch of a pattern's statechart in its specimen (`npm run test:patterns`) | Yes, with the module |
 | `design/specimen/*.html` | One specimen page per layer/widget | Yes |
 | `ui-embedded/` | LVGL 9 code, an ESP-IDF component: `core/nn_ui` (token table, theme switch, fonts), `core/nn_audit` (geometry audit), `widgets/<block>/nn_<block>.{c,h}`, `specimen/` (LVGL screens on `nn_specimen_kit`), `sim/` (simulator, `test_widgets.c`, parity cases in `sim_parity.c`) | Yes; values only through `nn_ui_tokens()`, public LVGL API only |
 | `tools/sim/` | `sim.mjs` builds and runs the simulator (`npm run sim`; finds CMake, Ninja and MSVC on its own); `parity.mjs` compares its measurements with the web (`npm run test:parity`) | Yes |

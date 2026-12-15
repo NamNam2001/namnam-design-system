@@ -15,6 +15,7 @@ npm install             # once; only dev dependency is playwright-core (uses you
 npm run tokens          # build tokens + contrast audit
 npm run check           # strict token build + static design lint
 npm run test:browser    # geometry audit of every specimen (hit areas, containment, line boxes)
+npm run test:patterns   # drive every branch of each pattern's statechart in its specimen (alarms)
 npm run sim             # LVGL: build the PC simulator, run widget behaviour tests + geometry audit, render specimens to PNG
 npm run test:parity     # after sim: LVGL widgets vs their web specimens, pixel by pixel where fonts allow
 npm run verify          # everything above; CI runs the same (.github/workflows/check.yml)
@@ -100,6 +101,12 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Dialog | `nn-dialog` | `dialog.html` | after Gate 2 ([RFC 001](design/rfcs/001-dialog.md)) | critical alarm to acknowledge, confirmations; live modal; 7" frame |
 | Banner | `nn-banner` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | warning until it clears, acknowledged alarm still active, system notice; one row tall |
 | Toast | `nn-toast` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | info event or failed command; hides itself after 3 s; one at a time; never takes a tap |
+
+## Patterns / modules so far
+
+| Module | Code | Specimen | LVGL | Notes |
+|---|---|---|---|---|
+| AlarmCenter | `NN.alarmCenter` (`design/specimen/modules/alarm-center.js`) | `alarm-center.html` | after Gate 2 ([RFC 003](design/rfcs/003-alarm-center.md)) | which alarm shows where (§9): critical dialog until acknowledged (latching, first out), banner, toast, history; every branch simulated and tested |
 
 ## Rules (playbook §4, §11, §15, §16)
 

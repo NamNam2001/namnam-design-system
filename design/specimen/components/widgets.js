@@ -37,6 +37,20 @@
       'status.offline': 'Offline',
       cancel: 'Cancel',
       acknowledge: 'Acknowledge',
+      // AlarmCenter module (RFC 003)
+      'level.critical': 'Critical',
+      'level.warning': 'Warning',
+      'level.info': 'Info',
+      'event.raised': 'Raised',
+      'event.acknowledged': 'Acknowledged',
+      'event.cleared': 'Back to normal',
+      view: 'View',
+      alarmCount: '{n} alarms',
+      ofTotal: '{i} of {n}',
+      backToNormalAt: 'Back to normal at {time}',
+      acknowledgedAt: 'Acknowledged {time}',
+      eventHistory: 'Event history',
+      noEvents: 'No events yet',
     },
     vi: {
       decrease: 'Giảm {label}',
@@ -60,6 +74,19 @@
       'status.offline': 'Mất kết nối',
       cancel: 'Hủy',
       acknowledge: 'Xác nhận',
+      'level.critical': 'Nghiêm trọng',
+      'level.warning': 'Cảnh báo',
+      'level.info': 'Thông tin',
+      'event.raised': 'Phát sinh',
+      'event.acknowledged': 'Đã xác nhận',
+      'event.cleared': 'Đã bình thường lại',
+      view: 'Xem',
+      alarmCount: '{n} cảnh báo',
+      ofTotal: '{i}/{n}',
+      backToNormalAt: 'Bình thường lại lúc {time}',
+      acknowledgedAt: 'Đã xác nhận {time}',
+      eventHistory: 'Lịch sử sự kiện',
+      noEvents: 'Chưa có sự kiện',
     },
   };
   const locale = () => document.documentElement.lang || 'en';
@@ -404,23 +431,36 @@
   /**
    * A short message over the bottom of the screen that hides itself: an info event (§9) or a failed command from a
    * control without a status line of its own (§6.2). status: 'info' | 'error'. Returns the element, shown in place
-   * as it is; .show() puts it on screen (a manual popover in the top layer), replacing the toast there at once, and
-   * hides it after toast.duration (§9: 3 s; 0 = until .hide()). It never takes a tap or the focus.
+   * as it is. .show() puts it on screen, replacing the toast there at once, and hides it after toast.duration (§9:
+   * 3 s; 0 = until .hide()): in the top layer (a manual popover over the page), or appended to `host` when given
+   * (a screen that is not the whole page, as in a specimen). It never takes a tap or the focus.
    */
   let toastOnScreen = null;
-  const cssMs = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const cssMs = (name) => parseFloat(cssVar(name));
+  const fade = (node, from, to, phase) => node.animate([{ opacity: from }, { opacity: to }], {
+    duration: cssMs(`--nn-motion-duration-${phase}`),
+    easing: cssVar(phase === 'enter' ? '--nn-motion-easing-standard' : '--nn-motion-easing-exit'),
+  });
   function toast({ status = 'info', icon: glyph, text } = {}) {
     const root = el('div', { class: 'nn-toast', role: status === 'error' ? 'alert' : 'status', 'data-status': status },
       glyph ? icon(glyph, 'nn-toast__icon') : '',
       el('p', { class: 'nn-toast__text', text }));
     let timer = 0;
-    root.show = (duration = cssMs('--nn-toast-duration')) => {
+    let host = null;
+    root.show = ({ duration = cssMs('--nn-toast-duration'), host: into = null } = {}) => {
       // The one on screen goes at once: two fades never share the same place (playbook §10).
       if (toastOnScreen && toastOnScreen !== root) toastOnScreen.hide(true);
       toastOnScreen = root;
-      root.popover = 'manual';
-      if (!root.isConnected) document.body.append(root);
-      if (!root.matches(':popover-open')) root.showPopover();
+      host = into;
+      if (host) {
+        host.append(root);
+        fade(root, 0, 1, 'enter');
+      } else {
+        root.popover = 'manual';
+        if (!root.isConnected) document.body.append(root);
+        if (!root.matches(':popover-open')) root.showPopover();
+      }
       clearTimeout(timer);
       if (duration > 0) timer = setTimeout(() => root.hide(), duration);
     };
@@ -428,6 +468,7 @@
       clearTimeout(timer);
       if (toastOnScreen === root) toastOnScreen = null;
       if (now) root.remove();
+      else if (host) fade(root, 1, 0, 'exit').finished.then(() => { if (toastOnScreen !== root) root.remove(); });
       else if (root.matches(':popover-open')) root.hidePopover(); // fades out, then leaves the page
     };
     root.addEventListener('transitionend', () => {

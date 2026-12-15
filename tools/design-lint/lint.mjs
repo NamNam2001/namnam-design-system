@@ -282,7 +282,7 @@ for (const file of componentCss) {
 const englishTargets = [
   join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md'), join(ROOT, 'docs', 'PLAYBOOK.md'),
   ...listFiles(SPECIMEN, '.html'), ...listFiles(SPECIMEN, '.js'), ...listFiles(SPECIMEN, '.css'),
-  ...componentCss, ...listFiles(COMPONENTS, '.js'), ...specFiles,
+  ...componentCss, ...listFiles(COMPONENTS, '.js'), ...listFiles(join(SPECIMEN, 'modules'), '.js'), ...specFiles,
   ...listFiles(join(ROOT, 'tokens'), '.json'), ...listFiles(componentDir, '.json'),
   ...cFiles, ...walk(EMBEDDED, ['CMakeLists.txt', '.yml', '.md']),
   // skipped: this file holds the Vietnamese letter class the rule searches for, glyphs.mjs is a table of letters

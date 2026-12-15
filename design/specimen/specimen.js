@@ -103,6 +103,7 @@
     ['device-card.html', 'Device card'],
     ['dialog.html', 'Dialog'],
     ['banner.html', 'Banner · Toast'],
+    ['alarm-center.html', 'Alarms'],
   ];
 
   function renderNav() {
