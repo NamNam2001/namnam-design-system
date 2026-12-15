@@ -19,7 +19,7 @@ import vm from 'node:vm';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const CODE = readFileSync(join(ROOT, 'build', 'figma', 'code.js'), 'utf8');
 const DATA = JSON.parse(CODE.slice(CODE.indexOf('const NN_DATA = ') + 'const NN_DATA = '.length, CODE.indexOf(';\n\n')));
-const NUMERIC_FIELDS = new Set(['width', 'height', 'fontSize', 'lineHeight', 'itemSpacing', 'topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius']);
+const NUMERIC_FIELDS = new Set(['width', 'height', 'fontSize', 'lineHeight', 'itemSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom', 'strokeWeight', 'opacity', 'topLeftRadius', 'topRightRadius', 'bottomLeftRadius', 'bottomRightRadius']);
 const AVAILABLE_FONTS = new Set(['Inter|Regular', 'Inter|Semi Bold', 'Inter|Bold', 'Roboto|Regular', 'Roboto|Bold']);
 
 function createFakeFigma({ modeLimit = Infinity } = {}) {
@@ -177,6 +177,16 @@ function createFakeFigma({ modeLimit = Infinity } = {}) {
     createFrame: () => makeNode('FRAME'),
     createRectangle: () => makeNode('RECTANGLE'),
     createText: () => makeNode('TEXT'),
+    createComponent: () => makeNode('COMPONENT'),
+    combineAsVariants(nodes, parent) {
+      if (!nodes.length || nodes.some((n) => n.type !== 'COMPONENT')) throw new Error('combineAsVariants: needs components');
+      const names = nodes.map((n) => n.name);
+      if (new Set(names).size !== names.length) throw new Error('combineAsVariants: duplicate variant names');
+      const set = makeNode('COMPONENT_SET');
+      nodes.forEach((n) => set.appendChild(n));
+      parent.appendChild(set);
+      return set;
+    },
     async loadFontAsync(font) {
       const key = `${font.family}|${font.style}`;
       if (!AVAILABLE_FONTS.has(key)) throw new Error(`loadFontAsync: ${key} not available`);
@@ -267,6 +277,33 @@ function checkPage(fake, label, columns) {
   check(texts > 50, `${label}: Foundations page looks empty (${texts} text nodes)`);
 }
 
+function checkComponents(fake, label) {
+  const page = fake.figma.root.children.find((p) => p.name === 'NamNam · Components');
+  check(page, `${label}: Components page missing`);
+  if (!page) return;
+  check(page.children.length === 1, `${label}: Components page should hold exactly one root frame, has ${page.children.length}`);
+  const all = [];
+  const walk = (n) => { all.push(n); (n.children || []).forEach(walk); };
+  walk(page);
+  const sets = all.filter((n) => n.type === 'COMPONENT_SET');
+  check(sets.length === 1 && sets[0].name === 'Button', `${label}: expected one component set "Button", got ${sets.map((s) => s.name).join(', ') || 'none'}`);
+  const button = DATA.specs.find((s) => s.block === 'button');
+  const expected = button.modifiers.variant.length * button.modifiers.size.length * 4;
+  const variants = sets[0] ? sets[0].children : [];
+  check(variants.length === expected, `${label}: Button should have ${expected} variants, has ${variants.length}`);
+  const primary = variants.find((n) => n.name === 'variant=primary, size=md, state=default');
+  check(primary && primary.boundVariables.height && primary.boundVariables.paddingLeft && primary.boundVariables.topLeftRadius, `${label}: primary md button should bind height, padding and radius`);
+  const heightVar = primary && fake.variables.find((v) => v.id === primary.boundVariables.height.id);
+  check(heightVar && heightVar.name === 'button/height/md', `${label}: primary md height should be button/height/md, is ${heightVar && heightVar.name}`);
+  check(primary && primary.fills[0] && primary.fills[0].boundVariables, `${label}: primary button fill should be bound`);
+  const pressed = variants.find((n) => n.name === 'variant=secondary, size=md, state=pressed');
+  check(pressed && pressed.fills.length === 2, `${label}: a pressed button should have its state layer as a second fill`);
+  const disabled = variants.find((n) => n.name === 'variant=primary, size=md, state=disabled');
+  check(disabled && disabled.children[0] && disabled.children[0].boundVariables.opacity, `${label}: a disabled button's label should bind the disabled opacity`);
+  const sheets = all.filter((n) => n.name === 'sheets')[0];
+  check(sheets && sheets.children.length === DATA.specs.length, `${label}: expected ${DATA.specs.length} spec sheets, got ${sheets ? sheets.children.length : 0}`);
+}
+
 const full = createFakeFigma();
 const first = await runPlugin(full, 'full');
 check(first.report.unresolved.length === 0, `full: unresolved aliases: ${first.report.unresolved.join(', ')}`);
@@ -274,11 +311,13 @@ check(first.report.bindingFailures === 0, `full: ${first.report.bindingFailures}
 check(first.report.created === totalTokens, `full: expected ${totalTokens} created, got ${first.report.created}`);
 checkVariables(full, 'full', { multiMode: true });
 checkPage(full, 'full', DATA.themes.length);
+checkComponents(full, 'full');
 
 const second = await runPlugin(full, 'rerun');
 check(second.report.created === 0 && second.report.updated === totalTokens, `rerun: expected 0 created / ${totalTokens} updated, got ${second.report.created} / ${second.report.updated}`);
 check(full.variables.length === totalTokens, `rerun: variable count changed to ${full.variables.length}`);
 checkPage(full, 'rerun', DATA.themes.length);
+checkComponents(full, 'rerun');
 
 const limited = createFakeFigma({ modeLimit: 1 });
 const fallback = await runPlugin(limited, 'free-plan');
@@ -286,8 +325,9 @@ check(fallback.report.fallback.length === 2, `free-plan: expected theme + platfo
 check(fallback.report.unresolved.length === 0, `free-plan: unresolved aliases: ${fallback.report.unresolved.join(', ')}`);
 checkVariables(limited, 'free-plan', { multiMode: false });
 checkPage(limited, 'free-plan', 1);
+checkComponents(limited, 'free-plan');
 
 for (const f of failures) console.log(`     ${f}`);
-console.log(`${failures.length ? 'FAIL' : 'ok  '} figma plugin: ${totalTokens} variables; full modes, idempotent re-run, free-plan fallback (${failures.length} problem(s))`);
+console.log(`${failures.length ? 'FAIL' : 'ok  '} figma plugin: ${totalTokens} variables, Button component set, ${DATA.specs.length} spec sheets; full modes, idempotent re-run, free-plan fallback (${failures.length} problem(s))`);
 if (!failures.length) console.log(`     ${first.message}`);
 process.exit(failures.length ? 1 : 0);

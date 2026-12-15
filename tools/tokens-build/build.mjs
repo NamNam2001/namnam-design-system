@@ -615,9 +615,16 @@ function buildFigmaData(combos) {
   for (const [key, tokens] of Object.entries(combos)) {
     resolved[key] = Object.fromEntries(tokens.map((t) => [publicName(t.id), cssValue(t)]));
   }
+  // Widget specs (design/specimen/components/*.spec.json): the plugin's Components page is generated from them.
+  const specDir = join(ROOT, 'design', 'specimen', 'components');
+  const specs = readdirSync(specDir).filter((f) => f.endsWith('.spec.json')).sort().map((f) => {
+    const s = JSON.parse(readFileSync(join(specDir, f), 'utf8'));
+    return { name: s.name, block: s.block, purpose: s.purpose, elements: Object.keys(s.elements || {}), modifiers: s.modifiers || {}, defaults: s.defaults || {}, states: Object.keys(s.states || {}), tokens: s.tokens || [] };
+  });
   return {
     system: SYSTEM,
     defaults: DEFAULT,
+    specs,
     themes: THEMES,
     platforms: PLATFORMS,
     collections: {

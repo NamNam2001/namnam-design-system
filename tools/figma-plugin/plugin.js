@@ -1,5 +1,6 @@
 /*
- * NamNam -> Figma sync (phase 1: variables + Foundations page).
+ * NamNam -> Figma sync: variables, the Foundations page, and the Components page (a Button component set bound to
+ * the variables, and a spec sheet per widget from design/specimen/components/*.spec.json).
  *
  * Source file. `npm run tokens` prepends the token data (const NN_DATA = ...) and writes the runnable
  * plugin to build/figma/code.js. Run it in Figma desktop: Plugins > Development > Import plugin from
@@ -31,6 +32,7 @@ var FIGMA_TYPE = {
 };
 var ALIAS = /^\{([^}]+)\}$/;
 var PAGE_NAME = 'NamNam · Foundations';
+var COMPONENTS_PAGE = 'NamNam · Components';
 var report = { created: 0, updated: 0, retyped: 0, unresolved: [], fallback: [], bindings: 0, bindingFailures: 0 };
 
 function publicName(id) { return id.replace(/^component\./, ''); }
@@ -451,18 +453,172 @@ async function renderFoundations(ctx) {
   return root;
 }
 
+// ------------------------------------------------------------------ Components page
+
+async function freshPage(name) {
+  var page = null;
+  for (var i = 0; i < figma.root.children.length; i++) if (figma.root.children[i].name === name) page = figma.root.children[i];
+  if (!page) {
+    page = figma.createPage();
+    page.name = name;
+  }
+  await page.loadAsync();
+  while (page.children.length) page.children[0].remove();
+  return page;
+}
+
+function resolvedDefault(id) {
+  return NN_DATA.resolved[NN_DATA.defaults.theme + '/' + NN_DATA.defaults.platform][id];
+}
+
+function bindCorners(node, variable) {
+  for (var c = 0; c < CORNERS.length; c++) bind(node, CORNERS[c], variable);
+}
+
+/*
+ * Button: one component per variant x size x state (default, pressed, focused, disabled), every value bound to a
+ * component variable, so a token change reaches the design file on the next run. Hover is web only and loading
+ * replaces the content with a spinner: both stay in the specimen. Figma has no outline offset: the focus ring is an
+ * outside stroke in place of the border.
+ */
+function buttonComponents(ctx) {
+  function cv(path) { return ctx.byId['component.button.' + path] || null; }
+  var pressed = parseFloat(resolvedDefault('opacity.state.pressed')) || 0.12;
+  var spec = null;
+  for (var i = 0; i < NN_DATA.specs.length; i++) if (NN_DATA.specs[i].block === 'button') spec = NN_DATA.specs[i];
+  var variants = spec ? spec.modifiers.variant : ['primary'];
+  var sizes = spec ? spec.modifiers.size : ['md'];
+  var states = ['default', 'pressed', 'focused', 'disabled'];
+  var nodes = [];
+  for (var v = 0; v < variants.length; v++) {
+    for (var st = 0; st < states.length; st++) {
+      for (var z = 0; z < sizes.length; z++) {
+        var variant = variants[v];
+        var size = sizes[z];
+        var state = states[st];
+        var ghost = variant === 'ghost';
+        var disabled = state === 'disabled';
+        var c = figma.createComponent();
+        c.name = 'variant=' + variant + ', size=' + size + ', state=' + state;
+        c.layoutMode = 'HORIZONTAL';
+        c.primaryAxisAlignItems = 'CENTER';
+        c.counterAxisAlignItems = 'CENTER';
+        c.primaryAxisSizingMode = 'AUTO';
+        c.counterAxisSizingMode = 'FIXED';
+        c.resize(120, parseFloat(resolvedDefault('button.height.' + size)) || 40);
+        bind(c, 'height', cv('height.' + size));
+        bind(c, 'paddingLeft', cv('padding-x.' + size));
+        bind(c, 'paddingRight', cv('padding-x.' + size));
+        bind(c, 'itemSpacing', cv('gap'));
+        bindCorners(c, cv('radius'));
+        var bg = disabled ? cv('disabled.bg') : cv(variant + '.bg');
+        var fg = disabled ? cv('disabled.fg') : cv(variant + '.fg');
+        var border = disabled ? cv('disabled.border') : cv(variant + '.border');
+        c.fills = ghost ? [] : [solidBound(bg)];
+        if (state === 'pressed') {
+          var layer = solidBound(variant === 'primary' || variant === 'danger' ? cv('state-layer-fill') : fg);
+          layer.opacity = pressed;
+          c.fills = c.fills.concat([layer]);
+        }
+        if (state === 'focused') {
+          c.strokes = [solidBound(ctx.byId['focus.ring'])];
+          c.strokeAlign = 'OUTSIDE';
+          bind(c, 'strokeWeight', ctx.byId['stroke.focus']);
+        } else if (!ghost) {
+          c.strokes = [solidBound(border)];
+          c.strokeAlign = 'INSIDE';
+          bind(c, 'strokeWeight', cv('border-width'));
+        }
+        var text = label('Button', parseFloat(resolvedDefault('button.font-size')) || 14, true, fg);
+        bind(text, 'fontSize', cv('font-size'));
+        if (disabled) bind(text, 'opacity', cv('disabled.opacity'));
+        c.appendChild(text);
+        c.x = z * 200;
+        c.y = (v * states.length + st) * 96;
+        nodes.push(c);
+      }
+    }
+  }
+  return nodes;
+}
+
+/* One sheet per widget spec: what it is, its parts, modifiers and states, and its component variables. */
+function specSheet(spec, v) {
+  var sheet = autoFrame(spec.name, 'VERTICAL', 8, 24);
+  sheet.fills = [solidBound(v('bg.surface-1'))];
+  sheet.appendChild(label(spec.name + '  ·  nn-' + spec.block, 18, true, v('text.primary')));
+  sheet.appendChild(label(spec.purpose, 13, false, v('text.secondary')));
+  if (spec.elements.length) sheet.appendChild(label('Elements: ' + spec.elements.join(', '), 13, false, v('text.primary')));
+  var mods = Object.keys(spec.modifiers);
+  for (var m = 0; m < mods.length; m++) {
+    var values = [].concat(spec.modifiers[mods[m]]);
+    sheet.appendChild(label('Modifier ' + mods[m] + ': ' + values.join(' | ') + (spec.defaults[mods[m]] ? '  (default ' + spec.defaults[mods[m]] + ')' : ''), 13, false, v('text.primary')));
+  }
+  if (spec.states.length) sheet.appendChild(label('States: ' + spec.states.join(', '), 13, false, v('text.primary')));
+  var tokens = NN_DATA.collections.component.tokens;
+  for (var g = 0; g < spec.tokens.length; g++) {
+    var prefix = 'component.' + spec.tokens[g] + '.';
+    for (var t = 0; t < tokens.length; t++) {
+      if (tokens[t].id.indexOf(prefix) !== 0) continue;
+      var row = autoFrame(tokens[t].id, 'HORIZONTAL', 8, 0);
+      row.counterAxisAlignItems = 'CENTER';
+      if (tokens[t].type === 'color') {
+        var swatch = figma.createRectangle();
+        swatch.name = 'swatch';
+        swatch.resize(16, 16);
+        swatch.fills = [solidBound(v(tokens[t].id))];
+        swatch.strokes = [solidBound(v('border.default'))];
+        row.appendChild(swatch);
+      }
+      row.appendChild(label(variableName(tokens[t].id) + '  ' + resolvedDefault(publicName(tokens[t].id)), 12, false, v('text.secondary')));
+      sheet.appendChild(row);
+    }
+  }
+  return sheet;
+}
+
+async function renderComponents(ctx) {
+  function v(id) { return ctx.byId[id] || null; }
+  var page = await freshPage(COMPONENTS_PAGE);
+  // New nodes land on the current page: build the components where they will live.
+  await figma.setCurrentPageAsync(page);
+  var root = autoFrame('NamNam Components', 'VERTICAL', 48, 48);
+  root.fills = [solidBound(v('bg.canvas'))];
+  page.appendChild(root);
+
+  var header = autoFrame('header', 'VERTICAL', 6, 0);
+  header.appendChild(label(NN_DATA.system.name + ' · Components', 28, true, v('text.primary')));
+  header.appendChild(label('Generated from tokens/ and the widget specs by the NamNam Figma plugin. Do not edit by hand: change the source and re-run the plugin.', 14, false, v('text.secondary')));
+  root.appendChild(header);
+
+  var buttons = section('Button', v);
+  buttons.appendChild(label('variant x state (rows) x size (columns); every value bound to a variable', 13, false, v('text.secondary')));
+  root.appendChild(buttons);
+  var set = figma.combineAsVariants(buttonComponents(ctx), buttons);
+  set.name = 'Button';
+
+  var sheets = section('Widget specs', v);
+  var row = autoFrame('sheets', 'HORIZONTAL', 24, 0);
+  row.counterAxisAlignItems = 'MIN';
+  for (var i = 0; i < NN_DATA.specs.length; i++) row.appendChild(specSheet(NN_DATA.specs[i], v));
+  sheets.appendChild(row);
+  root.appendChild(sheets);
+  return root;
+}
+
 // ------------------------------------------------------------------ main
 
 async function run() {
   figma.notify('NamNam: syncing variables…');
   var ctx = await syncVariables();
   await renderFoundations(ctx);
+  await renderComponents(ctx);
   var parts = [report.created + ' created', report.updated + ' updated'];
   if (report.retyped) parts.push(report.retyped + ' recreated (type changed)');
   if (report.unresolved.length) parts.push(report.unresolved.length + ' unresolved aliases');
   if (report.fallback.length) parts.push('one collection per mode (plan limit): ' + report.fallback.join(', '));
   if (report.bindingFailures) parts.push(report.bindingFailures + ' bindings fell back to fixed values');
-  return 'NamNam: variables ' + parts.join(', ') + '. Foundations page regenerated.';
+  return 'NamNam: variables ' + parts.join(', ') + '. Foundations and Components pages regenerated.';
 }
 
 if (typeof module !== 'undefined' && module.exports) {

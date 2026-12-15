@@ -31,13 +31,16 @@ Either attribute may be omitted: a missing theme falls back to `dark`, a missing
 
 ## Figma
 
-The Figma file is generated from the tokens by the NamNam Figma plugin (phase 1: variables + Foundations page).
+The Figma file is generated from the tokens and the widget specs by the NamNam Figma plugin: variables, a Foundations
+page, and a Components page (a Button component set with every value bound to a variable, and a spec sheet per
+widget from `design/specimen/components/*.spec.json`).
 
 1. `npm run tokens` (builds `build/figma/code.js` with the current tokens).
 2. Figma **desktop** app, in the target file: **Plugins → Development → Import plugin from manifest…** → `build/figma/manifest.json` (once).
 3. **Plugins → Development → NamNam Design System Sync**. It creates or updates the variable collections
    (`NN · Primitives / Base / Theme / Platform / Components`, aliases kept, `var(--nn-*)` code syntax) and regenerates
-   the **NamNam · Foundations** page (dark and light side by side).
+   the **NamNam · Foundations** page (dark and light side by side) and the **NamNam · Components** page. The
+   Components page is tested against a fake Figma API only; check it in Figma before relying on it.
 
 Re-run step 3 after every token change. Share the file with a view link for clients; devs use the specimens and `build/`.
 
