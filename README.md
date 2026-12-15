@@ -117,19 +117,19 @@ The panel composes these widgets over the [data contract](design/contracts/panel
 | IdleFace | `nn-idle-face` | `idle.html` | when the firmware needs it ([RFC 022](design/rfcs/022-idle.md)) | full-frame time and date, optional status, day and night typography, optional wake target |
 | Banner | `nn-banner` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | warning until it clears, acknowledged alarm still active, system notice; one row tall |
 | Toast | `nn-toast` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | info event or failed command; hides itself after 3 s; one at a time; never takes a tap |
-| StatusBar | `nn-status-bar` | `status-bar.html` | after Gate 2 ([RFC 004](design/rfcs/004-status-bar.md)) | clock + indicators (connection, alarm count as a button); one small control tall; updates in place |
+| StatusBar | `nn-status-bar` | `status-bar.html` | `nn_status_bar` (7" and 4.3" sim, [RFC 004](design/rfcs/004-status-bar.md)) | clock + indicators (connection, alarm count as a button); one small control tall; updates by ID |
 | Progress | `nn-progress` | `progress.html` | when the firmware needs it ([RFC 006](design/rfcs/006-progress-spinner-skeleton.md)) | determinate / indeterminate / error; label and value |
 | Spinner | `nn-spinner` | `progress.html` | when the firmware needs it (RFC 006) | sm / md / lg; neutral, round on the glass |
 | Skeleton | `nn-skeleton` | `progress.html` | when the firmware needs it (RFC 006) | text (one type role's line box) / block / circle; static, no shimmer |
-| Badge | `nn-badge` | `badge.html` | when the firmware needs it ([RFC 007](design/rfcs/007-badge-status-dot.md)) | neutral / accent / critical; count with 99+ |
-| StatusDot | `nn-status-dot` | `badge.html` | when the firmware needs it (RFC 007) | ok / warning / critical / info / offline; dot + words |
+| Badge | `nn-badge` | `badge.html` | `nn_badge` (7" and 4.3" sim, [RFC 007](design/rfcs/007-badge-status-dot.md)) | neutral / accent / critical; count with 99+ |
+| StatusDot | `nn-status-dot` | `badge.html` | `nn_status_dot` (7" and 4.3" sim, RFC 007) | ok / warning / critical / info / offline; dot + words |
 | EmptyState | `nn-empty-state` | `empty-state.html` | when the firmware needs it ([RFC 008](design/rfcs/008-empty-state.md)) | empty / error / loading; one action at most |
 | SegmentedControl | `nn-segmented` | `segmented.html` | when the firmware needs it ([RFC 009](design/rfcs/009-segmented-control.md)) | 2–5 options, words / icons; fill; device command pending; view switch |
 | Checkbox | `nn-checkbox` | `checkbox.html` | when the firmware needs it ([RFC 011](design/rfcs/011-checkbox.md)) | checked / mixed; box + words one tap target; forms and filters, not device on/off |
 | Stepper | `nn-stepper` | `stepper.html` | when the firmware needs it ([RFC 012](design/rfcs/012-stepper.md)) | a local number in steps (settings, times); one width for the range; not a device target (that is the Setpoint) |
 | Input | `nn-input` | `input.html` | when the firmware needs it ([RFC 013](design/rfcs/013-input.md)) | label above, helper / error line; password show / hide, clear; no system keyboard on the panel |
 | Keyboard | `nn-keyboard` | `keyboard.html` | when the firmware needs it ([RFC 014](design/rfcs/014-keyboard.md)) | on-screen keyboard: letters + 2 symbol pages (all printable ASCII), shift / caps lock; `--numeric` keypad with the locale's decimal key |
-| NavRail | `nn-nav-rail` | `nav-rail.html` | when the firmware needs it ([RFC 010](design/rfcs/010-nav-rail.md)) | 3–5 destinations on the left; current screen; badge count; the app layout |
+| NavRail | `nn-nav-rail` | `nav-rail.html` | `nn_nav_rail` (7" and 4.3" sim, [RFC 010](design/rfcs/010-nav-rail.md)) | 3–5 destinations on the left; current screen; badge count; select and reselect intent |
 
 ## Patterns / modules so far
 
@@ -182,6 +182,7 @@ Code that only needs one fixed theme can use the macros instead: `#include "nn_t
 `npm run sim` builds the PC simulator (CMake + MSVC on Windows, gcc/clang elsewhere; LVGL v9.6.0 is downloaded on
 the first run), runs the widget behaviour tests, audits every specimen screen with `nn_audit` (hit area, overlapping
 touch areas, containment, overflow; the same call works on the board) and writes `ui-embedded/sim/out/<widget>-<theme>.png`.
+Badge, StatusDot, StatusBar and NavRail also render and audit at 800×480 under `ui-embedded/sim/out/4in3/`.
 It also measures a set of cases for each widget with LVGL code (`out/parity-<widget>-<theme>.json|png`, listed in
 `ui-embedded/sim/sim_parity.c`); `npm run test:parity` renders the same cases on the web specimen and compares them
 (needs Chrome).

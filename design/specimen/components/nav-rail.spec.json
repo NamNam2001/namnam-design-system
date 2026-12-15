@@ -40,6 +40,14 @@
   },
   "lvgl": {
     "create": "nn_nav_rail_create",
-    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: a flex column lv_obj at the screen's left; items as lv_buttons with icon and text labels and an optional badge; the screen manager swaps the content area."
+    "source": "ui-embedded/widgets/nav-rail/nn_nav_rail.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_nav_rail.c",
+    "states": {
+      "current": "LV_STATE_CHECKED",
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY",
+      "disabled": "LV_STATE_DISABLED"
+    },
+    "notes": "Native LVGL buttons report selection and reselection. Badge composes into the indicator corner. A height-constrained rail can scroll vertically."
   }
 }

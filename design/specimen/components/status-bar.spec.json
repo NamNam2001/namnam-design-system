@@ -33,5 +33,18 @@
     "Part of the canvas: no border, no shadow. No animation of its own (§10)."
   ],
   "a11y": { "role": "banner (header); items are buttons or role=img", "notes": "A tappable item is a button named by its words (the alarm count: '3 alarms, critical'); a read-only item with words is role=img named by them; a neutral icon without words is hidden." },
-  "lvgl": { "create": "nn_status_bar_create", "notes": "Not ported yet: after Gate 2 (PLAYBOOK §16.11 step 9). Plan: a flex row at the top of the screen, outside the scrolling content; a tappable item has the ListItem's state layer." }
+  "lvgl": {
+    "create": "nn_status_bar_create",
+    "source": "ui-embedded/widgets/status-bar/nn_status_bar.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_status_bar.c",
+    "states": {
+      "info": "nn_status_bar_set_items",
+      "warning": "nn_status_bar_set_items",
+      "critical": "nn_status_bar_set_items",
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY",
+      "disabled": "LV_STATE_DISABLED"
+    },
+    "notes": "The bar updates by stable ID and preserves existing focus. Indicator text can truncate on a constrained panel. The caller supplies localized labels and click intent."
+  }
 }

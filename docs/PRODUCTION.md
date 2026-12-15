@@ -21,7 +21,7 @@ The 7-inch dark and light renders showed complete state tables, aligned Setpoint
 |---|---|---|
 | P0 | Baseline commands, dark/light render inspection, and this checklist | Done |
 | P1 | [Device, area and alarm contract](../design/contracts/panel-data.spec.md) with JSON Schema, matching C model, mock web transport, and desired-to-reported command paths for acknowledgment, error, timeout and offline | Ready for review |
-| P2 | LVGL Badge, StatusDot, StatusBar and NavRail | Open |
+| P2 | LVGL Badge, StatusDot, StatusBar and NavRail with behaviour tests, geometry audits, and parity at 7" and 4.3" | Ready for review |
 | P3 | LVGL Banner, Toast and Dialog | Open |
 | P4 | LVGL AlarmCenter, ConnectionState and AppShell with scenario coverage matching the web | Open |
 | P5 | Display flush, touch, backlight, clock and transport interfaces with a simulator HAL. Home uses the shared model and has web parity | Open |

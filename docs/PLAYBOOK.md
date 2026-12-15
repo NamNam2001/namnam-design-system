@@ -409,10 +409,11 @@ Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted;
 - [~] Tabs / SegmentedControl: one SegmentedControl widget for both (RFC 009, 2026-12-15); Gate 2 pending
 - [~] Input / Select: Input (text field) web specimen (RFC 013, 2026-12-15), Gate 2 pending; typed with the Keyboard (RFC 014: text layout + numeric keypad, 2026-12-15, Gate 2 pending) on the panel. Select = Picker widget (RFC 019, 2026-12-15), Gate 2 pending. Date: Calendar widget (month grid, single date or range; RFC 020, 2026-12-15), Gate 2 pending
 - [~] Progress / Spinner / Skeleton: web specimens (RFC 006, 2026-12-15); Gate 2 pending; LVGL when the firmware needs it
-- [~] Badge / StatusDot: web specimens (RFC 007, 2026-12-15); Gate 2 pending; LVGL when the firmware needs it
+- [~] Badge / StatusDot: web specimens (RFC 007), LVGL ports and simulator specimens at 7" and 4.3"; board and Gate 2 reviews pending
 
 Modules / Patterns:
 - [~] AppShell (status bar: time, Wi-Fi, alarms; navigation): StatusBar widget (RFC 004) and the AppShell module (RFC 005) as web specimens with a scenario test, 2026-12-15; Gate 2 pending. Navigation: NavRail widget (RFC 010, 2026-12-15, Gate 2), run by the AppShell module (`nav` option: alarm badge in step with the status bar, `navigate(id)`)
+- [~] StatusBar / NavRail: LVGL widgets, behaviour tests, and native 7" and 4.3" simulator specimens with parity. LVGL AppShell integration follows in P4.
 - [~] Dialog: web specimen (RFC 001, 2026-12-14); Gate 2 pending, LVGL after it. Sheet: web specimen (RFC 018, 2026-12-15); Gate 2 pending, LVGL when the firmware needs it
 - [~] Banner + Toast: web specimens (RFC 002, 2026-12-14); Gate 2 pending, LVGL after it. AlarmDialog = Dialog with status critical (RFC 001)
 - [~] AlarmCenter (alarm pattern: levels, latching, queue, priority, history): web module + specimen + scenario test (RFC 003, 2026-12-15); Gate 2 pending, LVGL after it
@@ -1169,6 +1170,7 @@ General principles when assigning work:
 | 2026-12-16 | **Nested display scopes** (RFC 022): generated explicit theme/platform selectors omit `:root` (specificity `0,3,0` → `0,2,0`). Specimen frame-size rules also accept nested platform attributes, lowering the 4.3" override's specificity from `0,2,0` to `0,1,0`. | Each night frame can use dark tokens and its native panel dimensions on a page displaying other frames and themes | codex-nn, pending coord and Gate 2 review |
 | 2026-12-16 | **Production baseline (P0)**: record the 7" LVGL baseline and open 4.3" coverage in `docs/PRODUCTION.md`. Write the configured LVGL source path for the QR reference check. | Preserve repeatable evidence for the remaining ports and match the QR reference to either simulator dependency setup | codex-nn, pending coord review |
 | 2026-12-16 | **Panel data contract (P1)**: device and area reports, availability, command results and alarm events share a JSON Schema and generated C model. The panel consumes them through a mock transport. | Preserve existing screen fields and command feedback while defining the firmware boundary | codex-nn, pending Gate 1 review |
+| 2026-12-16 | **LVGL status widgets (P2)**: Badge, StatusDot, StatusBar and NavRail share the web tokens and run at both native simulator sizes. StatusBar preserves focus by item ID and can shorten long labels. NavRail reports selection and reselection and composes Badge. | Provide the navigation and status widgets that the LVGL AppShell will compose | codex-nn, pending coord and board review |
 
 ---
 

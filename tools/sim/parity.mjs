@@ -173,6 +173,52 @@ const WIDGETS = {
       value: '.nn-setpoint__value', unit: '.nn-setpoint__unit', inc: '.nn-setpoint__row > :last-child', meta: '.nn-setpoint__meta',
     },
   },
+  badge: {
+    page: 'badge.html',
+    create: (p) => window.NN.badge({ tone: p.tone, count: p.text ? undefined : p.count, text: p.text }),
+    parts: { root: null },
+  },
+  'status-dot': {
+    page: 'badge.html',
+    stretch: true,
+    create: (p) => window.NN.statusDot(p),
+    parts: { root: null, dot: '.nn-status-dot__dot', label: '.nn-status-dot__label' },
+  },
+  'status-bar': {
+    page: 'status-bar.html',
+    stretch: true,
+    create: (p) => {
+      const bar = window.NN.statusBar({ time: '14:30 | Mon, 16 Nov', items: [
+        { id: 1, icon: 'wifi' },
+        { id: 2, icon: 'error', label: '3 alarms', status: p.status, onClick() {}, disabled: p.state === 'disabled' },
+      ] });
+      bar.querySelector('button').dataset.state = p.state;
+      return bar;
+    },
+    parts: {
+      root: null, time: '.nn-status-bar__time', item: 'button.nn-status-bar__item',
+      icon: 'button .nn-status-bar__icon', label: 'button .nn-status-bar__label',
+    },
+  },
+  'nav-rail': {
+    page: 'nav-rail.html',
+    create: (p) => {
+      const disabled = p.state === 'disabled';
+      const rail = window.NN.navRail({ current: 'home', items: [
+        { id: 'home', icon: 'home', label: 'Home', disabled },
+        { id: 'alarms', icon: 'notifications', label: 'Alarms', badge: { count: 3, tone: 'critical' }, disabled },
+        { id: 'devices', icon: 'devices', label: 'Devices' },
+      ] });
+      rail.querySelector('[data-id="home"]').dataset.state = p.state;
+      rail.querySelector('[data-id="alarms"]').dataset.state = p.state;
+      return rail;
+    },
+    parts: {
+      root: null, home: '[data-id="home"]', alarms: '[data-id="alarms"]', pill: '[data-id="home"] .nn-nav-rail__indicator',
+      'alarm-pill': '[data-id="alarms"] .nn-nav-rail__indicator', badge: '.nn-nav-rail__badge',
+      icon: '[data-id="home"] .nn-nav-rail__icon', label: '[data-id="home"] .nn-nav-rail__label',
+    },
+  },
 };
 
 /**
@@ -220,9 +266,18 @@ async function measure({ widget, cases, label, panel, factory, parts, stretch })
 
 // ---------------------------------------------------------------- run
 
-const files = existsSync(OUT) ? readdirSync(OUT).filter((f) => /^parity-[a-z-]+-(dark|light)\.json$/.test(f)).sort() : [];
-if (!files.length) {
-  console.error('ERR  no ui-embedded/sim/out/parity-<widget>-<theme>.json. Run "npm run sim" first.');
+const runs = [
+  { dir: OUT, platform: 'embedded-7in', panel: PANEL },
+  { dir: join(OUT, '4in3'), platform: 'embedded-4in3', panel: { width: 800, height: 480 } },
+];
+const files = runs.flatMap((run) => existsSync(run.dir) ? readdirSync(run.dir)
+  .filter((file) => /^parity-[a-z-]+-(dark|light)\.json$/.test(file)).sort().map((file) => ({ ...run, file })) : []);
+const statusWidgets = ['badge', 'status-dot', 'status-bar', 'nav-rail'];
+const missing = runs.flatMap(({ dir, platform }) => statusWidgets.flatMap((widget) => ['light', 'dark']
+  .filter((theme) => !existsSync(join(dir, `parity-${widget}-${theme}.json`)))
+  .map((theme) => `${platform}/${widget}-${theme}`)));
+if (missing.length) {
+  console.error(`ERR  missing status parity outputs: ${missing.join(', ')}. Run "npm run sim" first.`);
   process.exit(1);
 }
 
@@ -239,25 +294,25 @@ const differences = [];
 const counted = {};
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
-  for (const file of files) {
-    const lvgl = JSON.parse(readFileSync(join(OUT, file), 'utf8'));
+  for (const { file, dir, platform, panel } of files) {
+    const lvgl = JSON.parse(readFileSync(join(dir, file), 'utf8'));
     const adapter = WIDGETS[lvgl.widget];
     if (!adapter) {
       differences.push(`${file}: no web adapter for widget "${lvgl.widget}" in tools/sim/parity.mjs`);
       continue;
     }
-    const url = `${pathToFileURL(join(SPECIMENS, adapter.page)).href}?theme=${lvgl.theme}&platform=embedded-7in&locale=en`;
+    const url = `${pathToFileURL(join(SPECIMENS, adapter.page)).href}?theme=${lvgl.theme}&platform=${platform}&locale=en`;
     // The icon font (about 5 MB) comes from the font CDN on the first load: a slow network must not fail parity.
     await page.goto(url, { waitUntil: 'load', timeout: 180000 });
     const web = await page.evaluate(measure, {
-      widget: lvgl.widget, cases: lvgl.cases, label: lvgl.label, panel: PANEL,
+      widget: lvgl.widget, cases: lvgl.cases, label: lvgl.label, panel,
       factory: adapter.create.toString(), parts: adapter.parts, stretch: Boolean(adapter.stretch),
     });
-    const pixel = decodePng(await page.screenshot({ clip: { x: 0, y: 0, ...PANEL } }));
+    const pixel = decodePng(await page.screenshot({ clip: { x: 0, y: 0, ...panel } }));
 
     lvgl.cases.forEach((c, i) => {
       const w = web[i];
-      const id = `[${lvgl.theme}] ${lvgl.widget} ${Object.values(c.props).join('/')}`;
+      const id = `[${platform} ${lvgl.theme}] ${lvgl.widget} ${Object.values(c.props).join('/')}`;
       const differ = (what, expected, actual) => differences.push(`${id} ${what}: LVGL ${expected}, web ${actual}`);
       const round = (v) => Math.round(v * 100) / 100;
       counted[lvgl.widget] = (counted[lvgl.widget] ?? 0) + 1;
@@ -269,7 +324,7 @@ try {
         if (!got) { differ(name, 'present', 'missing'); continue; }
         // LVGL lays out in whole pixels, the web in fractions: less than 1 px apart is the same place.
         const off = (a, b) => Math.abs(a - b) >= 1;
-        if ((part.x !== null && off(got.x, part.x)) || off(got.y, part.y)) differ(`${name} position`, `${part.x ?? '-'},${part.y}`, `${round(got.x)},${round(got.y)}`);
+        if ((part.x !== null && off(got.x, part.x)) || (part.y !== null && off(got.y, part.y))) differ(`${name} position`, `${part.x ?? '-'},${part.y ?? '-'}`, `${round(got.x)},${round(got.y)}`);
         if (off(got.h, part.h)) differ(`${name} height`, part.h, round(got.h));
         if (part.w !== null && off(got.w, part.w)) differ(`${name} width`, part.w, round(got.w));
         const [lvRadius, webRadius] = [radius(part.radius, part.w ?? got.w, part.h), radius(got.radius, got.w, got.h)];
@@ -307,5 +362,5 @@ try {
 
 for (const d of differences) console.log(`     ${d}`);
 const summary = Object.entries(counted).map(([widget, n]) => `${widget} ${n}`).join(', ');
-console.log(`${differences.length ? 'FAIL' : 'ok  '} parity: ${summary} cases (web embedded-7in vs LVGL), ${differences.length} difference(s)`);
+console.log(`${differences.length ? 'FAIL' : 'ok  '} parity: ${summary} cases (web vs LVGL at 7in and status widgets at 4.3in), ${differences.length} difference(s)`);
 process.exit(differences.length ? 1 : 0);

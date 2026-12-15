@@ -22,7 +22,7 @@ typedef struct {
     void (*render)(void); /* lets simulated time pass and redraws the active screen into frame */
 } sim_parity_target_t;
 
-/** Writes every widget's cases for the active token table. Returns the number of files that failed. */
-int sim_parity_run(const sim_parity_target_t * target, const char * out_dir, const char * theme);
+/** Writes cases for the active token table. Compact runs cover the status widgets. */
+int sim_parity_run(const sim_parity_target_t * target, const char * out_dir, const char * theme, bool compact);
 
 #endif /* SIM_PARITY_H */

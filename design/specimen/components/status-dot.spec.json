@@ -38,6 +38,18 @@
   },
   "lvgl": {
     "create": "nn_status_dot_create",
-    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: a flex row of a small lv_obj (the dot) and an lv_label."
+    "source": "ui-embedded/widgets/status-dot/nn_status_dot.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_status_dot.c",
+    "enums": [
+      "layout"
+    ],
+    "states": {
+      "ok": "nn_status_dot_set_status",
+      "warning": "nn_status_dot_set_status",
+      "critical": "nn_status_dot_set_status",
+      "info": "nn_status_dot_set_status",
+      "offline": "nn_status_dot_set_status"
+    },
+    "notes": "A flex row with a physical-round indicator and caller-supplied words. The wrap layout aligns the dot to the first line."
   }
 }

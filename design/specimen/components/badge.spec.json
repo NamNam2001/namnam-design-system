@@ -33,6 +33,11 @@
   },
   "lvgl": {
     "create": "nn_badge_create",
-    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: an lv_label with a background, padding and LV_RADIUS_CIRCLE."
+    "source": "ui-embedded/widgets/badge/nn_badge.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_badge.c",
+    "enums": [
+      "tone"
+    ],
+    "notes": "LVGL label with token padding and native pill radius. Hide on zero; set_text and set_count both copy the display text."
   }
 }

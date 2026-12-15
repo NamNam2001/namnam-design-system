@@ -8,11 +8,15 @@
 
 #include "lvgl.h"
 #include "nn_audit.h"
+#include "nn_badge.h"
 #include "nn_button.h"
 #include "nn_device_card.h"
 #include "nn_list.h"
 #include "nn_setpoint.h"
 #include "nn_slider.h"
+#include "nn_status_bar.h"
+#include "nn_status_dot.h"
+#include "nn_nav_rail.h"
 #include "nn_toggle.h"
 #include "nn_ui.h"
 
@@ -1100,6 +1104,151 @@ static void test_audit(lv_obj_t * screen)
     lv_obj_delete(area);
 }
 
+static void test_badge_dot(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    lv_obj_t * badge = nn_badge_create(parent);
+    check(lv_obj_is_hidden(badge) && !lv_obj_is_clickable(badge), "badge: empty badge is hidden and noninteractive");
+    nn_badge_set_count(badge, NN_BADGE_DEFAULT_MAX + 1, NN_BADGE_DEFAULT_MAX);
+    nn_badge_set_tone(badge, NN_BADGE_TONE_CRITICAL);
+    lv_obj_update_layout(badge);
+    check(strcmp(text_of(badge), "99+") == 0 && lv_obj_get_height(badge) == t->badge_height
+          && lv_obj_get_width(badge) >= nn_square_width(t, t->badge_height),
+          "badge: capped count and caption-height pill");
+    check(lv_color_eq(lv_obj_get_style_bg_color(badge, LV_PART_MAIN), nn_color(t->badge_critical_bg)),
+          "badge: critical tone follows tokens");
+    nn_badge_set_text(badge, "New");
+    check(strcmp(text_of(badge), "New") == 0, "badge: text tags replace counts");
+    nn_badge_set_count(badge, 0, NN_BADGE_DEFAULT_MAX);
+    check(lv_obj_is_hidden(badge), "badge: zero hides a previously visible badge");
+    lv_obj_delete(badge);
+
+    lv_obj_t * row = nn_status_dot_create(parent, NN_STATUS_DOT_LAYOUT_WRAP);
+    lv_obj_set_width(row, t->control_height_lg + t->space_xl);
+    lv_obj_t * dot = lv_obj_get_child(row, 0);
+    lv_obj_t * label = lv_obj_get_child(row, 1);
+    nn_status_dot_set_status(row, NN_STATUS_DOT_STATUS_WARNING, "Supply filter needs cleaning");
+    lv_obj_update_layout(row);
+    check(lv_obj_get_height(label) > t->status_dot_label_line &&
+          lv_obj_get_width(dot) == nn_square_width(t, t->status_dot_size),
+          "status dot: narrow text wraps and the marker is physically round");
+    lv_area_t marker, first_line;
+    lv_obj_get_coords(dot, &marker);
+    lv_obj_get_coords(label, &first_line);
+    check(marker.y1 == first_line.y1 + (t->status_dot_label_line - t->status_dot_size) / 2,
+          "status dot: marker centers on the first line when text wraps");
+    check(text_color_is(label, t->status_dot_status_warning) && !lv_obj_is_clickable(row),
+          "status dot: warning text shares the marker tone and stays noninteractive");
+    nn_status_dot_set_status(row, NN_STATUS_DOT_STATUS_OFFLINE, NULL);
+    check(strcmp(text_of(label), "Offline") == 0 && text_color_is(label, t->status_dot_label_fg),
+          "status dot: an absent label still shows the state in words");
+    lv_obj_delete(row);
+}
+
+static uint32_t status_id;
+static bool nav_reselected;
+
+static void on_indicator(uint32_t id, void * context)
+{
+    LV_UNUSED(context);
+    status_id = id;
+    clicks++;
+}
+
+static void on_destination(lv_obj_t * rail, uint32_t id, bool reselected, void * context)
+{
+    LV_UNUSED(rail);
+    nav_reselected = reselected;
+    on_indicator(id, context);
+}
+
+static void print_status_audit(nn_audit_rule_t rule, const char * message, void * context)
+{
+    LV_UNUSED(context);
+    printf("     %s: %s\n", nn_audit_rule_name(rule), message);
+}
+
+static void test_status_navigation(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    lv_group_t * old_group = lv_group_get_default();
+    lv_group_t * group = lv_group_create();
+    lv_group_set_default(group);
+    lv_obj_t * bar = nn_status_bar_create(parent);
+    nn_status_bar_set_time(bar, "14:30 | Monday, 16 November");
+    nn_status_bar_item_t indicators[] = {
+        { .id = 1, .icon = LV_SYMBOL_WIFI },
+        { .id = 2, .icon = LV_SYMBOL_BELL, .status = NN_STATUS_BAR_STATUS_CRITICAL, .on_tap = on_indicator },
+        { .id = 3, .icon = LV_SYMBOL_WARNING, .label = "A deliberately long connection message shown in the status bar",
+          .status = NN_STATUS_BAR_STATUS_WARNING },
+    };
+    nn_status_bar_set_items(bar, indicators, sizeof(indicators) / sizeof(indicators[0]));
+    lv_obj_t * items = lv_obj_get_child(bar, 1);
+    lv_obj_t * action = lv_obj_get_child(items, 1);
+    lv_group_focus_obj(action);
+    lv_obj_update_layout(bar);
+    check(lv_obj_get_height(action) >= t->hit_area_min && nn_audit(bar, print_status_audit, NULL) == 0,
+          "status bar: long indicators and clock fit with full-size targets");
+    check(strcmp(text_of(lv_obj_get_child(action, 1)), "Critical") == 0,
+          "status bar: a colored status has fallback words");
+    clicks = 0;
+    tap(action);
+    check(clicks == 1 && status_id == 2, "status bar: a tap reports its indicator ID exactly once");
+
+    const nn_status_bar_item_t reordered[] = { indicators[1], indicators[0] };
+    lv_group_focus_obj(action);
+    nn_status_bar_set_items(bar, reordered, sizeof(reordered) / sizeof(reordered[0]));
+    check(lv_obj_get_child(items, 0) == action && lv_group_get_focused(group) == action &&
+          lv_obj_get_child_count(items) == 2, "status bar: reorder keeps identity and focus and removes obsolete items");
+    indicators[1].disabled = true;
+    nn_status_bar_set_items(bar, &indicators[1], 1);
+    lv_obj_send_event(action, LV_EVENT_CLICKED, NULL);
+    check(clicks == 1 && lv_obj_has_state(lv_obj_get_child(action, 1), LV_STATE_DISABLED),
+          "status bar: disabled action dims its content and ignores activation");
+
+    const int32_t bar_height = lv_obj_get_height(bar);
+    lv_obj_delete(bar);
+    lv_obj_t * rail = nn_nav_rail_create(parent, on_destination, NULL);
+    lv_obj_t * home = nn_nav_rail_add(rail, 1, LV_SYMBOL_HOME, "Home");
+    lv_obj_t * alarms = nn_nav_rail_add(rail, 2, LV_SYMBOL_BELL, "Alarms");
+    nn_nav_rail_add(rail, 3, LV_SYMBOL_LIST, "Devices");
+    nn_nav_rail_add(rail, 4, LV_SYMBOL_SETTINGS, "Settings");
+    nn_nav_rail_set_current(rail, 1);
+    nn_nav_rail_set_badge(rail, 2, NN_BADGE_DEFAULT_MAX + 1, NN_BADGE_TONE_CRITICAL);
+    lv_obj_t * pill = lv_obj_get_child(alarms, 0);
+    lv_obj_t * badge = lv_obj_get_child(pill, 1);
+    lv_obj_update_layout(rail);
+    int32_t panel_height = lv_display_get_vertical_resolution(lv_display_get_default());
+    check(lv_obj_get_height(rail) + bar_height <= panel_height && audit_area(rail) == 0,
+          "navigation rail: four destinations and status bar fit the panel with a capped badge");
+    check(strcmp(text_of(badge), "99+") == 0 && lv_obj_has_state(lv_obj_get_child(home, 0), LV_STATE_CHECKED),
+          "navigation rail: selected pill state and capped badge reach the composed parts");
+    clicks = 0;
+    tap(home);
+    check(clicks == 1 && status_id == 1 && nav_reselected, "navigation rail: current destination reports reselection");
+    tap(alarms);
+    check(clicks == 2 && status_id == 2 && !nav_reselected && lv_obj_has_state(home, LV_STATE_CHECKED),
+          "navigation rail: another destination reports selection and leaves routing to the owner");
+    nn_nav_rail_set_current(rail, 2);
+    nn_nav_rail_set_disabled(rail, 1, true);
+    nn_nav_rail_set_badge(rail, 2, 0, NN_BADGE_TONE_NEUTRAL);
+    lv_obj_send_event(home, LV_EVENT_CLICKED, NULL);
+    check(clicks == 2 && lv_obj_has_state(pill, LV_STATE_CHECKED) && lv_obj_is_hidden(badge),
+          "navigation rail: selection moves, zero clears the badge and disabled ignores activation");
+    lv_obj_t * last = nn_nav_rail_add(rail, 5, LV_SYMBOL_DIRECTORY, "More");
+    lv_obj_set_height(rail, panel_height - bar_height);
+    lv_obj_update_layout(rail);
+    lv_obj_scroll_to_view(last, LV_ANIM_OFF);
+    lv_area_t rail_area, last_area;
+    lv_obj_get_coords(rail, &rail_area);
+    lv_obj_get_coords(last, &last_area);
+    check(last_area.y1 >= rail_area.y1 && last_area.y2 <= rail_area.y2,
+          "navigation rail: the fifth destination is reachable within the remaining panel height");
+    lv_obj_delete(rail);
+    lv_group_set_default(old_group);
+    lv_group_delete(group);
+}
+
 int main(void)
 {
     lv_init();
@@ -1132,6 +1281,14 @@ int main(void)
     test_list(parent);
     test_device_card(parent);
     test_audit(lv_screen_active());
+    lv_obj_set_size(parent, lv_pct(100), lv_pct(100));
+    test_badge_dot(parent);
+    test_status_navigation(parent);
+    lv_display_set_resolution(display, 800, 480);
+    nn_ui_set_tokens(&nn_tokens_light_4in3);
+    lv_obj_update_layout(parent);
+    test_badge_dot(parent);
+    test_status_navigation(parent);
 
     printf("%s %d checks, %d failed\n", failures ? "FAIL" : "ok  ", checks, failures);
     return failures ? 1 : 0;

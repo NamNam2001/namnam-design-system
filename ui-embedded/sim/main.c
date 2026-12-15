@@ -31,6 +31,8 @@
 #define PANEL_WIDTH 1024
 #define PANEL_HEIGHT 600
 #define PANEL_NAME "7in 1024x600"
+#define COMPACT_WIDTH 800
+#define COMPACT_HEIGHT 480
 
 /* Simulated time per step and steps per settle: long enough for every transition and enter animation. */
 #define SETTLE_STEP_MS 50
@@ -51,7 +53,15 @@ static const page_t pages[] = {
     { "device-card-live", nn_specimen_device_card_live },
 };
 
+static const page_t status_pages[] = {
+    { "badge", nn_specimen_badge },
+    { "status-dot", nn_specimen_status_dot },
+    { "status-bar", nn_specimen_status_bar },
+    { "nav-rail", nn_specimen_nav_rail },
+};
+
 static const nn_specimen_config_t config = { &nn_tokens_dark_7in, &nn_tokens_light_7in, PANEL_NAME };
+static const nn_specimen_config_t compact_config = { &nn_tokens_dark_4in3, &nn_tokens_light_4in3, "4.3in 800x480" };
 
 /* ---------------------------------------------------------------- font faces (PLAYBOOK §13.1) */
 
@@ -124,7 +134,8 @@ static void flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * p
 {
     int32_t width = lv_area_get_width(area);
     for(int32_t y = area->y1; y <= area->y2; y++) {
-        memcpy(&frame[(size_t)y * PANEL_WIDTH + (size_t)area->x1], px_map + (size_t)(y - area->y1) * (size_t)width * 2,
+        memcpy(&frame[(size_t)y * (size_t)lv_display_get_horizontal_resolution(display) + (size_t)area->x1],
+               px_map + (size_t)(y - area->y1) * (size_t)width * 2,
                (size_t)width * 2);
     }
     lv_display_flush_ready(display);
@@ -157,14 +168,19 @@ static void render(void)
     lv_refr_now(headless_display);
 }
 
-static int run_headless(const char * out_dir)
+static int run_headless(const char * out_dir, bool compact)
 {
+    const int32_t width = compact ? COMPACT_WIDTH : PANEL_WIDTH;
+    const int32_t height = compact ? COMPACT_HEIGHT : PANEL_HEIGHT;
+    const nn_specimen_config_t * layout = compact ? &compact_config : &config;
     lv_tick_set_cb(sim_tick);
-    lv_display_t * display = lv_display_create(PANEL_WIDTH, PANEL_HEIGHT);
-    size_t buffer_size = (size_t)PANEL_WIDTH * PANEL_HEIGHT * 2;
+    lv_display_t * display = lv_display_create(width, height);
+    size_t buffer_size = (size_t)width * (size_t)height * 2;
     void * buffer = malloc(buffer_size);
     if(display == NULL || buffer == NULL) {
         fprintf(stderr, "FAIL out of memory\n");
+        if(display != NULL) lv_display_delete(display);
+        free(buffer);
         return 1;
     }
     lv_display_set_buffers(display, buffer, NULL, (uint32_t)buffer_size, LV_DISPLAY_RENDER_MODE_FULL);
@@ -172,30 +188,32 @@ static int run_headless(const char * out_dir)
     headless_display = display;
     make_dir(out_dir);
 
-    const nn_tokens_t * themes[] = { config.dark, config.light };
+    const nn_tokens_t * themes[] = { layout->dark, layout->light };
     const char * theme_names[] = { "dark", "light" };
     nn_ui_set_font_resolver(recording_resolver);
     nn_ui_init(themes[0]);
 
     int failures = 0;
-    for(size_t p = 0; p < sizeof(pages) / sizeof(pages[0]); p++) {
+    const size_t legacy_count = compact ? 0 : sizeof(pages) / sizeof(pages[0]);
+    for(size_t p = 0; p < legacy_count + sizeof(status_pages) / sizeof(status_pages[0]); p++) {
+        const page_t * page = p < legacy_count ? &pages[p] : &status_pages[p - legacy_count];
         for(size_t t = 0; t < 2; t++) {
             nn_ui_set_tokens(themes[t]);
             lv_obj_t * previous = lv_screen_active();
             lv_obj_t * screen = lv_obj_create(NULL);
-            pages[p].build(screen, &config);
+            page->build(screen, layout);
             lv_screen_load(screen);
             if(previous != NULL) lv_obj_delete(previous);
             render();
 
             char where[64];
-            snprintf(where, sizeof(where), "%s-%s", pages[p].name, theme_names[t]);
+            snprintf(where, sizeof(where), "%s-%s%s", page->name, theme_names[t], compact ? "-4in3" : "");
             if(nn_audit(screen, print_problem, where) == 0) printf("ok   audit %s: hit-area, overlap, containment, overflow\n", where);
             else failures++;
 
             char path[512];
-            snprintf(path, sizeof(path), "%s/%s-%s.png", out_dir, pages[p].name, theme_names[t]);
-            if(sim_png_write_rgb565(path, frame, PANEL_WIDTH, PANEL_HEIGHT) == 0) {
+            snprintf(path, sizeof(path), "%s/%s-%s.png", out_dir, page->name, theme_names[t]);
+            if(sim_png_write_rgb565(path, frame, width, height) == 0) {
                 printf("ok   %s\n", path);
             }
             else {
@@ -204,10 +222,10 @@ static int run_headless(const char * out_dir)
             }
         }
     }
-    const sim_parity_target_t target = { display, frame, PANEL_WIDTH, PANEL_HEIGHT, render };
+    const sim_parity_target_t target = { display, frame, width, height, render };
     for(size_t t = 0; t < 2; t++) {
         nn_ui_set_tokens(themes[t]);
-        failures += sim_parity_run(&target, out_dir, theme_names[t]);
+        failures += sim_parity_run(&target, out_dir, theme_names[t], compact);
     }
 
     char fonts_path[512];
@@ -216,6 +234,7 @@ static int run_headless(const char * out_dir)
         fprintf(stderr, "FAIL could not write %s\n", fonts_path);
         failures++;
     }
+    lv_display_delete(display);
     free(buffer);
     return failures == 0 ? 0 : 1;
 }
@@ -279,5 +298,8 @@ int main(int argc, char ** argv)
         return 2;
 #endif
     }
-    return run_headless(out_dir);
+    char compact_dir[512];
+    if(snprintf(compact_dir, sizeof(compact_dir), "%s/4in3", out_dir) >= (int)sizeof(compact_dir)) return 2;
+    int result = run_headless(out_dir, false);
+    return run_headless(compact_dir, true) || result;
 }

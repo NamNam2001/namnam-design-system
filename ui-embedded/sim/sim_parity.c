@@ -11,6 +11,10 @@
 #include "nn_list.h"
 #include "nn_setpoint.h"
 #include "nn_slider.h"
+#include "nn_badge.h"
+#include "nn_status_dot.h"
+#include "nn_status_bar.h"
+#include "nn_nav_rail.h"
 #include "nn_toggle.h"
 #include "nn_ui.h"
 #include "sim_png.h"
@@ -46,6 +50,9 @@ typedef struct {
     const char * title;                 /* device card */
     const char * reading;               /* device card: the value, NULL for no reading */
     const char * unit;                  /* device card */
+    nn_badge_tone_t tone;               /* badge */
+    nn_status_dot_status_t dot_status;  /* status dot */
+    bool wrap;                          /* status dot */
 } case_t;
 
 typedef struct {
@@ -91,7 +98,8 @@ typedef enum {
     MEASURE_X = 1 << 0,    /* x: null when it follows text before it (the platforms' fonts differ, PLAYBOOK §18 Q5) */
     MEASURE_W = 1 << 1,    /* width: null when it depends on text */
     MEASURE_RING = 1 << 2, /* focus ring: off where LVGL draws something else with the outline (the slider's halo) */
-    MEASURE_ALL = MEASURE_X | MEASURE_W | MEASURE_RING,
+    MEASURE_Y = 1 << 3,
+    MEASURE_ALL = MEASURE_X | MEASURE_W | MEASURE_RING | MEASURE_Y,
 } measure_t;
 
 /**
@@ -106,7 +114,10 @@ static void part_measure(writer_t * w, const char * name, lv_obj_t * obj, unsign
     fprintf(w->f, "{ \"x\": ");
     if(measure & MEASURE_X) fprintf(w->f, "%d", (int)a.x1);
     else fprintf(w->f, "null");
-    fprintf(w->f, ", \"y\": %d, \"w\": ", (int)a.y1);
+    fprintf(w->f, ", \"y\": ");
+    if(measure & MEASURE_Y) fprintf(w->f, "%d", (int)a.y1);
+    else fprintf(w->f, "null");
+    fprintf(w->f, ", \"w\": ");
     if(measure & MEASURE_W) fprintf(w->f, "%d", (int)lv_area_get_width(&a));
     else fprintf(w->f, "null");
     int32_t border = lv_obj_get_style_border_width(obj, LV_PART_MAIN);
@@ -658,6 +669,205 @@ static void device_card_write(writer_t * w, const case_t * c)
     fprintf(w->f, " }");
 }
 
+static size_t badge_cases(case_t * cases)
+{
+    size_t n = 0;
+    for(unsigned tone = 0; tone < NN_BADGE_TONE_COUNT; tone++) {
+        cases[n++] = (case_t){ .tone = (nn_badge_tone_t)tone, .value = 3 };
+        cases[n++] = (case_t){ .tone = (nn_badge_tone_t)tone, .value = NN_BADGE_DEFAULT_MAX + 1 };
+        cases[n++] = (case_t){ .tone = (nn_badge_tone_t)tone, .reading = "New" };
+    }
+    return n;
+}
+
+static lv_obj_t * badge_create(lv_obj_t * parent, const case_t * c)
+{
+    lv_obj_t * badge = nn_badge_create(parent);
+    nn_badge_set_tone(badge, c->tone);
+    if(c->reading) nn_badge_set_text(badge, c->reading);
+    else nn_badge_set_count(badge, c->value, NN_BADGE_DEFAULT_MAX);
+    return badge;
+}
+
+static void badge_write(writer_t * w, const case_t * c)
+{
+    const char * names[] = { "neutral", "accent", "critical" };
+    lv_area_t a;
+    lv_obj_get_coords(c->obj, &a);
+    fprintf(w->f, "\"props\": { \"tone\": \"%s\", \"count\": %d", names[c->tone], (int)c->value);
+    if(c->reading) fprintf(w->f, ", \"text\": \"%s\"", c->reading);
+    fprintf(w->f, " }, \"parts\": { ");
+    w->first = true;
+    part(w, "root", c->obj, false);
+    fprintf(w->f, " }, \"samples\": { ");
+    w->first = true;
+    uint32_t bg = sample(w, "fill", true, a.x1 + lv_area_get_width(&a) / 2, a.y1 + 1);
+    fprintf(w->f, " }, \"inks\": { ");
+    w->first = true;
+    ink(w, "root", "fill", c->obj, bg);
+    fprintf(w->f, " }");
+}
+
+static size_t dot_cases(case_t * cases)
+{
+    const char * labels[] = { "Normal", "Warning", "Critical", "Info", "Offline" };
+    size_t n = 0;
+    for(unsigned i = 0; i < NN_STATUS_DOT_STATUS_COUNT; i++) {
+        cases[n++] = (case_t){ .dot_status = (nn_status_dot_status_t)i, .reading = labels[i] };
+        cases[n++] = (case_t){ .dot_status = (nn_status_dot_status_t)i, .reading = labels[i], .wrap = true };
+    }
+    return n;
+}
+
+static lv_obj_t * dot_create(lv_obj_t * parent, const case_t * c)
+{
+    lv_obj_t * dot = nn_status_dot_create(parent, c->wrap ? NN_STATUS_DOT_LAYOUT_WRAP : NN_STATUS_DOT_LAYOUT_INLINE);
+    lv_obj_set_width(dot, 220);
+    nn_status_dot_set_status(dot, c->dot_status, c->reading);
+    return dot;
+}
+
+static void dot_write(writer_t * w, const case_t * c)
+{
+    const char * status[] = { "ok", "warning", "critical", "info", "offline" };
+    lv_obj_t * dot = lv_obj_get_child(c->obj, 0);
+    lv_obj_t * label = lv_obj_get_child(c->obj, 1);
+    lv_area_t a, d;
+    lv_obj_get_coords(c->obj, &a);
+    lv_obj_get_coords(dot, &d);
+    fprintf(w->f, "\"props\": { \"status\": \"%s\", \"wrap\": %s, \"label\": \"%s\" }, \"parts\": { ",
+            status[c->dot_status], c->wrap ? "true" : "false", c->reading);
+    w->first = true;
+    part(w, "root", c->obj, true);
+    part(w, "dot", dot, true);
+    part(w, "label", label, false);
+    fprintf(w->f, " }, \"samples\": { ");
+    w->first = true;
+    uint32_t bg = sample(w, "canvas", true, a.x2, a.y1);
+    sample(w, "marker", true, (d.x1 + d.x2) / 2, (d.y1 + d.y2) / 2);
+    fprintf(w->f, " }, \"inks\": { ");
+    w->first = true;
+    ink(w, "label", "canvas", label, bg);
+    fprintf(w->f, " }");
+}
+
+static size_t status_control_cases(case_t * cases)
+{
+    for(size_t i = 0; i < STATE_BUSY; i++) cases[i] = (case_t){ .state = (state_t)i };
+    return STATE_BUSY;
+}
+
+static size_t bar_cases(case_t * cases)
+{
+    size_t n = status_control_cases(cases);
+    for(size_t i = 0; i < n; i++) cases[i].value = NN_STATUS_BAR_STATUS_CRITICAL;
+    cases[n++] = (case_t){ .value = NN_STATUS_BAR_STATUS_INFO };
+    cases[n++] = (case_t){ .value = NN_STATUS_BAR_STATUS_WARNING };
+    return n;
+}
+
+static void status_bar_tap(uint32_t id, void * context)
+{
+    (void)id;
+    (void)context;
+}
+
+static lv_obj_t * status_bar_create(lv_obj_t * parent, const case_t * c)
+{
+    lv_obj_t * bar = nn_status_bar_create(parent);
+    lv_obj_set_width(bar, 660);
+    nn_status_bar_set_time(bar, "14:30 | Mon, 16 Nov");
+    const nn_status_bar_item_t items[] = {
+        { .id = 1, .icon = LV_SYMBOL_WIFI },
+        { .id = 2, .icon = LV_SYMBOL_WARNING, .label = "3 alarms", .status = (nn_status_bar_status_t)c->value,
+          .on_tap = status_bar_tap, .disabled = c->state == STATE_DISABLED },
+    };
+    nn_status_bar_set_items(bar, items, sizeof(items) / sizeof(items[0]));
+    force(lv_obj_get_child(lv_obj_get_child(bar, 1), 1), c->state);
+    return bar;
+}
+
+static void status_bar_write(writer_t * w, const case_t * c)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    lv_obj_t * time = lv_obj_get_child(c->obj, 0);
+    lv_obj_t * item = lv_obj_get_child(lv_obj_get_child(c->obj, 1), 1);
+    lv_obj_t * icon = lv_obj_get_child(item, 0);
+    lv_obj_t * label = lv_obj_get_child(item, 1);
+    lv_area_t a, box;
+    lv_obj_get_coords(c->obj, &a);
+    lv_obj_get_coords(item, &box);
+    const char * statuses[] = { "neutral", "info", "warning", "critical" };
+    fprintf(w->f, "\"props\": { \"state\": \"%s\", \"status\": \"%s\" }, \"parts\": { ", state_names[c->state], statuses[c->value]);
+    w->first = true;
+    part(w, "root", c->obj, true);
+    part(w, "time", time, false);
+    part_measure(w, "item", item, MEASURE_Y | MEASURE_RING);
+    part_measure(w, "icon", icon, MEASURE_Y | MEASURE_W);
+    part_measure(w, "label", label, MEASURE_Y);
+    fprintf(w->f, " }, \"samples\": { ");
+    w->first = true;
+    uint32_t bg = sample(w, "canvas", true, a.x1 + 1, a.y1 + 1);
+    int32_t center = (box.y1 + box.y2) / 2;
+    uint32_t fill = sample(w, "fill", true, box.x2 - t->status_bar_item_padding_x / 2, center);
+    sample(w, "ring", c->state == STATE_FOCUSED, box.x2 - t->stroke_focus / 2, center);
+    fprintf(w->f, " }, \"inks\": { ");
+    w->first = true;
+    ink(w, "time", "canvas", time, bg);
+    ink(w, "icon", "fill", icon, fill);
+    ink(w, "label", "fill", label, fill);
+    fprintf(w->f, " }");
+}
+
+static lv_obj_t * nav_create(lv_obj_t * parent, const case_t * c)
+{
+    lv_obj_t * rail = nn_nav_rail_create(parent, NULL, NULL);
+    lv_obj_t * home = nn_nav_rail_add(rail, 1, LV_SYMBOL_HOME, "Home");
+    lv_obj_t * alarms = nn_nav_rail_add(rail, 2, LV_SYMBOL_BELL, "Alarms");
+    nn_nav_rail_add(rail, 3, LV_SYMBOL_LIST, "Devices");
+    nn_nav_rail_set_current(rail, 1);
+    nn_nav_rail_set_badge(rail, 2, 3, NN_BADGE_TONE_CRITICAL);
+    force(home, c->state);
+    force(alarms, c->state);
+    return rail;
+}
+
+static void nav_write(writer_t * w, const case_t * c)
+{
+    lv_obj_t * home = lv_obj_get_child(c->obj, 0);
+    lv_obj_t * alarms = lv_obj_get_child(c->obj, 1);
+    lv_obj_t * pill = lv_obj_get_child(home, 0);
+    lv_obj_t * alarm_pill = lv_obj_get_child(alarms, 0);
+    lv_obj_t * badge = lv_obj_get_child(alarm_pill, 1);
+    lv_obj_t * label = lv_obj_get_child(home, 1);
+    lv_area_t a, p, q, b;
+    lv_obj_get_coords(c->obj, &a);
+    lv_obj_get_coords(pill, &p);
+    lv_obj_get_coords(alarm_pill, &q);
+    lv_obj_get_coords(badge, &b);
+    fprintf(w->f, "\"props\": { \"state\": \"%s\" }, \"parts\": { ", state_names[c->state]);
+    w->first = true;
+    part(w, "root", c->obj, true);
+    part(w, "home", home, true);
+    part(w, "alarms", alarms, true);
+    part(w, "pill", pill, true);
+    part(w, "alarm-pill", alarm_pill, true);
+    part_measure(w, "label", label, MEASURE_Y);
+    /* The compact cover keeps the badge inside the touch target by trimming its upward overhang. */
+    part_measure(w, "badge", badge, w->target->width == 800 ? 0 : MEASURE_Y);
+    fprintf(w->f, " }, \"samples\": { ");
+    w->first = true;
+    uint32_t bg = sample(w, "canvas", true, a.x1 + 1, a.y1 + 1);
+    uint32_t fill = sample(w, "current", true, (p.x1 + p.x2) / 2, p.y1 + 1);
+    sample(w, "other", true, (q.x1 + q.x2) / 2, q.y1 + 1);
+    sample(w, "badge-fill", true, (b.x1 + b.x2) / 2, b.y1 + 3);
+    fprintf(w->f, " }, \"inks\": { ");
+    w->first = true;
+    ink(w, "icon", "current", lv_obj_get_child(pill, 0), fill);
+    ink(w, "label", "canvas", label, bg);
+    fprintf(w->f, " }");
+}
+
 typedef struct {
     const char * name;
     size_t (*cases)(case_t * cases);
@@ -666,15 +876,20 @@ typedef struct {
     int32_t cell_w; /* the grid the cases are laid out on */
     int32_t cell_h;
     int32_t columns;
+    bool compact;
 } widget_t;
 
 static const widget_t widgets[] = {
-    { "button", button_cases, button_create, button_write, 200, 110, 5 },
-    { "toggle", toggle_cases, toggle_create, toggle_write, 200, 110, 5 },
-    { "slider", slider_cases, slider_create, slider_write, 200, 110, 5 },
-    { "setpoint", setpoint_cases, setpoint_create, setpoint_write, 440, 180, 2 },
-    { "list", list_cases, list_create, list_write, 490, 200, 2 },
-    { "device-card", device_card_cases, device_card_create, device_card_write, 250, 200, 4 },
+    { "button", button_cases, button_create, button_write, 200, 110, 5, false },
+    { "toggle", toggle_cases, toggle_create, toggle_write, 200, 110, 5, false },
+    { "slider", slider_cases, slider_create, slider_write, 200, 110, 5, false },
+    { "setpoint", setpoint_cases, setpoint_create, setpoint_write, 440, 180, 2, false },
+    { "list", list_cases, list_create, list_write, 490, 200, 2, false },
+    { "device-card", device_card_cases, device_card_create, device_card_write, 250, 200, 4, false },
+    { "badge", badge_cases, badge_create, badge_write, 160, 60, 4, true },
+    { "status-dot", dot_cases, dot_create, dot_write, 250, 60, 3, true },
+    { "status-bar", bar_cases, status_bar_create, status_bar_write, 700, 76, 1, true },
+    { "nav-rail", status_control_cases, nav_create, nav_write, 155, 300, 4, true },
 };
 
 /* ---------------------------------------------------------------- run */
@@ -723,10 +938,11 @@ static int run_widget(const sim_parity_target_t * target, const widget_t * widge
     return 0;
 }
 
-int sim_parity_run(const sim_parity_target_t * target, const char * out_dir, const char * theme)
+int sim_parity_run(const sim_parity_target_t * target, const char * out_dir, const char * theme, bool compact)
 {
     int failures = 0;
     for(size_t i = 0; i < sizeof(widgets) / sizeof(widgets[0]); i++) {
+        if(compact && !widgets[i].compact) continue;
         if(run_widget(target, &widgets[i], out_dir, theme) != 0) {
             fprintf(stderr, "FAIL could not write the %s parity cases (%s)\n", widgets[i].name, theme);
             failures++;
