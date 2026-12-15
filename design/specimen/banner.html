@@ -21,8 +21,8 @@
   <script src="components/widgets.js"></script>
   <style>
     .rows { display: grid; gap: var(--nn-space-md); }
-    /* On the 7" platform the banners are as wide as on the panel: the frame's body (1024 px less its padding). */
-    :root[data-platform='embedded-7in'] #banners { max-width: calc(1024px - 2 * var(--nn-space-lg)); }
+    /* On a panel the banners are as wide as there: the frame's body (the screen less its padding). */
+    :root[data-platform^='embedded'] #banners { max-width: calc(var(--ds-screen-w) - 2 * var(--nn-space-lg)); }
     .caption { margin: 8px 0 0; color: var(--nn-text-secondary); font-size: 12px; }
     /* The screen behind a toast: the canvas, no scrim (a toast covers nothing but its own box). */
     .toast-stage { display: grid; place-items: center; min-height: 120px; padding: var(--nn-space-lg); border-radius: var(--nn-radius-md); background: var(--nn-bg-canvas); }
@@ -30,7 +30,7 @@
     .live__content { padding: var(--nn-space-lg); border: 1px dashed var(--nn-border-default); border-radius: var(--nn-radius-md); color: var(--nn-text-secondary); }
     .dash { display: grid; align-content: start; gap: var(--nn-space-md); }
     .dash__grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(3, 1fr); }
-    /* In the 7" frame: where the live toast sits, over the screen's bottom edge. */
+    /* In the panel frame: where the live toast sits, over the screen's bottom edge. */
     .toast-layer { position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; padding: var(--nn-toast-margin); pointer-events: none; }
   </style>
 </head>
@@ -67,7 +67,7 @@
     </section>
 
     <section class="ds-section" id="frame-section">
-      <h2>In context · 7" 1024×600 @1x</h2>
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
       <p class="ds-lead">A warning banner over the room dashboard, under the status bar, and an info toast over the bottom edge. The card of the device at fault shows the same warning in its own status line.</p>
       <div class="ds-frame-wrap"><div class="ds-frame ds-frame--overlay" id="frame"></div></div>
     </section>
@@ -176,7 +176,7 @@
 
     function renderFrame() {
       const section = document.getElementById('frame-section');
-      section.hidden = DS.platform() !== 'embedded-7in';
+      section.hidden = !DS.isTouch();
       if (section.hidden) return;
       const card = (icon, title, value, unit, active, status, statusText) => NN.deviceCard({ icon, title, value, unit, active, status, statusText });
       document.getElementById('frame').replaceChildren(

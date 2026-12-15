@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SPECIMEN = join(ROOT, 'design', 'specimen');
 const THEMES = ['dark', 'light'];
-const PLATFORMS = ['web', 'embedded-7in'];
+const PLATFORMS = ['web', 'embedded-7in', 'embedded-4in3'];
 const LOCALES = ['en', 'vi'];
 
 let chromium;

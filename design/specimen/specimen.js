@@ -34,7 +34,12 @@
   root.lang = pick('locale', LOCALES, 'en');
 
   const listeners = [];
-  const PLATFORM_LABELS = { web: 'Web', 'embedded-7in': 'Embedded 7"' };
+  const PLATFORM_LABELS = { web: 'Web', 'embedded-7in': 'Embedded 7"', 'embedded-4in3': 'Embedded 4.3"' };
+  // The panel each embedded platform stands for: the size of the device frames, and the words in their headings.
+  const SCREENS = { 'embedded-7in': '7" 1024×600 @1x', 'embedded-4in3': '4.3" 800×480 @1x' };
+  const labelScreens = () => document.querySelectorAll('[data-ds-screen]').forEach((n) => { n.textContent = SCREENS[root.dataset.platform] || SCREENS[data.defaults.platform]; });
+  document.addEventListener('DOMContentLoaded', labelScreens);
+  listeners.push(labelScreens); // after a platform switch
   const THEME_LABELS = { dark: 'Dark', light: 'Light' };
 
   function set(name, value) {

@@ -20,8 +20,8 @@
   <script src="components/widgets.js"></script>
   <style>
     .rows { display: grid; gap: var(--nn-space-md); }
-    /* On the 7" platform the bars are as wide as the panel. */
-    :root[data-platform='embedded-7in'] .rows { max-width: 1024px; }
+    /* On a panel the bars are as wide as the screen. */
+    :root[data-platform^='embedded'] .rows { max-width: var(--ds-screen-w); }
     .sample { display: grid; gap: var(--nn-space-2xs); }
     /* The canvas behind a bar, so its edges show on the panel background. */
     .sample__stage { border: 1px dashed var(--nn-border-subtle); border-radius: var(--nn-radius-sm); overflow: hidden; }
@@ -61,7 +61,7 @@
     </section>
 
     <section class="ds-section" id="frame-section">
-      <h2>In context · 7" 1024×600 @1x</h2>
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
       <p class="ds-lead">Over the room dashboard: a warning in the banner, the panel offline, two alarms in the count.</p>
       <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
     </section>
@@ -130,7 +130,7 @@
 
     function renderFrame() {
       const section = document.getElementById('frame-section');
-      section.hidden = DS.platform() !== 'embedded-7in';
+      section.hidden = !DS.isTouch();
       if (section.hidden) return;
       const card = (icon, title, value, unit, status, statusText) => NN.deviceCard({ icon, title, value, unit, status, statusText, control: 'none' });
       document.getElementById('frame').replaceChildren(el('div', { class: 'frame-screen' },

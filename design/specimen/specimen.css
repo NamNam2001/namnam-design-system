@@ -228,7 +228,17 @@ body {
   font: 12px/1.6 ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
 
-/* Native-resolution device frame (7" 1024x600 @1x) */
+/* Native-resolution device frame: the panel of the active embedded platform, at 1x. */
+:root {
+  --ds-screen-w: 1024px;
+  --ds-screen-h: 600px;
+}
+
+:root[data-platform='embedded-4in3'] {
+  --ds-screen-w: 800px;
+  --ds-screen-h: 480px;
+}
+
 .ds-frame-wrap {
   overflow-x: auto;
 }
@@ -236,8 +246,8 @@ body {
 .ds-frame {
   display: grid;
   grid-template-rows: auto 1fr;
-  width: 1024px;
-  height: 600px;
+  width: var(--ds-screen-w);
+  height: var(--ds-screen-h);
   overflow: hidden;
   border: var(--nn-stroke-border) solid var(--nn-border-default);
   border-radius: 4px;

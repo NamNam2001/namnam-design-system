@@ -64,7 +64,9 @@ step 5.
 step 5: the area status with a count ("{n} warnings", "{n} alarms"), the empty and error messages. Numbers through
 `NN.num`; times 24 h `HH:MM`.
 
-**Platform notes.** 7": three columns, vertical scroll. Web: the same cards in an auto-fill grid; the AppShell's
+**Platform notes.** 7": three columns, vertical scroll. 4.3" (800×480, measured in the specimen): the same three
+columns are 239 px wide and a card 230 px tall, so about 1.5 rows show under the status bar; vertical scroll as on the
+7". Two columns would show fewer areas at once; a denser card for 4.3" is a widget change (D) to decide on the board. Web: the same cards in an auto-fill grid; the AppShell's
 status bar becomes the app header.
 
 **Done criteria.** Gate 1 approved; the missing parts through their own gates; then step 5: `design/screens/home.html`

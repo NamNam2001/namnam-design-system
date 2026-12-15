@@ -3,6 +3,16 @@
 Versioning (PLAYBOOK §16.8): a value change is a patch, a new token is a minor version, a rename or removal is a
 major version and lists every old → new name. The version is `version` in `package.json`.
 
+## 0.3.0 (2026-12-15)
+
+Added:
+- Platform mode `embedded-4in3`: a 4.3" 800×480 parallel-RGB panel (about 214 × 226 ppi), the second embedded target
+  (PLAYBOOK §13, §16.15). Same token names as `embedded-7in`. Touch targets keep their millimetres, so they grow in
+  pixels on the denser glass: `hit-area.min` and `control.height.sm` 64 px (7.2 mm tall), md 72, lg 80. Type comes
+  down a step (body 22 px, about 2.5 mm cap height, as for a panel held a little closer than the 7"). Dialog width 560,
+  toast width 640. `display.pixel-aspect` 1.059, provisional until the panel's datasheet is checked. All proposed;
+  confirm on the board. The build emits `nn_theme_{dark,light}_4in3.h` and `nn_tokens_{dark,light}_4in3.c`.
+
 ## 0.2.0 (2026-12-13)
 
 Added:

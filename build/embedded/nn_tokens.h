@@ -355,6 +355,8 @@ typedef struct {
 
 extern const nn_tokens_t nn_tokens_dark_7in; /* theme dark, platform embedded-7in */
 extern const nn_tokens_t nn_tokens_light_7in; /* theme light, platform embedded-7in */
+extern const nn_tokens_t nn_tokens_dark_4in3; /* theme dark, platform embedded-4in3 */
+extern const nn_tokens_t nn_tokens_light_4in3; /* theme light, platform embedded-4in3 */
 
 #ifdef __cplusplus
 }

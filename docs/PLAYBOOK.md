@@ -235,7 +235,7 @@ tokens/*.json (repo — primary source)
 ## 5. Technical standards (decided numbers)
 
 Physical unit conversion: **px = mm × DPI / 25.4**
-Example: a 7" 1024×600 display ≈ 170 DPI; a 4.3" 480×272 display ≈ 128 DPI (to be confirmed against the actual panel).
+Example: a 7" 1024×600 display ≈ 170 DPI; a 4.3" 800×480 display ≈ 214 × 226 ppi (the second embedded target, §13.2).
 Chosen panel (§13): common 7" 1024×600 glass is **169 ppi horizontal × 177 ppi vertical**. Its pixels are not square (aspect ≈ 1.052), so a millimetre rule gives a different pixel count per axis. The mode token `display.pixel-aspect` carries the ratio (§13).
 
 | Item | Rule | Starting value (7" ~170 DPI) | Status |
@@ -538,6 +538,25 @@ flash, so the set is derived, not guessed:
   falls back to `nn_ui_builtin_font()`.
 
 ---
+
+### 13.2 Second target: 4.3" 800×480 (mode `embedded-4in3`)
+
+Added 2026-12-15 (§16.15) for a 4.3" development board that shares the S31. Same rules as the 7"; only the budget differs.
+
+| Item | Value | Status |
+|---|---|---|
+| Display | 4.3" 800×480 TFT, 16-bit parallel RGB (RGB565), on a subboard over the main board | [x] |
+| Actual DPI | Common 4.3" 800×480 glass, active area about 95.0 × 53.9 mm: **214 ppi horizontal, 226 ppi vertical**, pixel aspect ≈ **1.059**. Confirm with the panel's datasheet | [~] |
+| Touch | Capacitive, I2C controller | [~] |
+| Physical input | Four keys on one ADC input (play, set, volume down, volume up). Whether the UI uses them for focus is §18 Q2 | [~] |
+| Frame buffer | 750 KB per RGB565 frame (62% of the 7"); 16 MB PSRAM on the module | [x] |
+| Mode values | `tokens/modes/embedded-4in3.json`: hit area and control sm 64 px (7.2 × 7.6 mm), md 72, lg 80; body text 22 px; status bar 64 px tall (13% of the screen, against 8% on the 7") | [~] |
+
+Consequences:
+- Touch targets keep their size in millimetres, so a 4.3" screen holds far less than a 7" one (480 px tall ≈ 7.5 control
+  heights). Screens put fewer things side by side and scroll more; each screen spec records it in its *Platform notes*.
+- Every specimen is audited in this mode too (`npm run test:browser`: 3 platforms). The LVGL tables are generated;
+  the simulator still runs the 7" screens only.
 
 ## 14. Repo structure
 
@@ -1114,6 +1133,7 @@ General principles when assigning work:
 | 2026-12-15 | **ConnectionState** (RFC 005): a drop shorter than 3 s shows nothing; after 3 s "Reconnecting…" (neutral icon) and the device controls lock, cards keep their last value and say why; after 30 s (counted from the first drop) "Offline" (warning icon) and the panel raises its own warning `panel.connection` in the AlarmCenter; back online clears it, nothing else announced. 3 s and 30 s are provisional | No flicker for a blip; a tap that cannot be delivered is not offered; the operator sees that values and alarms on screen may be old (ISA-101: state always visible) | Claude (pending Gate 2) |
 | 2026-12-15 | **AppShell** (RFC 005): the frame of every screen (StatusBar, banner slot, content, alarm overlay, toast layer); the alarm count shows the number of alarms in the list with the most severe level's icon, hidden when empty, and opens the alarm list; the app calls `tick(at)` every second, the modules hold no timers | One place wires the patterns, so a screen only lays out slots; a fake clock tests every timed branch | Claude (pending Gate 2) |
 | 2026-12-15 | Screen templates **Home** (level 1: one interactive DeviceCard per area, three columns on the panel, no device control, worst status per area) and **Alarms** (active list sorted like the banner, then the history; acknowledgment only in the dialog): specs at Gate 1 in `design/screens/`, brief in `design/requests/` | Show how the patterns compose and what is still missing before any screen is built (§16.13) | Claude (pending Gate 1) |
+| 2026-12-15 | Second embedded platform **`embedded-4in3`** (4.3" 800×480 parallel RGB, §13.2): touch targets keep their millimetres (64 px, 7.2 mm), type one step smaller (body 22 px), pixel aspect 1.059. Specimen frames take the panel's size from the platform; every specimen audited in all three platforms, 0 problems. Screen specs got 4.3" platform notes | Nam develops the UI on a 4.3" board too; one token source serves both panels (§16.15) | Claude (pending review; values to confirm on the board) |
 | 2026-12-15 | Figma plugin: a **Components** page generated from the widget specs: the Button as a component set (variant × size × state: default, pressed, focused, disabled; hover and loading stay in the specimen), every size, color, radius and stroke bound to a component variable; a spec sheet per widget (purpose, elements, modifiers, states, its variables). Figma has no outline offset, so the focus ring is an outside stroke. Other widgets' component sets next, one by one | Designers get real components that follow the tokens, from the same source as the code; tested against the fake Figma API, not yet in Figma itself | Claude (pending review) |
 | 2026-12-15 | Modules live in `design/specimen/modules/<name>.js` as a pure part (`initial`, `reduce(state, event)`, `view(state)`, no DOM) and a renderer that composes widgets; a pattern's scenario test (`tools/patterns/`) runs in `npm run verify`; Toast `show({ host })` shows it inside a given element (a screen that is not the whole page) | The same reducer ports to C for LVGL and can be tested without a screen; every statechart branch is checked on every commit (§16.12) | Claude (pending Gate 2) |
 

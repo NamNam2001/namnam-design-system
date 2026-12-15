@@ -61,7 +61,7 @@
     </section>
 
     <section class="ds-section" id="frame-section">
-      <h2>In context · 7" 1024×600 @1x</h2>
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
       <p class="ds-lead">Single-room dashboard: 6 cards in a 3×2 grid. A normal screen is quiet; wherever there is color is where attention is needed.</p>
       <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
     </section>
@@ -127,7 +127,7 @@
 
     function renderFrame() {
       const section = document.getElementById('frame-section');
-      section.hidden = DS.platform() !== 'embedded-7in';
+      section.hidden = !DS.isTouch();
       if (section.hidden) return;
       const grid = el('div', { class: 'dash__grid' },
         liveCard({ icon: 'ac_unit', title: DS.L({ en: 'Air conditioner', vi: 'Điều hoà' }), value: '24', unit: '°C', active: true, status: 'ok', statusText: DS.L({ en: 'Cooling · room 26°C', vi: 'Đang làm mát · phòng 26°C' }) }),

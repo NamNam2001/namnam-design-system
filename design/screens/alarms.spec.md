@@ -55,7 +55,8 @@ acknowledging stays in the dialog only, so there is one place and one way to do 
 `noEvents`. New for step 5: "Alarms" (screen title), "Active", "No active alarms", "Waiting for acknowledgment".
 Longest row (Vietnamese): "Đã bình thường lại, chờ xác nhận" in the subtitle, one line on the 7" row.
 
-**Platform notes.** 7": one column, full width (976 px). Web: the same list, max width as a dialog-wide column.
+**Platform notes.** 7": one column, full width (976 px). 4.3": the same column, 752 px wide; rows are 80 px
+(`control.row-height`), so about four rows show under the status bar. Web: the same list, max width as a dialog-wide column.
 
 **Done criteria.** Gate 1 approved; ListItem status (D) and the AppShell navigation (F) through Gate 2; then step 5:
 `design/screens/alarms.html` with the AlarmCenter's simulation, `npm run verify` passing.

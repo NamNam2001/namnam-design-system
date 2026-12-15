@@ -47,7 +47,7 @@
     </section>
 
     <section class="ds-section" id="frame-section">
-      <h2>In context · 7" 1024×600 @1x</h2>
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
       <p class="ds-lead">A critical alarm over the room dashboard: the screen behind stays readable but covered until the alarm is acknowledged.</p>
       <div class="ds-frame-wrap"><div class="ds-frame ds-frame--overlay" id="frame"></div></div>
     </section>
@@ -151,7 +151,7 @@
 
     function renderFrame() {
       const section = document.getElementById('frame-section');
-      section.hidden = DS.platform() !== 'embedded-7in';
+      section.hidden = !DS.isTouch();
       if (section.hidden) return;
       const card = (icon, title, value, unit, status, statusText) => NN.deviceCard({ icon, title, value, unit, active: true, status, statusText });
       document.getElementById('frame').replaceChildren(

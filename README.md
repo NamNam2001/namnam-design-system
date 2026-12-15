@@ -21,12 +21,12 @@ npm run test:parity     # after sim: LVGL widgets vs their web specimens, pixel 
 npm run verify          # everything above; CI runs the same (.github/workflows/check.yml)
 ```
 
-Open `design/specimen/index.html` in a browser. Use the toolbar to switch **Dark/Light** and **Web/Embedded 7"**.
+Open `design/specimen/index.html` in a browser. Use the toolbar to switch **Dark/Light** and **Web / Embedded 7" / Embedded 4.3"**.
 Fonts and icons load from Google Fonts; offline, text falls back to sans-serif and icons show their names.
 
 ## Using the tokens in a web app
 
-Load `build/web/tokens.css` and set attributes on `<html>`: `data-theme="dark|light"` and `data-platform="web|embedded-7in"`.
+Load `build/web/tokens.css` and set attributes on `<html>`: `data-theme="dark|light"` and `data-platform="web|embedded-7in|embedded-4in3"`.
 Either attribute may be omitted: a missing theme falls back to `dark`, a missing platform to `web`.
 
 ## Figma
@@ -68,7 +68,7 @@ tokens/                      source of truth (W3C DTCG JSON), the only place val
   primitive.json             raw palette, never used by UI code
   base.json                  shared semantic: space, radius, stroke, font, opacity, motion
   semantic/{dark,light}.json theme: color roles
-  modes/{web,embedded-7in}.json  platform: type scale, control sizes, hit area
+  modes/{web,embedded-7in,embedded-4in3}.json  platform: type scale, control sizes, hit area
   component/*.json           component tokens (references only)
 tools/tokens-build/build.mjs zero-dependency build (Node >= 18)
 build/                       GENERATED, do not edit

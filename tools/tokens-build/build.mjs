@@ -18,7 +18,7 @@ const tokensPath = (...p) => join(ROOT, 'tokens', ...p);
 const buildPath = (...p) => join(ROOT, 'build', ...p);
 
 const THEMES = ['dark', 'light'];
-const PLATFORMS = ['web', 'embedded-7in'];
+const PLATFORMS = ['web', 'embedded-7in', 'embedded-4in3'];
 const EMBEDDED_PLATFORMS = PLATFORMS.filter((p) => p.startsWith('embedded'));
 const DEFAULT = { theme: 'dark', platform: 'embedded-7in' };
 // CSS fallbacks when an app sets only one attribute (or none): a page without data-platform is a web page.

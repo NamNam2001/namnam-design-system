@@ -65,7 +65,7 @@
     </section>
 
     <section class="ds-section" id="frame-section">
-      <h2>In context · 7" 1024×600 @1x</h2>
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
       <p class="ds-lead">Real panel frame at 1:1 pixels. Scroll sideways if the window is narrower than 1024px.</p>
       <div class="frame-wrap"><div class="frame" id="frame"></div></div>
     </section>
@@ -135,7 +135,7 @@
 
     function renderFrame() {
       const section = document.getElementById('frame-section');
-      section.hidden = DS.platform() !== 'embedded-7in';
+      section.hidden = !DS.isTouch();
       if (section.hidden) return;
       document.getElementById('frame').replaceChildren(
         el('div', { class: 'frame__bar' },
