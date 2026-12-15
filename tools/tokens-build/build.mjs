@@ -218,6 +218,19 @@ const AUDIT = [
   { fg: 'component.sheet.fg', bg: 'component.sheet.bg', min: 4.5, kind: 'text' },
   { fg: 'component.sheet.close-fg', bg: 'component.sheet.bg', min: 3, kind: 'ui' },
   { fg: 'component.sheet.close-fg', bg: 'component.sheet.bg', layer: 'text.primary', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // Picker: value, placeholder, rim, label, message, error rim/text, icons, pressed and disabled states, plus selected check on list bg.
+  { fg: 'component.picker.fg', bg: 'component.picker.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.picker.placeholder', bg: 'component.picker.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.picker.fg', bg: 'component.picker.bg', layer: 'component.picker.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.picker.border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.picker.border', bg: 'component.picker.bg', min: 3, kind: 'ui' },
+  { fg: 'component.picker.label-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.picker.label-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
+  { fg: 'component.picker.error', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.picker.error', bg: 'component.picker.bg', min: 3, kind: 'ui' },
+  { fg: 'component.picker.icon-fg', bg: 'component.picker.bg', min: 3, kind: 'ui' },
+  { fg: 'component.picker.fg', bg: 'component.picker.bg', alpha: 'component.picker.disabled-opacity', min: 3, kind: 'disabled' },
+  { fg: 'component.picker.check-fg', bg: 'component.list.bg', min: 3, kind: 'ui' },
 ];
 
 // ---------------------------------------------------------------- loading

@@ -6,6 +6,8 @@ major version and lists every old → new name. The version is `version` in `pac
 ## Unreleased
 
 Added:
+- `picker.*` (RFC 019): component tokens aliasing existing semantic, mode and base tokens. 12 new audit pairs
+  (value, placeholder, pressed state, rim on surface/field, label on surface/canvas, error text/rim, option icon, disabled state, check icon on list bg).
 - `layout.sheet-width` (mode: 420 px web, 480 px 7", 420 px 4.3"), `layout.sheet-max-height` (0.85), and `sheet.*` (RFC 018):
   component tokens aliasing existing semantic, mode and base tokens. 3 new audit pairs (`sheet.fg`, `sheet.close-fg` resting and pressed on `sheet.bg`).
 - `control.arc-size` (mode: 220 px web, 300 px 7", 292 px 4.3") and `arc.*` (RFC 017): component tokens only,

@@ -429,6 +429,28 @@ typedef struct {
     uint32_t nav_rail_selected_label;
     uint32_t nav_rail_selected_state_layer;
     uint8_t nav_rail_disabled_opacity;
+    /* ---- picker ---- */
+    int32_t picker_height;
+    int32_t picker_padding_x;
+    int32_t picker_gap;
+    int32_t picker_radius;
+    uint32_t picker_bg;
+    uint32_t picker_border;
+    uint32_t picker_border_hover;
+    uint32_t picker_fg;
+    uint32_t picker_placeholder;
+    int32_t picker_font_size;
+    int32_t picker_line_height;
+    uint32_t picker_label_fg;
+    int32_t picker_label_size;
+    int32_t picker_label_line;
+    int32_t picker_icon_size;
+    uint32_t picker_icon_fg;
+    uint32_t picker_check_fg;
+    uint32_t picker_message_fg;
+    uint32_t picker_state_layer;
+    uint32_t picker_error;
+    uint8_t picker_disabled_opacity;
     /* ---- progress ---- */
     int32_t progress_gap;
     int32_t progress_track_height;

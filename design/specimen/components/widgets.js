@@ -22,6 +22,7 @@
       normalRange: 'normal {min}–{max}',
       sending: 'Sending to device…',
       loading: 'Loading',
+      selectPlaceholder: 'Select…',
       valueNoResponse: 'Device not responding · kept previous value',
       valueRejected: 'Command rejected · kept previous value',
       offlineAdjust: 'Offline · cannot adjust',
@@ -128,6 +129,7 @@
       normalRange: 'bình thường {min}–{max}',
       sending: 'Đang gửi tới thiết bị…',
       loading: 'Đang tải',
+      selectPlaceholder: 'Chọn…',
       valueNoResponse: 'Thiết bị không phản hồi · đã giữ giá trị cũ',
       valueRejected: 'Lệnh bị từ chối · đã giữ giá trị cũ',
       offlineAdjust: 'Mất kết nối · không thể điều chỉnh',
@@ -898,15 +900,38 @@
     return root;
   }
 
-  /** Desired/reported for a SegmentedControl that sends a device command (§6.2). onError(reason) says why. */
-  function bindChoice(seg, { getOutcome, onAck, onError } = {}) {
+  /** Desired/reported for a choice widget (SegmentedControl, Picker) that sends a device command (§6.2). onError(reason) says why. */
+  function bindChoice(widget, { getOutcome, onAck, onError } = {}) {
     let seq = 0;
     return (next) => {
+      if (widget.getAttribute('aria-disabled') === 'true') return;
+      const outcome = getOutcome ? getOutcome() : 'ack';
       const mine = ++seq;
-      seg.setPending(next);
-      command(getOutcome ? getOutcome() : 'ack')
-        .then(() => { if (mine === seq) { seg.setValue(next); if (onAck) onAck(next); } })
-        .catch((reason) => { if (mine === seq) { seg.setValue(seg.value); if (onError) onError(reason); } });
+      if (widget.setError) widget.setError(null);
+      widget.setPending(next);
+      const onReject = (reason) => {
+        if (mine !== seq) return;
+        widget.setValue(widget.value);
+        if (reason === 'offline') {
+          if (widget.setDisabled) widget.setDisabled(true);
+        } else if (widget.setError) {
+          widget.setError(t(reason === 'timeout' ? 'stateNoResponse' : 'stateRejected'));
+        }
+        if (onError) onError(reason, widget);
+      };
+      if (outcome === 'offline') {
+        onReject('offline');
+        return;
+      }
+      command(outcome)
+        .then(() => {
+          if (mine === seq) {
+            widget.setValue(next);
+            if (widget.setError) widget.setError(null);
+            if (onAck) onAck(next, widget);
+          }
+        })
+        .catch(onReject);
     };
   }
 
@@ -1854,6 +1879,214 @@
     return root;
   }
 
+  // ------------------------------------------------------------- Picker (RFC 019)
+  let pickerSeq = 0;
+  /**
+   * Closed single-choice field (Input look) opening an NN.sheet of NN.listItem radio options.
+   * options: [{ value, label, subtitle, icon, disabled, reason }].
+   * Methods: setValue(v), setPending(v|null), setError(msg|null), setDisabled(on), createSheet(opts?), openSheet(), value (getter).
+   */
+  function picker({ label, options = [], value, placeholder, placement, helper, error, state = 'default', disabled = false, onChange, onSheetClose } = {}) {
+    const id = `nn-picker-${++pickerSeq}`;
+    const valueEl = el('span', { class: 'nn-picker__value' });
+    const iconEl = el('span', { class: 'nn-picker__icon material-symbols-rounded', 'aria-hidden': 'true' });
+    iconEl.hidden = true;
+    const chevronEl = icon('expand_more', 'nn-picker__chevron');
+    const fieldEl = el('button', {
+      type: 'button',
+      class: 'nn-picker__field',
+      id,
+      'aria-haspopup': 'dialog',
+      'aria-expanded': 'false',
+      'aria-describedby': `${id}-message`,
+    }, iconEl, valueEl, chevronEl);
+    const messageEl = el('p', { class: 'nn-picker__message', id: `${id}-message`, 'aria-live': 'polite' });
+    const root = el('div', {
+      class: 'nn-picker',
+      'data-state': FORCED.includes(state) ? state : null,
+    }, label ? el('label', { class: 'nn-picker__label', for: id, text: label }) : '', fieldEl, messageEl);
+
+    let reported = value;
+    let pending = null;
+    let errorText = '';
+    let offlineText = '';
+    let activeSheet = null;
+    let closeReason = null;
+
+    const currentOpt = () => {
+      const shown = pending !== null && pending !== undefined ? pending : reported;
+      return options.find((o) => o.value === shown) || null;
+    };
+
+    function syncField() {
+      const opt = currentOpt();
+      const shownText = opt ? opt.label : (placeholder || t('selectPlaceholder'));
+      if (opt && opt.icon) {
+        iconEl.textContent = opt.icon;
+        iconEl.hidden = false;
+      } else {
+        iconEl.textContent = '';
+        iconEl.hidden = true;
+      }
+      valueEl.textContent = shownText;
+      if (opt) valueEl.removeAttribute('data-placeholder');
+      else valueEl.setAttribute('data-placeholder', '');
+      fieldEl.setAttribute('aria-label', label ? `${label}: ${shownText}` : shownText);
+
+      const err = root.dataset.status === 'error';
+      const busy = root.hasAttribute('aria-busy');
+      const msg = busy ? t('sending') : err ? errorText : (offlineText || helper || '');
+      messageEl.replaceChildren(err && !busy ? icon('error', 'nn-picker__message-icon') : '', msg);
+      messageEl.hidden = !msg;
+    }
+
+    function createSheet({ staticOpen = false } = {}) {
+      const shown = pending !== null && pending !== undefined ? pending : reported;
+      let selectedRow = null;
+      const rows = [];
+      let sheetRef = null;
+
+      for (const o of options) {
+        const isChecked = o.value === shown;
+        const row = listItem({
+          icon: o.icon,
+          title: o.label,
+          subtitle: o.disabled && o.reason ? o.reason : o.subtitle,
+          trailing: isChecked ? icon('check', 'nn-picker__check') : null,
+          interactive: true,
+          chevron: false,
+          disabled: Boolean(o.disabled),
+          onClick: () => {
+            if (o.disabled || staticOpen) return;
+            closeReason = 'action';
+            if (sheetRef) sheetRef.dismiss('action');
+            if (onChange) onChange(o.value, root);
+            else root.setValue(o.value);
+          },
+        });
+        row.setAttribute('role', 'radio');
+        row.setAttribute('aria-checked', String(isChecked));
+        row.tabIndex = -1;
+        if (isChecked) selectedRow = row;
+        rows.push({ opt: o, row });
+      }
+
+      const enabled = rows.filter((r) => !r.opt.disabled);
+      const focusTarget = (selectedRow && enabled.some((r) => r.row === selectedRow)) ? selectedRow : enabled[0]?.row;
+      if (focusTarget) focusTarget.tabIndex = 0;
+
+      enabled.forEach(({ row }, idx) => {
+        row.addEventListener('keydown', (e) => {
+          const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          let targetIdx = null;
+          if (step !== undefined) targetIdx = (idx + step + enabled.length) % enabled.length;
+          else if (e.key === 'Home') targetIdx = 0;
+          else if (e.key === 'End') targetIdx = enabled.length - 1;
+          if (targetIdx === null) return;
+          e.preventDefault();
+          enabled.forEach((entry, i) => { entry.row.tabIndex = i === targetIdx ? 0 : -1; });
+          enabled[targetIdx].row.focus();
+        });
+      });
+
+      const listNode = list({ items: rows.map((r) => r.row) });
+      const itemsBox = listNode.querySelector('.nn-list__items');
+      if (itemsBox) {
+        itemsBox.setAttribute('role', 'radiogroup');
+        if (label) itemsBox.setAttribute('aria-label', label);
+      }
+
+      const resolvedPlacement = placement || (document.documentElement.dataset.platform === 'embedded-7in' ? 'end' : 'bottom');
+      sheetRef = sheet({
+        title: label,
+        placement: resolvedPlacement,
+        content: listNode,
+        onClose: (reason) => {
+          const finalReason = closeReason || reason;
+          closeReason = null;
+          fieldEl.setAttribute('aria-expanded', 'false');
+          if (activeSheet === sheetRef) activeSheet = null;
+          if (!staticOpen && sheetRef.isConnected) sheetRef.remove();
+          if (onSheetClose) onSheetClose(finalReason, root);
+        },
+      });
+      sheetRef.selectedRow = selectedRow;
+      sheetRef.scrollSelected = () => {
+        if (selectedRow && typeof selectedRow.scrollIntoView === 'function') {
+          selectedRow.scrollIntoView({ block: 'nearest' });
+        }
+      };
+      return sheetRef;
+    }
+
+    function openSheet() {
+      if (fieldEl.disabled || root.getAttribute('aria-disabled') === 'true' || root.hasAttribute('aria-busy')) return null;
+      closeReason = null;
+      const s = createSheet({ staticOpen: false });
+      activeSheet = s;
+      fieldEl.setAttribute('aria-expanded', 'true');
+      s.present(fieldEl);
+      const focusTarget = (s.selectedRow && s.selectedRow.getAttribute('aria-disabled') !== 'true')
+        ? s.selectedRow
+        : s.querySelector('[role="radio"]:not([aria-disabled="true"])');
+      if (focusTarget) focusTarget.focus({ preventScroll: true });
+      s.scrollSelected();
+      requestAnimationFrame(() => s.scrollSelected());
+      return s;
+    }
+
+    fieldEl.addEventListener('click', openSheet);
+
+    root.setValue = (v) => {
+      reported = v;
+      pending = null;
+      root.removeAttribute('aria-busy');
+      syncField();
+      return root;
+    };
+    root.setPending = (v) => {
+      if (v === null || v === undefined || v === false) {
+        pending = null;
+        root.removeAttribute('aria-busy');
+      } else {
+        pending = v;
+        root.setAttribute('aria-busy', 'true');
+      }
+      syncField();
+      return root;
+    };
+    root.setError = (msg) => {
+      errorText = msg || '';
+      if (msg) root.dataset.status = 'error';
+      else delete root.dataset.status;
+      syncField();
+      return root;
+    };
+    root.setDisabled = (on, msg) => {
+      const off = Boolean(on);
+      fieldEl.disabled = off;
+      if (off) {
+        root.setAttribute('aria-disabled', 'true');
+        offlineText = msg === undefined ? t('offlineAdjust') : (msg || '');
+      } else {
+        root.removeAttribute('aria-disabled');
+        offlineText = '';
+      }
+      syncField();
+      return root;
+    };
+    root.createSheet = createSheet;
+    root.openSheet = openSheet;
+    Object.defineProperty(root, 'value', { get: () => reported });
+
+    if (disabled || state === 'disabled') root.setDisabled(true);
+    else if (state === 'pending') root.setPending(value ?? options[0]?.value);
+    else if (error || state === 'error') root.setError(error || t('stateNoResponse'));
+    else syncField();
+
+    return root;
+  }
+
   // ------------------------------------------------------------- Banner (RFC 002)
   /**
    * A persistent status row at the top of the content area: a warning until it clears (§9), an acknowledged alarm
@@ -2032,5 +2265,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, banner, toast, statusBar, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, banner, toast, statusBar, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
 })();
