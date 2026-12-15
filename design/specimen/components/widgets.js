@@ -242,6 +242,40 @@
     return t;
   }
 
+  // ------------------------------------------------------------- Checkbox (RFC 011)
+  /**
+   * checked: true | false | 'mixed'. A tap flips it at once (mixed -> checked) and calls onChange(next, el):
+   * a form or filter choice, never a device command (that is the Toggle). root.setChecked(v) sets it from outside.
+   */
+  function checkbox({ checked = false, label, ariaLabel, state = 'default', onChange } = {}) {
+    const mark = icon('check', 'nn-checkbox__mark');
+    const root = el('button', {
+      type: 'button',
+      class: 'nn-checkbox',
+      role: 'checkbox',
+      'aria-label': label ? null : ariaLabel || null,
+      disabled: state === 'disabled',
+      'data-state': FORCED.includes(state) ? state : null,
+      tabindex: state === 'default' || state === 'disabled' ? null : '-1',
+    },
+    el('span', { class: 'nn-checkbox__control' }, el('span', { class: 'nn-checkbox__box' }, mark)),
+    label ? el('span', { class: 'nn-checkbox__label', text: label }) : '');
+    root.setChecked = (v) => {
+      root.setAttribute('aria-checked', v === 'mixed' ? 'mixed' : String(Boolean(v)));
+      mark.textContent = v === 'mixed' ? 'remove' : 'check';
+      return root;
+    };
+    root.isChecked = () => root.getAttribute('aria-checked') === 'true';
+    root.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (root.disabled) return;
+      const next = !root.isChecked();
+      root.setChecked(next);
+      if (onChange) onChange(next, root);
+    });
+    return root.setChecked(checked);
+  }
+
   // ------------------------------------------------------------- Slider
   function slider({ min = 0, max = 100, step = 1, value = 50, normal, label, unit = '', state = 'default', onInput, onChange } = {}) {
     const fill = el('span', { class: 'nn-slider__fill' });
@@ -884,5 +918,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, slider, setpoint, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
 })();

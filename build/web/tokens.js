@@ -1155,6 +1155,104 @@ window.DS_TOKENS = {
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
       },
+      "checkbox.box-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-checkbox-box-size",
+        "c": "NN_TK_CHECKBOX_BOX_SIZE"
+      },
+      "checkbox.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-checkbox-hit-area",
+        "c": "NN_TK_CHECKBOX_HIT_AREA"
+      },
+      "checkbox.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-checkbox-gap",
+        "c": "NN_TK_CHECKBOX_GAP"
+      },
+      "checkbox.halo": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-halo",
+        "c": "NN_TK_CHECKBOX_HALO"
+      },
+      "checkbox.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-radius",
+        "c": "NN_TK_CHECKBOX_RADIUS"
+      },
+      "checkbox.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-checkbox-border-width",
+        "c": "NN_TK_CHECKBOX_BORDER_WIDTH"
+      },
+      "checkbox.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-checkbox-border",
+        "c": "NN_TK_CHECKBOX_BORDER"
+      },
+      "checkbox.label-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-checkbox-label-fg",
+        "c": "NN_TK_CHECKBOX_LABEL_FG"
+      },
+      "checkbox.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-checkbox-label-size",
+        "c": "NN_TK_CHECKBOX_LABEL_SIZE"
+      },
+      "checkbox.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-checkbox-label-line",
+        "c": "NN_TK_CHECKBOX_LABEL_LINE"
+      },
+      "checkbox.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-checkbox-state-layer",
+        "c": "NN_TK_CHECKBOX_STATE_LAYER"
+      },
+      "checkbox.checked.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-checkbox-checked-bg",
+        "c": "NN_TK_CHECKBOX_CHECKED_BG"
+      },
+      "checkbox.checked.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-checkbox-checked-mark",
+        "c": "NN_TK_CHECKBOX_CHECKED_MARK"
+      },
+      "checkbox.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-checkbox-disabled-opacity",
+        "c": "NN_TK_CHECKBOX_DISABLED_OPACITY"
+      },
       "device-card.bg": {
         "type": "color",
         "layer": "component",
@@ -3879,6 +3977,104 @@ window.DS_TOKENS = {
         "css": "0.38",
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
+      },
+      "checkbox.box-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-checkbox-box-size",
+        "c": "NN_TK_CHECKBOX_BOX_SIZE"
+      },
+      "checkbox.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-checkbox-hit-area",
+        "c": "NN_TK_CHECKBOX_HIT_AREA"
+      },
+      "checkbox.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-checkbox-gap",
+        "c": "NN_TK_CHECKBOX_GAP"
+      },
+      "checkbox.halo": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-halo",
+        "c": "NN_TK_CHECKBOX_HALO"
+      },
+      "checkbox.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-radius",
+        "c": "NN_TK_CHECKBOX_RADIUS"
+      },
+      "checkbox.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-checkbox-border-width",
+        "c": "NN_TK_CHECKBOX_BORDER_WIDTH"
+      },
+      "checkbox.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-checkbox-border",
+        "c": "NN_TK_CHECKBOX_BORDER"
+      },
+      "checkbox.label-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-checkbox-label-fg",
+        "c": "NN_TK_CHECKBOX_LABEL_FG"
+      },
+      "checkbox.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-checkbox-label-size",
+        "c": "NN_TK_CHECKBOX_LABEL_SIZE"
+      },
+      "checkbox.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-checkbox-label-line",
+        "c": "NN_TK_CHECKBOX_LABEL_LINE"
+      },
+      "checkbox.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-checkbox-state-layer",
+        "c": "NN_TK_CHECKBOX_STATE_LAYER"
+      },
+      "checkbox.checked.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-checkbox-checked-bg",
+        "c": "NN_TK_CHECKBOX_CHECKED_BG"
+      },
+      "checkbox.checked.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-checkbox-checked-mark",
+        "c": "NN_TK_CHECKBOX_CHECKED_MARK"
+      },
+      "checkbox.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-checkbox-disabled-opacity",
+        "c": "NN_TK_CHECKBOX_DISABLED_OPACITY"
       },
       "device-card.bg": {
         "type": "color",
@@ -6605,6 +6801,104 @@ window.DS_TOKENS = {
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
       },
+      "checkbox.box-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-checkbox-box-size",
+        "c": "NN_TK_CHECKBOX_BOX_SIZE"
+      },
+      "checkbox.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "64px",
+        "cssVar": "--nn-checkbox-hit-area",
+        "c": "NN_TK_CHECKBOX_HIT_AREA"
+      },
+      "checkbox.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-checkbox-gap",
+        "c": "NN_TK_CHECKBOX_GAP"
+      },
+      "checkbox.halo": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-halo",
+        "c": "NN_TK_CHECKBOX_HALO"
+      },
+      "checkbox.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-radius",
+        "c": "NN_TK_CHECKBOX_RADIUS"
+      },
+      "checkbox.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-checkbox-border-width",
+        "c": "NN_TK_CHECKBOX_BORDER_WIDTH"
+      },
+      "checkbox.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-checkbox-border",
+        "c": "NN_TK_CHECKBOX_BORDER"
+      },
+      "checkbox.label-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-checkbox-label-fg",
+        "c": "NN_TK_CHECKBOX_LABEL_FG"
+      },
+      "checkbox.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-checkbox-label-size",
+        "c": "NN_TK_CHECKBOX_LABEL_SIZE"
+      },
+      "checkbox.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "30px",
+        "cssVar": "--nn-checkbox-label-line",
+        "c": "NN_TK_CHECKBOX_LABEL_LINE"
+      },
+      "checkbox.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-checkbox-state-layer",
+        "c": "NN_TK_CHECKBOX_STATE_LAYER"
+      },
+      "checkbox.checked.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-checkbox-checked-bg",
+        "c": "NN_TK_CHECKBOX_CHECKED_BG"
+      },
+      "checkbox.checked.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-checkbox-checked-mark",
+        "c": "NN_TK_CHECKBOX_CHECKED_MARK"
+      },
+      "checkbox.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.38",
+        "cssVar": "--nn-checkbox-disabled-opacity",
+        "c": "NN_TK_CHECKBOX_DISABLED_OPACITY"
+      },
       "device-card.bg": {
         "type": "color",
         "layer": "component",
@@ -9329,6 +9623,104 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
+      },
+      "checkbox.box-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-checkbox-box-size",
+        "c": "NN_TK_CHECKBOX_BOX_SIZE"
+      },
+      "checkbox.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-checkbox-hit-area",
+        "c": "NN_TK_CHECKBOX_HIT_AREA"
+      },
+      "checkbox.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-checkbox-gap",
+        "c": "NN_TK_CHECKBOX_GAP"
+      },
+      "checkbox.halo": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-halo",
+        "c": "NN_TK_CHECKBOX_HALO"
+      },
+      "checkbox.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-radius",
+        "c": "NN_TK_CHECKBOX_RADIUS"
+      },
+      "checkbox.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-checkbox-border-width",
+        "c": "NN_TK_CHECKBOX_BORDER_WIDTH"
+      },
+      "checkbox.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-checkbox-border",
+        "c": "NN_TK_CHECKBOX_BORDER"
+      },
+      "checkbox.label-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-checkbox-label-fg",
+        "c": "NN_TK_CHECKBOX_LABEL_FG"
+      },
+      "checkbox.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-checkbox-label-size",
+        "c": "NN_TK_CHECKBOX_LABEL_SIZE"
+      },
+      "checkbox.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-checkbox-label-line",
+        "c": "NN_TK_CHECKBOX_LABEL_LINE"
+      },
+      "checkbox.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-checkbox-state-layer",
+        "c": "NN_TK_CHECKBOX_STATE_LAYER"
+      },
+      "checkbox.checked.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-checkbox-checked-bg",
+        "c": "NN_TK_CHECKBOX_CHECKED_BG"
+      },
+      "checkbox.checked.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-checkbox-checked-mark",
+        "c": "NN_TK_CHECKBOX_CHECKED_MARK"
+      },
+      "checkbox.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-checkbox-disabled-opacity",
+        "c": "NN_TK_CHECKBOX_DISABLED_OPACITY"
       },
       "device-card.bg": {
         "type": "color",
@@ -12055,6 +12447,104 @@ window.DS_TOKENS = {
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
       },
+      "checkbox.box-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-checkbox-box-size",
+        "c": "NN_TK_CHECKBOX_BOX_SIZE"
+      },
+      "checkbox.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-checkbox-hit-area",
+        "c": "NN_TK_CHECKBOX_HIT_AREA"
+      },
+      "checkbox.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-checkbox-gap",
+        "c": "NN_TK_CHECKBOX_GAP"
+      },
+      "checkbox.halo": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-halo",
+        "c": "NN_TK_CHECKBOX_HALO"
+      },
+      "checkbox.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-radius",
+        "c": "NN_TK_CHECKBOX_RADIUS"
+      },
+      "checkbox.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-checkbox-border-width",
+        "c": "NN_TK_CHECKBOX_BORDER_WIDTH"
+      },
+      "checkbox.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-checkbox-border",
+        "c": "NN_TK_CHECKBOX_BORDER"
+      },
+      "checkbox.label-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-checkbox-label-fg",
+        "c": "NN_TK_CHECKBOX_LABEL_FG"
+      },
+      "checkbox.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-checkbox-label-size",
+        "c": "NN_TK_CHECKBOX_LABEL_SIZE"
+      },
+      "checkbox.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-checkbox-label-line",
+        "c": "NN_TK_CHECKBOX_LABEL_LINE"
+      },
+      "checkbox.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-checkbox-state-layer",
+        "c": "NN_TK_CHECKBOX_STATE_LAYER"
+      },
+      "checkbox.checked.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-checkbox-checked-bg",
+        "c": "NN_TK_CHECKBOX_CHECKED_BG"
+      },
+      "checkbox.checked.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-checkbox-checked-mark",
+        "c": "NN_TK_CHECKBOX_CHECKED_MARK"
+      },
+      "checkbox.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-checkbox-disabled-opacity",
+        "c": "NN_TK_CHECKBOX_DISABLED_OPACITY"
+      },
       "device-card.bg": {
         "type": "color",
         "layer": "component",
@@ -14780,6 +15270,104 @@ window.DS_TOKENS = {
         "cssVar": "--nn-button-disabled-opacity",
         "c": "NN_TK_BUTTON_DISABLED_OPACITY"
       },
+      "checkbox.box-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-checkbox-box-size",
+        "c": "NN_TK_CHECKBOX_BOX_SIZE"
+      },
+      "checkbox.hit-area": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "64px",
+        "cssVar": "--nn-checkbox-hit-area",
+        "c": "NN_TK_CHECKBOX_HIT_AREA"
+      },
+      "checkbox.gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-checkbox-gap",
+        "c": "NN_TK_CHECKBOX_GAP"
+      },
+      "checkbox.halo": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-halo",
+        "c": "NN_TK_CHECKBOX_HALO"
+      },
+      "checkbox.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-checkbox-radius",
+        "c": "NN_TK_CHECKBOX_RADIUS"
+      },
+      "checkbox.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-checkbox-border-width",
+        "c": "NN_TK_CHECKBOX_BORDER_WIDTH"
+      },
+      "checkbox.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-checkbox-border",
+        "c": "NN_TK_CHECKBOX_BORDER"
+      },
+      "checkbox.label-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-checkbox-label-fg",
+        "c": "NN_TK_CHECKBOX_LABEL_FG"
+      },
+      "checkbox.label-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-checkbox-label-size",
+        "c": "NN_TK_CHECKBOX_LABEL_SIZE"
+      },
+      "checkbox.label-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "30px",
+        "cssVar": "--nn-checkbox-label-line",
+        "c": "NN_TK_CHECKBOX_LABEL_LINE"
+      },
+      "checkbox.state-layer": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-checkbox-state-layer",
+        "c": "NN_TK_CHECKBOX_STATE_LAYER"
+      },
+      "checkbox.checked.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-checkbox-checked-bg",
+        "c": "NN_TK_CHECKBOX_CHECKED_BG"
+      },
+      "checkbox.checked.mark": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-checkbox-checked-mark",
+        "c": "NN_TK_CHECKBOX_CHECKED_MARK"
+      },
+      "checkbox.disabled-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.5",
+        "cssVar": "--nn-checkbox-disabled-opacity",
+        "c": "NN_TK_CHECKBOX_DISABLED_OPACITY"
+      },
       "device-card.bg": {
         "type": "color",
         "layer": "component",
@@ -16913,6 +17501,78 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.checkbox.border",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 6.42,
+      "panel": 6.39,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.border",
+      "bg": "bg.canvas",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 6.87,
+      "panel": 6.82,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.checked.bg",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 3.61,
+      "panel": 3.51,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.checked.bg",
+      "bg": "bg.canvas",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 3.86,
+      "panel": 3.75,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.checked.mark",
+      "bg": "component.checkbox.checked.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.label-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.border",
+      "bg": "bg.surface-1",
+      "layer": "component.checkbox.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 4.58,
+      "panel": 4.68,
+      "pass": true
+    },
+    {
       "fg": "component.nav-rail.fg",
       "bg": "component.nav-rail.bg",
       "min": 4.5,
@@ -17904,6 +18564,78 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 3.67,
       "panel": 3.67,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.border",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6.98,
+      "panel": 6.98,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.border",
+      "bg": "bg.canvas",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6,
+      "panel": 6.09,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.checked.bg",
+      "bg": "bg.surface-1",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.checked.bg",
+      "bg": "bg.canvas",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.25,
+      "panel": 4.32,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.checked.mark",
+      "bg": "component.checkbox.checked.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.label-fg",
+      "bg": "bg.surface-1",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 17.81,
+      "panel": 17.39,
+      "pass": true
+    },
+    {
+      "fg": "component.checkbox.border",
+      "bg": "bg.surface-1",
+      "layer": "component.checkbox.state-layer",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 5.45,
+      "panel": 5.47,
       "pass": true
     },
     {

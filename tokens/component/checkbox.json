@@ -1,0 +1,23 @@
+{
+  "$description": "Component tokens for Checkbox (BEM: checkbox, role=checkbox): pick any number of options in a form or a filter; not a device on/off, which is the Toggle (RFC 011).",
+  "component": {
+    "checkbox": {
+      "box-size":     { "$value": "{icon.size.md}" },
+      "hit-area":     { "$value": "{hit-area.min}" },
+      "gap":          { "$value": "{space.sm}" },
+      "halo":         { "$value": "{space.xs}" },
+      "radius":       { "$value": "{radius.sm}" },
+      "border-width": { "$value": "{stroke.icon}" },
+      "border":       { "$value": "{text.secondary}" },
+      "label-fg":     { "$value": "{text.primary}" },
+      "label-size":   { "$value": "{type.body.size}" },
+      "label-line":   { "$value": "{type.body.line-height}" },
+      "state-layer":  { "$value": "{text.primary}" },
+      "checked": {
+        "bg":         { "$value": "{accent.default}" },
+        "mark":       { "$value": "{on.accent}" }
+      },
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" }
+    }
+  }
+}

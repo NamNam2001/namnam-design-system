@@ -1,0 +1,43 @@
+{
+  "name": "Checkbox",
+  "block": "checkbox",
+  "layer": "widget",
+  "purpose": "Pick any number of options in a form or a filter (repeat days of a schedule, alarm levels to show). Not a device on/off: that is the Toggle. RFC 011.",
+  "css": "checkbox.css",
+  "specimen": "checkbox.html",
+  "factory": "checkbox",
+  "elements": {
+    "control": "Holds the box; one label line tall, so the box sits on the label's first line.",
+    "box": "The square: a rim when empty, the accent fill when checked or mixed.",
+    "mark": "The check (or the dash of mixed) inside the box.",
+    "label": "Words; optional (then aria-label names it). Wraps; never cut."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "checked": "[aria-checked='true']",
+    "mixed": "[aria-checked='mixed']",
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": ":disabled"
+  },
+  "tokens": [
+    "checkbox"
+  ],
+  "behavior": [
+    "The whole button (box + label) is the tap target, at least checkbox.hit-area (hit-area.min) in both directions.",
+    "A tap flips the choice at once and reports it (onChange). Mixed goes to checked. No pending state: a checkbox changes a form or a filter, not a device; device on/off is the Toggle.",
+    "Mixed: a parent of a group where some, not all, are checked; the caller sets it.",
+    "Pressed and hover: a halo of checkbox.state-layer around the box, behind it.",
+    "Space and Enter toggle (it is a button)."
+  ],
+  "a11y": {
+    "role": "checkbox",
+    "notes": "aria-checked true / false / mixed. A group of checkboxes sits in a role=group named by the caller."
+  },
+  "lvgl": {
+    "create": "nn_checkbox_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: lv_checkbox (LV_PART_INDICATOR is the box; LV_STATE_CHECKED), mixed as a user state with a dash symbol; the tap area grown with lv_obj_set_ext_click_area to the hit area."
+  }
+}

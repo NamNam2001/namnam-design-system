@@ -222,6 +222,21 @@ typedef struct {
     uint32_t button_disabled_fg;
     uint32_t button_disabled_border;
     uint8_t button_disabled_opacity;
+    /* ---- checkbox ---- */
+    int32_t checkbox_box_size;
+    int32_t checkbox_hit_area;
+    int32_t checkbox_gap;
+    int32_t checkbox_halo;
+    int32_t checkbox_radius;
+    int32_t checkbox_border_width;
+    uint32_t checkbox_border;
+    uint32_t checkbox_label_fg;
+    int32_t checkbox_label_size;
+    int32_t checkbox_label_line;
+    uint32_t checkbox_state_layer;
+    uint32_t checkbox_checked_bg;
+    uint32_t checkbox_checked_mark;
+    uint8_t checkbox_disabled_opacity;
     /* ---- device-card ---- */
     uint32_t device_card_bg;
     uint32_t device_card_border;

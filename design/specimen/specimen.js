@@ -103,6 +103,7 @@
     ['foundations.html', 'Foundations'],
     ['button.html', 'Button'],
     ['toggle.html', 'Toggle'],
+    ['checkbox.html', 'Checkbox'],
     ['slider.html', 'Slider · Setpoint'],
     ['list-item.html', 'List item'],
     ['device-card.html', 'Device card'],
@@ -181,7 +182,7 @@
       };
       const fail = (rule, node, detail) => failures.push({ rule, el: describe(node), detail });
 
-      document.querySelectorAll('.nn-button, .nn-toggle, .nn-slider, .nn-list-item--interactive, .nn-device-card--interactive, button.nn-status-bar__item, .nn-segmented__option, .nn-nav-rail__item').forEach((n) => {
+      document.querySelectorAll('.nn-button, .nn-toggle, .nn-checkbox, .nn-slider, .nn-list-item--interactive, .nn-device-card--interactive, button.nn-status-bar__item, .nn-segmented__option, .nn-nav-rail__item').forEach((n) => {
         if (!shown(n)) return;
         const r = n.getBoundingClientRect();
         if (r.width < minHit - TOLERANCE || r.height < minHit - TOLERANCE) {

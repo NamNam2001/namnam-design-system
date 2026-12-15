@@ -191,6 +191,21 @@ const nn_tokens_t nn_tokens_dark_4in3 = {
     .button_disabled_fg = 0xF6F7F8, /* #F6F7F8 */
     .button_disabled_border = 0x262B31, /* #262B31 */
     .button_disabled_opacity = 97, /* 0.38 */
+    /* ---- checkbox ---- */
+    .checkbox_box_size = 28,
+    .checkbox_hit_area = 64,
+    .checkbox_gap = 12,
+    .checkbox_halo = 8,
+    .checkbox_radius = 8,
+    .checkbox_border_width = 2,
+    .checkbox_border = 0x959CA4, /* #959CA4 */
+    .checkbox_label_fg = 0xF6F7F8, /* #F6F7F8 */
+    .checkbox_label_size = 22,
+    .checkbox_label_line = 30,
+    .checkbox_state_layer = 0xF6F7F8, /* #F6F7F8 */
+    .checkbox_checked_bg = 0x1F6FD1, /* #1F6FD1 */
+    .checkbox_checked_mark = 0xFFFFFF, /* #FFFFFF */
+    .checkbox_disabled_opacity = 97, /* 0.38 */
     /* ---- device-card ---- */
     .device_card_bg = 0x15181C, /* #15181C */
     .device_card_border = 0x262B31, /* #262B31 */

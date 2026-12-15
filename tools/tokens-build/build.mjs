@@ -95,6 +95,15 @@ const AUDIT = [
   { fg: 'component.status-bar.status.warning', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', layer: 'component.status-bar.label-fg', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // Checkbox on a card surface and on the canvas: the empty box's rim, the checked fill, its mark, the label; the
+  // rim under a pressed layer (the state layer is text.primary, as on the list row it often sits in).
+  { fg: 'component.checkbox.border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.checkbox.border', bg: 'bg.canvas', min: 3, kind: 'ui' },
+  { fg: 'component.checkbox.checked.bg', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.checkbox.checked.bg', bg: 'bg.canvas', min: 3, kind: 'ui' },
+  { fg: 'component.checkbox.checked.mark', bg: 'component.checkbox.checked.bg', min: 3, kind: 'ui' },
+  { fg: 'component.checkbox.label-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.checkbox.border', bg: 'bg.surface-1', layer: 'component.checkbox.state-layer', layerAlpha: PRESSED, min: 3, kind: 'state' },
   // NavRail on the canvas: labels and icons, the current pill and its icon, both pressed.
   { fg: 'component.nav-rail.fg', bg: 'component.nav-rail.bg', min: 4.5, kind: 'text' },
   { fg: 'component.nav-rail.selected.label', bg: 'component.nav-rail.bg', min: 4.5, kind: 'text' },

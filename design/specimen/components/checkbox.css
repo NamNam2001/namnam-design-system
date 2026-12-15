@@ -1,0 +1,133 @@
+/*
+ * Checkbox widget (BEM block: checkbox). <button role="checkbox" aria-checked>. RFC 011.
+ *   Elements:  checkbox__control (holds the box, one label line tall), checkbox__box, checkbox__mark, checkbox__label
+ *   States (never in class names): aria-checked true / false / mixed, :disabled, :active (pressed),
+ *   :focus-visible, :hover (web only); data-state forces a state in specimens.
+ * The whole button (box + label) is the tap target, at least checkbox.hit-area in both directions; the box sits on
+ * the label's first line, so a label that wraps keeps the box at the top.
+ */
+.nn-checkbox {
+  --_rim: var(--nn-checkbox-border);
+  --_fill: transparent;
+  --_line: max(var(--nn-checkbox-label-line), var(--nn-checkbox-box-size));
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--nn-checkbox-gap);
+  box-sizing: border-box;
+  width: fit-content; /* as wide as box + words, also as a grid or flex item that would stretch it */
+  min-width: var(--nn-checkbox-hit-area);
+  min-height: var(--nn-checkbox-hit-area);
+  max-width: 100%;
+  /* center one label line in the tap target; the halo fits inside it on the sides */
+  padding: max(calc((var(--nn-checkbox-hit-area) - var(--_line)) / 2), var(--nn-space-none)) var(--nn-checkbox-halo);
+  border: 0;
+  background: transparent;
+  color: var(--nn-checkbox-label-fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nn-checkbox[aria-checked='true'],
+.nn-checkbox[aria-checked='mixed'] {
+  --_rim: var(--nn-checkbox-checked-bg);
+  --_fill: var(--nn-checkbox-checked-bg);
+}
+
+.nn-checkbox__control {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--_line);
+}
+
+.nn-checkbox__box {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--nn-checkbox-box-size) / var(--nn-display-pixel-aspect)); /* square on the glass */
+  height: var(--nn-checkbox-box-size);
+  overflow: hidden;
+  border: var(--nn-checkbox-border-width) solid var(--_rim);
+  border-radius: var(--nn-checkbox-radius);
+  background: var(--_fill);
+  transition:
+    background-color var(--nn-motion-duration-micro) var(--nn-motion-easing-standard),
+    border-color var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+.nn-checkbox__mark {
+  display: none;
+  color: var(--nn-checkbox-checked-mark);
+  font-size: var(--nn-checkbox-box-size);
+  line-height: 1;
+}
+
+.nn-checkbox[aria-checked='true'] .nn-checkbox__mark,
+.nn-checkbox[aria-checked='mixed'] .nn-checkbox__mark {
+  display: block;
+}
+
+.nn-checkbox__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--nn-checkbox-label-size);
+  line-height: var(--nn-checkbox-label-line);
+}
+
+/* ---- Pressed / hover: a halo around the box, behind it ---- */
+.nn-checkbox__control::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: calc((var(--nn-checkbox-box-size) + 2 * var(--nn-checkbox-halo)) / var(--nn-display-pixel-aspect));
+  height: calc(var(--nn-checkbox-box-size) + 2 * var(--nn-checkbox-halo));
+  border-radius: calc(var(--nn-checkbox-radius) + var(--nn-checkbox-halo));
+  background: var(--nn-checkbox-state-layer);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+:root[data-platform='web'] .nn-checkbox:hover:not(:disabled) .nn-checkbox__control::after,
+.nn-checkbox[data-state='hover'] .nn-checkbox__control::after {
+  opacity: var(--nn-opacity-state-hover);
+}
+
+.nn-checkbox:active:not(:disabled) .nn-checkbox__control::after,
+.nn-checkbox[data-state='pressed'] .nn-checkbox__control::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+.nn-checkbox:focus-visible,
+.nn-checkbox[data-state='focused'] {
+  outline: none;
+}
+
+.nn-checkbox:focus-visible .nn-checkbox__box,
+.nn-checkbox[data-state='focused'] .nn-checkbox__box {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: var(--nn-stroke-focus-offset);
+}
+
+.nn-checkbox:disabled {
+  cursor: not-allowed;
+}
+
+.nn-checkbox:disabled > * {
+  opacity: var(--nn-checkbox-disabled-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-checkbox__box {
+    transition: none;
+  }
+}
