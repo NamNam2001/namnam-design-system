@@ -10,7 +10,8 @@ Design philosophy: **Calm Control** (PLAYBOOK §1–§2): ISA-101 High-Performan
 
 Current state: tokens + build pipeline + web specimens for 9 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard, Dialog, Banner, Toast, StatusBar);
 LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching. Dialog, Banner, Toast and StatusBar wait at Gate 2, and so do the patterns AlarmCenter, ConnectionState and AppShell (RFCs in `design/rfcs/`).
-**Not done yet:** the other widgets and patterns / modules of PLAYBOOK §8.4, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
+Screen specs for Home and Alarms wait at Gate 1 (`design/screens/`, brief in `design/requests/`). The Figma plugin generates variables, a Foundations page and a Components page (Button component set + a spec sheet per widget).
+**Not done yet:** the other widgets and patterns / modules of PLAYBOOK §8.4 (AppShell navigation, ListItem status icon, Progress, Empty/ErrorState first: the screens need them), composed screens, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
 
 ## Commands
 
@@ -39,6 +40,7 @@ npm run test:parity     # after sim: compare LVGL widgets with their web specime
 | `tools/figma-plugin/` | Figma plugin source (`plugin.js`, `manifest.json`) and `test-sync.mjs` (runs it against a fake Figma API). Built to `build/figma/` by `npm run tokens` | Yes; Figma output is generated, never edited by hand |
 | `design/specimen/components/widgets.js` | Widget factories `NN.*` + simulated device command | Yes |
 | `design/specimen/modules/<name>.js` | Modules (patterns): a pure statechart (`reduce`, `view`) + a renderer that composes widgets; no colors or sizes of their own | Yes, after its RFC (`design/rfcs/`) |
+| `design/rfcs/`, `design/requests/`, `design/screens/` | RFCs for new widgets / patterns (Gate 2), briefs, screen specs (Gate 1); templates in PLAYBOOK §16.18 | Yes |
 | `tools/patterns/` | `<name>.test.mjs`: drives every branch of a pattern's statechart in its specimen (`npm run test:patterns`) | Yes, with the module |
 | `design/specimen/*.html` | One specimen page per layer/widget | Yes |
 | `ui-embedded/` | LVGL 9 code, an ESP-IDF component: `core/nn_ui` (token table, theme switch, fonts), `core/nn_audit` (geometry audit), `widgets/<block>/nn_<block>.{c,h}`, `specimen/` (LVGL screens on `nn_specimen_kit`), `sim/` (simulator, `test_widgets.c`, parity cases in `sim_parity.c`) | Yes; values only through `nn_ui_tokens()`, public LVGL API only |
