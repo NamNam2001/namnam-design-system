@@ -67,6 +67,40 @@
       'connection.alarmBody': 'The panel cannot reach the controller and keeps trying. Values and alarms on screen are from {time}.',
       'connection.source': 'Network',
       alarmIndicator: '{n} alarms, {level}',
+      // Screens (design/screens): Home, Alarms, Area, Devices, Settings
+      back: 'Back',
+      tryAgain: 'Try again',
+      'area.critical.one': '{n} critical alarm',
+      'area.critical.other': '{n} critical alarms',
+      'area.warning.one': '{n} warning',
+      'area.warning.other': '{n} warnings',
+      'home.empty.title': 'No areas yet',
+      'home.empty.body': 'Add them in the controller setup.',
+      'home.error.title': 'Could not read the configuration',
+      'home.error.body': 'Last try {time}. The panel keeps trying.',
+      'alarms.active': 'Active',
+      'alarms.none': 'No active alarms',
+      waitingAck: 'Back to normal, waiting for acknowledgment',
+      'settings.display': 'Display',
+      'settings.theme': 'Theme',
+      'settings.theme.dark': 'Dark',
+      'settings.theme.light': 'Light',
+      'settings.language': 'Language',
+      'settings.brightness': 'Brightness',
+      'settings.network': 'Network',
+      'settings.wifi': 'Wi-Fi',
+      'settings.controller': 'Controller',
+      'settings.system': 'System',
+      'settings.update': 'Software update',
+      'settings.updateAvailable': 'Version {v} is available',
+      'settings.install': 'Install',
+      'settings.downloading': 'Downloading update',
+      'settings.upToDate': 'Up to date',
+      'settings.version': 'Version',
+      'settings.updateFailed': 'Download failed',
+      // Language names are written in their own language (escaped here: this is the English catalog).
+      'lang.en': 'English',
+      'lang.vi': 'Ti\u1ebfng Vi\u1ec7t',
     },
     vi: {
       decrease: 'Giảm {label}',
@@ -118,6 +152,38 @@
       'connection.alarmBody': 'Bảng điều khiển không kết nối được bộ điều khiển và vẫn đang thử lại. Giá trị và cảnh báo trên màn hình là lúc {time}.',
       'connection.source': 'Mạng',
       alarmIndicator: '{n} cảnh báo, {level}',
+      back: 'Quay lại',
+      tryAgain: 'Thử lại',
+      'area.critical.one': '{n} cảnh báo nghiêm trọng',
+      'area.critical.other': '{n} cảnh báo nghiêm trọng',
+      'area.warning.one': '{n} cảnh báo',
+      'area.warning.other': '{n} cảnh báo',
+      'home.empty.title': 'Chưa có khu vực nào',
+      'home.empty.body': 'Thêm khu vực trong phần cài đặt bộ điều khiển.',
+      'home.error.title': 'Không đọc được cấu hình',
+      'home.error.body': 'Lần thử gần nhất {time}. Màn hình vẫn đang thử lại.',
+      'alarms.active': 'Đang có',
+      'alarms.none': 'Không có cảnh báo nào',
+      waitingAck: 'Đã bình thường lại, chờ xác nhận',
+      'settings.display': 'Hiển thị',
+      'settings.theme': 'Giao diện',
+      'settings.theme.dark': 'Tối',
+      'settings.theme.light': 'Sáng',
+      'settings.language': 'Ngôn ngữ',
+      'settings.brightness': 'Độ sáng',
+      'settings.network': 'Mạng',
+      'settings.wifi': 'Wi-Fi',
+      'settings.controller': 'Bộ điều khiển',
+      'settings.system': 'Hệ thống',
+      'settings.update': 'Cập nhật phần mềm',
+      'settings.updateAvailable': 'Đã có phiên bản {v}',
+      'settings.install': 'Cài đặt',
+      'settings.downloading': 'Đang tải bản cập nhật',
+      'settings.upToDate': 'Đã là bản mới nhất',
+      'settings.version': 'Phiên bản',
+      'settings.updateFailed': 'Tải về không thành công',
+      'lang.en': 'English',
+      'lang.vi': 'Tiếng Việt',
     },
   };
   const locale = () => document.documentElement.lang || 'en';
@@ -502,17 +568,20 @@
 
   // ------------------------------------------------------------- NavRail (RFC 010)
   /**
-   * items: [{ id, icon, label, badge: { count, tone, label }, disabled }]. onSelect(id) on a tap of another item.
+   * items: [{ id, icon, label, badge: { count, tone, label }, disabled }]. onSelect(id) on a tap of another item;
+   * onReselect(id) on a tap of the current one (the screen goes back to that destination's top, e.g. Area -> Home).
    * root.setCurrent(id); root.setBadge(id, badge | null).
    */
-  function navRail({ label = t('navigation'), items = [], current, onSelect } = {}) {
+  function navRail({ label = t('navigation'), items = [], current, onSelect, onReselect } = {}) {
     const root = el('nav', { class: 'nn-nav-rail', 'aria-label': label });
     const byId = new Map();
     for (const item of items) {
       const indicator = el('span', { class: 'nn-nav-rail__indicator' }, icon(item.icon, 'nn-nav-rail__icon'));
       const b = el('button', { type: 'button', class: 'nn-nav-rail__item', 'data-id': item.id, disabled: item.disabled || null },
         indicator, el('span', { class: 'nn-nav-rail__label', text: item.label }));
-      b.addEventListener('click', () => { if (item.id !== current && onSelect) onSelect(item.id); });
+      b.addEventListener('click', () => {
+        if (item.id !== current) { if (onSelect) onSelect(item.id); } else if (onReselect) onReselect(item.id);
+      });
       byId.set(item.id, { item, b, indicator });
       root.append(b);
     }

@@ -1,5 +1,7 @@
 # Screen: Home
-Status: draft (Gate 1: spec review)     Brief: [2026-12-15 screen templates](../requests/2026-12-15-screen-templates.md)
+Status: composed (step 5) in [`panel.html`](panel.html), 2026-12-15: Nam asked to build everything ("làm hết cho tôi
+đi"), taken as the Gate 1 go-ahead; the open points below stay open for review.
+Brief: [2026-12-15 screen templates](../requests/2026-12-15-screen-templates.md)
 ISA-101 level: 1 overview     Platform: embedded-7in (web later)
 
 **Purpose.** Show at a glance whether every area is normal, and take the operator to the one that is not in one tap.
@@ -55,9 +57,13 @@ step 5.
 | Critical alarm over the screen | Dialog via AlarmCenter | have (Gate 2 pending) |
 | Area card | DeviceCard `--interactive` | have |
 | Area card's status with a count ("2 warnings") | DeviceCard status text | have (new catalog string only) |
-| Home action / back on other screens | navigation in the AppShell | missing (F: AppShell navigation) |
-| Loading | Progress / Spinner / Skeleton | missing (E) |
-| Empty, error | EmptyState / ErrorState | missing (F) |
+| Home action / back on other screens | NavRail in the AppShell (RFC 010); Home again from an Area | have (Gate 2 pending) |
+| Loading | Skeleton placeholder cards (RFC 006) | have (Gate 2 pending) |
+| Empty, error | EmptyState (RFC 008), error with "Try again" | have (Gate 2 pending) |
+
+**As composed.** The rail takes about 120 px of the width, so the grid is three columns of about 270 px on the 7"
+(six areas and a banner fit without scrolling) and of about 200 px on the 4.3". Data is mock (six areas). The area
+status text uses plural rules (`area.warning.one/other`, `area.critical.one/other`).
 
 **Content.** Area names come from the installer (in the panel's language). Existing catalog strings: `status.ok`
 ("Normal", in Vietnamese the longest status, already fits the 7" card), `connection.offlineSince`. New ones for

@@ -111,6 +111,7 @@
     ['empty-state.html', 'Empty state'],
     ['segmented.html', 'Segmented'],
     ['nav-rail.html', 'Nav rail'],
+    ['../screens/panel.html', 'Panel (screens)'],
     ['dialog.html', 'Dialog'],
     ['banner.html', 'Banner · Toast'],
     ['status-bar.html', 'Status bar'],
@@ -144,6 +145,17 @@
       return t;
     },
     onChange: (fn) => listeners.push(fn),
+    /** Switches the theme or platform, as the toolbar does (a composed screen's own settings use it). */
+    set: (name, value) => set(name, value),
+    locale: () => root.lang,
+    /** Switches the UI language: like the toolbar, it reloads, because strings are resolved at render time. */
+    setLocale: (value) => {
+      if (root.lang === value || !LOCALES.includes(value)) return;
+      store.set('ds.locale', value);
+      const url = new URL(location.href);
+      url.searchParams.delete('locale');
+      location.href = url.toString();
+    },
     /** Sample product copy per locale: DS.L({ en: 'Air conditioner', vi: 'Điều hoà' }). Falls back to English. */
     L: (copy) => copy[root.lang] ?? copy.en,
     /**

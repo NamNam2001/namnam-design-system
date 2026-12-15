@@ -10,8 +10,8 @@ Design philosophy: **Calm Control** (PLAYBOOK §1–§2): ISA-101 High-Performan
 
 Current state: tokens + build pipeline + web specimens for 17 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard, Dialog, Banner, Toast, StatusBar, Progress, Spinner, Skeleton, Badge, StatusDot, EmptyState, SegmentedControl, NavRail);
 LVGL code for the first five (`ui-embedded/`: Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard) with a PC simulator, behaviour tests, geometry audit, web parity and run-time theme switching. Dialog, Banner, Toast and StatusBar wait at Gate 2, and so do the patterns AlarmCenter, ConnectionState and AppShell (RFCs in `design/rfcs/`).
-Screen specs for Home and Alarms wait at Gate 1 (`design/screens/`, brief in `design/requests/`). The Figma plugin generates variables, a Foundations page and a Components page (14 component sets: Button, Toggle, Badge, StatusDot, ListItem, DeviceCard, SegmentedControl, NavRail, StatusBar, Banner, Progress, EmptyState; + a spec sheet per widget).
-**Not done yet:** LVGL code for the widgets after DeviceCard (deferred until the firmware starts), composed screens, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
+Screens: Home, Alarms, Area, Devices and Settings composed in `design/screens/panel.html` (mock data, a simulation for every screen state, `tools/patterns/panel.test.mjs`; specs in `design/screens/`). The Figma plugin generates variables, a Foundations page and a Components page (14 component sets: Button, Toggle, Badge, StatusDot, ListItem, DeviceCard, SegmentedControl, NavRail, StatusBar, Banner, Progress, EmptyState; + a spec sheet per widget).
+**Not done yet:** LVGL code for the widgets after DeviceCard (deferred until the firmware starts), the data contract behind the mock data, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
 
 ## Commands
 
@@ -19,7 +19,7 @@ Screen specs for Home and Alarms wait at Gate 1 (`design/screens/`, brief in `de
 npm run tokens          # build tokens -> build/ (CSS, JS, LVGL headers) + contrast audit
 npm run check           # tokens (strict contrast audit) + static design lint
 npm run test:browser    # geometry audit of every specimen: hit areas, containment, line boxes (needs Chrome)
-npm run test:patterns   # drive every statechart branch of each pattern specimen and check what the screen shows
+npm run test:patterns   # drive every statechart branch of each pattern specimen and every screen state of the composed panel
 npm run verify          # check + test:browser + test:patterns; run before every commit
 npm run sim             # LVGL: build the PC simulator, run widget behaviour tests + geometry audit, render specimens to PNG
 npm run test:parity     # after sim: compare LVGL widgets with their web specimens (size, radius, border, ring, pixel colors)
@@ -41,7 +41,8 @@ npm run test:parity     # after sim: compare LVGL widgets with their web specime
 | `design/specimen/components/widgets.js` | Widget factories `NN.*` + simulated device command | Yes |
 | `design/specimen/modules/<name>.js` | Modules (patterns): a pure statechart (`reduce`, `view`) + a renderer that composes widgets; no colors or sizes of their own | Yes, after its RFC (`design/rfcs/`) |
 | `design/rfcs/`, `design/requests/`, `design/screens/` | RFCs for new widgets / patterns (Gate 2), briefs, screen specs (Gate 1); templates in PLAYBOOK §16.18 | Yes |
-| `tools/patterns/` | `<name>.test.mjs`: drives every branch of a pattern's statechart in its specimen (`npm run test:patterns`) | Yes, with the module |
+| `tools/patterns/` | `<name>.test.mjs`: drives every branch of a pattern's statechart in its specimen, and `panel.test.mjs` every screen of the composed panel (`npm run test:patterns`) | Yes, with the module or screen |
+| `design/screens/panel.{html,js}` | The composed panel: screens compose widgets and modules only; layout CSS from tokens; covered by the lint and the browser audit | Yes, after the screen's spec |
 | `design/specimen/*.html` | One specimen page per layer/widget | Yes |
 | `ui-embedded/` | LVGL 9 code, an ESP-IDF component: `core/nn_ui` (token table, theme switch, fonts), `core/nn_audit` (geometry audit), `widgets/<block>/nn_<block>.{c,h}`, `specimen/` (LVGL screens on `nn_specimen_kit`), `sim/` (simulator, `test_widgets.c`, parity cases in `sim_parity.c`) | Yes; values only through `nn_ui_tokens()`, public LVGL API only |
 | `tools/sim/` | `sim.mjs` builds and runs the simulator (`npm run sim`; finds CMake, Ninja and MSVC on its own); `parity.mjs` compares its measurements with the web (`npm run test:parity`) | Yes |

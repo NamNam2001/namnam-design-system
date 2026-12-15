@@ -1,11 +1,14 @@
 # Screen: Alarms
-Status: draft (Gate 1: spec review)     Brief: [2026-12-15 screen templates](../requests/2026-12-15-screen-templates.md)
+Status: composed (step 5) in [`panel.html`](panel.html), 2026-12-15: Nam asked to build everything ("làm hết cho tôi
+đi"), taken as the Gate 1 go-ahead; the open points below stay open for review.
+Brief: [2026-12-15 screen templates](../requests/2026-12-15-screen-templates.md)
 ISA-101 level: alarm summary (a support display beside levels 1 to 3)     Platform: embedded-7in (web later)
 
 **Purpose.** List what is wrong now, most severe first, and what happened before, so the operator can go to the
 cause.
 
-**Structure.** AppShell (RFC 005) › StatusBar › screen header (back, title "Alarms") › one scrolling column:
+**Structure.** AppShell (RFC 005) › StatusBar › NavRail (Alarms is a top-level destination: a title, no back) › one
+scrolling column:
 1. **Active**: a List of the alarms in the AlarmCenter's list, sorted by level, then the newest first (the
    banner's order, RFC 003). A row: the level's icon in its status color, title · source, subtitle with the level
    and the state in words ("Critical · Acknowledged 14:33", "Critical · Back to normal, waiting for acknowledgment",
@@ -48,8 +51,11 @@ acknowledging stays in the dialog only, so there is one place and one way to do 
 | Critical alarm over the screen | Dialog via AlarmCenter | have (Gate 2 pending) |
 | History rows | List, ListItem (read-only) | have |
 | Active rows | ListItem `--interactive` with a chevron | have |
-| The level's color on an active row's icon | ListItem: a `data-status` on the icon | missing (D: change ListItem) |
-| Back + title | screen header in the AppShell navigation | missing (F: AppShell navigation) |
+| The level's color on an active row's icon | ListItem `status` (c864c44) | have |
+| Navigation | NavRail in the AppShell (RFC 010) | have (Gate 2 pending) |
+
+**As composed.** Equal raise times are ordered by the raise sequence. The panel's own offline warning is a row with
+no area to open (not interactive).
 
 **Content.** Existing catalog strings: `level.*`, `event.*`, `acknowledgedAt`, `backToNormalAt`, `eventHistory`,
 `noEvents`. New for step 5: "Alarms" (screen title), "Active", "No active alarms", "Waiting for acknowledgment".

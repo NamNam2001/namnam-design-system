@@ -125,10 +125,12 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 
 ## Screens so far
 
-Specs only, at Gate 1 (brief: [design/requests/2026-12-15-screen-templates.md](design/requests/2026-12-15-screen-templates.md)):
-[Home](design/screens/home.spec.md) (ISA-101 level 1 overview) and [Alarms](design/screens/alarms.spec.md) (alarm
-summary). Missing before they can be composed: AppShell navigation (back, home), ListItem status icon, Progress /
-Skeleton, EmptyState / ErrorState, and the area-summary data contract.
+Composed in **[design/screens/panel.html](design/screens/panel.html)**: the whole panel in the AppShell with the nav
+rail, every screen state behind a simulation (alarms, link, clock, configuration, command outcome), tested by
+`tools/patterns/panel.test.mjs`. Specs: [Home](design/screens/home.spec.md) (ISA-101 level 1 overview),
+[Alarms](design/screens/alarms.spec.md) (alarm summary), [Area](design/screens/area.spec.md) (level 2),
+[Devices](design/screens/devices.spec.md), [Settings](design/screens/settings.spec.md). Areas and devices are mock data
+until the data contract (PLAYBOOK §16.14) and the device domain (§18 Q4) are settled.
 
 ## Rules (playbook §4, §11, §15, §16)
 

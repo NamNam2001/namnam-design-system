@@ -26,6 +26,7 @@ import { covers } from '../fonts/glyphs.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SPECIMEN = join(ROOT, 'design', 'specimen');
 const COMPONENTS = join(SPECIMEN, 'components');
+const SCREENS = join(ROOT, 'design', 'screens'); // composed screens: same rules as the specimen pages
 const PREFIX = 'nn';
 const SHARED_CSS = new Set(['base.css']);
 const FOREIGN_CLASSES = new Set(['material-symbols-rounded']);
@@ -63,7 +64,7 @@ if (!existsSync(tokensCssPath)) {
   report('token-ref', tokensCssPath, 'missing: run "npm run tokens" first');
 } else {
   definedTokens = new Set([...read(tokensCssPath).matchAll(/(--nn-[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
-  const sources = [...componentCss, ...listFiles(SPECIMEN, '.css'), ...listFiles(SPECIMEN, '.html'), ...listFiles(SPECIMEN, '.js'), ...listFiles(COMPONENTS, '.js')];
+  const sources = [...componentCss, ...listFiles(SPECIMEN, '.css'), ...listFiles(SPECIMEN, '.html'), ...listFiles(SPECIMEN, '.js'), ...listFiles(COMPONENTS, '.js'), ...listFiles(SCREENS, '.html'), ...listFiles(SCREENS, '.js')];
   for (const file of sources) {
     const text = file.endsWith('.css') ? stripCssComments(read(file)) : read(file);
     for (const m of text.matchAll(/var\((--nn-[a-z0-9-]+)/g)) {
@@ -286,6 +287,7 @@ for (const file of componentCss) {
 const englishTargets = [
   join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md'), join(ROOT, 'docs', 'PLAYBOOK.md'),
   ...listFiles(SPECIMEN, '.html'), ...listFiles(SPECIMEN, '.js'), ...listFiles(SPECIMEN, '.css'),
+  ...listFiles(SCREENS, '.html'), ...listFiles(SCREENS, '.js'),
   ...componentCss, ...listFiles(COMPONENTS, '.js'), ...listFiles(join(SPECIMEN, 'modules'), '.js'), ...specFiles,
   ...listFiles(join(ROOT, 'tokens'), '.json'), ...listFiles(componentDir, '.json'),
   ...cFiles, ...walk(EMBEDDED, ['CMakeLists.txt', '.yml', '.md']),
@@ -326,7 +328,7 @@ function checkCopy(file, source, start, end) {
 const messagesStart = widgetsJs.indexOf('const MESSAGES = {');
 if (messagesStart < 0) report('glyphs', join(COMPONENTS, 'widgets.js'), 'MESSAGES catalog not found');
 else checkCopy(join(COMPONENTS, 'widgets.js'), widgetsJs, messagesStart, widgetsJs.indexOf('\n  };', messagesStart));
-for (const file of [...listFiles(SPECIMEN, '.html'), ...listFiles(SPECIMEN, '.js'), ...listFiles(COMPONENTS, '.js')]) {
+for (const file of [...listFiles(SPECIMEN, '.html'), ...listFiles(SPECIMEN, '.js'), ...listFiles(COMPONENTS, '.js'), ...listFiles(SCREENS, '.html'), ...listFiles(SCREENS, '.js')]) {
   const source = read(file);
   for (const m of source.matchAll(/DS\.L\(\{[\s\S]*?\}\)/g)) checkCopy(file, source, m.index, m.index + m[0].length);
 }

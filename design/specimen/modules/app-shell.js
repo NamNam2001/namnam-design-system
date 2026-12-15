@@ -14,7 +14,7 @@
   /**
    * statusBar: the element the StatusBar goes into. bannerSlot, overlay, toastHost, history: as for the AlarmCenter.
    * now(): the panel's clock. onOpenAlarms: the alarm count's tap (and the banner's action).
-   * nav (optional): { slot, items: [{ id, icon, label }], current, alarmsId = 'alarms', onSelect(id) }: the NavRail
+   * nav (optional): { slot, items: [{ id, icon, label }], current, alarmsId = 'alarms', onSelect(id), onReselect(id) }: the NavRail
    * goes into slot; the item alarmsId carries the alarm count. Navigation is local: it stays usable while offline.
    * onChange(view, event): after every event, also an acknowledgment made on the dialog.
    * Returns { dispatch(event), replay(events), tick(at), view(), locked(), navigate(id) }. Events: link { up, at }, tick { at },
@@ -28,7 +28,7 @@
     barSlot.replaceChildren(bar);
     const alarmsId = (nav && nav.alarmsId) || 'alarms';
     let screen = nav ? nav.current : null;
-    const rail = nav ? NN.navRail({ items: nav.items, current: screen, onSelect: (id) => navigate(id, true) }) : null;
+    const rail = nav ? NN.navRail({ items: nav.items, current: screen, onSelect: (id) => navigate(id, true), onReselect: nav.onReselect }) : null;
     if (rail) nav.slot.replaceChildren(rail);
 
     /** Shows id as the current screen; fromRail: the tap came from the rail, so the screen is told. */

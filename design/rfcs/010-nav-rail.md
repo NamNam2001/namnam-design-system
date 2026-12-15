@@ -31,7 +31,8 @@ Badge, RFC 007, at the indicator's top end).
   and its label in `text.primary`, semibold; the others are neutral.
 - Each item is at least `control.height.lg` tall and `nav-rail.item-width` wide: the whole item is the tap target,
   not only the pill.
-- A tap on the current item does nothing new (it may scroll that screen to the top later).
+- A tap on the current item goes back to that destination's top level (`onReselect`): from an Area (one level
+  under Home, so Home stays current) to Home.
 - The Alarms item carries the alarm count as a Badge (critical tone when one of them is critical), so the count is
   also next to where the alarms are, not only in the status bar.
 - No hide or collapse: the rail is always there on top-level screens; a detail screen (one level down) keeps it and
