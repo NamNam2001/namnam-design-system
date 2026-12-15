@@ -1,0 +1,168 @@
+/*
+ * Input widget (BEM block: input). RFC 013. A text field with its label and a helper or error line.
+ *   Elements:  input__label, input__field (the box), input__icon (leading), input__control (the native <input>),
+ *              input__action (trailing icon button: show password, clear), input__message, input__message-icon
+ *   States (never in class names): :focus-within (focused), :hover (web only), :active (pressed), :disabled on the
+ *   control, data-status="error" on the block (with aria-invalid on the control); data-state forces one in specimens.
+ * The field is control.height.md tall (>= hit-area.min); the action is the field's height and hit-area.min wide.
+ */
+.nn-input {
+  display: grid;
+  /* one column that may shrink below the native <input>'s intrinsic width */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nn-input-gap);
+  min-width: 0;
+  font-family: var(--nn-font-family);
+}
+
+.nn-input__label {
+  color: var(--nn-input-label-fg);
+  font-size: var(--nn-input-label-size);
+  line-height: var(--nn-input-label-line);
+}
+
+.nn-input__field {
+  --_rim: var(--nn-input-border);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--nn-input-gap);
+  box-sizing: border-box;
+  min-height: var(--nn-input-height);
+  padding-inline: var(--nn-input-padding-x);
+  border: var(--nn-stroke-border) solid var(--_rim);
+  border-radius: var(--nn-input-radius);
+  background: var(--nn-input-bg);
+  cursor: text;
+}
+
+/* With a trailing action the action takes the end padding: it is the full height and hit-area.min wide. */
+.nn-input__field:has(.nn-input__action) {
+  padding-inline-end: var(--nn-space-none);
+}
+
+.nn-input__control {
+  flex: 1;
+  width: 0; /* the flex share sets it, not the <input>'s intrinsic size */
+  min-width: 0;
+  height: var(--nn-input-line-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--nn-input-fg);
+  font: inherit;
+  font-size: var(--nn-input-font-size);
+  line-height: var(--nn-input-line-height);
+}
+
+.nn-input__control::placeholder {
+  color: var(--nn-input-placeholder);
+  opacity: 1;
+}
+
+.nn-input__icon {
+  flex: none;
+  width: calc(var(--nn-input-icon-size) / var(--nn-display-pixel-aspect));
+  color: var(--nn-input-icon-fg);
+  font-size: var(--nn-input-icon-size);
+  line-height: 1;
+}
+
+.nn-input__action {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  width: var(--nn-input-action-width);
+  padding: 0;
+  border: 0;
+  border-radius: var(--nn-input-radius);
+  background: transparent;
+  color: var(--nn-input-icon-fg);
+  font-size: var(--nn-input-icon-size);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nn-input__action[hidden],
+.nn-input__message[hidden] {
+  display: none;
+}
+
+.nn-input__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--nn-space-2xs);
+  margin: 0;
+  color: var(--nn-input-message-fg);
+  font-size: var(--nn-input-label-size);
+  line-height: var(--nn-input-label-line);
+}
+
+.nn-input__message-icon {
+  flex: none;
+  font-size: var(--nn-input-label-line);
+  line-height: 1;
+}
+
+/* ---- Pressed / hover: a state layer in the field (and on the action), under the content ---- */
+.nn-input__field::after,
+.nn-input__action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--nn-input-state-layer);
+  opacity: 0;
+  transition: opacity var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+:root[data-platform='web'] .nn-input__field:hover:not(:has(:disabled)),
+.nn-input[data-state='hover'] .nn-input__field {
+  --_rim: var(--nn-input-border-hover);
+}
+
+:root[data-platform='web'] .nn-input__action:hover::after {
+  opacity: var(--nn-opacity-state-hover);
+}
+
+.nn-input__field:active:not(:has(:disabled))::after,
+.nn-input[data-state='pressed'] .nn-input__field::after,
+.nn-input__action:active::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+/* Focused: the accent ring on the rim (typing goes here). */
+.nn-input__field:focus-within,
+.nn-input[data-state='focused'] .nn-input__field {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: calc(var(--nn-stroke-border) * -1);
+}
+
+.nn-input__action:focus-visible {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: calc(var(--nn-stroke-focus) * -1);
+}
+
+/* ---- Error: the rim and the message in the critical color, with an icon (never color alone) ---- */
+.nn-input[data-status='error'] .nn-input__field {
+  --_rim: var(--nn-input-error);
+}
+
+.nn-input[data-status='error'] .nn-input__message {
+  color: var(--nn-input-error);
+}
+
+/* ---- Disabled ---- */
+.nn-input__field:has(.nn-input__control:disabled) {
+  cursor: not-allowed;
+}
+
+.nn-input:has(.nn-input__control:disabled) > * {
+  opacity: var(--nn-input-disabled-opacity);
+}

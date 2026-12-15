@@ -1,0 +1,46 @@
+{
+  "name": "Input",
+  "block": "input",
+  "layer": "widget",
+  "purpose": "A text field with its label and a helper or error line: a Wi-Fi password, a device or room name, a PIN or a value typed on the Keypad. RFC 013.",
+  "css": "input.css",
+  "specimen": "input.html",
+  "factory": "input",
+  "elements": {
+    "label": "What to type; always shown above the field (a placeholder is not a label).",
+    "field": "The box: rim, canvas fill; tapping anywhere in it focuses the control.",
+    "icon": "Optional leading icon (search, lock).",
+    "control": "The native <input>; inputmode=none on the panel, where the Keypad or Keyboard types into it.",
+    "action": "Optional trailing icon button: show / hide a password, or clear the text (only while there is text).",
+    "message": "Helper line, or the error with its icon.",
+    "message-icon": "The error icon in front of the message."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-within",
+    "disabled": ":disabled",
+    "error": "[data-status='error']"
+  },
+  "tokens": [
+    "input"
+  ],
+  "behavior": [
+    "The field is input.height (control.height.md) tall; the trailing action takes the field's height and input.action-width (hit-area.min).",
+    "Focused: the focus ring on the rim. On the panel the control has inputmode=none: the screen shows the Keypad or the Keyboard and they type into it.",
+    "Error: the rim and the message turn status.critical and the message starts with an error icon; aria-invalid on the control. The caller sets and clears it (setError).",
+    "Password: type=password with a show / hide action (aria-pressed). Clearable: a clear action while there is text.",
+    "The label is always visible; the placeholder is an example, never the label.",
+    "Enter submits (onSubmit)."
+  ],
+  "a11y": {
+    "role": "textbox (native input)",
+    "notes": "<label for> names it; the message is aria-describedby; aria-invalid on error; the action has a localized aria-label."
+  },
+  "lvgl": {
+    "create": "nn_input_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: lv_textarea in one-line mode (password mode with lv_textarea_set_password_mode), a label above and one below, LV_STATE_FOCUSED for the ring; an lv_keyboard (RFC 015) or the keypad (RFC 014) bound with lv_keyboard_set_textarea."
+  }
+}

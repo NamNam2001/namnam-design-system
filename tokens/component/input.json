@@ -1,0 +1,28 @@
+{
+  "$description": "Component tokens for Input (BEM: input): a text field with its label and a helper or error line, typed on the panel with the Keypad or the on-screen Keyboard (RFC 013).",
+  "component": {
+    "input": {
+      "height":        { "$value": "{control.height.md}" },
+      "padding-x":     { "$value": "{control.padding-x.md}" },
+      "gap":           { "$value": "{space.xs}" },
+      "radius":        { "$value": "{radius.md}" },
+      "action-width":  { "$value": "{hit-area.min}" },
+      "bg":            { "$value": "{bg.canvas}" },
+      "border":        { "$value": "{border.strong}" },
+      "border-hover":  { "$value": "{text.secondary}" },
+      "fg":            { "$value": "{text.primary}" },
+      "placeholder":   { "$value": "{text.secondary}" },
+      "font-size":     { "$value": "{type.body.size}" },
+      "line-height":   { "$value": "{type.body.line-height}" },
+      "label-fg":      { "$value": "{text.secondary}" },
+      "label-size":    { "$value": "{type.caption.size}" },
+      "label-line":    { "$value": "{type.caption.line-height}" },
+      "icon-size":     { "$value": "{icon.size.md}" },
+      "icon-fg":       { "$value": "{text.secondary}" },
+      "message-fg":    { "$value": "{text.secondary}" },
+      "state-layer":   { "$value": "{text.primary}" },
+      "error":         { "$value": "{status.critical}" },
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" }
+    }
+  }
+}

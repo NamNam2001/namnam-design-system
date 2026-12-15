@@ -101,6 +101,10 @@
       // Language names are written in their own language (escaped here: this is the English catalog).
       'lang.en': 'English',
       'lang.vi': 'Ti\u1ebfng Vi\u1ec7t',
+      // Input (RFC 013)
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
+      clearText: 'Clear',
     },
     vi: {
       decrease: 'Giảm {label}',
@@ -184,6 +188,9 @@
       'settings.updateFailed': 'Tải về không thành công',
       'lang.en': 'English',
       'lang.vi': 'Tiếng Việt',
+      showPassword: 'Hiện mật khẩu',
+      hidePassword: 'Ẩn mật khẩu',
+      clearText: 'Xoá',
     },
   };
   const locale = () => document.documentElement.lang || 'en';
@@ -440,6 +447,74 @@
     root.getValue = () => current;
     root.setDisabled = (on) => { if (on) root.setAttribute('aria-disabled', 'true'); else root.removeAttribute('aria-disabled'); render(); return root; };
     root.setDisabled(disabled);
+    return root;
+  }
+
+  // ------------------------------------------------------------- Input (RFC 013)
+  let inputSeq = 0;
+  /**
+   * A text field. type: 'text' | 'password' | 'number'... (password gets a show / hide action); clearable adds a
+   * clear action while there is text. virtualKeyboard: inputmode=none, the screen's Keypad or Keyboard types into it.
+   * onInput(value, el) on every change, onSubmit(value, el) on Enter.
+   * root.control is the <input>; root.value; root.setValue(v); root.setError(message | null); root.setDisabled(on).
+   */
+  function input({ label, value = '', placeholder, type = 'text', icon: glyph, helper, error, clearable = false, maxLength,
+    virtualKeyboard = false, state = 'default', autocomplete = 'off', onInput, onSubmit } = {}) {
+    const id = `nn-input-${++inputSeq}`;
+    const control = el('input', {
+      class: 'nn-input__control', id, type, value, placeholder: placeholder || null, maxlength: maxLength || null,
+      inputmode: virtualKeyboard ? 'none' : null, autocomplete, spellcheck: 'false',
+      disabled: state === 'disabled', 'aria-describedby': `${id}-message`,
+    });
+    const field = el('div', { class: 'nn-input__field' }, glyph ? icon(glyph, 'nn-input__icon') : '', control);
+    const message = el('p', { class: 'nn-input__message', id: `${id}-message`, 'aria-live': 'polite' });
+    const root = el('div', { class: 'nn-input', 'data-state': FORCED.includes(state) ? state : null },
+      label ? el('label', { class: 'nn-input__label', for: id, text: label }) : '', field, message);
+    root.control = control;
+    // Tapping the padding or the icon focuses the control too.
+    field.addEventListener('pointerdown', (e) => { if (e.target === field || e.target.classList.contains('nn-input__icon')) { e.preventDefault(); control.focus(); } });
+
+    let action = null;
+    if (type === 'password') {
+      const glyphEl = icon('visibility', '');
+      action = el('button', { type: 'button', class: 'nn-input__action', 'aria-pressed': 'false', 'aria-label': t('showPassword') }, glyphEl);
+      action.addEventListener('click', () => {
+        const shown = control.type === 'password';
+        control.type = shown ? 'text' : 'password';
+        action.setAttribute('aria-pressed', String(shown));
+        action.setAttribute('aria-label', t(shown ? 'hidePassword' : 'showPassword'));
+        glyphEl.textContent = shown ? 'visibility_off' : 'visibility';
+      });
+    } else if (clearable) {
+      action = el('button', { type: 'button', class: 'nn-input__action', 'aria-label': t('clearText') }, icon('close', ''));
+      action.addEventListener('click', () => { root.setValue(''); control.focus(); if (onInput) onInput('', root); });
+    }
+    if (action) {
+      action.disabled = control.disabled;
+      field.append(action);
+    }
+    const sync = () => { if (clearable && action) action.hidden = control.value === ''; };
+
+    function showMessage() {
+      const err = root.dataset.status === 'error';
+      const text = err ? root.errorText : helper;
+      message.replaceChildren(err ? icon('error', 'nn-input__message-icon') : '', text || '');
+      message.hidden = !text;
+    }
+    control.addEventListener('input', () => { sync(); if (onInput) onInput(control.value, root); });
+    control.addEventListener('keydown', (e) => { if (e.key === 'Enter' && onSubmit) onSubmit(control.value, root); });
+    root.setValue = (v) => { control.value = v; sync(); return root; };
+    root.setError = (msg) => {
+      root.errorText = msg || '';
+      if (msg) { root.dataset.status = 'error'; control.setAttribute('aria-invalid', 'true'); }
+      else { delete root.dataset.status; control.removeAttribute('aria-invalid'); }
+      showMessage();
+      return root;
+    };
+    root.setDisabled = (on) => { control.disabled = on; if (action) action.disabled = on; return root; };
+    Object.defineProperty(root, 'value', { get: () => control.value });
+    sync();
+    root.setError(error || null);
     return root;
   }
 
@@ -957,5 +1032,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
 })();

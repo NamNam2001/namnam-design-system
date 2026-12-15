@@ -305,6 +305,28 @@ typedef struct {
     uint32_t empty_state_body_fg;
     int32_t empty_state_body_size;
     int32_t empty_state_body_line;
+    /* ---- input ---- */
+    int32_t input_height;
+    int32_t input_padding_x;
+    int32_t input_gap;
+    int32_t input_radius;
+    int32_t input_action_width;
+    uint32_t input_bg;
+    uint32_t input_border;
+    uint32_t input_border_hover;
+    uint32_t input_fg;
+    uint32_t input_placeholder;
+    int32_t input_font_size;
+    int32_t input_line_height;
+    uint32_t input_label_fg;
+    int32_t input_label_size;
+    int32_t input_label_line;
+    int32_t input_icon_size;
+    uint32_t input_icon_fg;
+    uint32_t input_message_fg;
+    uint32_t input_state_layer;
+    uint32_t input_error;
+    uint8_t input_disabled_opacity;
     /* ---- list ---- */
     uint32_t list_bg;
     uint32_t list_border;

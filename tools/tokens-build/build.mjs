@@ -108,6 +108,18 @@ const AUDIT = [
   { fg: 'component.stepper.value-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
   { fg: 'component.stepper.unit-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
   { fg: 'component.stepper.unit-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
+  // Input: text and placeholder in the field (bg.canvas), the field's rim on a card surface and on the canvas, the
+  // label and helper line on both, the error rim and words, the icons in the field.
+  { fg: 'component.input.fg', bg: 'component.input.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.input.placeholder', bg: 'component.input.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.input.border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
+  { fg: 'component.input.border', bg: 'component.input.bg', min: 3, kind: 'ui' },
+  { fg: 'component.input.label-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.input.label-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
+  { fg: 'component.input.error', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.input.error', bg: 'component.input.bg', min: 3, kind: 'ui' },
+  { fg: 'component.input.icon-fg', bg: 'component.input.bg', min: 3, kind: 'ui' },
+  { fg: 'component.input.icon-fg', bg: 'component.input.bg', layer: 'component.input.state-layer', layerAlpha: PRESSED, min: 3, kind: 'state' },
   // NavRail on the canvas: labels and icons, the current pill and its icon, both pressed.
   { fg: 'component.nav-rail.fg', bg: 'component.nav-rail.bg', min: 4.5, kind: 'text' },
   { fg: 'component.nav-rail.selected.label', bg: 'component.nav-rail.bg', min: 4.5, kind: 'text' },
