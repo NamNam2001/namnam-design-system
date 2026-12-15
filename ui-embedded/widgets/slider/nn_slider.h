@@ -9,8 +9,8 @@
  *   lv_obj_add_event_cb(s, on_commit, LV_EVENT_READY, NULL);        // finger lifted or a key step: send it
  *
  * Input: drag or tap anywhere on the slider; keys RIGHT / UP and LEFT / DOWN step, HOME / END jump to the ends.
- * Values snap to multiples of the step, then clamp to the range, as on the web. An encoder can focus the slider
- * but not edit it yet (PLAYBOOK §18 Q2).
+ * Values snap to multiples of the step, then clamp to the range, as on the web. The panels are touch only
+ * (PLAYBOOK §18 Q2), so there is no encoder edit mode.
  *
  * States, as LVGL states on the slider (passed down to its parts):
  *   pressed   LV_STATE_PRESSED while a finger is down: the halo around the thumb
