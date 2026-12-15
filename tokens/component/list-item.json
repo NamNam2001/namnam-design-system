@@ -24,7 +24,14 @@
       "subtitle-fg":    { "$value": "{text.secondary}" },
       "trailing-fg":    { "$value": "{text.secondary}" },
       "divider":        { "$value": "{border.subtle}" },
-      "disabled-opacity": { "$value": "{opacity.state.disabled}" }
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" },
+      "status": {
+        "$description": "A row's status (data-status): the leading icon takes the color; the words stay neutral and say what is wrong. The row itself never changes color (ISA-101).",
+        "warning":  { "$value": "{status.warning}" },
+        "critical": { "$value": "{status.critical}" },
+        "info":     { "$value": "{status.info}" },
+        "offline":  { "$value": "{text.secondary}" }
+      }
     }
   }
 }

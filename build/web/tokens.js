@@ -1526,6 +1526,34 @@ window.DS_TOKENS = {
         "cssVar": "--nn-list-item-disabled-opacity",
         "c": "NN_TK_LIST_ITEM_DISABLED_OPACITY"
       },
+      "list-item.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-list-item-status-warning",
+        "c": "NN_TK_LIST_ITEM_STATUS_WARNING"
+      },
+      "list-item.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-list-item-status-critical",
+        "c": "NN_TK_LIST_ITEM_STATUS_CRITICAL"
+      },
+      "list-item.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-list-item-status-info",
+        "c": "NN_TK_LIST_ITEM_STATUS_INFO"
+      },
+      "list-item.status.offline": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-list-item-status-offline",
+        "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
+      },
       "slider.track-height": {
         "type": "dimension",
         "layer": "component",
@@ -3515,6 +3543,34 @@ window.DS_TOKENS = {
         "css": "0.38",
         "cssVar": "--nn-list-item-disabled-opacity",
         "c": "NN_TK_LIST_ITEM_DISABLED_OPACITY"
+      },
+      "list-item.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-list-item-status-warning",
+        "c": "NN_TK_LIST_ITEM_STATUS_WARNING"
+      },
+      "list-item.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-list-item-status-critical",
+        "c": "NN_TK_LIST_ITEM_STATUS_CRITICAL"
+      },
+      "list-item.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-list-item-status-info",
+        "c": "NN_TK_LIST_ITEM_STATUS_INFO"
+      },
+      "list-item.status.offline": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-list-item-status-offline",
+        "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
       },
       "slider.track-height": {
         "type": "dimension",
@@ -5506,6 +5562,34 @@ window.DS_TOKENS = {
         "cssVar": "--nn-list-item-disabled-opacity",
         "c": "NN_TK_LIST_ITEM_DISABLED_OPACITY"
       },
+      "list-item.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFC24D",
+        "cssVar": "--nn-list-item-status-warning",
+        "c": "NN_TK_LIST_ITEM_STATUS_WARNING"
+      },
+      "list-item.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FF6B6B",
+        "cssVar": "--nn-list-item-status-critical",
+        "c": "NN_TK_LIST_ITEM_STATUS_CRITICAL"
+      },
+      "list-item.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#4CC9F0",
+        "cssVar": "--nn-list-item-status-info",
+        "c": "NN_TK_LIST_ITEM_STATUS_INFO"
+      },
+      "list-item.status.offline": {
+        "type": "color",
+        "layer": "component",
+        "css": "#959CA4",
+        "cssVar": "--nn-list-item-status-offline",
+        "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
+      },
       "slider.track-height": {
         "type": "dimension",
         "layer": "component",
@@ -7495,6 +7579,34 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-list-item-disabled-opacity",
         "c": "NN_TK_LIST_ITEM_DISABLED_OPACITY"
+      },
+      "list-item.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-list-item-status-warning",
+        "c": "NN_TK_LIST_ITEM_STATUS_WARNING"
+      },
+      "list-item.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-list-item-status-critical",
+        "c": "NN_TK_LIST_ITEM_STATUS_CRITICAL"
+      },
+      "list-item.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-list-item-status-info",
+        "c": "NN_TK_LIST_ITEM_STATUS_INFO"
+      },
+      "list-item.status.offline": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-list-item-status-offline",
+        "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
       },
       "slider.track-height": {
         "type": "dimension",
@@ -9486,6 +9598,34 @@ window.DS_TOKENS = {
         "cssVar": "--nn-list-item-disabled-opacity",
         "c": "NN_TK_LIST_ITEM_DISABLED_OPACITY"
       },
+      "list-item.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-list-item-status-warning",
+        "c": "NN_TK_LIST_ITEM_STATUS_WARNING"
+      },
+      "list-item.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-list-item-status-critical",
+        "c": "NN_TK_LIST_ITEM_STATUS_CRITICAL"
+      },
+      "list-item.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-list-item-status-info",
+        "c": "NN_TK_LIST_ITEM_STATUS_INFO"
+      },
+      "list-item.status.offline": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-list-item-status-offline",
+        "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
+      },
       "slider.track-height": {
         "type": "dimension",
         "layer": "component",
@@ -11476,6 +11616,34 @@ window.DS_TOKENS = {
         "cssVar": "--nn-list-item-disabled-opacity",
         "c": "NN_TK_LIST_ITEM_DISABLED_OPACITY"
       },
+      "list-item.status.warning": {
+        "type": "color",
+        "layer": "component",
+        "css": "#8F5600",
+        "cssVar": "--nn-list-item-status-warning",
+        "c": "NN_TK_LIST_ITEM_STATUS_WARNING"
+      },
+      "list-item.status.critical": {
+        "type": "color",
+        "layer": "component",
+        "css": "#C92A2A",
+        "cssVar": "--nn-list-item-status-critical",
+        "c": "NN_TK_LIST_ITEM_STATUS_CRITICAL"
+      },
+      "list-item.status.info": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0B7FA3",
+        "cssVar": "--nn-list-item-status-info",
+        "c": "NN_TK_LIST_ITEM_STATUS_INFO"
+      },
+      "list-item.status.offline": {
+        "type": "color",
+        "layer": "component",
+        "css": "#535A62",
+        "cssVar": "--nn-list-item-status-offline",
+        "c": "NN_TK_LIST_ITEM_STATUS_OFFLINE"
+      },
       "slider.track-height": {
         "type": "dimension",
         "layer": "component",
@@ -12503,6 +12671,82 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.list-item.status.warning",
+      "bg": "component.list.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 11.09,
+      "panel": 10.83,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.critical",
+      "bg": "component.list.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 6.42,
+      "panel": 6.15,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.info",
+      "bg": "component.list.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 9.26,
+      "panel": 9.26,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.offline",
+      "bg": "component.list.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 6.42,
+      "panel": 6.39,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.warning",
+      "bg": "component.list.bg",
+      "layer": "text.primary",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 7.91,
+      "panel": 7.93,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.critical",
+      "bg": "component.list.bg",
+      "layer": "text.primary",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 4.58,
+      "panel": 4.51,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.info",
+      "bg": "component.list.bg",
+      "layer": "text.primary",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 6.61,
+      "panel": 6.78,
+      "pass": true
+    },
+    {
       "fg": "text.primary",
       "bg": "bg.canvas",
       "min": 4.5,
@@ -13040,6 +13284,82 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 3.67,
       "panel": 3.67,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.warning",
+      "bg": "component.list.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6,
+      "panel": 6.11,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.critical",
+      "bg": "component.list.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 5.46,
+      "panel": 5.3,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.info",
+      "bg": "component.list.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.59,
+      "panel": 4.61,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.offline",
+      "bg": "component.list.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 6.98,
+      "panel": 6.98,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.warning",
+      "bg": "component.list.bg",
+      "layer": "text.primary",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 4.68,
+      "panel": 4.8,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.critical",
+      "bg": "component.list.bg",
+      "layer": "text.primary",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 4.26,
+      "panel": 4.18,
+      "pass": true
+    },
+    {
+      "fg": "component.list-item.status.info",
+      "bg": "component.list.bg",
+      "layer": "text.primary",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 3.58,
+      "panel": 3.61,
       "pass": true
     }
   ]

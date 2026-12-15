@@ -95,6 +95,15 @@ const AUDIT = [
   { fg: 'component.status-bar.status.warning', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', min: 3, kind: 'ui' },
   { fg: 'component.status-bar.status.critical', bg: 'component.status-bar.bg', layer: 'component.status-bar.label-fg', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // ListItem status: the leading icon on the list surface, and under an interactive row's pressed layer (text.primary
+  // at the pressed opacity); offline greys the title, which is text.
+  { fg: 'component.list-item.status.warning', bg: 'component.list.bg', min: 3, kind: 'ui' },
+  { fg: 'component.list-item.status.critical', bg: 'component.list.bg', min: 3, kind: 'ui' },
+  { fg: 'component.list-item.status.info', bg: 'component.list.bg', min: 3, kind: 'ui' },
+  { fg: 'component.list-item.status.offline', bg: 'component.list.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.list-item.status.warning', bg: 'component.list.bg', layer: 'text.primary', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  { fg: 'component.list-item.status.critical', bg: 'component.list.bg', layer: 'text.primary', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  { fg: 'component.list-item.status.info', bg: 'component.list.bg', layer: 'text.primary', layerAlpha: PRESSED, min: 3, kind: 'state' },
 ];
 
 // ---------------------------------------------------------------- loading

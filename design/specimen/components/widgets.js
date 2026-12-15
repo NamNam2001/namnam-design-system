@@ -299,7 +299,8 @@
       el('div', { class: 'nn-list__items', role: 'list', 'aria-label': header || null }, ...rows));
   }
 
-  function listItem({ icon: glyph, title, subtitle, trailing, interactive = false, chevron = interactive, disabled = false, state = 'default', onClick } = {}) {
+  const LIST_STATUS = ['warning', 'critical', 'info', 'offline'];
+  function listItem({ icon: glyph, title, subtitle, trailing, status, interactive = false, chevron = interactive, disabled = false, state = 'default', onClick } = {}) {
     const children = [];
     if (glyph) children.push(icon(glyph, 'nn-list-item__leading'));
     children.push(el('span', { class: 'nn-list-item__content' },
@@ -314,6 +315,7 @@
       type: interactive ? 'button' : null,
       role: interactive ? null : 'listitem',
       class: `nn-list-item${interactive ? ' nn-list-item--interactive' : ''}`,
+      'data-status': LIST_STATUS.includes(status) ? status : null,
       'aria-disabled': disabled ? 'true' : null,
       'data-state': FORCED.includes(state) ? state : null,
       tabindex: interactive && state !== 'default' ? '-1' : null,

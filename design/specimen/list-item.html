@@ -35,6 +35,12 @@
     </section>
 
     <section class="ds-section">
+      <h2>Status <span class="ds-mono">· data-status = warning | critical | info | offline</span></h2>
+      <p class="ds-lead">Only the leading icon takes the status color (offline greys the title). The row never changes color, and the words say what is wrong: icon shape + color + text, never color alone (ISA-101). Left: read-only rows; right: interactive rows, pressed state shown on the last one.</p>
+      <div class="ds-panel"><div class="lists" id="status"></div></div>
+    </section>
+
+    <section class="ds-section">
       <h2>Patterns</h2>
       <div class="ds-panel"><div class="lists" id="patterns"></div></div>
     </section>
@@ -77,6 +83,19 @@
       }));
     }
 
+    function renderStatus() {
+      const rows = (interactive) => [
+        { status: 'critical', icon: 'error', title: DS.L({ en: 'High temperature', vi: 'Nhiệt độ cao' }), subtitle: DS.L({ en: 'Critical · Server room · 41 °C', vi: 'Nghiêm trọng · Phòng máy chủ · 41 °C' }), trailing: '14:32' },
+        { status: 'warning', icon: 'warning', title: DS.L({ en: 'High humidity', vi: 'Độ ẩm cao' }), subtitle: DS.L({ en: 'Warning · Meeting room A · 78 %', vi: 'Cảnh báo · Phòng họp A · 78 %' }), trailing: '14:30' },
+        { status: 'info', icon: 'info', title: DS.L({ en: 'Filter due for cleaning', vi: 'Đến hạn vệ sinh lọc gió' }), subtitle: DS.L({ en: 'Information · Air handler 2', vi: 'Thông tin · Máy xử lý không khí 2' }), trailing: '09:15' },
+        { status: 'offline', icon: 'wifi_off', title: DS.L({ en: 'Smart plug', vi: 'Ổ cắm thông minh' }), subtitle: DS.L({ en: 'Offline · 5 min ago', vi: 'Mất kết nối · 5 phút trước' }), trailing: '—' },
+        { icon: 'check_circle', title: DS.L({ en: 'Ceiling light', vi: 'Đèn trần' }), subtitle: DS.L({ en: 'Normal', vi: 'Bình thường' }), trailing: '' },
+      ].map((r, i, all) => NN.listItem({ ...r, interactive, state: interactive && i === all.length - 2 ? 'pressed' : 'default' }));
+      document.getElementById('status').replaceChildren(
+        NN.list({ header: DS.L({ en: 'Read-only', vi: 'Chỉ xem' }), items: rows(false) }),
+        NN.list({ header: DS.L({ en: 'Interactive', vi: 'Bấm được' }), items: rows(true) }));
+    }
+
     function renderPatterns() {
       const settings = NN.list({ header: DS.L({ en: 'Settings', vi: 'Cài đặt' }), items: [
         NN.listItem({ icon: 'wifi', title: 'Wi-Fi', subtitle: 'Office-5G', trailing: DS.L({ en: 'Connected', vi: 'Đã kết nối' }), interactive: true }),
@@ -114,6 +133,7 @@
     }
     DS.onChange(render);
     render();
+    renderStatus();
     renderPatterns();
     renderEdge();
   })();

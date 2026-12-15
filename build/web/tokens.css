@@ -220,6 +220,10 @@
   --nn-list-item-trailing-fg: #959CA4;
   --nn-list-item-divider: #262B31;
   --nn-list-item-disabled-opacity: 0.38;
+  --nn-list-item-status-warning: #FFC24D;
+  --nn-list-item-status-critical: #FF6B6B;
+  --nn-list-item-status-info: #4CC9F0;
+  --nn-list-item-status-offline: #959CA4;
   --nn-slider-track-height: 4px;
   --nn-slider-thumb-size: 16px;
   --nn-slider-hit-area: 40px;
@@ -509,6 +513,10 @@
   --nn-list-item-trailing-fg: #959CA4;
   --nn-list-item-divider: #262B31;
   --nn-list-item-disabled-opacity: 0.38;
+  --nn-list-item-status-warning: #FFC24D;
+  --nn-list-item-status-critical: #FF6B6B;
+  --nn-list-item-status-info: #4CC9F0;
+  --nn-list-item-status-offline: #959CA4;
   --nn-slider-track-height: 8px;
   --nn-slider-thumb-size: 28px;
   --nn-slider-hit-area: 60px;
@@ -798,6 +806,10 @@
   --nn-list-item-trailing-fg: #959CA4;
   --nn-list-item-divider: #262B31;
   --nn-list-item-disabled-opacity: 0.38;
+  --nn-list-item-status-warning: #FFC24D;
+  --nn-list-item-status-critical: #FF6B6B;
+  --nn-list-item-status-info: #4CC9F0;
+  --nn-list-item-status-offline: #959CA4;
   --nn-slider-track-height: 10px;
   --nn-slider-thumb-size: 32px;
   --nn-slider-hit-area: 72px;
@@ -1087,6 +1099,10 @@
   --nn-list-item-trailing-fg: #535A62;
   --nn-list-item-divider: #D9DCE0;
   --nn-list-item-disabled-opacity: 0.5;
+  --nn-list-item-status-warning: #8F5600;
+  --nn-list-item-status-critical: #C92A2A;
+  --nn-list-item-status-info: #0B7FA3;
+  --nn-list-item-status-offline: #535A62;
   --nn-slider-track-height: 4px;
   --nn-slider-thumb-size: 16px;
   --nn-slider-hit-area: 40px;
@@ -1375,6 +1391,10 @@
   --nn-list-item-trailing-fg: #535A62;
   --nn-list-item-divider: #D9DCE0;
   --nn-list-item-disabled-opacity: 0.5;
+  --nn-list-item-status-warning: #8F5600;
+  --nn-list-item-status-critical: #C92A2A;
+  --nn-list-item-status-info: #0B7FA3;
+  --nn-list-item-status-offline: #535A62;
   --nn-slider-track-height: 8px;
   --nn-slider-thumb-size: 28px;
   --nn-slider-hit-area: 60px;
@@ -1663,6 +1683,10 @@
   --nn-list-item-trailing-fg: #535A62;
   --nn-list-item-divider: #D9DCE0;
   --nn-list-item-disabled-opacity: 0.5;
+  --nn-list-item-status-warning: #8F5600;
+  --nn-list-item-status-critical: #C92A2A;
+  --nn-list-item-status-info: #0B7FA3;
+  --nn-list-item-status-offline: #535A62;
   --nn-slider-track-height: 10px;
   --nn-slider-thumb-size: 32px;
   --nn-slider-hit-area: 72px;

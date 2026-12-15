@@ -3,6 +3,12 @@
 Versioning (PLAYBOOK §16.8): a value change is a patch, a new token is a minor version, a rename or removal is a
 major version and lists every old → new name. The version is `version` in `package.json`.
 
+## Unreleased
+
+Added:
+- `list-item.status.{warning,critical,info,offline}`: the leading icon of a ListItem with a status (offline also
+  greys the title). Audited on the list surface and under a pressed row.
+
 ## 0.3.0 (2026-12-15)
 
 Added:

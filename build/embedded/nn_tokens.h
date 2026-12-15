@@ -277,6 +277,10 @@ typedef struct {
     uint32_t list_item_trailing_fg;
     uint32_t list_item_divider;
     uint8_t list_item_disabled_opacity;
+    uint32_t list_item_status_warning;
+    uint32_t list_item_status_critical;
+    uint32_t list_item_status_info;
+    uint32_t list_item_status_offline;
     /* ---- slider ---- */
     int32_t slider_track_height;
     int32_t slider_thumb_size;

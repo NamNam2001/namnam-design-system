@@ -14,34 +14,54 @@
     "trailing": "Value, control (toggle) or chevron; never shrinks."
   },
   "modifiers": {
-    "behavior": ["interactive"]
+    "behavior": [
+      "interactive"
+    ]
   },
   "defaults": {},
   "states": {
+    "warning": "[data-status='warning']",
+    "critical": "[data-status='critical']",
+    "info": "[data-status='info']",
+    "offline": "[data-status='offline']",
     "hover": ":hover",
     "pressed": ":active",
     "focused": ":focus-visible",
     "disabled": "[aria-disabled='true']"
   },
-  "tokens": ["list-item"],
+  "tokens": [
+    "list-item"
+  ],
   "dependsOn": [],
   "behavior": [
     "One tap target per row: an interactive row is a single button; a row with a toggle is not tappable itself.",
     "Read-only rows give no touch feedback.",
     "A row is at least list-item.min-height tall and grows for a taller control; its content is centered vertically.",
-    "The trailing value has the title's line height, whatever the row is rendered as (<button> or <div>)."
+    "The trailing value has the title's line height, whatever the row is rendered as (<button> or <div>).",
+    "Status (data-status): only the leading icon takes the status color (offline greys the title); the words stay neutral and say what is wrong. The row never changes color (ISA-101). The caller passes a status glyph and words, so the state is never color alone."
   ],
-  "a11y": { "role": "listitem or button", "notes": "Interactive rows render as <button>." },
+  "a11y": {
+    "role": "listitem or button",
+    "notes": "Interactive rows render as <button>."
+  },
   "lvgl": {
     "create": "nn_list_item_create",
     "source": "ui-embedded/widgets/list/nn_list.c",
     "specimen": "ui-embedded/specimen/nn_specimen_list.c",
-    "enums": ["behavior"],
+    "enums": [
+      "behavior"
+    ],
     "states": {
       "pressed": "LV_STATE_PRESSED",
       "focused": "LV_STATE_FOCUS_KEY",
       "disabled": "LV_STATE_DISABLED"
     },
-    "notes": "The behavior is fixed at creation, nn_list_item_create(parent, NN_LIST_ITEM_BEHAVIOR_*), as the web renders a <button> or a <div>: an interactive row is an lv_button (focus group, a control for nn_audit), a static row an lv_obj that takes no input. A flex row with min-height; the content column spans the row's content height and centers the texts (LVGL places the tracks of a content-sized flex row at the top). Title and subtitle are one line ending in dots, on their CSS line boxes. Trailing slot: value, chevron, then the owner's control (nn_list_item_get_trailing). Pressed: text.primary at the pressed opacity as the row's background, fading in; focused: an outline inset by its width; disabled: opa_layered on icon, content and trailing, not on the divider."
+    "notes": "The behavior is fixed at creation, nn_list_item_create(parent, NN_LIST_ITEM_BEHAVIOR_*), as the web renders a <button> or a <div>: an interactive row is an lv_button (focus group, a control for nn_audit), a static row an lv_obj that takes no input. A flex row with min-height; the content column spans the row's content height and centers the texts (LVGL places the tracks of a content-sized flex row at the top). Title and subtitle are one line ending in dots, on their CSS line boxes. Trailing slot: value, chevron, then the owner's control (nn_list_item_get_trailing). Pressed: text.primary at the pressed opacity as the row's background, fading in; focused: an outline inset by its width; disabled: opa_layered on icon, content and trailing, not on the divider.",
+    "todo": [
+      "warning",
+      "critical",
+      "info",
+      "offline"
+    ]
   }
 }

@@ -246,6 +246,10 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .list_item_trailing_fg = 0x535A62, /* #535A62 */
     .list_item_divider = 0xD9DCE0, /* #D9DCE0 */
     .list_item_disabled_opacity = 128, /* 0.5 */
+    .list_item_status_warning = 0x8F5600, /* #8F5600 */
+    .list_item_status_critical = 0xC92A2A, /* #C92A2A */
+    .list_item_status_info = 0x0B7FA3, /* #0B7FA3 */
+    .list_item_status_offline = 0x535A62, /* #535A62 */
     /* ---- slider ---- */
     .slider_track_height = 10,
     .slider_thumb_size = 32,

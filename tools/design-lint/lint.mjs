@@ -251,8 +251,11 @@ for (const [block, spec] of specs) {
       if (!new RegExp(`\\b${name}\\b`).test(h)) report('spec', specFile, `modifier ${group}=${value} has no ${name} in ${rel(header)}`);
     }
   }
+  // lvgl.todo: states the web has and the LVGL code does not yet (the port follows when the firmware needs it).
+  const todo = new Set(lv.todo ?? []);
+  for (const state of todo) if (!spec.states[state]) report('spec', specFile, `lvgl.todo lists "${state}", which is not a state of the spec`);
   for (const state of Object.keys(spec.states)) {
-    if (state === 'hover') continue; // web only: touch panels have no hover
+    if (state === 'hover' || todo.has(state)) continue; // hover: web only, touch panels have no hover
     const hook = lv.states?.[state];
     if (!hook) report('spec', specFile, `state "${state}" has no lvgl.states mapping`);
     else if (hook.startsWith('LV_STATE_') ? !c.includes(hook) : !new RegExp(`\\b${hook}\\s*\\(`).test(h)) {

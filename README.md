@@ -99,7 +99,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 | Button | `nn-button` | `button.html` | `nn_button` (sim, not on board yet) | 4 variants, icon-only, loading keeps width |
 | Toggle | `nn-toggle` | `toggle.html` | `nn_toggle` (sim, not on board yet) | role=switch, pending state, desired/reported demo |
 | Slider, Setpoint | `nn-slider`, `nn-setpoint` | `slider.html` | `nn_slider`, `nn_setpoint` (sim, not on board yet) | normal-range band, current reading, debounced commit |
-| List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | `nn_list` (sim, not on board yet) | interactive / with control / read-only |
+| List, ListItem | `nn-list`, `nn-list-item` | `list-item.html` | `nn_list` (sim, not on board yet; status web only) | interactive / with control / read-only; status warning / critical / info / offline |
 | DeviceCard | `nn-device-card` | `device-card.html` | `nn_device_card` (sim, not on board yet) | toggle / read-only / interactive; ok/warning/critical/info/offline, pending, failed command; compact; 7" dashboard |
 | Dialog | `nn-dialog` | `dialog.html` | after Gate 2 ([RFC 001](design/rfcs/001-dialog.md)) | critical alarm to acknowledge, confirmations; live modal; 7" frame |
 | Banner | `nn-banner` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | warning until it clears, acknowledged alarm still active, system notice; one row tall |
