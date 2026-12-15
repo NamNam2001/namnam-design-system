@@ -183,6 +183,15 @@ const AUDIT = [
   { fg: 'component.list-item.status.warning', bg: 'component.list.bg', layer: 'text.primary', layerAlpha: PRESSED, min: 3, kind: 'state' },
   { fg: 'component.list-item.status.critical', bg: 'component.list.bg', layer: 'text.primary', layerAlpha: PRESSED, min: 3, kind: 'state' },
   { fg: 'component.list-item.status.info', bg: 'component.list.bg', layer: 'text.primary', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // StatTile on its own surface (bg.surface-1): label, value and meta text, each under the interactive pressed layer,
+  // and disabled value text. Abnormal status rows use StatusDot (audited above).
+  { fg: 'component.stat-tile.label-fg', bg: 'component.stat-tile.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.stat-tile.value-fg', bg: 'component.stat-tile.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.stat-tile.meta-fg', bg: 'component.stat-tile.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.stat-tile.value-fg', bg: 'component.stat-tile.bg', layer: 'component.stat-tile.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.stat-tile.label-fg', bg: 'component.stat-tile.bg', layer: 'component.stat-tile.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.stat-tile.meta-fg', bg: 'component.stat-tile.bg', layer: 'component.stat-tile.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.stat-tile.value-fg', bg: 'component.stat-tile.bg', alpha: 'component.stat-tile.disabled-opacity', min: 3, kind: 'disabled' },
 ];
 
 // ---------------------------------------------------------------- loading

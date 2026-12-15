@@ -75,3 +75,19 @@
 .nn-status-dot[data-status='critical'] {
   color: var(--_status);
 }
+
+.nn-status-dot--wrap {
+  align-items: flex-start;
+}
+
+.nn-status-dot--wrap .nn-status-dot__dot {
+  /* center the dot on the first line of text */
+  margin-top: calc((var(--nn-status-dot-label-line) - var(--nn-status-dot-size)) / 2);
+}
+
+.nn-status-dot--wrap .nn-status-dot__label {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -36,6 +36,7 @@
       'status.critical': 'Fault',
       'status.info': 'Info',
       'status.offline': 'Offline',
+      'status.stale': 'Stale',
       navigation: 'Main',
       'nav.home': 'Home',
       'nav.alarms': 'Alarms',
@@ -138,6 +139,7 @@
       'status.critical': 'Lỗi',
       'status.info': 'Thông tin',
       'status.offline': 'Mất kết nối',
+      'status.stale': 'Dữ liệu cũ',
       navigation: 'Chính',
       'nav.home': 'Trang chủ',
       'nav.alarms': 'Cảnh báo',
@@ -755,8 +757,8 @@
     });
   }
 
-  function statusDot({ status = 'ok', label } = {}) {
-    return el('span', { class: 'nn-status-dot', 'data-status': status },
+  function statusDot({ status = 'ok', label, wrap = false } = {}) {
+    return el('span', { class: `nn-status-dot${wrap ? ' nn-status-dot--wrap' : ''}`, 'data-status': status },
       el('span', { class: 'nn-status-dot__dot', 'aria-hidden': 'true' }),
       el('span', { class: 'nn-status-dot__label', text: label }));
   }
@@ -938,6 +940,84 @@
     };
     root.update({ status, active, pending, value, unit, statusText });
     root.toggleEl = tgl;
+    return root;
+  }
+
+  // ------------------------------------------------------------- StatTile (RFC 015)
+  const STAT_STATUS = ['warning', 'critical', 'info', 'stale', 'offline'];
+  /**
+   * One measured, read-only value: label, formatted number + unit, optional neutral secondary line, and a StatusDot
+   * row shown only when abnormal, stale or offline (ISA-101). Renders as <button> when interactive / onPress is given.
+   */
+  function statTile({ label, value, decimals = 0, unit = '', secondary, status = 'ok', statusText, compact = false, interactive, aligned = false, state = 'default', onPress } = {}) {
+    const isInteractive = interactive ?? Boolean(onPress);
+    const classes = ['nn-stat-tile'];
+    if (compact) classes.push('nn-stat-tile--compact');
+    if (isInteractive) classes.push('nn-stat-tile--interactive');
+    if (aligned) classes.push('nn-stat-tile--aligned');
+
+    const box = isInteractive ? 'span' : 'div';
+    const para = isInteractive ? 'span' : 'p';
+    const header = el(box, { class: 'nn-stat-tile__header' },
+      el(para, { class: 'nn-stat-tile__label', text: label }),
+      isInteractive ? icon('chevron_right', 'nn-stat-tile__chevron') : '');
+    const valueEl = el(para, { class: 'nn-stat-tile__value' });
+    const secondaryEl = el(para, { class: 'nn-stat-tile__secondary' });
+    const statusEl = el(para, { class: 'nn-stat-tile__status', 'aria-live': 'polite' });
+
+    const root = el(isInteractive ? 'button' : 'div', {
+      type: isInteractive ? 'button' : null,
+      class: classes.join(' '),
+      disabled: isInteractive && state === 'disabled' ? true : null,
+      'data-state': isInteractive && FORCED.includes(state) ? state : null,
+      tabindex: isInteractive && state !== 'default' && state !== 'disabled' ? '-1' : null,
+      onclick: isInteractive && onPress ? onPress : null,
+    }, header, valueEl, secondaryEl, statusEl);
+
+    let currentDecimals = decimals;
+    let currentUnit = unit;
+
+    root.setValue = (nextValue, opts = {}) => {
+      if ('decimals' in opts) currentDecimals = opts.decimals;
+      if ('unit' in opts) currentUnit = opts.unit;
+      const hasNum = typeof nextValue === 'number' && Number.isFinite(nextValue);
+      const formatted = hasNum ? num(nextValue, currentDecimals) : '—';
+      valueEl.replaceChildren(
+        el('span', { class: 'nn-stat-tile__number', text: formatted }),
+        hasNum && currentUnit ? el('span', { class: 'nn-stat-tile__unit', text: currentUnit }) : '',
+      );
+      if ('secondary' in opts) root.setSecondary(opts.secondary);
+      return root;
+    };
+
+    root.setSecondary = (text) => {
+      secondaryEl.textContent = text || '';
+      secondaryEl.hidden = !text;
+      return root;
+    };
+
+    root.setStatus = (nextStatus, nextStatusText) => {
+      if (STAT_STATUS.includes(nextStatus)) {
+        root.dataset.status = nextStatus;
+        const dotStatus = nextStatus === 'stale' ? 'offline' : nextStatus;
+        statusEl.replaceChildren(statusDot({ status: dotStatus, label: nextStatusText || t(`status.${nextStatus}`), wrap: true }));
+        statusEl.hidden = false;
+      } else {
+        delete root.dataset.status;
+        statusEl.replaceChildren();
+        statusEl.hidden = true;
+      }
+      return root;
+    };
+
+    root.setDisabled = (on) => {
+      if (isInteractive) root.disabled = Boolean(on);
+      return root;
+    };
+
+    root.setValue(value);
+    root.setSecondary(secondary);
+    root.setStatus(status, statusText);
     return root;
   }
 
@@ -1170,5 +1250,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, choice, icon, t, num, locale, MESSAGES };
 })();

@@ -1,0 +1,53 @@
+{
+  "name": "StatTile",
+  "block": "stat-tile",
+  "layer": "widget",
+  "purpose": "Display one measured, read-only value on a dashboard (Home summary, Area detail): label, big reading + unit, optional neutral context line, and a status row shown only when abnormal, stale or offline. RFC 015.",
+  "css": "stat-tile.css",
+  "specimen": "stat-tile.html",
+  "factory": "statTile",
+  "elements": {
+    "header": "Holds the label and, on interactive tiles, the trailing chevron.",
+    "label": "Metric name; wraps cleanly for long localized strings.",
+    "chevron": "Interactive tiles only: chevron_right indicating drill-down.",
+    "value": "Single-line reading container (number + unit) with tabular numerals.",
+    "number": "Formatted numeric reading via NN.num, or em dash when unavailable.",
+    "unit": "Smaller unit suffix; must not grow the value's line box.",
+    "secondary": "Optional neutral context line (setpoint, last updated, or neutral delta).",
+    "status": "StatusDot + text, hidden when normal and shown only for warning / critical / info / stale / offline."
+  },
+  "modifiers": {
+    "density": ["compact"],
+    "behavior": ["interactive"],
+    "layout": ["aligned"]
+  },
+  "defaults": {},
+  "states": {
+    "warning": "[data-status='warning']",
+    "critical": "[data-status='critical']",
+    "info": "[data-status='info']",
+    "stale": "[data-status='stale']",
+    "offline": "[data-status='offline']",
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": ":disabled"
+  },
+  "tokens": ["stat-tile"],
+  "dependsOn": ["status-dot"],
+  "behavior": [
+    "ISA-101 Calm Control: tile surface, border and normal value remain neutral; abnormal states show only the status row (dot + color + text), never color alone.",
+    "No colored trend arrows: any delta shown in the secondary line is neutral text.",
+    "Stale or offline readings dim the last known value (or show an em dash when no reading exists) alongside a StatusDot row.",
+    "Modifier --aligned opts the tile into CSS subgrid (4 row tracks) so values align horizontally across a dashboard row; the parent provides only display: grid with columns.",
+    "Interactive tiles render as a button with onPress, showing a chevron and supporting default / pressed / focused / disabled (+ hover on web) via the state layer; read-only tiles render as a plain div."
+  ],
+  "a11y": {
+    "role": "none (div) or button",
+    "notes": "Read-only tiles use a plain container; interactive tiles use a native <button> so label, value and status are announced together. Status row is aria-live=polite."
+  },
+  "lvgl": {
+    "create": "nn_stat_tile_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: flex-column lv_obj (or lv_button for interactive) with label, value + unit row, optional secondary label, and nn_status_dot shown only when abnormal/stale/offline."
+  }
+}

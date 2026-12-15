@@ -477,6 +477,33 @@ typedef struct {
     int32_t setpoint_meta_line;
     uint32_t setpoint_pending_fg;
     uint32_t setpoint_error_fg;
+    /* ---- stat-tile ---- */
+    uint32_t stat_tile_bg;
+    uint32_t stat_tile_border;
+    int32_t stat_tile_radius;
+    int32_t stat_tile_padding;
+    int32_t stat_tile_gap;
+    int32_t stat_tile_hit_area;
+    uint32_t stat_tile_label_fg;
+    int32_t stat_tile_label_size;
+    int32_t stat_tile_label_line;
+    uint16_t stat_tile_label_weight;
+    int32_t stat_tile_chevron_size;
+    uint32_t stat_tile_value_fg;
+    int32_t stat_tile_value_size;
+    int32_t stat_tile_value_line;
+    uint16_t stat_tile_value_weight;
+    int32_t stat_tile_unit_size;
+    int32_t stat_tile_unit_gap;
+    uint32_t stat_tile_meta_fg;
+    int32_t stat_tile_meta_size;
+    int32_t stat_tile_meta_line;
+    uint32_t stat_tile_state_layer;
+    uint8_t stat_tile_disabled_opacity;
+    int32_t stat_tile_compact_padding;
+    int32_t stat_tile_compact_gap;
+    int32_t stat_tile_compact_value_size;
+    int32_t stat_tile_compact_value_line;
     /* ---- status-bar ---- */
     int32_t status_bar_height;
     uint32_t status_bar_bg;

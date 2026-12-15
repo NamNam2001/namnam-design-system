@@ -8,9 +8,11 @@
   "factory": "statusDot",
   "elements": {
     "dot": "The colored dot; aria-hidden.",
-    "label": "The words; always there, one line with ellipsis."
+    "label": "The words; always there, one line with ellipsis by default or wrapping with --wrap."
   },
-  "modifiers": {},
+  "modifiers": {
+    "layout": ["wrap"]
+  },
   "defaults": {
     "status": "ok"
   },
@@ -27,6 +29,7 @@
   "behavior": [
     "The dot takes the status color; for warning and critical the words do too (as the DeviceCard status row).",
     "The dot is round on the glass: status-dot.size / display.pixel-aspect wide (§13).",
+    "Modifier --wrap lets long status text wrap cleanly across lines while keeping the dot aligned to the first line.",
     "Not interactive."
   ],
   "a11y": {

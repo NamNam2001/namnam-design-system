@@ -82,7 +82,9 @@
         sample('warning', NN.statusDot({ status: 'warning', label: DS.L({ en: 'Filter needs cleaning', vi: 'Lọc gió cần vệ sinh' }) })),
         sample('critical', NN.statusDot({ status: 'critical', label: DS.L({ en: 'Over temperature', vi: 'Quá nhiệt' }) })),
         sample('info', NN.statusDot({ status: 'info', label: DS.L({ en: 'Schedule active', vi: 'Đang chạy theo lịch' }) })),
-        sample('offline', NN.statusDot({ status: 'offline', label: DS.L({ en: 'Offline · 5 min ago', vi: 'Mất kết nối · 5 phút trước' }) })));
+        sample('offline', NN.statusDot({ status: 'offline', label: DS.L({ en: 'Offline · 5 min ago', vi: 'Mất kết nối · 5 phút trước' }) })),
+        sample('--wrap · long message', el('div', { style: 'max-width: 200px' },
+          NN.statusDot({ status: 'warning', wrap: true, label: DS.L({ en: 'Drift detected on primary probe', vi: 'Phát hiện trôi giá trị cảm biến chính' }) }))));
     }
 
     function renderFrame() {
