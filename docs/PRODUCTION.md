@@ -20,7 +20,7 @@ The 7-inch dark and light renders showed complete state tables, aligned Setpoint
 | Task | Acceptance evidence | Status |
 |---|---|---|
 | P0 | Baseline commands, dark/light render inspection, and this checklist | Done |
-| P1 | Device, area and alarm contract with JSON Schema, matching C model, mock web transport, and desired-to-reported command paths for acknowledgment, error, timeout and offline | Open |
+| P1 | [Device, area and alarm contract](../design/contracts/panel-data.spec.md) with JSON Schema, matching C model, mock web transport, and desired-to-reported command paths for acknowledgment, error, timeout and offline | Ready for review |
 | P2 | LVGL Badge, StatusDot, StatusBar and NavRail | Open |
 | P3 | LVGL Banner, Toast and Dialog | Open |
 | P4 | LVGL AlarmCenter, ConnectionState and AppShell with scenario coverage matching the web | Open |

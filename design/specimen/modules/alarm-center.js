@@ -29,19 +29,24 @@
     const i = alarms.findIndex((a) => a.id === e.id);
     const found = i >= 0 ? alarms[i] : null;
     switch (e.type) {
-      case 'raise':
+      case 'raise': {
+        const details = { title: e.title, body: e.body, source: e.source };
+        if (e.areaId !== undefined) details.areaId = e.areaId;
+        if (e.deviceId !== undefined) details.deviceId = e.deviceId;
+        if (e.statusText !== undefined) details.statusText = e.statusText;
         if (!found) {
           seq += 1;
-          const a = { id: e.id, level: e.level, title: e.title, body: e.body, source: e.source, raisedAt: e.at, seq,
+          const a = { id: e.id, level: e.level, ...details, raisedAt: e.at, seq,
             active: true, unacked: e.level === 'critical', ackedAt: null, clearedAt: null };
           alarms.push(a);
           log('raised', a);
         } else {
           // The same condition again: new words and values; a line only when it brings a cleared alarm back.
-          alarms[i] = { ...found, title: e.title, body: e.body, active: true, clearedAt: null };
+          alarms[i] = { ...found, ...details, active: true, clearedAt: null };
           if (!found.active) log('raised', alarms[i]);
         }
         break;
+      }
       case 'clear':
         if (!found || !found.active) return state;
         log('cleared', found);

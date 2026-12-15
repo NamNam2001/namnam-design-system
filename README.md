@@ -97,6 +97,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 ## Widgets so far
 
 The [production checklist](docs/PRODUCTION.md) records the simulator and parity baseline for the LVGL entries below.
+The panel composes these widgets over the [data contract](design/contracts/panel-data.spec.md).
 
 | Widget | Block(s) | Specimen | LVGL | Notes |
 |---|---|---|---|---|
@@ -144,8 +145,9 @@ Composed in **[design/screens/panel.html](design/screens/panel.html)**: the whol
 rail, every screen state behind a simulation (alarms, link, clock, configuration, command outcome), tested by
 `tools/patterns/panel.test.mjs`. Specs: [Home](design/screens/home.spec.md) (ISA-101 level 1 overview),
 [Alarms](design/screens/alarms.spec.md) (alarm summary), [Area](design/screens/area.spec.md) (level 2),
-[Devices](design/screens/devices.spec.md), [Settings](design/screens/settings.spec.md). Areas and devices are mock data
-until the data contract (PLAYBOOK §16.14) and the device domain (§18 Q4) are settled.
+[Devices](design/screens/devices.spec.md), [Settings](design/screens/settings.spec.md). The mock transport supplies
+areas, devices, readings and alarms under the panel data contract. `npm run test:contract` checks the fixtures
+and verifies that `ui-embedded/core/nn_model.h` matches the JSON Schema.
 
 ## Rules (playbook §4, §11, §15, §16)
 

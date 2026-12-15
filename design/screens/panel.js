@@ -1,9 +1,9 @@
 /*
  * The composed panel (design/screens/*.spec.md): Home, Alarms, Area (level 2), Devices and Settings in the AppShell
  * (RFC 005) with the NavRail (RFC 010). A screen only composes widgets and modules and lays them out (PLAYBOOK §3.2):
- * the alarms and the connection are the AppShell's, the device commands go through NN.bindOnOff (§6.2).
+ * the alarms and the connection are the AppShell's, and the mock transport owns reported and desired values.
  *
- * Areas, devices and readings are mock data: the data contract (§16.14) and the device domain (§18 Q4) are open.
+ * Areas, devices and readings follow the panel data contract (design/contracts/).
  * The panel clock is a fake one, moved by the simulation buttons, so every timed branch can be tested.
  */
 (function () {
@@ -13,85 +13,44 @@
   const IDLE_HOME = 5 * 60 * 1000; // home spec: back to Home after 5 minutes without a touch (proposal)
   const L = (copy) => DS.L(copy);
 
-  // ------------------------------------------------------------------ mock data (until the data contract)
-  const AREAS = [
-    { id: 'server-room', icon: 'dns', name: { en: 'Server room', vi: 'Phòng máy chủ' }, key: 'temp', devices: [
-      { id: 'temp', icon: 'thermostat', name: { en: 'Temperature', vi: 'Nhiệt độ' }, value: 24, alarmValue: 41, unit: '°C' },
-      { id: 'humidity', icon: 'humidity_percentage', name: { en: 'Humidity', vi: 'Độ ẩm' }, value: 45, unit: '%' },
-      { id: 'crac', icon: 'ac_unit', name: { en: 'Precision AC', vi: 'Điều hoà chính xác' }, onoff: true, on: true },
-    ] },
-    { id: 'meeting-a', icon: 'groups', name: { en: 'Meeting room A', vi: 'Phòng họp A' }, key: 'humidity', devices: [
-      { id: 'humidity', icon: 'humidity_percentage', name: { en: 'Humidity', vi: 'Độ ẩm' }, value: 55, alarmValue: 72, unit: '%' },
-      { id: 'temp', icon: 'thermostat', name: { en: 'Temperature', vi: 'Nhiệt độ' }, value: 23, unit: '°C' },
-      { id: 'ac', icon: 'ac_unit', name: { en: 'Air conditioner', vi: 'Điều hoà' }, onoff: true, on: true },
-      { id: 'light', icon: 'lightbulb', name: { en: 'Ceiling light', vi: 'Đèn trần' }, onoff: true, on: false },
-    ] },
-    { id: 'ahu-2', icon: 'air', name: { en: 'Air handling unit 2', vi: 'Máy xử lý không khí 2' }, key: 'supply', devices: [
-      { id: 'supply', icon: 'thermostat', name: { en: 'Supply air', vi: 'Gió cấp' }, value: 18, unit: '°C' },
-      { id: 'filter', icon: 'filter_alt', name: { en: 'Filter', vi: 'Bộ lọc' }, text: { en: 'Clean', vi: 'Sạch' }, alarmText: { en: 'Clogged', vi: 'Bị tắc' } },
-      { id: 'fan', icon: 'mode_fan', name: { en: 'Supply fan', vi: 'Quạt cấp' }, onoff: true, on: true },
-    ] },
-    { id: 'lobby', icon: 'door_front', name: { en: 'Lobby', vi: 'Sảnh' }, key: 'temp', devices: [
-      { id: 'temp', icon: 'thermostat', name: { en: 'Temperature', vi: 'Nhiệt độ' }, value: 23, unit: '°C' },
-      { id: 'light', icon: 'lightbulb', name: { en: 'Lights', vi: 'Đèn' }, onoff: true, on: true },
-    ] },
-    { id: 'office-3', icon: 'desk', name: { en: 'Office floor 3', vi: 'Văn phòng tầng 3' }, key: 'temp', devices: [
-      { id: 'temp', icon: 'thermostat', name: { en: 'Temperature', vi: 'Nhiệt độ' }, value: 24, unit: '°C' },
-      { id: 'ac', icon: 'ac_unit', name: { en: 'Air conditioner', vi: 'Điều hoà' }, onoff: true, on: false },
-    ] },
-    { id: 'warehouse', icon: 'warehouse', name: { en: 'Warehouse', vi: 'Kho' }, key: 'temp', devices: [
-      { id: 'temp', icon: 'thermostat', name: { en: 'Temperature', vi: 'Nhiệt độ' }, value: 19, unit: '°C' },
-      { id: 'fan', icon: 'mode_fan', name: { en: 'Exhaust fan', vi: 'Quạt hút' }, onoff: true, on: false },
-    ] },
-  ];
-  const areaById = (id) => AREAS.find((a) => a.id === id);
-
-  /* The alarm sources the simulation can raise: each points at an area and a device in it. */
-  const SOURCES = {
-    temperature: { id: 'server-room.temp-high', level: 'critical', area: 'server-room', device: 'temp',
-      title: () => L({ en: 'High temperature', vi: 'Nhiệt độ cao' }),
-      body: () => L({ en: `Server room is at ${NN.num(41, 0)} °C, above its ${NN.num(35, 0)} °C limit. Check the precision AC.`, vi: `Phòng máy chủ đang ở ${NN.num(41, 0)} °C, vượt ngưỡng ${NN.num(35, 0)} °C. Kiểm tra điều hoà chính xác.` }),
-      status: () => L({ en: `Above the ${NN.num(35, 0)} °C limit`, vi: `Vượt ngưỡng ${NN.num(35, 0)} °C` }) },
-    humidity: { id: 'meeting-a.humidity-high', level: 'warning', area: 'meeting-a', device: 'humidity',
-      title: () => L({ en: 'High humidity', vi: 'Độ ẩm cao' }),
-      body: () => L({ en: `Meeting room A is at ${NN.num(72, 0)}%.`, vi: `Phòng họp A đang ở ${NN.num(72, 0)}%.` }),
-      status: () => L({ en: `Above the ${NN.num(65, 0)}% limit`, vi: `Vượt ngưỡng ${NN.num(65, 0)}%` }) },
-    filter: { id: 'ahu-2.filter-clogged', level: 'warning', area: 'ahu-2', device: 'filter',
-      title: () => L({ en: 'Filter clogged', vi: 'Bộ lọc bị tắc' }),
-      body: () => L({ en: 'The supply air filter of air handling unit 2 needs cleaning.', vi: 'Bộ lọc gió cấp của máy xử lý không khí 2 cần vệ sinh.' }),
-      status: () => L({ en: 'Needs cleaning', vi: 'Cần vệ sinh' }) },
-  };
-  const sourceOfAlarm = (alarmId) => Object.values(SOURCES).find((s) => s.id === alarmId) || null;
-
-  // ------------------------------------------------------------------ simulation state (kept over a language reload)
+  // ------------------------------------------------------------------ persisted specimen settings and data
   const STORE = 'ds.panel';
-  let sim = { clock: START, log: [], route: { screen: 'home', area: null }, homeData: 'loaded', outcome: 'ack', lastTouch: START, on: {}, version: '1.2.0', brightness: 70 };
+  let sim = { clock: START, log: [], route: { screen: 'home', area: null }, homeData: 'loaded', outcome: 'ack',
+    lastTouch: START, on: {}, confirmed: {}, version: '1.2.0', brightness: 70 };
   try {
     const saved = JSON.parse(sessionStorage.getItem(STORE));
     if (saved && Array.isArray(saved.log)) sim = { ...sim, ...saved };
   } catch { /* a new tab */ }
   const save = () => { try { sessionStorage.setItem(STORE, JSON.stringify(sim)); } catch { /* no storage */ } };
   const now = () => new Date(sim.clock);
-  const deviceOn = (area, d) => (sim.on[`${area.id}.${d.id}`] ?? d.on);
   const hm = (at) => new Intl.DateTimeFormat(NN.locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
-
-  const build = (x) => {
-    if (x.type === 'raise') {
-      const s = SOURCES[x.key];
-      return { type: 'raise', id: s.id, level: s.level, title: s.title(), body: s.body(), source: L(areaById(s.area).name), at: x.at };
-    }
-    if (x.type === 'clear') return { type: 'clear', id: SOURCES[x.key].id, at: x.at };
-    return x; // link, tick, acknowledge
-  };
 
   let shell = null;
   let dom = {};
-  let view = null; // the AppShell's last view
+  let view = null;
 
-  function send(entry) {
-    sim.log.push(entry);
-    shell.dispatch(build(entry));
+  function shellEvent(event) {
+    if (event.type === 'availability') return { type: 'link', up: event.available, at: event.at };
+    if (event.type !== 'alarm') return event;
+    const { kind, id, at, areaId, deviceId, level, title, body, source, status, icon } = event;
+    if (kind === 'info') return { type: kind, title: L(title), icon, at };
+    if (kind !== 'raise') return { type: kind, id, at };
+    return { type: kind, id, at, areaId, deviceId, level, title: L(title), body: L(body), source: L(source), statusText: L(status) };
   }
+
+  const transport = NNMockTransport.create({ now, log: sim.log, on: sim.on, confirmed: sim.confirmed, receive(event) {
+    if (event.type === 'alarm' || event.type === 'tick' || (event.type === 'availability' && !event.deviceId)) {
+      shell.dispatch(shellEvent(event));
+      return;
+    }
+    save();
+    renderHome(false);
+    if (sim.route.screen === 'area') renderArea(false);
+    renderDevices();
+  } });
+  const areas = transport.snapshot.areas;
+  const areaById = (id) => areas.find((area) => area.id === id);
+  const send = (entry) => transport.simulate(entry);
 
   // ------------------------------------------------------------------ derived state
   const RANK = { critical: 0, warning: 1, offline: 2, ok: 3 };
@@ -102,20 +61,20 @@
 
   function areaStatus(area) {
     if (locked()) return { status: 'offline', text: offlineText() };
-    const mine = activeAlarms().filter((a) => { const s = sourceOfAlarm(a.id); return s && s.area === area.id; });
+    const mine = activeAlarms().filter((alarm) => alarm.areaId === area.id);
     if (!mine.length) return { status: 'ok', text: NN.t('status.ok') };
     const critical = mine.some((a) => a.level === 'critical');
     return { status: critical ? 'critical' : 'warning', text: plural(critical ? 'area.critical' : 'area.warning', mine.length) };
   }
 
-  function deviceAlarm(area, device) {
-    return activeAlarms().map((a) => sourceOfAlarm(a.id)).find((s) => s && s.area === area.id && s.device === device.id) || null;
+  function deviceAlarm(device) {
+    return activeAlarms().find((alarm) => alarm.deviceId === device.id);
   }
 
-  function reading(area, device) {
-    const alarm = deviceAlarm(area, device);
-    if (device.text) return { value: L(alarm ? device.alarmText : device.text), unit: '' };
-    return { value: NN.num(alarm && device.alarmValue !== undefined ? device.alarmValue : device.value, 0), unit: device.unit };
+  const units = { temperature: '°C', humidity: '%', co2: 'ppm' };
+  function reading(device) {
+    const [[field, value]] = Object.entries(device.reported.reading);
+    return field === 'text' ? { value: L(value), unit: '' } : { value: NN.num(value, 0), unit: units[field] };
   }
 
   // ------------------------------------------------------------------ navigation
@@ -142,7 +101,7 @@
           el('span', { class: 'loading-card__header' }, NN.skeleton({ shape: 'circle' })),
           NN.skeleton({ size: 'body' }), NN.skeleton({ size: 'headline' }),
           el('span', { class: 'loading-card__lines' }, NN.skeleton({ size: 'caption' })));
-        host.replaceChildren(el('div', { class: 'grid' }, ...AREAS.map(placeholder)));
+        host.replaceChildren(el('div', { class: 'grid' }, ...areas.map(placeholder)));
       } else if (sim.homeData === 'empty') {
         host.replaceChildren(NN.emptyState({ icon: 'domain_disabled', title: NN.t('home.empty.title'), body: NN.t('home.empty.body') }));
       } else {
@@ -152,17 +111,17 @@
       return;
     }
     if (!homeCards.size || !host.querySelector('.grid')) {
-      homeCards = new Map(AREAS.map((area) => [area.id, NN.deviceCard({ icon: area.icon, title: L(area.name), control: 'chevron', onClick: () => go('area', area.id) })]));
+      homeCards = new Map(areas.map((area) => [area.id, NN.deviceCard({ icon: area.icon, title: L(area.name), control: 'chevron', onClick: () => go('area', area.id) })]));
       host.replaceChildren(el('div', { class: 'grid' }));
       resort = true;
     }
-    for (const area of AREAS) {
-      const key = area.devices.find((d) => d.id === area.key);
+    for (const area of areas) {
+      const key = area.devices.find((d) => d.id === area.primaryDeviceId);
       const { status, text } = areaStatus(area);
-      homeCards.get(area.id).update({ ...reading(area, key), status, statusText: text });
+      homeCards.get(area.id).update({ ...reading(key), status, statusText: text });
     }
     if (resort) {
-      const order = AREAS.map((a, i) => ({ a, i, rank: RANK[areaStatus(a).status] })).sort((x, y) => x.rank - y.rank || x.i - y.i);
+      const order = areas.map((a, i) => ({ a, i, rank: RANK[areaStatus(a).status] })).sort((x, y) => x.rank - y.rank || x.i - y.i);
       host.querySelector('.grid').replaceChildren(...order.map(({ a }) => homeCards.get(a.id)));
     }
   }
@@ -176,45 +135,42 @@
 
   // ------------------------------------------------------------------ Area (level 2)
   let areaCards = new Map();
-  let areaWasLocked = null;
   function renderArea(rebuild) {
     const area = areaById(sim.route.area);
     if (!area) return;
     const { status, text } = areaStatus(area);
     if (rebuild || !areaCards.size) {
       areaCards = new Map();
-      areaWasLocked = null;
       for (const d of area.devices) {
-        let card;
-        if (d.onoff) {
-          card = NN.deviceCard({ icon: d.icon, title: L(d.name), active: deviceOn(area, d), value: '', onToggle: (next) => toggle(next) });
-          const toggle = NN.bindOnOff(card, {
-            getOutcome: () => (view.connection.phase === 'online' ? sim.outcome : 'timeout'),
-            onActive: (on) => { sim.on[`${area.id}.${d.id}`] = on; save(); card.update({ value: onWord(on) }); },
-          });
-        } else {
-          card = NN.deviceCard({ icon: d.icon, title: L(d.name), control: 'none' });
-        }
+        const card = NN.deviceCard({
+          icon: d.icon, title: L(d.name), control: d.reported.controls ? 'toggle' : 'none',
+          onToggle: (power) => transport.command(d.id, { power }, sim.outcome),
+        });
         areaCards.set(d.id, card);
       }
       dom.areaTitle.textContent = L(area.name);
       dom.areaGrid.replaceChildren(...areaCards.values());
     }
     dom.areaDot.replaceWith(dom.areaDot = NN.statusDot({ status, label: text }));
-    const isLocked = locked();
     for (const d of area.devices) {
       const card = areaCards.get(d.id);
-      if (d.onoff) {
-        const on = deviceOn(area, d);
-        if (isLocked) card.update({ status: 'offline', statusText: offlineText(), value: onWord(on) });
-        else if (areaWasLocked !== false) card.update({ status: 'ok', pending: false, active: on, value: onWord(on), statusText: NN.t(on ? 'running' : 'off') });
-        continue;
+      const unavailable = locked() || !d.available;
+      const offline = locked() ? offlineText() : NN.t('status.offline');
+      if (d.reported.controls) {
+        const { desired, state } = transport.commandView(d.id);
+        const pending = !unavailable && state === 'pending';
+        const error = !unavailable && (state === 'error' || state === 'timeout');
+        const on = d.reported.controls.power;
+        const active = pending ? desired.power ?? on : on;
+        const statusText = unavailable ? offline : pending ? NN.t(active ? 'turningOn' : 'turningOff')
+          : error ? NN.t(state === 'timeout' ? 'stateNoResponse' : 'stateRejected') : NN.t(on ? 'running' : 'off');
+        card.update({ status: unavailable ? 'offline' : 'ok', statusText, pending, error, active, value: onWord(on) });
+      } else {
+        const alarm = deviceAlarm(d);
+        card.update({ ...reading(d), ...(unavailable ? { status: 'offline', statusText: offline }
+          : alarm ? { status: alarm.level, statusText: alarm.statusText } : { status: 'ok', statusText: NN.t('status.ok') }) });
       }
-      const alarm = deviceAlarm(area, d);
-      card.update({ ...reading(area, d), ...(isLocked ? { status: 'offline', statusText: offlineText() }
-        : alarm ? { status: alarm.level, statusText: alarm.status() } : { status: 'ok', statusText: NN.t('status.ok') }) });
     }
-    areaWasLocked = isLocked;
   }
   const onWord = (on) => L(on ? { en: 'On', vi: 'Bật' } : { en: 'Off', vi: 'Tắt' });
 
@@ -224,14 +180,13 @@
     const alarms = (view ? view.alarmState.alarms : []).slice()
       .sort((a, b) => levelRank[a.level] - levelRank[b.level] || b.raisedAt - a.raisedAt || b.seq - a.seq);
     const rows = alarms.map((a) => {
-      const source = sourceOfAlarm(a.id);
       const state = !a.active ? NN.t('waitingAck') : a.ackedAt ? NN.t('acknowledgedAt', { time: hm(a.ackedAt) }) : null;
       return NN.listItem({
         status: a.level, icon: a.level === 'critical' ? 'error' : 'warning',
         title: `${a.title} · ${a.source}`,
         subtitle: [NN.t(`level.${a.level}`), state].filter(Boolean).join(' · '),
         trailing: hm(a.raisedAt),
-        interactive: !!source, onClick: source ? () => go('area', source.area) : undefined,
+        interactive: !!a.areaId, onClick: a.areaId ? () => go('area', a.areaId) : undefined,
       });
     });
     dom.activeList.replaceChildren(NN.list({ header: NN.t('alarms.active'), items: rows.length ? rows : [NN.listItem({ icon: 'check_circle', title: NN.t('alarms.none') })] }));
@@ -239,17 +194,17 @@
 
   // ------------------------------------------------------------------ Devices
   function renderDevices() {
-    const isLocked = locked();
-    dom.views.devices.replaceChildren(el('h3', { class: 'view__title', text: NN.t('nav.devices') }), ...AREAS.map((area) => NN.list({
+    dom.views.devices.replaceChildren(el('h3', { class: 'view__title', text: NN.t('nav.devices') }), ...areas.map((area) => NN.list({
       header: L(area.name),
       items: area.devices.map((d) => {
-        const alarm = deviceAlarm(area, d);
-        const r = reading(area, d);
+        const alarm = deviceAlarm(d);
+        const unavailable = locked() || !d.available;
+        const r = d.reported.reading ? reading(d) : null;
         return NN.listItem({
           icon: d.icon, title: L(d.name), interactive: true, onClick: () => go('area', area.id),
-          status: isLocked ? 'offline' : alarm ? alarm.level : undefined,
-          subtitle: isLocked ? offlineText() : alarm ? alarm.status() : undefined,
-          trailing: d.onoff ? onWord(deviceOn(area, d)) : `${r.value}${r.unit ? ` ${r.unit}` : ''}`,
+          status: unavailable ? 'offline' : alarm?.level,
+          subtitle: unavailable ? (locked() ? offlineText() : NN.t('status.offline')) : alarm?.statusText,
+          trailing: r ? `${r.value}${r.unit ? ` ${r.unit}` : ''}` : onWord(d.reported.controls.power),
         });
       }),
     })));
@@ -391,7 +346,8 @@
       },
       onChange: (v, event) => {
         view = v;
-        if (event && event.type === 'acknowledge') sim.log.push({ ...event, at: +event.at });
+        transport.setControllerLocked(v.connection.locked);
+        if (event && event.type === 'acknowledge') transport.noteAcknowledgment(event.id, +event.at);
         if (event && event.type === 'tick' && sim.route.screen !== 'home' && sim.clock - sim.lastTouch >= IDLE_HOME) { save(); go('home'); }
         save();
         renderHome(false);
@@ -402,7 +358,7 @@
         renderClock();
       },
     });
-    view = shell.replay(sim.log.map(build));
+    view = shell.replay(transport.history().map(shellEvent));
     go(sim.route.screen, sim.route.area);
   }
 

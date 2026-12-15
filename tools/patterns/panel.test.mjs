@@ -175,10 +175,13 @@ expect('audit', s.audit.join('; '), '');
 
 // ---------------------------------------------------------------- offline: locked controls, last values kept
 scenario = 'offline';
+await fan().click();
+expect('command pending before link loss', (await screen()).area[1].busy, true);
 await sim('Link down');
 await sim('+30 s');
 s = await screen();
 expect('controls locked', s.area[1].disabled, true);
+expect('disconnect rolls back to reported power', `${s.area[1].toggle}|${s.area[1].busy}`, 'true|false');
 expect('says why', s.area[0].text, /^Offline since \d\d:\d\d$/);
 expect('area dot', s.areaDot, /^Offline since/);
 expect('rail still works', await page.locator('#rail-slot .nn-nav-rail__item[data-id="devices"]').isDisabled(), false);
