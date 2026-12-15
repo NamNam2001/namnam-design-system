@@ -1,5 +1,11 @@
 {
   "$description": "Semantic color roles, light theme (bright rooms / outdoors). Same names as dark.json; only the mapping changes.",
+  "scan": {
+    "$type": "color",
+    "$description": "A machine-readable code (QR): dark modules on a light plate in both themes, so every phone camera reads it (inverted codes fail on many scanners).",
+    "plate":     { "$value": "{color.white}" },
+    "module":    { "$value": "{color.gray.950}" }
+  },
   "bg": {
     "$type": "color",
     "canvas":    { "$value": "{color.gray.100}" },

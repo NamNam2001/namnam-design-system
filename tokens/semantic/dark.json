@@ -1,5 +1,11 @@
 {
   "$description": "Semantic color roles, dark theme (default for control-room use). Neutral UI, color only for meaning (ISA-101).",
+  "scan": {
+    "$type": "color",
+    "$description": "A machine-readable code (QR): dark modules on a light plate in both themes, so every phone camera reads it (inverted codes fail on many scanners).",
+    "plate":     { "$value": "{color.white}" },
+    "module":    { "$value": "{color.gray.950}" }
+  },
   "bg": {
     "$type": "color",
     "canvas":    { "$value": "{color.gray.950}" },

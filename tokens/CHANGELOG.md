@@ -6,6 +6,9 @@ major version and lists every old → new name. The version is `version` in `pac
 ## Unreleased
 
 Added:
+- `scan.plate` / `scan.module` (semantic, both themes `color.white` / `color.gray.950`), `control.qr-size` (mode: 176 px web,
+  264 px 7", 256 px 4.3") and `qr-code.*` (RFC 021). 5 new audit pairs (modules on the plate, caption and meta text on
+  surface and canvas); the expired, dimmed code is not audited on purpose (it must not be scanned).
 - `calendar.*` (RFC 020): component tokens aliasing existing semantic, mode and base tokens; the day cell is
   `control.height.sm` (32 / 48 / 64 px). 16 new audit pairs (title, weekday and day text on surface and canvas, outside
   days, today ring, selected fill on surface and on the range band, number on the fill, range text, mark on surface /

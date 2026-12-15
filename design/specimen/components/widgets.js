@@ -124,6 +124,10 @@
       'calendar.prev': 'Previous month',
       'calendar.next': 'Next month',
       'calendar.marked': 'has a schedule',
+      'qr.label': 'QR code',
+      'qr.loading': 'Making the code',
+      'qr.expired': 'This code has expired',
+      'qr.refresh': 'New code',
     },
     vi: {
       decrease: 'Giảm {label}',
@@ -228,6 +232,10 @@
       'calendar.prev': 'Tháng trước',
       'calendar.next': 'Tháng sau',
       'calendar.marked': 'có lịch',
+      'qr.label': 'Mã QR',
+      'qr.loading': 'Đang tạo mã',
+      'qr.expired': 'Mã này đã hết hạn',
+      'qr.refresh': 'Mã mới',
     },
   };
   const locale = () => document.documentElement.lang || 'en';
@@ -2281,6 +2289,324 @@
     return root;
   }
 
+  // ------------------------------------------------------------- QR code encoder (RFC 021)
+  // QR Code Model 2 (ISO/IEC 18004), byte mode (UTF-8), versions 1-40, error correction L / M / Q / H, the mask with
+  // the lowest penalty. Written from the standard; checked module for module against Project Nayuki's qrcodegen as
+  // LVGL 9 ships it (the encoder inside lv_qrcode) by tools/sim/qr-check.mjs, so the panel and the web draw the same code.
+  const QR_ECC = { L: 0, M: 1, Q: 2, H: 3 };
+  const QR_FORMAT_BITS = [1, 0, 3, 2]; // L, M, Q, H as written in the format information
+  const QR_ECC_PER_BLOCK = [
+    [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28],
+    [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26, 24, 20, 30, 24, 28, 28, 26, 30, 28, 30, 30, 30, 30, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+    [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
+  ];
+  const QR_BLOCKS = [
+    [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
+    [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49],
+    [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10, 12, 16, 12, 17, 16, 18, 21, 20, 23, 23, 25, 27, 29, 34, 34, 35, 38, 40, 43, 45, 48, 51, 53, 56, 59, 62, 65, 68],
+    [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
+  ];
+  const qrRawModules = (ver) => {
+    let n = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) {
+      const align = Math.floor(ver / 7) + 2;
+      n -= (25 * align - 10) * align - 55;
+      if (ver >= 7) n -= 36;
+    }
+    return n;
+  };
+  const qrDataCodewords = (ver, e) => Math.floor(qrRawModules(ver) / 8) - QR_ECC_PER_BLOCK[e][ver] * QR_BLOCKS[e][ver];
+  function gfMul(x, y) { // GF(2^8) modulo x^8 + x^4 + x^3 + x^2 + 1
+    let z = 0;
+    for (let i = 7; i >= 0; i--) {
+      z = (z << 1) ^ ((z >>> 7) * 0x11d);
+      z ^= ((y >>> i) & 1) * x;
+    }
+    return z & 0xff;
+  }
+  function rsDivisor(degree) {
+    const r = new Array(degree).fill(0);
+    r[degree - 1] = 1;
+    let root = 1;
+    for (let i = 0; i < degree; i++) {
+      for (let j = 0; j < degree; j++) {
+        r[j] = gfMul(r[j], root);
+        if (j + 1 < degree) r[j] ^= r[j + 1];
+      }
+      root = gfMul(root, 0x02);
+    }
+    return r;
+  }
+  function rsRemainder(data, divisor) {
+    const r = new Array(divisor.length).fill(0);
+    for (const b of data) {
+      const factor = b ^ r.shift();
+      r.push(0);
+      divisor.forEach((c, i) => { r[i] ^= gfMul(c, factor); });
+    }
+    return r;
+  }
+
+  /** Encodes text (UTF-8, byte mode) and returns { size, version, ecc, mask, dark(x, y) }, or null when it does not fit. */
+  function qrEncode(text, ecc = 'M') {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let e = QR_ECC[ecc] ?? QR_ECC.M;
+    let ver = 1;
+    const usedBits = (v) => 4 + (v <= 9 ? 8 : 16) + bytes.length * 8;
+    for (; ver <= 40 && usedBits(ver) > qrDataCodewords(ver, e) * 8; ver++);
+    if (ver > 40) return null;
+    for (let higher = e + 1; higher <= QR_ECC.H; higher++) if (usedBits(ver) <= qrDataCodewords(ver, higher) * 8) e = higher;
+
+    // data codewords: mode 0100, character count, bytes, terminator, byte padding, pad codewords
+    const bits = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4);
+    put(bytes.length, ver <= 9 ? 8 : 16);
+    bytes.forEach((b) => put(b, 8));
+    const capacity = qrDataCodewords(ver, e) * 8;
+    put(0, Math.min(4, capacity - bits.length));
+    put(0, (8 - (bits.length % 8)) % 8);
+    for (let pad = 0xec; bits.length < capacity; pad ^= 0xec ^ 0x11) put(pad, 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((acc, b) => (acc << 1) | b, 0));
+
+    // error correction per block, then interleave
+    const numBlocks = QR_BLOCKS[e][ver];
+    const eccLen = QR_ECC_PER_BLOCK[e][ver];
+    const raw = Math.floor(qrRawModules(ver) / 8);
+    const numShort = numBlocks - (raw % numBlocks);
+    const shortLen = Math.floor(raw / numBlocks);
+    const divisor = rsDivisor(eccLen);
+    const blocks = [];
+    for (let i = 0, k = 0; i < numBlocks; i++) {
+      const dat = data.slice(k, k + shortLen - eccLen + (i < numShort ? 0 : 1));
+      k += dat.length;
+      const block = dat.concat(rsRemainder(dat, divisor));
+      if (i < numShort) block.splice(dat.length, 0, 0); // a placeholder, skipped below
+      blocks.push(block);
+    }
+    const codewords = [];
+    for (let i = 0; i < blocks[0].length; i++) {
+      blocks.forEach((block, j) => { if (i !== shortLen - eccLen || j >= numShort) codewords.push(block[i]); });
+    }
+
+    // the matrix: function patterns first, then the codewords in the zigzag
+    const size = ver * 4 + 17;
+    const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const set = (x, y, dark) => { mod[y][x] = dark; fn[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => {
+      for (let dy = -4; dy <= 4; dy++) {
+        for (let dx = -4; dx <= 4; dx++) {
+          const d = Math.max(Math.abs(dx), Math.abs(dy));
+          const x = cx + dx;
+          const y = cy + dy;
+          if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+        }
+      }
+    };
+    finder(3, 3);
+    finder(size - 4, 3);
+    finder(3, size - 4);
+    const align = [];
+    if (ver > 1) {
+      const n = Math.floor(ver / 7) + 2;
+      const step = ver === 32 ? 26 : Math.floor((ver * 4 + n * 2 + 1) / (n * 2 - 2)) * 2;
+      for (let i = n - 1, pos = ver * 4 + 10; i >= 1; i--, pos -= step) align[i] = pos;
+      align[0] = 6;
+    }
+    align.forEach((ay, i) => align.forEach((ax, j) => {
+      if ((i === 0 && j === 0) || (i === 0 && j === align.length - 1) || (i === align.length - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+    const formatBits = (mask) => {
+      const d = (QR_FORMAT_BITS[e] << 3) | mask;
+      let rem = d;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const b = ((d << 10) | rem) ^ 0x5412;
+      const bit = (i) => ((b >>> i) & 1) === 1;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+      set(8, 7, bit(6));
+      set(8, 8, bit(7));
+      set(7, 8, bit(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+      set(8, size - 8, true);
+    };
+    formatBits(0); // reserve the area; the real bits are written once the mask is chosen
+    if (ver >= 7) {
+      let rem = ver;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+      const b = (ver << 12) | rem;
+      for (let i = 0; i < 18; i++) {
+        const dark = ((b >>> i) & 1) === 1;
+        const a = size - 11 + (i % 3);
+        const c = Math.floor(i / 3);
+        set(a, c, dark);
+        set(c, a, dark);
+      }
+    }
+    let n = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let v = 0; v < size; v++) {
+        for (let j = 0; j < 2; j++) {
+          const x = right - j;
+          const y = ((right + 1) & 2) === 0 ? size - 1 - v : v;
+          if (!fn[y][x] && n < codewords.length * 8) {
+            mod[y][x] = ((codewords[n >>> 3] >>> (7 - (n & 7))) & 1) === 1;
+            n++;
+          }
+        }
+      }
+    }
+
+    const MASKS = [
+      (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+      (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => ((x * y) % 2) + ((x * y) % 3) === 0,
+      (x, y) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0, (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
+    ];
+    const applyMask = (m) => {
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && MASKS[m](x, y)) mod[y][x] = !mod[y][x];
+    };
+    const penalty = () => {
+      let score = 0;
+      // The finder-like rule as in the qrcodegen that LVGL 9 ships (lv_qrcode), so both pick the same mask.
+      const addHistory = (run, h) => { h.pop(); h.unshift(run); };
+      const finderLike = (h) => {
+        const k = h[1];
+        return k > 0 && h[2] === k && h[4] === k && h[5] === k && h[3] === k * 3 && (h[0] >= k * 4 || h[6] >= k * 4);
+      };
+      const line = (get) => {
+        let color = false;
+        let run = 0;
+        const h = [0, 0, 0, 0, 0, 0, 0];
+        for (let i = 0; i < size; i++) {
+          if (get(i) === color) {
+            run++;
+            if (run === 5) score += 3;
+            else if (run > 5) score++;
+          } else {
+            addHistory(run, h);
+            if (!color && finderLike(h)) score += 40;
+            color = get(i);
+            run = 1;
+          }
+        }
+        addHistory(run, h);
+        if (color) addHistory(0, h); // a light run past the edge
+        if (finderLike(h)) score += 40;
+      };
+      for (let y = 0; y < size; y++) line((x) => mod[y][x]);
+      for (let x = 0; x < size; x++) line((y) => mod[y][x]);
+      let dark = 0;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (mod[y][x]) dark++;
+          if (y < size - 1 && x < size - 1) {
+            const c = mod[y][x];
+            if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) score += 3;
+          }
+        }
+      }
+      const total = size * size;
+      score += (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+      return score;
+    };
+    let best = 0;
+    let bestScore = Infinity;
+    for (let m = 0; m < 8; m++) {
+      applyMask(m);
+      formatBits(m);
+      const s = penalty();
+      if (s < bestScore) { best = m; bestScore = s; }
+      applyMask(m);
+    }
+    applyMask(best);
+    formatBits(best);
+    return { size, version: ver, ecc: Object.keys(QR_ECC)[e], mask: best, dark: (x, y) => mod[y][x] };
+  }
+
+  // ------------------------------------------------------------- QrCode (RFC 021)
+  /**
+   * A QR code on a light plate (dark modules in both themes), a caption and a typed fallback, never the code alone.
+   * data: the text to encode (a pairing link, a Wi-Fi join string). ecc: 'L' | 'M' (default) | 'Q' | 'H'. label: the
+   * accessible name. caption: what scanning does. meta: the same thing to type by hand (a code, a network name).
+   * state: 'ready' | 'loading' (spinner on the plate, aria-busy) | 'expired' (dimmed, caption says so, Refresh).
+   * onRefresh(el): the Refresh button's action. Methods: setData(text), setMeta(text), setState(state).
+   * Modules are whole pixels: the plate is the largest multiple of (modules + quiet zone) inside qr-code.size.
+   */
+  const QR_QUIET = 4; // modules of light margin on every side, from the standard
+  function qrCode({ data = '', ecc = 'M', label, caption, meta, state = 'ready', onRefresh } = {}) {
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNs, 'svg');
+    svg.setAttribute('class', 'nn-qr-code__code');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    const path = document.createElementNS(svgNs, 'path');
+    path.setAttribute('class', 'nn-qr-code__modules');
+    svg.append(path);
+    const plate = el('div', { class: 'nn-qr-code__plate' }, svg);
+    const captionEl = el('p', { class: 'nn-qr-code__caption' });
+    const metaEl = el('p', { class: 'nn-qr-code__meta' });
+    const refresh = button({ variant: 'secondary', size: 'sm', icon: 'refresh', label: t('qr.refresh'), onClick: () => { if (onRefresh) onRefresh(root); } });
+    const actionEl = el('div', { class: 'nn-qr-code__action' }, refresh);
+    const root = el('figure', { class: 'nn-qr-code' }, plate, el('figcaption', { class: 'nn-qr-code__text' }, captionEl, metaEl), actionEl);
+    let code = null;
+    let current = state;
+
+    function fit() {
+      if (!code) return;
+      const box = plate.clientWidth;
+      const cells = code.size + 2 * QR_QUIET;
+      const px = Math.max(1, Math.floor(box / cells)) * cells; // whole pixels per module
+      svg.setAttribute('width', String(px));
+      svg.setAttribute('height', String(px));
+    }
+    function draw() {
+      code = data ? qrEncode(data, ecc) : null;
+      if (!code) {
+        path.setAttribute('d', '');
+        if (data) console.warn(`NN.qrCode: ${new TextEncoder().encode(data).length} bytes do not fit a QR code at level ${ecc}`);
+        return;
+      }
+      const cells = code.size + 2 * QR_QUIET;
+      svg.setAttribute('viewBox', `0 0 ${cells} ${cells}`);
+      let d = '';
+      for (let y = 0; y < code.size; y++) {
+        for (let x = 0; x < code.size; x++) if (code.dark(x, y)) d += `M${x + QR_QUIET} ${y + QR_QUIET}h1v1h-1z`;
+      }
+      path.setAttribute('d', d);
+      root.dataset.version = String(code.version);
+      root.dataset.ecc = code.ecc; // may be higher than asked: raised when it costs no extra modules
+      fit();
+    }
+    function sync() {
+      const loading = current === 'loading';
+      const expired = current === 'expired';
+      root.setAttribute('aria-busy', loading ? 'true' : 'false');
+      if (expired) root.setAttribute('data-expired', ''); else root.removeAttribute('data-expired');
+      svg.setAttribute('aria-label', label || caption || t('qr.label'));
+      plate.querySelector('.nn-spinner')?.remove();
+      if (loading) plate.append(spinner({ label: t('qr.loading') }));
+      captionEl.textContent = expired ? t('qr.expired') : (caption || '');
+      captionEl.hidden = !captionEl.textContent;
+      metaEl.textContent = expired ? '' : (meta || '');
+      metaEl.hidden = !metaEl.textContent;
+      actionEl.hidden = !expired;
+    }
+    root.setData = (text) => { data = text; draw(); return root; };
+    root.setMeta = (text) => { meta = text; sync(); return root; };
+    root.setState = (s) => { current = s; sync(); return root; };
+    if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(plate);
+    draw();
+    sync();
+    return root;
+  }
+
   // ------------------------------------------------------------- Banner (RFC 002)
   /**
    * A persistent status row at the top of the content area: a warning until it clears (§9), an acknowledged alarm
@@ -2459,5 +2785,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, banner, toast, statusBar, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
 })();

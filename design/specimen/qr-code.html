@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR code · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/progress.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/qr-code.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .grid { display: grid; gap: var(--nn-space-xl); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--nn-qr-code-size) + 2 * var(--nn-space-lg))), 1fr)); align-items: start; }
+    .sample { display: grid; gap: var(--nn-space-xs); justify-items: center; min-width: 0; }
+    .caption { margin: 0; color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; text-align: center; }
+    .pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--nn-space-xl); align-items: center; height: 100%; }
+    .pair__steps { display: grid; gap: var(--nn-space-sm); margin: 0; padding-inline-start: var(--nn-space-lg); color: var(--nn-text-primary); font-size: var(--nn-type-body-size); line-height: var(--nn-type-body-line-height); }
+    .pair__title { margin: 0 0 var(--nn-space-sm); font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>QR code · states <span class="ds-mono">· widget · BEM block <code>qr-code</code> · RFC 021</span></h2>
+      <p class="ds-lead">A code for a phone to scan: pair the panel with the app, join its setup Wi-Fi, open a support page. Dark modules on a light plate in both themes (inverted codes fail on many phone scanners), whole pixels per module, and always words with it: what scanning does, and the same thing to type by hand. The modules are the ones <code>lv_qrcode</code> draws from the same text (<code>npm run test:qr</code>).</p>
+      <div class="ds-panel"><div class="grid" id="states"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Error correction and length</h2>
+      <p class="ds-lead">The same plate holds more modules as the text grows or the error correction rises; each module stays a whole number of pixels, so a long code is drawn smaller inside the plate. Keep links short: version ≤ 6 (41 modules) scans easily at arm's length.</p>
+      <div class="ds-panel"><div class="grid" id="levels"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Live</h2>
+      <p class="ds-lead">A one-time pairing code: expire it, then ask for a new one (loading, then a new code and number).</p>
+      <div class="ds-panel">
+        <div class="ds-controls" id="live-controls"></div>
+        <div class="grid"><div class="sample" id="live"></div></div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">Settings → Connect the app: the code beside the steps, the pairing number to type when the camera cannot read it.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const PAIR_URL = 'https://example.com/pair?c=48210937';
+    const pairCaption = () => DS.L({ en: 'Scan with the app to pair this panel', vi: 'Quét bằng ứng dụng để ghép nối màn hình này' });
+    const pairMeta = (code) => DS.L({ en: `Or enter code ${code}`, vi: `Hoặc nhập mã ${code}` });
+    const sample = (caption, node) => el('div', { class: 'sample' }, node, el('p', { class: 'caption', text: caption }));
+
+    function renderStates() {
+      document.getElementById('states').replaceChildren(
+        sample('ready · pairing link', NN.qrCode({ data: PAIR_URL, caption: pairCaption(), meta: pairMeta('4821 0937'), label: DS.L({ en: 'QR code to pair this panel', vi: 'Mã QR để ghép nối màn hình' }) })),
+        sample('ready · join the setup Wi-Fi', NN.qrCode({
+          data: 'WIFI:T:WPA;S:Panel-Setup-7F3A;P:greenleaf42;;',
+          caption: DS.L({ en: 'Scan to join the setup Wi-Fi', vi: 'Quét để vào Wi-Fi cài đặt' }),
+          meta: DS.L({ en: 'Network Panel-Setup-7F3A · password greenleaf42', vi: 'Mạng Panel-Setup-7F3A · mật khẩu greenleaf42' }),
+        })),
+        sample('loading · making the code', NN.qrCode({ data: PAIR_URL, state: 'loading', caption: pairCaption() })),
+        sample('expired · dimmed, Refresh', NN.qrCode({ data: PAIR_URL, state: 'expired', caption: pairCaption(), meta: pairMeta('4821 0937') })),
+      );
+    }
+
+    function renderLevels() {
+      const long = `${PAIR_URL}&serial=NN7-2026-000417&fw=1.4.2&locale=vi&return=settings`;
+      document.getElementById('levels').replaceChildren(
+        ...['L', 'M', 'Q', 'H'].map((ecc) => {
+          const q = NN.qrCode({ data: PAIR_URL, ecc, caption: `ecc ${ecc}` });
+          return sample(`short link · asked ${ecc}, drawn ${q.dataset.ecc} · version ${q.dataset.version}`, q);
+        }),
+        (() => { const q = NN.qrCode({ data: long, ecc: 'M', caption: 'long link' }); return sample(`long link · M · version ${q.dataset.version}`, q); })(),
+      );
+    }
+
+    let live = null;
+    function renderLive() {
+      let n = 48210937;
+      const code = () => `${String(n).slice(0, 4)} ${String(n).slice(4)}`;
+      live = NN.qrCode({
+        data: `https://example.com/pair?c=${n}`, caption: pairCaption(), meta: pairMeta(code()),
+        onRefresh: (q) => {
+          q.setState('loading');
+          setTimeout(() => {
+            n = 10000000 + ((n * 7919 + 13) % 89999999);
+            q.setData(`https://example.com/pair?c=${n}`).setMeta(pairMeta(code())).setState('ready');
+          }, 800);
+        },
+      });
+      live.dataset.live = 'qr';
+      document.getElementById('live').replaceChildren(live);
+      document.getElementById('live-controls').replaceChildren(
+        NN.button({ variant: 'secondary', size: 'sm', label: 'Expire the code', onClick: () => live.setState('expired') }));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Tue 15 Dec', vi: '09:41 · Thứ Ba 15/12' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
+        el('div', { class: 'ds-frame__body' },
+          el('div', { class: 'pair' },
+            NN.qrCode({ data: PAIR_URL, meta: pairMeta('4821 0937'), label: DS.L({ en: 'QR code to pair this panel', vi: 'Mã QR để ghép nối màn hình' }) }),
+            el('div', {},
+              el('h3', { class: 'pair__title', text: DS.L({ en: 'Connect the app', vi: 'Kết nối ứng dụng' }) }),
+              el('ol', { class: 'pair__steps' },
+                el('li', { text: DS.L({ en: 'Open the app on your phone', vi: 'Mở ứng dụng trên điện thoại' }) }),
+                el('li', { text: DS.L({ en: 'Tap Add panel', vi: 'Chạm Thêm màn hình' }) }),
+                el('li', { text: DS.L({ en: 'Point the camera at the code', vi: 'Hướng camera vào mã' }) }))))));
+    }
+
+    function render() {
+      renderStates();
+      renderLevels();
+      renderLive();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('qr-code'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

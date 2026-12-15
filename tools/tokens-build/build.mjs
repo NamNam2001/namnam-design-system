@@ -249,7 +249,13 @@ const AUDIT = [
   { fg: 'component.calendar.mark', bg: 'component.calendar.range.bg', min: 3, kind: 'ui' },
   { fg: 'component.calendar.selected.fg', bg: 'component.calendar.selected.bg', min: 3, kind: 'ui' },
   { fg: 'component.calendar.day-fg', bg: 'bg.surface-1', layer: 'component.calendar.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
-  { fg: 'component.calendar.day-fg', bg: 'bg.surface-1', alpha: 'component.calendar.disabled-opacity', min: 3, kind: 'disabled' },
+  { fg: 'component.calendar.day-fg', bg: 'bg.surface-1', alpha: 'component.calendar.disabled-opacity', min: 3, kind: 'disabled' },  // QrCode: modules on the light plate (both themes), caption and meta text. The expired code is dimmed on purpose and
+  // is not audited: it must not be scanned, and the caption + Refresh button say why (never the dimming alone).
+  { fg: 'component.qr-code.module', bg: 'component.qr-code.plate-bg', min: 7, kind: 'ui' },
+  { fg: 'component.qr-code.caption-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.qr-code.caption-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
+  { fg: 'component.qr-code.meta-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
+  { fg: 'component.qr-code.meta-fg', bg: 'bg.canvas', min: 4.5, kind: 'text' },
 ];
 
 // ---------------------------------------------------------------- loading

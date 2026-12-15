@@ -123,6 +123,7 @@
     ['sheet.html', 'Sheet'],
     ['picker.html', 'Picker'],
     ['calendar.html', 'Calendar'],
+    ['qr-code.html', 'QR code'],
     ['banner.html', 'Banner · Toast'],
     ['status-bar.html', 'Status bar'],
     ['alarm-center.html', 'Alarms'],
@@ -199,7 +200,7 @@
         }
       });
 
-      document.querySelectorAll('.nn-device-card, .nn-stat-tile, .nn-sparkline, .nn-arc, .nn-list, .nn-button, .nn-setpoint, .nn-stepper, .nn-input, .nn-picker, .nn-calendar, .nn-keyboard, .nn-slider, .nn-dialog, .nn-sheet, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail').forEach((box) => {
+      document.querySelectorAll('.nn-device-card, .nn-stat-tile, .nn-sparkline, .nn-arc, .nn-list, .nn-button, .nn-setpoint, .nn-stepper, .nn-input, .nn-picker, .nn-calendar, .nn-qr-code, .nn-keyboard, .nn-slider, .nn-dialog, .nn-sheet, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail').forEach((box) => {
         if (!shown(box)) return;
         // Compare against the padding box's inner edge (content box): parts may not sit in the padding or border.
         const rect = box.getBoundingClientRect();

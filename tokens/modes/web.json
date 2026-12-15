@@ -22,7 +22,8 @@
     "track-height":  { "$value": "4px" },
     "thumb-size":    { "$value": "16px" },
     "row-height":    { "$value": "48px" },
-    "arc-size":      { "$value": "220px", "$description": "Provisional diameter of the Arc widget." }
+    "arc-size":      { "$value": "220px", "$description": "Provisional diameter of the Arc widget." },
+    "qr-size":       { "$value": "176px", "$description": "Provisional side of the QrCode plate (quiet zone included)." }
   },
   "icon": {
     "$type": "dimension",

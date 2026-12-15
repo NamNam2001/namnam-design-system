@@ -57,6 +57,12 @@
 #define NN_TK_MOTION_EASING_EXIT lv_anim_path_ease_in /* web: cubic-bezier(0.4, 0, 1, 1) */
 #define NN_TK_MOTION_EASING_LINEAR lv_anim_path_linear /* web: cubic-bezier(0, 0, 1, 1) */
 
+/* ---- scan ---- */
+#define NN_TK_SCAN_PLATE 0xFFFFFF /* #FFFFFF; use lv_color_hex(NN_TK_SCAN_PLATE) */
+#define NN_TK_SCAN_PLATE_565 0xFFFF
+#define NN_TK_SCAN_MODULE 0x0E1013 /* #0E1013; use lv_color_hex(NN_TK_SCAN_MODULE) */
+#define NN_TK_SCAN_MODULE_565 0x0882
+
 /* ---- bg ---- */
 #define NN_TK_BG_CANVAS 0x0E1013 /* #0E1013; use lv_color_hex(NN_TK_BG_CANVAS) */
 #define NN_TK_BG_CANVAS_565 0x0882
@@ -153,6 +159,7 @@
 #define NN_TK_CONTROL_THUMB_SIZE 32
 #define NN_TK_CONTROL_ROW_HEIGHT 80
 #define NN_TK_CONTROL_ARC_SIZE 292
+#define NN_TK_CONTROL_QR_SIZE 256
 
 /* ---- icon ---- */
 #define NN_TK_ICON_SIZE_MD 28
@@ -688,6 +695,26 @@
 #define NN_TK_SKELETON_LINE_TITLE 36
 #define NN_TK_SKELETON_LINE_HEADLINE 42
 #define NN_TK_SKELETON_LINE_DISPLAY 50
+
+/* ---- qr-code ---- */
+#define NN_TK_QR_CODE_SIZE 256
+#define NN_TK_QR_CODE_PLATE_BG 0xFFFFFF /* #FFFFFF; use lv_color_hex(NN_TK_QR_CODE_PLATE_BG) */
+#define NN_TK_QR_CODE_PLATE_BG_565 0xFFFF
+#define NN_TK_QR_CODE_MODULE 0x0E1013 /* #0E1013; use lv_color_hex(NN_TK_QR_CODE_MODULE) */
+#define NN_TK_QR_CODE_MODULE_565 0x0882
+#define NN_TK_QR_CODE_PLATE_BORDER 0x3A4047 /* #3A4047; use lv_color_hex(NN_TK_QR_CODE_PLATE_BORDER) */
+#define NN_TK_QR_CODE_PLATE_BORDER_565 0x3A08
+#define NN_TK_QR_CODE_PLATE_RADIUS 12
+#define NN_TK_QR_CODE_GAP 12
+#define NN_TK_QR_CODE_CAPTION_FG 0xF6F7F8 /* #F6F7F8; use lv_color_hex(NN_TK_QR_CODE_CAPTION_FG) */
+#define NN_TK_QR_CODE_CAPTION_FG_565 0xF7BF
+#define NN_TK_QR_CODE_CAPTION_SIZE 22
+#define NN_TK_QR_CODE_CAPTION_LINE 30
+#define NN_TK_QR_CODE_META_FG 0x959CA4 /* #959CA4; use lv_color_hex(NN_TK_QR_CODE_META_FG) */
+#define NN_TK_QR_CODE_META_FG_565 0x94F4
+#define NN_TK_QR_CODE_META_SIZE 22
+#define NN_TK_QR_CODE_META_LINE 28
+#define NN_TK_QR_CODE_DISABLED_OPACITY 97 /* lv_opa_t, 0.38 */
 
 /* ---- segmented ---- */
 #define NN_TK_SEGMENTED_OPTION_HEIGHT 64

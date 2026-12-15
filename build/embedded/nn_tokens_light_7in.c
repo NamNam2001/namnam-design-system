@@ -45,6 +45,9 @@ const nn_tokens_t nn_tokens_light_7in = {
     .motion_easing_standard = { NN_EASING_EASE_OUT, 0.2f, 0.8f, 0.2f, 1.0f },
     .motion_easing_exit = { NN_EASING_EASE_IN, 0.4f, 0.0f, 1.0f, 1.0f },
     .motion_easing_linear = { NN_EASING_LINEAR, 0.0f, 0.0f, 1.0f, 1.0f },
+    /* ---- scan ---- */
+    .scan_plate = 0xFFFFFF, /* #FFFFFF */
+    .scan_module = 0x0E1013, /* #0E1013 */
     /* ---- bg ---- */
     .bg_canvas = 0xECEEF0, /* #ECEEF0 */
     .bg_surface_1 = 0xFFFFFF, /* #FFFFFF */
@@ -110,6 +113,7 @@ const nn_tokens_t nn_tokens_light_7in = {
     .control_thumb_size = 28,
     .control_row_height = 72,
     .control_arc_size = 300,
+    .control_qr_size = 264,
     /* ---- icon ---- */
     .icon_size_md = 24,
     .icon_size_lg = 32,
@@ -478,6 +482,20 @@ const nn_tokens_t nn_tokens_light_7in = {
     .skeleton_line_title = 32,
     .skeleton_line_headline = 38,
     .skeleton_line_display = 46,
+    /* ---- qr-code ---- */
+    .qr_code_size = 264,
+    .qr_code_plate_bg = 0xFFFFFF, /* #FFFFFF */
+    .qr_code_module = 0x0E1013, /* #0E1013 */
+    .qr_code_plate_border = 0xBCC1C7, /* #BCC1C7 */
+    .qr_code_plate_radius = 12,
+    .qr_code_gap = 12,
+    .qr_code_caption_fg = 0x15181C, /* #15181C */
+    .qr_code_caption_size = 20,
+    .qr_code_caption_line = 28,
+    .qr_code_meta_fg = 0x535A62, /* #535A62 */
+    .qr_code_meta_size = 20,
+    .qr_code_meta_line = 24,
+    .qr_code_disabled_opacity = 128, /* 0.5 */
     /* ---- segmented ---- */
     .segmented_option_height = 48,
     .segmented_hit_area = 48,

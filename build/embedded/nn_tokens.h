@@ -76,6 +76,9 @@ typedef struct {
     nn_easing_t motion_easing_standard;
     nn_easing_t motion_easing_exit;
     nn_easing_t motion_easing_linear;
+    /* ---- scan ---- */
+    uint32_t scan_plate;
+    uint32_t scan_module;
     /* ---- bg ---- */
     uint32_t bg_canvas;
     uint32_t bg_surface_1;
@@ -141,6 +144,7 @@ typedef struct {
     int32_t control_thumb_size;
     int32_t control_row_height;
     int32_t control_arc_size;
+    int32_t control_qr_size;
     /* ---- icon ---- */
     int32_t icon_size_md;
     int32_t icon_size_lg;
@@ -509,6 +513,20 @@ typedef struct {
     int32_t skeleton_line_title;
     int32_t skeleton_line_headline;
     int32_t skeleton_line_display;
+    /* ---- qr-code ---- */
+    int32_t qr_code_size;
+    uint32_t qr_code_plate_bg;
+    uint32_t qr_code_module;
+    uint32_t qr_code_plate_border;
+    int32_t qr_code_plate_radius;
+    int32_t qr_code_gap;
+    uint32_t qr_code_caption_fg;
+    int32_t qr_code_caption_size;
+    int32_t qr_code_caption_line;
+    uint32_t qr_code_meta_fg;
+    int32_t qr_code_meta_size;
+    int32_t qr_code_meta_line;
+    uint8_t qr_code_disabled_opacity;
     /* ---- segmented ---- */
     int32_t segmented_option_height;
     int32_t segmented_hit_area;
