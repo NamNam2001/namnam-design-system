@@ -410,7 +410,7 @@ Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted;
 
 Modules / Patterns:
 - [~] AppShell (status bar: time, Wi-Fi, alarms; navigation): StatusBar widget (RFC 004) and the AppShell module (RFC 005) as web specimens with a scenario test, 2026-12-15; Gate 2 pending. Navigation: NavRail widget (RFC 010, 2026-12-15, Gate 2), run by the AppShell module (`nav` option: alarm badge in step with the status bar, `navigate(id)`)
-- [~] Dialog: web specimen (RFC 001, 2026-12-14); Gate 2 pending, LVGL after it. Sheet not started
+- [~] Dialog: web specimen (RFC 001, 2026-12-14); Gate 2 pending, LVGL after it. Sheet: web specimen (RFC 018, 2026-12-15); Gate 2 pending, LVGL when the firmware needs it
 - [~] Banner + Toast: web specimens (RFC 002, 2026-12-14); Gate 2 pending, LVGL after it. AlarmDialog = Dialog with status critical (RFC 001)
 - [~] AlarmCenter (alarm pattern: levels, latching, queue, priority, history): web module + specimen + scenario test (RFC 003, 2026-12-15); Gate 2 pending, LVGL after it
 - [~] ConnectionState (online / lost / reconnecting / offline): web module + scenario test (RFC 005, 2026-12-15); Gate 2 pending. OTA is a feature (§16.14), not started
@@ -1156,6 +1156,7 @@ General principles when assigning work:
 | 2026-12-15 | **Sparkline** (RFC 016) + StatTile `__trend`: bare single-series SVG measured in real pixels via `ResizeObserver` (no axes, gridlines or tooltips); neutral 2 px line and `bg.surface-3` normal band; warning/critical color only the end dot; `null` breaks the line; stale/offline dims the graphic | Shows recent trend in StatTile and list rows without colored direction arrows or stroke distortion across widths; maps to `lv_chart` on LVGL | neon-nn (pending Gate 2; provisional choices in RFC 016) |
 | 2026-12-15 | **Arc** (RFC 017): 270° circular gauge (`role="meter"`) and interactive dial (`--interactive`, `role="group"` + `role="slider"` with −/+ secondary `sm` icon buttons alongside drag-on-ring); real-pixel SVG scaled by `display.pixel-aspect` (`control.arc-size`: 220/300/292 px); mirrors Slider/Setpoint semantic roles and shares `NN.bindSetpoint` desired/reported statechart | Circular sibling of Slider/Setpoint for climate detail screens (maps to `lv_arc`); Nam decided (2026-12-15) that the dial has −/+ step buttons too | neon-nn (pending Gate 2; −/+ buttons decided by Nam, sizes provisional in RFC 017) |
 | 2026-12-15 | The on-screen Keyboard stays ASCII only: **no Vietnamese input method** (Telex / VNI). Closes RFC 014 open item 1 | Not needed on the panel; names typed there are unaccented. Vietnamese UI copy is unaffected | Nam |
+| 2026-12-15 | **Sheet** (RFC 018): non-critical modal panel sliding from the bottom edge (default, max height `0.85`) or trailing edge (`--end`, width `layout.sheet-width`) on `<dialog>` + flat `bg.surface-2` + 1 px exposed border; fixed header/footer + scrollable body; `dismissible: false` locks scrim/Esc for forms | Supports richer secondary flows (schedules, mode pickers, filters) without diluting Dialog's critical alarm / destructive confirmation role; `7"` uses `--end`, `4.3"` uses `bottom` | neon-nn (pending Gate 2; widths/max-height/drag-to-dismiss open in RFC 018) |
 
 ---
 

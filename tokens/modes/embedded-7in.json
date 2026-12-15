@@ -34,8 +34,10 @@
   },
   "layout": {
     "$type": "dimension",
-    "dialog-width": { "$value": "560px", "$description": "Dialog width: about 50 characters of type.body (20 px here) per line." },
-    "toast-width":  { "$value": "640px", "$description": "Widest a toast gets: a Vietnamese command error (about 50 characters at 20 px) on one line." }
+    "dialog-width":     { "$value": "560px", "$description": "Dialog width: about 50 characters of type.body (20 px here) per line." },
+    "toast-width":      { "$value": "640px", "$description": "Widest a toast gets: a Vietnamese command error (about 50 characters at 20 px) on one line." },
+    "sheet-width":      { "$value": "480px", "$description": "Provisional width of an end-edge Sheet on 1024x600." },
+    "sheet-max-height": { "$type": "number", "$value": 0.85, "$description": "Provisional max height of a bottom Sheet as a share of the screen." }
   },
   "display": {
     "$type": "number",

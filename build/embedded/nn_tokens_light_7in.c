@@ -119,6 +119,8 @@ const nn_tokens_t nn_tokens_light_7in = {
     /* ---- layout ---- */
     .layout_dialog_width = 560,
     .layout_toast_width = 640,
+    .layout_sheet_width = 480,
+    .layout_sheet_max_height = 0.85f,
     /* ---- display ---- */
     .display_pixel_aspect = 1.052f,
     /* ---- arc ---- */
@@ -448,6 +450,26 @@ const nn_tokens_t nn_tokens_light_7in = {
     .segmented_selected_fg = 0xFFFFFF, /* #FFFFFF */
     .segmented_selected_state_layer = 0x0E1013, /* #0E1013 */
     .segmented_disabled_opacity = 128, /* 0.5 */
+    /* ---- sheet ---- */
+    .sheet_width = 480,
+    .sheet_max_height = 0.85f,
+    .sheet_bg = 0xF6F7F8, /* #F6F7F8 */
+    .sheet_fg = 0x15181C, /* #15181C */
+    .sheet_border = 0xBCC1C7, /* #BCC1C7 */
+    .sheet_divider = 0xD9DCE0, /* #D9DCE0 */
+    .sheet_radius = 20,
+    .sheet_padding_x = 24,
+    .sheet_padding_y = 16,
+    .sheet_header_gap = 12,
+    .sheet_body_gap = 16,
+    .sheet_footer_gap = 12,
+    .sheet_title_size = 24,
+    .sheet_title_line = 32,
+    .sheet_body_size = 20,
+    .sheet_body_line = 28,
+    .sheet_close_fg = 0x15181C, /* #15181C */
+    .sheet_scrim = 0x0E1013, /* #0E1013 */
+    .sheet_scrim_opacity = 102, /* 0.4 */
     /* ---- slider ---- */
     .slider_track_height = 8,
     .slider_thumb_size = 28,

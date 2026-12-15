@@ -150,6 +150,8 @@ typedef struct {
     /* ---- layout ---- */
     int32_t layout_dialog_width;
     int32_t layout_toast_width;
+    int32_t layout_sheet_width;
+    float layout_sheet_max_height;
     /* ---- display ---- */
     float display_pixel_aspect;
     /* ---- arc ---- */
@@ -479,6 +481,26 @@ typedef struct {
     uint32_t segmented_selected_fg;
     uint32_t segmented_selected_state_layer;
     uint8_t segmented_disabled_opacity;
+    /* ---- sheet ---- */
+    int32_t sheet_width;
+    float sheet_max_height;
+    uint32_t sheet_bg;
+    uint32_t sheet_fg;
+    uint32_t sheet_border;
+    uint32_t sheet_divider;
+    int32_t sheet_radius;
+    int32_t sheet_padding_x;
+    int32_t sheet_padding_y;
+    int32_t sheet_header_gap;
+    int32_t sheet_body_gap;
+    int32_t sheet_footer_gap;
+    int32_t sheet_title_size;
+    int32_t sheet_title_line;
+    int32_t sheet_body_size;
+    int32_t sheet_body_line;
+    uint32_t sheet_close_fg;
+    uint32_t sheet_scrim;
+    uint8_t sheet_scrim_opacity;
     /* ---- slider ---- */
     int32_t slider_track_height;
     int32_t slider_thumb_size;

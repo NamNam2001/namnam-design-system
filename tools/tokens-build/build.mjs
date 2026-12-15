@@ -214,6 +214,10 @@ const AUDIT = [
   { fg: 'component.arc.meta-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
   { fg: 'component.arc.error-fg', bg: 'bg.surface-1', min: 4.5, kind: 'text' },
   { fg: 'component.arc.value-fg', bg: 'bg.surface-1', alpha: 'component.arc.disabled-opacity', min: 3, kind: 'disabled' },
+  // Sheet on its own surface (bg.surface-2): title/body text and close icon (resting and pressed).
+  { fg: 'component.sheet.fg', bg: 'component.sheet.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.sheet.close-fg', bg: 'component.sheet.bg', min: 3, kind: 'ui' },
+  { fg: 'component.sheet.close-fg', bg: 'component.sheet.bg', layer: 'text.primary', layerAlpha: PRESSED, min: 3, kind: 'state' },
 ];
 
 // ---------------------------------------------------------------- loading

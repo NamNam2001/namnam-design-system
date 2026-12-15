@@ -1,0 +1,44 @@
+{
+  "name": "Sheet",
+  "block": "sheet",
+  "layer": "widget",
+  "purpose": "Non-critical modal panel sliding from the bottom or end edge for secondary tasks that need more room than Dialog (choosing a mode, editing a schedule, device details, alarm filters, Picker options). RFC 018.",
+  "css": "sheet.css",
+  "specimen": "sheet.html",
+  "factory": "sheet",
+  "elements": {
+    "header": "Fixed top row holding the wrapping title and close button over a 1 px divider.",
+    "title": "Wrapping panel title naming the task or item (aria-labelledby target).",
+    "close": "Ghost sm icon Button (close) with localized accessible name.",
+    "body": "Scrollable content region taking arbitrary controls or text while header and footer stay fixed.",
+    "footer": "Optional fixed bottom action row (1 px top divider) for Cancel / Save or apply actions."
+  },
+  "modifiers": {
+    "placement": ["bottom", "end"]
+  },
+  "defaults": {
+    "placement": "bottom"
+  },
+  "states": {
+    "open": "[open]",
+    "closing": "[data-closing]"
+  },
+  "tokens": ["sheet"],
+  "dependsOn": ["button"],
+  "behavior": [
+    "Not for alarms: a critical alarm to acknowledge stays a Dialog (RFC 001). Never apply status colors to the sheet surface.",
+    "Modal (<dialog> + showModal): inert background and focus trap; present(opener?) opens the modal and focuses the first focusable control (or close button), dismiss(reason) animates out and restores focus; native open/close/show stay untouched (calling native close() still invokes onClose('close') once and restores focus).",
+    "Bottom placement is full width, top corners rounded, capped at layout.sheet-max-height (0.85) so context remains visible above it; --end placement slides in from the trailing edge at layout.sheet-width.",
+    "Header and footer remain fixed while __body scrolls vertically; long Vietnamese titles wrap cleanly without clipping.",
+    "Dismissal via close button ('close'), scrim tap ('scrim'), Esc ('escape'), or footer action ('action'); dismissible: false ignores scrim tap and Esc (closedby='none').",
+    "Slides in over motion.duration.enter and waits for motion.duration.exit before closing; honours prefers-reduced-motion."
+  ],
+  "a11y": {
+    "role": "dialog",
+    "notes": "Native <dialog> with aria-labelledby on __title. Focus moves inside on open and restores to the opener on close. Controls inside are >= hit-area.min."
+  },
+  "lvgl": {
+    "create": "nn_sheet_create",
+    "notes": "Not ported yet: deferred until firmware needs it. Plan: full-screen scrim on lv_layer_top() using opacity.scrim with a child panel animated along y (bottom) or x (end) via lv_anim and focus-group trapping matching Dialog (RFC 001)."
+  }
+}

@@ -686,6 +686,20 @@ window.DS_TOKENS = {
         "cssVar": "--nn-layout-toast-width",
         "c": "NN_TK_LAYOUT_TOAST_WIDTH"
       },
+      "layout.sheet-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "420px",
+        "cssVar": "--nn-layout-sheet-width",
+        "c": "NN_TK_LAYOUT_SHEET_WIDTH"
+      },
+      "layout.sheet-max-height": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.85",
+        "cssVar": "--nn-layout-sheet-max-height",
+        "c": "NN_TK_LAYOUT_SHEET_MAX_HEIGHT"
+      },
       "display.pixel-aspect": {
         "type": "number",
         "layer": "semantic",
@@ -2855,6 +2869,139 @@ window.DS_TOKENS = {
         "css": "0.38",
         "cssVar": "--nn-segmented-disabled-opacity",
         "c": "NN_TK_SEGMENTED_DISABLED_OPACITY"
+      },
+      "sheet.width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "420px",
+        "cssVar": "--nn-sheet-width",
+        "c": "NN_TK_SHEET_WIDTH"
+      },
+      "sheet.max-height": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.85",
+        "cssVar": "--nn-sheet-max-height",
+        "c": "NN_TK_SHEET_MAX_HEIGHT"
+      },
+      "sheet.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1D2126",
+        "cssVar": "--nn-sheet-bg",
+        "c": "NN_TK_SHEET_BG"
+      },
+      "sheet.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sheet-fg",
+        "c": "NN_TK_SHEET_FG"
+      },
+      "sheet.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-sheet-border",
+        "c": "NN_TK_SHEET_BORDER"
+      },
+      "sheet.divider": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-sheet-divider",
+        "c": "NN_TK_SHEET_DIVIDER"
+      },
+      "sheet.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-sheet-radius",
+        "c": "NN_TK_SHEET_RADIUS"
+      },
+      "sheet.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-sheet-padding-x",
+        "c": "NN_TK_SHEET_PADDING_X"
+      },
+      "sheet.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-padding-y",
+        "c": "NN_TK_SHEET_PADDING_Y"
+      },
+      "sheet.header-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-header-gap",
+        "c": "NN_TK_SHEET_HEADER_GAP"
+      },
+      "sheet.body-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-body-gap",
+        "c": "NN_TK_SHEET_BODY_GAP"
+      },
+      "sheet.footer-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-footer-gap",
+        "c": "NN_TK_SHEET_FOOTER_GAP"
+      },
+      "sheet.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-sheet-title-size",
+        "c": "NN_TK_SHEET_TITLE_SIZE"
+      },
+      "sheet.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "26px",
+        "cssVar": "--nn-sheet-title-line",
+        "c": "NN_TK_SHEET_TITLE_LINE"
+      },
+      "sheet.body-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-sheet-body-size",
+        "c": "NN_TK_SHEET_BODY_SIZE"
+      },
+      "sheet.body-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-sheet-body-line",
+        "c": "NN_TK_SHEET_BODY_LINE"
+      },
+      "sheet.close-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sheet-close-fg",
+        "c": "NN_TK_SHEET_CLOSE_FG"
+      },
+      "sheet.scrim": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-sheet-scrim",
+        "c": "NN_TK_SHEET_SCRIM"
+      },
+      "sheet.scrim-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-sheet-scrim-opacity",
+        "c": "NN_TK_SHEET_SCRIM_OPACITY"
       },
       "slider.track-height": {
         "type": "dimension",
@@ -4328,6 +4475,20 @@ window.DS_TOKENS = {
         "cssVar": "--nn-layout-toast-width",
         "c": "NN_TK_LAYOUT_TOAST_WIDTH"
       },
+      "layout.sheet-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "480px",
+        "cssVar": "--nn-layout-sheet-width",
+        "c": "NN_TK_LAYOUT_SHEET_WIDTH"
+      },
+      "layout.sheet-max-height": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.85",
+        "cssVar": "--nn-layout-sheet-max-height",
+        "c": "NN_TK_LAYOUT_SHEET_MAX_HEIGHT"
+      },
       "display.pixel-aspect": {
         "type": "number",
         "layer": "semantic",
@@ -6498,6 +6659,139 @@ window.DS_TOKENS = {
         "cssVar": "--nn-segmented-disabled-opacity",
         "c": "NN_TK_SEGMENTED_DISABLED_OPACITY"
       },
+      "sheet.width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "480px",
+        "cssVar": "--nn-sheet-width",
+        "c": "NN_TK_SHEET_WIDTH"
+      },
+      "sheet.max-height": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.85",
+        "cssVar": "--nn-sheet-max-height",
+        "c": "NN_TK_SHEET_MAX_HEIGHT"
+      },
+      "sheet.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1D2126",
+        "cssVar": "--nn-sheet-bg",
+        "c": "NN_TK_SHEET_BG"
+      },
+      "sheet.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sheet-fg",
+        "c": "NN_TK_SHEET_FG"
+      },
+      "sheet.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-sheet-border",
+        "c": "NN_TK_SHEET_BORDER"
+      },
+      "sheet.divider": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-sheet-divider",
+        "c": "NN_TK_SHEET_DIVIDER"
+      },
+      "sheet.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-sheet-radius",
+        "c": "NN_TK_SHEET_RADIUS"
+      },
+      "sheet.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-sheet-padding-x",
+        "c": "NN_TK_SHEET_PADDING_X"
+      },
+      "sheet.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-padding-y",
+        "c": "NN_TK_SHEET_PADDING_Y"
+      },
+      "sheet.header-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-header-gap",
+        "c": "NN_TK_SHEET_HEADER_GAP"
+      },
+      "sheet.body-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-body-gap",
+        "c": "NN_TK_SHEET_BODY_GAP"
+      },
+      "sheet.footer-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-footer-gap",
+        "c": "NN_TK_SHEET_FOOTER_GAP"
+      },
+      "sheet.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-sheet-title-size",
+        "c": "NN_TK_SHEET_TITLE_SIZE"
+      },
+      "sheet.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-sheet-title-line",
+        "c": "NN_TK_SHEET_TITLE_LINE"
+      },
+      "sheet.body-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-sheet-body-size",
+        "c": "NN_TK_SHEET_BODY_SIZE"
+      },
+      "sheet.body-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-sheet-body-line",
+        "c": "NN_TK_SHEET_BODY_LINE"
+      },
+      "sheet.close-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sheet-close-fg",
+        "c": "NN_TK_SHEET_CLOSE_FG"
+      },
+      "sheet.scrim": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-sheet-scrim",
+        "c": "NN_TK_SHEET_SCRIM"
+      },
+      "sheet.scrim-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-sheet-scrim-opacity",
+        "c": "NN_TK_SHEET_SCRIM_OPACITY"
+      },
       "slider.track-height": {
         "type": "dimension",
         "layer": "component",
@@ -7969,6 +8263,20 @@ window.DS_TOKENS = {
         "css": "640px",
         "cssVar": "--nn-layout-toast-width",
         "c": "NN_TK_LAYOUT_TOAST_WIDTH"
+      },
+      "layout.sheet-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "420px",
+        "cssVar": "--nn-layout-sheet-width",
+        "c": "NN_TK_LAYOUT_SHEET_WIDTH"
+      },
+      "layout.sheet-max-height": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.85",
+        "cssVar": "--nn-layout-sheet-max-height",
+        "c": "NN_TK_LAYOUT_SHEET_MAX_HEIGHT"
       },
       "display.pixel-aspect": {
         "type": "number",
@@ -10140,6 +10448,139 @@ window.DS_TOKENS = {
         "cssVar": "--nn-segmented-disabled-opacity",
         "c": "NN_TK_SEGMENTED_DISABLED_OPACITY"
       },
+      "sheet.width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "420px",
+        "cssVar": "--nn-sheet-width",
+        "c": "NN_TK_SHEET_WIDTH"
+      },
+      "sheet.max-height": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.85",
+        "cssVar": "--nn-sheet-max-height",
+        "c": "NN_TK_SHEET_MAX_HEIGHT"
+      },
+      "sheet.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1D2126",
+        "cssVar": "--nn-sheet-bg",
+        "c": "NN_TK_SHEET_BG"
+      },
+      "sheet.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sheet-fg",
+        "c": "NN_TK_SHEET_FG"
+      },
+      "sheet.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-sheet-border",
+        "c": "NN_TK_SHEET_BORDER"
+      },
+      "sheet.divider": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-sheet-divider",
+        "c": "NN_TK_SHEET_DIVIDER"
+      },
+      "sheet.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-sheet-radius",
+        "c": "NN_TK_SHEET_RADIUS"
+      },
+      "sheet.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-sheet-padding-x",
+        "c": "NN_TK_SHEET_PADDING_X"
+      },
+      "sheet.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-padding-y",
+        "c": "NN_TK_SHEET_PADDING_Y"
+      },
+      "sheet.header-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-header-gap",
+        "c": "NN_TK_SHEET_HEADER_GAP"
+      },
+      "sheet.body-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-body-gap",
+        "c": "NN_TK_SHEET_BODY_GAP"
+      },
+      "sheet.footer-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-footer-gap",
+        "c": "NN_TK_SHEET_FOOTER_GAP"
+      },
+      "sheet.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-sheet-title-size",
+        "c": "NN_TK_SHEET_TITLE_SIZE"
+      },
+      "sheet.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-sheet-title-line",
+        "c": "NN_TK_SHEET_TITLE_LINE"
+      },
+      "sheet.body-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-sheet-body-size",
+        "c": "NN_TK_SHEET_BODY_SIZE"
+      },
+      "sheet.body-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "30px",
+        "cssVar": "--nn-sheet-body-line",
+        "c": "NN_TK_SHEET_BODY_LINE"
+      },
+      "sheet.close-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sheet-close-fg",
+        "c": "NN_TK_SHEET_CLOSE_FG"
+      },
+      "sheet.scrim": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-sheet-scrim",
+        "c": "NN_TK_SHEET_SCRIM"
+      },
+      "sheet.scrim-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-sheet-scrim-opacity",
+        "c": "NN_TK_SHEET_SCRIM_OPACITY"
+      },
       "slider.track-height": {
         "type": "dimension",
         "layer": "component",
@@ -11611,6 +12052,20 @@ window.DS_TOKENS = {
         "css": "480px",
         "cssVar": "--nn-layout-toast-width",
         "c": "NN_TK_LAYOUT_TOAST_WIDTH"
+      },
+      "layout.sheet-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "420px",
+        "cssVar": "--nn-layout-sheet-width",
+        "c": "NN_TK_LAYOUT_SHEET_WIDTH"
+      },
+      "layout.sheet-max-height": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.85",
+        "cssVar": "--nn-layout-sheet-max-height",
+        "c": "NN_TK_LAYOUT_SHEET_MAX_HEIGHT"
       },
       "display.pixel-aspect": {
         "type": "number",
@@ -13782,6 +14237,139 @@ window.DS_TOKENS = {
         "cssVar": "--nn-segmented-disabled-opacity",
         "c": "NN_TK_SEGMENTED_DISABLED_OPACITY"
       },
+      "sheet.width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "420px",
+        "cssVar": "--nn-sheet-width",
+        "c": "NN_TK_SHEET_WIDTH"
+      },
+      "sheet.max-height": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.85",
+        "cssVar": "--nn-sheet-max-height",
+        "c": "NN_TK_SHEET_MAX_HEIGHT"
+      },
+      "sheet.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sheet-bg",
+        "c": "NN_TK_SHEET_BG"
+      },
+      "sheet.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sheet-fg",
+        "c": "NN_TK_SHEET_FG"
+      },
+      "sheet.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-sheet-border",
+        "c": "NN_TK_SHEET_BORDER"
+      },
+      "sheet.divider": {
+        "type": "color",
+        "layer": "component",
+        "css": "#D9DCE0",
+        "cssVar": "--nn-sheet-divider",
+        "c": "NN_TK_SHEET_DIVIDER"
+      },
+      "sheet.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-sheet-radius",
+        "c": "NN_TK_SHEET_RADIUS"
+      },
+      "sheet.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-sheet-padding-x",
+        "c": "NN_TK_SHEET_PADDING_X"
+      },
+      "sheet.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-padding-y",
+        "c": "NN_TK_SHEET_PADDING_Y"
+      },
+      "sheet.header-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-header-gap",
+        "c": "NN_TK_SHEET_HEADER_GAP"
+      },
+      "sheet.body-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-body-gap",
+        "c": "NN_TK_SHEET_BODY_GAP"
+      },
+      "sheet.footer-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-footer-gap",
+        "c": "NN_TK_SHEET_FOOTER_GAP"
+      },
+      "sheet.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "18px",
+        "cssVar": "--nn-sheet-title-size",
+        "c": "NN_TK_SHEET_TITLE_SIZE"
+      },
+      "sheet.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "26px",
+        "cssVar": "--nn-sheet-title-line",
+        "c": "NN_TK_SHEET_TITLE_LINE"
+      },
+      "sheet.body-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "15px",
+        "cssVar": "--nn-sheet-body-size",
+        "c": "NN_TK_SHEET_BODY_SIZE"
+      },
+      "sheet.body-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-sheet-body-line",
+        "c": "NN_TK_SHEET_BODY_LINE"
+      },
+      "sheet.close-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sheet-close-fg",
+        "c": "NN_TK_SHEET_CLOSE_FG"
+      },
+      "sheet.scrim": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-sheet-scrim",
+        "c": "NN_TK_SHEET_SCRIM"
+      },
+      "sheet.scrim-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.4",
+        "cssVar": "--nn-sheet-scrim-opacity",
+        "c": "NN_TK_SHEET_SCRIM_OPACITY"
+      },
       "slider.track-height": {
         "type": "dimension",
         "layer": "component",
@@ -15253,6 +15841,20 @@ window.DS_TOKENS = {
         "css": "640px",
         "cssVar": "--nn-layout-toast-width",
         "c": "NN_TK_LAYOUT_TOAST_WIDTH"
+      },
+      "layout.sheet-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "480px",
+        "cssVar": "--nn-layout-sheet-width",
+        "c": "NN_TK_LAYOUT_SHEET_WIDTH"
+      },
+      "layout.sheet-max-height": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.85",
+        "cssVar": "--nn-layout-sheet-max-height",
+        "c": "NN_TK_LAYOUT_SHEET_MAX_HEIGHT"
       },
       "display.pixel-aspect": {
         "type": "number",
@@ -17424,6 +18026,139 @@ window.DS_TOKENS = {
         "cssVar": "--nn-segmented-disabled-opacity",
         "c": "NN_TK_SEGMENTED_DISABLED_OPACITY"
       },
+      "sheet.width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "480px",
+        "cssVar": "--nn-sheet-width",
+        "c": "NN_TK_SHEET_WIDTH"
+      },
+      "sheet.max-height": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.85",
+        "cssVar": "--nn-sheet-max-height",
+        "c": "NN_TK_SHEET_MAX_HEIGHT"
+      },
+      "sheet.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sheet-bg",
+        "c": "NN_TK_SHEET_BG"
+      },
+      "sheet.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sheet-fg",
+        "c": "NN_TK_SHEET_FG"
+      },
+      "sheet.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-sheet-border",
+        "c": "NN_TK_SHEET_BORDER"
+      },
+      "sheet.divider": {
+        "type": "color",
+        "layer": "component",
+        "css": "#D9DCE0",
+        "cssVar": "--nn-sheet-divider",
+        "c": "NN_TK_SHEET_DIVIDER"
+      },
+      "sheet.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-sheet-radius",
+        "c": "NN_TK_SHEET_RADIUS"
+      },
+      "sheet.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-sheet-padding-x",
+        "c": "NN_TK_SHEET_PADDING_X"
+      },
+      "sheet.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-padding-y",
+        "c": "NN_TK_SHEET_PADDING_Y"
+      },
+      "sheet.header-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-header-gap",
+        "c": "NN_TK_SHEET_HEADER_GAP"
+      },
+      "sheet.body-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-body-gap",
+        "c": "NN_TK_SHEET_BODY_GAP"
+      },
+      "sheet.footer-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-footer-gap",
+        "c": "NN_TK_SHEET_FOOTER_GAP"
+      },
+      "sheet.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-sheet-title-size",
+        "c": "NN_TK_SHEET_TITLE_SIZE"
+      },
+      "sheet.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-sheet-title-line",
+        "c": "NN_TK_SHEET_TITLE_LINE"
+      },
+      "sheet.body-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-sheet-body-size",
+        "c": "NN_TK_SHEET_BODY_SIZE"
+      },
+      "sheet.body-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-sheet-body-line",
+        "c": "NN_TK_SHEET_BODY_LINE"
+      },
+      "sheet.close-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sheet-close-fg",
+        "c": "NN_TK_SHEET_CLOSE_FG"
+      },
+      "sheet.scrim": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-sheet-scrim",
+        "c": "NN_TK_SHEET_SCRIM"
+      },
+      "sheet.scrim-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.4",
+        "cssVar": "--nn-sheet-scrim-opacity",
+        "c": "NN_TK_SHEET_SCRIM_OPACITY"
+      },
       "slider.track-height": {
         "type": "dimension",
         "layer": "component",
@@ -18895,6 +19630,20 @@ window.DS_TOKENS = {
         "css": "640px",
         "cssVar": "--nn-layout-toast-width",
         "c": "NN_TK_LAYOUT_TOAST_WIDTH"
+      },
+      "layout.sheet-width": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "420px",
+        "cssVar": "--nn-layout-sheet-width",
+        "c": "NN_TK_LAYOUT_SHEET_WIDTH"
+      },
+      "layout.sheet-max-height": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.85",
+        "cssVar": "--nn-layout-sheet-max-height",
+        "c": "NN_TK_LAYOUT_SHEET_MAX_HEIGHT"
       },
       "display.pixel-aspect": {
         "type": "number",
@@ -21065,6 +21814,139 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-segmented-disabled-opacity",
         "c": "NN_TK_SEGMENTED_DISABLED_OPACITY"
+      },
+      "sheet.width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "420px",
+        "cssVar": "--nn-sheet-width",
+        "c": "NN_TK_SHEET_WIDTH"
+      },
+      "sheet.max-height": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.85",
+        "cssVar": "--nn-sheet-max-height",
+        "c": "NN_TK_SHEET_MAX_HEIGHT"
+      },
+      "sheet.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-sheet-bg",
+        "c": "NN_TK_SHEET_BG"
+      },
+      "sheet.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sheet-fg",
+        "c": "NN_TK_SHEET_FG"
+      },
+      "sheet.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-sheet-border",
+        "c": "NN_TK_SHEET_BORDER"
+      },
+      "sheet.divider": {
+        "type": "color",
+        "layer": "component",
+        "css": "#D9DCE0",
+        "cssVar": "--nn-sheet-divider",
+        "c": "NN_TK_SHEET_DIVIDER"
+      },
+      "sheet.radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "20px",
+        "cssVar": "--nn-sheet-radius",
+        "c": "NN_TK_SHEET_RADIUS"
+      },
+      "sheet.padding-x": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "24px",
+        "cssVar": "--nn-sheet-padding-x",
+        "c": "NN_TK_SHEET_PADDING_X"
+      },
+      "sheet.padding-y": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-padding-y",
+        "c": "NN_TK_SHEET_PADDING_Y"
+      },
+      "sheet.header-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-header-gap",
+        "c": "NN_TK_SHEET_HEADER_GAP"
+      },
+      "sheet.body-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "16px",
+        "cssVar": "--nn-sheet-body-gap",
+        "c": "NN_TK_SHEET_BODY_GAP"
+      },
+      "sheet.footer-gap": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "12px",
+        "cssVar": "--nn-sheet-footer-gap",
+        "c": "NN_TK_SHEET_FOOTER_GAP"
+      },
+      "sheet.title-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "28px",
+        "cssVar": "--nn-sheet-title-size",
+        "c": "NN_TK_SHEET_TITLE_SIZE"
+      },
+      "sheet.title-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-sheet-title-line",
+        "c": "NN_TK_SHEET_TITLE_LINE"
+      },
+      "sheet.body-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "22px",
+        "cssVar": "--nn-sheet-body-size",
+        "c": "NN_TK_SHEET_BODY_SIZE"
+      },
+      "sheet.body-line": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "30px",
+        "cssVar": "--nn-sheet-body-line",
+        "c": "NN_TK_SHEET_BODY_LINE"
+      },
+      "sheet.close-fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-sheet-close-fg",
+        "c": "NN_TK_SHEET_CLOSE_FG"
+      },
+      "sheet.scrim": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-sheet-scrim",
+        "c": "NN_TK_SHEET_SCRIM"
+      },
+      "sheet.scrim-opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.4",
+        "cssVar": "--nn-sheet-scrim-opacity",
+        "c": "NN_TK_SHEET_SCRIM_OPACITY"
       },
       "slider.track-height": {
         "type": "dimension",
@@ -23427,6 +24309,38 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.sheet.fg",
+      "bg": "component.sheet.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "dark",
+      "ratio": 15.09,
+      "panel": 15,
+      "pass": true
+    },
+    {
+      "fg": "component.sheet.close-fg",
+      "bg": "component.sheet.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 15.09,
+      "panel": 15,
+      "pass": true
+    },
+    {
+      "fg": "component.sheet.close-fg",
+      "bg": "component.sheet.bg",
+      "layer": "text.primary",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "dark",
+      "ratio": 10.53,
+      "panel": 10.87,
+      "pass": true
+    },
+    {
       "fg": "text.primary",
       "bg": "bg.canvas",
       "min": 4.5,
@@ -24976,6 +25890,38 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 3.37,
       "panel": 3.29,
+      "pass": true
+    },
+    {
+      "fg": "component.sheet.fg",
+      "bg": "component.sheet.bg",
+      "min": 4.5,
+      "kind": "text",
+      "theme": "light",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.sheet.close-fg",
+      "bg": "component.sheet.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.sheet.close-fg",
+      "bg": "component.sheet.bg",
+      "layer": "text.primary",
+      "layerAlpha": "opacity.state.pressed",
+      "min": 3,
+      "kind": "state",
+      "theme": "light",
+      "ratio": 12.98,
+      "panel": 12.99,
       "pass": true
     }
   ]

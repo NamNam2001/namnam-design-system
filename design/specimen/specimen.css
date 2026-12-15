@@ -292,6 +292,11 @@ body {
   max-height: none;
 }
 
+.ds-stage > .nn-sheet {
+  position: absolute;
+  animation: none;
+}
+
 /* In the 7" frame the stage covers the whole screen, which shows through the scrim. */
 .ds-frame--overlay {
   position: relative;

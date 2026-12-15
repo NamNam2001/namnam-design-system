@@ -1,0 +1,26 @@
+{
+  "$description": "Component tokens for Sheet (BEM: sheet): non-critical modal panel sliding from the bottom or end edge (RFC 018). Flat surface, 1 px exposed border, no shadow.",
+  "component": {
+    "sheet": {
+      "width":         { "$value": "{layout.sheet-width}" },
+      "max-height":    { "$value": "{layout.sheet-max-height}" },
+      "bg":            { "$value": "{bg.surface-2}" },
+      "fg":            { "$value": "{text.primary}" },
+      "border":        { "$value": "{border.default}" },
+      "divider":       { "$value": "{border.subtle}" },
+      "radius":        { "$value": "{radius.lg}" },
+      "padding-x":     { "$value": "{space.lg}" },
+      "padding-y":     { "$value": "{space.md}" },
+      "header-gap":    { "$value": "{space.sm}" },
+      "body-gap":      { "$value": "{space.md}" },
+      "footer-gap":    { "$value": "{space.sm}" },
+      "title-size":    { "$value": "{type.title.size}" },
+      "title-line":    { "$value": "{type.title.line-height}" },
+      "body-size":     { "$value": "{type.body.size}" },
+      "body-line":     { "$value": "{type.body.line-height}" },
+      "close-fg":      { "$value": "{text.primary}" },
+      "scrim":         { "$value": "{bg.scrim}" },
+      "scrim-opacity": { "$value": "{opacity.scrim}" }
+    }
+  }
+}

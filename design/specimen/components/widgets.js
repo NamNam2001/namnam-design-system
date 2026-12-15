@@ -46,6 +46,7 @@
       'nav.settings': 'Settings',
       navWithCount: '{label}, {count}',
       cancel: 'Cancel',
+      close: 'Close',
       acknowledge: 'Acknowledge',
       // AlarmCenter module (RFC 003)
       'level.critical': 'Critical',
@@ -151,6 +152,7 @@
       'nav.settings': 'Cài đặt',
       navWithCount: '{label}, {count}',
       cancel: 'Hủy',
+      close: 'Đóng',
       acknowledge: 'Xác nhận',
       'level.critical': 'Nghiêm trọng',
       'level.warning': 'Cảnh báo',
@@ -1681,6 +1683,177 @@
     return root;
   }
 
+  // ------------------------------------------------------------- Sheet (RFC 018)
+  /**
+   * Non-critical modal panel sliding from the bottom (default) or trailing edge (--end). Not for alarms (Dialog).
+   * Options: { title, placement: 'bottom'|'end', content, actions, dismissible = true, onClose }.
+   * Methods: present(opener?), dismiss(reason?), setTitle(text), setContent(content). Native <dialog> open/close/show untouched.
+   * onClose(reason) receives 'close' | 'scrim' | 'escape' | 'action'.
+   */
+  let sheetCount = 0;
+  function sheet({ title = '', placement = 'bottom', content, actions = [], dismissible = true, onClose } = {}) {
+    const id = `nn-sheet-${++sheetCount}`;
+    const isEnd = placement === 'end';
+    const root = el('dialog', {
+      class: `nn-sheet${isEnd ? ' nn-sheet--end' : ''}`,
+      closedby: dismissible ? 'closerequest' : 'none',
+      'aria-labelledby': `${id}-title`,
+    });
+
+    const titleEl = el('h2', { class: 'nn-sheet__title', id: `${id}-title`, text: title });
+    const closeBtn = button({
+      variant: 'ghost',
+      size: 'sm',
+      icon: 'close',
+      ariaLabel: t('close'),
+      onClick: () => dismiss('close'),
+    });
+    closeBtn.classList.add('nn-sheet__close');
+    const headerEl = el('div', { class: 'nn-sheet__header' }, titleEl, closeBtn);
+    const bodyEl = el('div', { class: 'nn-sheet__body' });
+    const footerEl = el('div', { class: 'nn-sheet__footer' });
+
+    const normalizeContent = (next) => {
+      if (next === undefined || next === null) return [];
+      const arr = Array.isArray(next) ? next : [next];
+      return arr.filter((item) => item !== undefined && item !== null && item !== false)
+        .map((item) => (item instanceof Node ? item : document.createTextNode(String(item))));
+    };
+
+    const actionButtons = actions.map((a) => button({
+      variant: a.variant ?? 'secondary',
+      size: a.size ?? 'md',
+      icon: a.icon,
+      disabled: a.disabled,
+      label: a.label,
+      onClick: (e) => {
+        if (a.onClick) a.onClick(e, root);
+        dismiss(a.reason ?? 'action');
+      },
+    }));
+    if (actionButtons.length) {
+      footerEl.replaceChildren(...actionButtons);
+      footerEl.hidden = false;
+    } else {
+      footerEl.hidden = true;
+    }
+
+    root.append(headerEl, bodyEl, footerEl);
+
+    const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+    const parseCssMs = (raw) => {
+      const first = String(raw || '').split(',')[0].trim();
+      const val = parseFloat(first);
+      if (!Number.isFinite(val) || val <= 0) return 0;
+      return first.endsWith('ms') ? val : first.endsWith('s') ? val * 1000 : 0;
+    };
+
+    let openerEl = null;
+    let closing = false;
+    let notified = false;
+    let pendingReason = null;
+    let closeTimer = null;
+    let animDone = null;
+
+    function clearAnim() {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+      if (animDone) {
+        root.removeEventListener('animationend', animDone);
+        root.removeEventListener('animationcancel', animDone);
+        animDone = null;
+      }
+    }
+
+    function finishClose(reason) {
+      clearAnim();
+      delete root.dataset.closing;
+      closing = false;
+      pendingReason = reason;
+      if (root.open) root.close(reason);
+    }
+
+    function dismiss(reason = 'close') {
+      if (!root.open || closing) return root;
+      const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const cs = getComputedStyle(root);
+      if (reduced || !root.isConnected || cs.display === 'none') {
+        finishClose(reason);
+        return root;
+      }
+      closing = true;
+      pendingReason = reason;
+      root.dataset.closing = '';
+      const anim = getComputedStyle(root);
+      const durMs = parseCssMs(anim.animationDuration) || parseCssMs(anim.getPropertyValue('--nn-motion-duration-exit'));
+      if (anim.animationName === 'none' || durMs <= 0) {
+        finishClose(reason);
+        return root;
+      }
+      animDone = (e) => {
+        if (e.target !== root) return;
+        finishClose(reason);
+      };
+      root.addEventListener('animationend', animDone);
+      root.addEventListener('animationcancel', animDone);
+      closeTimer = setTimeout(() => finishClose(reason), Math.ceil(durMs * 1.5));
+      return root;
+    }
+
+    root.addEventListener('close', () => {
+      clearAnim();
+      delete root.dataset.closing;
+      closing = false;
+      if (notified) return;
+      notified = true;
+      const reason = pendingReason || root.returnValue || 'close';
+      pendingReason = null;
+      if (openerEl && openerEl.isConnected && typeof openerEl.focus === 'function') {
+        openerEl.focus({ preventScroll: true });
+      }
+      if (onClose) onClose(reason, root);
+    });
+
+    root.setTitle = (next) => {
+      titleEl.textContent = next ?? '';
+      return root;
+    };
+    root.setContent = (next) => {
+      bodyEl.replaceChildren(...normalizeContent(next));
+      return root;
+    };
+    root.present = (opener) => {
+      if (root.open && !closing) return root;
+      clearAnim();
+      delete root.dataset.closing;
+      closing = false;
+      notified = false;
+      pendingReason = null;
+      root.returnValue = '';
+      openerEl = opener instanceof HTMLElement ? opener : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      if (!root.isConnected) document.body.append(root);
+      root.showModal();
+      const target = bodyEl.querySelector(FOCUSABLE) || footerEl.querySelector(FOCUSABLE) || closeBtn;
+      if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
+      return root;
+    };
+    root.dismiss = dismiss;
+
+    root.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      if (dismissible) dismiss('escape');
+    });
+    root.addEventListener('click', (e) => {
+      if (!dismissible || e.target !== root || e.detail === 0) return;
+      const r = root.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) dismiss('scrim');
+    });
+
+    root.setContent(content);
+    return root;
+  }
+
   // ------------------------------------------------------------- Banner (RFC 002)
   /**
    * A persistent status row at the top of the content area: a warning until it clears (§9), an acknowledged alarm
@@ -1859,5 +2032,5 @@
     return group;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, banner, toast, statusBar, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
+  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, banner, toast, statusBar, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
 })();
