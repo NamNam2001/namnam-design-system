@@ -38,6 +38,12 @@
   },
   "lvgl": {
     "create": "nn_empty_state_create",
-    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: a flex column centered in its parent; the icon an lv_label in the icon font or an lv_spinner; the action an nn_button."
+    "source": "ui-embedded/widgets/empty-state/nn_empty_state.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_chat_parts.c",
+    "states": {
+      "error": "nn_empty_state_create",
+      "loading": "nn_empty_state_create"
+    },
+    "enums": []
   }
 }

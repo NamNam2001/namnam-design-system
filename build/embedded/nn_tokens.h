@@ -232,6 +232,13 @@ typedef struct {
     uint32_t banner_status_info;
     uint32_t banner_status_warning;
     uint32_t banner_status_critical;
+    /* ---- bubble ---- */
+    uint32_t bubble_bg;
+    uint32_t bubble_fg;
+    uint32_t bubble_speaker;
+    int32_t bubble_radius;
+    int32_t bubble_padding;
+    int32_t bubble_gap;
     /* ---- button ---- */
     int32_t button_radius;
     int32_t button_border_width;

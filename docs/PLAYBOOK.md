@@ -401,6 +401,7 @@ The [production checklist](PRODUCTION.md) records the P0 LVGL baseline, 4.3-inch
 The [panel data contract](../design/contracts/panel-data.spec.md) supplies the composed panel with typed mock data and command outcomes.
 
 Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted; none reviewed on the board yet):
+- [~] TranscriptBubble (RFC 023), Progress and Spinner (006), EmptyState (008), SegmentedControl (009), QrCode (021). Web and LVGL simulator coverage for T5, pending Gate 2.
 - [~] Button / IconButton: web specimen (2026-11-15); LVGL widget, simulator specimen and behaviour tests (2026-12-13); board review pending
 - [~] Toggle: web specimen; LVGL widget, simulator specimen, behaviour tests and parity (2026-12-13); board review pending. Checkbox: web specimen (RFC 011, 2026-12-15), Gate 2 pending; Radio not needed yet (Nam)
 - [~] Slider + Setpoint: web specimen; LVGL widgets, simulator specimens, behaviour tests and parity (2026-12-13); board review pending. Arc (270° gauge + dial): web specimen (RFC 017, 2026-12-15), Gate 2 pending. Stepper (a local number, not a device target): web specimen (RFC 012, 2026-12-15), Gate 2 pending
@@ -408,7 +409,7 @@ Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted;
 - [~] DeviceCard: web specimen; LVGL widget, simulator specimens, behaviour tests and parity (2026-12-13); board review pending. StatTile: web specimen (RFC 015, 2026-12-15), Gate 2 pending. Sparkline: web specimen + StatTile trend slot (RFC 016, 2026-12-15), Gate 2 pending
 - [~] Tabs / SegmentedControl: one SegmentedControl widget for both (RFC 009, 2026-12-15); Gate 2 pending
 - [~] Input / Select: Input (text field) web specimen (RFC 013, 2026-12-15), Gate 2 pending; typed with the Keyboard (RFC 014: text layout + numeric keypad, 2026-12-15, Gate 2 pending) on the panel. Select = Picker widget (RFC 019, 2026-12-15), Gate 2 pending. Date: Calendar widget (month grid, single date or range; RFC 020, 2026-12-15), Gate 2 pending
-- [~] Progress / Spinner / Skeleton: web specimens (RFC 006, 2026-12-15); Gate 2 pending; LVGL when the firmware needs it
+- [~] Progress / Spinner / Skeleton: web specimens (RFC 006, 2026-12-15); Gate 2 pending. Skeleton remains web only
 - [~] Badge / StatusDot: web specimens (RFC 007), LVGL ports and simulator specimens at 7" and 4.3"; board and Gate 2 reviews pending
 
 Modules / Patterns:

@@ -113,18 +113,19 @@ The panel composes these widgets over the [data contract](design/contracts/panel
 | Sheet | `nn-sheet` | `sheet.html` | when the firmware needs it ([RFC 018](design/rfcs/018-sheet.md)) | non-critical bottom or `--end` modal panel (scrollable body, fixed header/footer, dismissible or locked); 7" & 4.3" frames |
 | Picker | `nn-picker` | `picker.html` | when the firmware needs it ([RFC 019](design/rfcs/019-picker.md)) | single-choice field (`Input` look) opening a Sheet of `ListItem` radio rows; disabled reasons, scrolling, desired/reported statechart |
 | Calendar | `nn-calendar` | `calendar.html` | when the firmware needs it ([RFC 020](design/rfcs/020-calendar.md)) | month grid: one date or a range (ISO dates), today ring, marked days, min/max and disabled days, locale week start, APG keyboard grid; `--side` layout for the 4.3" screen |
-| QrCode | `nn-qr-code` | `qr-code.html` | when the firmware needs it ([RFC 021](design/rfcs/021-qr-code.md)) | QR code on a light plate in both themes, whole pixels per module, caption + typed fallback, loading / expired; modules identical to `lv_qrcode` (`npm run test:qr`) |
+| TranscriptBubble | `nn-bubble` | `bubble.html` | `nn_bubble` (both panels, RFC 023) | wrapping, labeled transcript updates |
+| QrCode | `nn-qr-code` | `qr-code.html` | nn_qr_code (7in and 4.3in simulator) | QR code on a light plate in both themes, whole pixels per module, caption + typed fallback, loading / expired; modules identical to `lv_qrcode` (`npm run test:qr`) |
 | IdleFace | `nn-idle-face` | `idle.html` | when the firmware needs it ([RFC 022](design/rfcs/022-idle.md)) | full-frame time and date, optional status, day and night typography, optional wake target |
 | Banner | `nn-banner` | `banner.html` | `nn_banner` (7" and 4.3" sim, [RFC 002](design/rfcs/002-banner-toast.md)) | persistent notice or alarm with an optional action |
 | Toast | `nn-toast` | `banner.html` | `nn_toast` (7" and 4.3" sim, [RFC 002](design/rfcs/002-banner-toast.md)) | one noninteractive info or error message at a time, with a default 3 s dwell |
 | StatusBar | `nn-status-bar` | `status-bar.html` | `nn_status_bar` (7" and 4.3" sim, [RFC 004](design/rfcs/004-status-bar.md)) | clock + indicators (connection, alarm count as a button); one small control tall; updates by ID |
-| Progress | `nn-progress` | `progress.html` | when the firmware needs it ([RFC 006](design/rfcs/006-progress-spinner-skeleton.md)) | determinate / indeterminate / error; label and value |
-| Spinner | `nn-spinner` | `progress.html` | when the firmware needs it (RFC 006) | sm / md / lg; neutral, round on the glass |
+| Progress | `nn-progress` | `progress.html` | nn_progress (7in and 4.3in simulator) | determinate / indeterminate / error; label and value |
+| Spinner | `nn-spinner` | `progress.html` | nn_spinner (7in and 4.3in simulator) | sm / md / lg; neutral, round on the glass |
 | Skeleton | `nn-skeleton` | `progress.html` | when the firmware needs it (RFC 006) | text (one type role's line box) / block / circle; static, no shimmer |
 | Badge | `nn-badge` | `badge.html` | `nn_badge` (7" and 4.3" sim, [RFC 007](design/rfcs/007-badge-status-dot.md)) | neutral / accent / critical; count with 99+ |
 | StatusDot | `nn-status-dot` | `badge.html` | `nn_status_dot` (7" and 4.3" sim, RFC 007) | ok / warning / critical / info / offline; dot + words |
-| EmptyState | `nn-empty-state` | `empty-state.html` | when the firmware needs it ([RFC 008](design/rfcs/008-empty-state.md)) | empty / error / loading; one action at most |
-| SegmentedControl | `nn-segmented` | `segmented.html` | when the firmware needs it ([RFC 009](design/rfcs/009-segmented-control.md)) | 2–5 options, words / icons; fill; device command pending; view switch |
+| EmptyState | `nn-empty-state` | `empty-state.html` | nn_empty_state (7in and 4.3in simulator) | empty / error / loading; one action at most |
+| SegmentedControl | `nn-segmented` | `segmented.html` | nn_segmented (7in and 4.3in simulator) | 2–5 options, words / icons; fill; device command pending; view switch |
 | Checkbox | `nn-checkbox` | `checkbox.html` | when the firmware needs it ([RFC 011](design/rfcs/011-checkbox.md)) | checked / mixed; box + words one tap target; forms and filters, not device on/off |
 | Stepper | `nn-stepper` | `stepper.html` | when the firmware needs it ([RFC 012](design/rfcs/012-stepper.md)) | a local number in steps (settings, times); one width for the range; not a device target (that is the Setpoint) |
 | Input | `nn-input` | `input.html` | when the firmware needs it ([RFC 013](design/rfcs/013-input.md)) | label above, helper / error line; password show / hide, clear; no system keyboard on the panel |

@@ -1,0 +1,12 @@
+{
+  "component": {
+    "bubble": {
+      "bg": { "$value": "{bg.surface-1}" },
+      "fg": { "$value": "{text.primary}" },
+      "speaker": { "$value": "{text.secondary}" },
+      "radius": { "$value": "{radius.md}" },
+      "padding": { "$value": "{space.sm}" },
+      "gap": { "$value": "{space.2xs}" }
+    }
+  }
+}

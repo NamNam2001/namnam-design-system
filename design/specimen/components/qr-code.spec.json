@@ -40,6 +40,12 @@
   },
   "lvgl": {
     "create": "nn_qr_code_create",
-    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: lv_qrcode (same qrcodegen, so the same modules) with lv_qrcode_set_size to a whole multiple of (modules + 8), set_dark_color / set_light_color from scan.module / scan.plate in both themes, lv_qrcode_set_quiet_zone; a label pair under it; an lv_spinner while loading."
+    "source": "ui-embedded/widgets/qr-code/nn_qr_code.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_chat_parts.c",
+    "states": {
+      "loading": "nn_qr_code_create",
+      "expired": "nn_qr_code_create"
+    },
+    "enums": []
   }
 }

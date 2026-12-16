@@ -16,6 +16,12 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/app/nn_hal_lvgl.c
     ${NN_UI_ROOT}/app/nn_home.c
     ${NN_UI_ROOT}/app/nn_panel_app.c
+    ${NN_UI_ROOT}/widgets/bubble/nn_bubble.c
+    ${NN_UI_ROOT}/widgets/spinner/nn_spinner.c
+    ${NN_UI_ROOT}/widgets/empty-state/nn_empty_state.c
+    ${NN_UI_ROOT}/widgets/segmented/nn_segmented.c
+    ${NN_UI_ROOT}/widgets/progress/nn_progress.c
+    ${NN_UI_ROOT}/widgets/qr-code/nn_qr_code.c
     ${NN_UI_ROOT}/widgets/button/nn_button.c
     ${NN_UI_ROOT}/widgets/toggle/nn_toggle.c
     ${NN_UI_ROOT}/widgets/slider/nn_slider.c
@@ -35,6 +41,7 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/modules/connection/nn_connection_lvgl.c
     ${NN_UI_ROOT}/modules/app-shell/nn_app_shell.c
     ${NN_UI_ROOT}/modules/app-shell/nn_app_shell_lvgl.c
+    ${NN_UI_ROOT}/specimen/nn_specimen_chat_parts.c
     ${NN_UI_ROOT}/specimen/nn_specimen_kit.c
     ${NN_UI_ROOT}/specimen/nn_specimen_button.c
     ${NN_UI_ROOT}/specimen/nn_specimen_toggle.c
@@ -55,6 +62,12 @@ set(NN_UI_SOURCES
 set(NN_UI_INCLUDES
     ${NN_UI_ROOT}/core
     ${NN_UI_ROOT}/app
+    ${NN_UI_ROOT}/widgets/bubble
+    ${NN_UI_ROOT}/widgets/spinner
+    ${NN_UI_ROOT}/widgets/empty-state
+    ${NN_UI_ROOT}/widgets/segmented
+    ${NN_UI_ROOT}/widgets/progress
+    ${NN_UI_ROOT}/widgets/qr-code
     ${NN_UI_ROOT}/widgets/button
     ${NN_UI_ROOT}/widgets/toggle
     ${NN_UI_ROOT}/widgets/slider

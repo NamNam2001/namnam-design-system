@@ -6,6 +6,7 @@ major version and lists every old → new name. The version is `version` in `pac
 ## Unreleased
 
 Added:
+- `bubble.*` aliases for the two transcript roles (RFC 023).
 - `display.backlight.{full,dim,night,off}` (provisional duty percentages 100 / 40 / 10 / 0),
   `type.idle-clock.*` by platform, and `idle-face.*` component aliases (RFC 022). Three audit pairs cover the
   day time, date, and night time against the widget canvas.

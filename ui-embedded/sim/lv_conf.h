@@ -16,6 +16,7 @@
 /* Common 7" 1024x600 glass is about 169 x 177 ppi (PLAYBOOK §5). */
 #define LV_DPI_DEF 170
 
+#define LV_USE_QRCODE 1
 #define LV_USE_LOG 1
 #define LV_LOG_LEVEL LV_LOG_LEVEL_WARN
 #define LV_LOG_PRINTF 1

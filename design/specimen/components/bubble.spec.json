@@ -1,0 +1,33 @@
+{
+  "name": "TranscriptBubble",
+  "block": "bubble",
+  "layer": "widget",
+  "purpose": "A labeled transcript paragraph for either speaker. RFC 023.",
+  "css": "bubble.css",
+  "specimen": "bubble.html",
+  "factory": "bubble",
+  "elements": {
+    "role": "Speaker and optional outcome",
+    "text": "Plain text with word breaking"
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {},
+  "tokens": [
+    "bubble"
+  ],
+  "behavior": [
+    "setMessage updates speaker, text and optional localized suffix in place. Partial updates set aria-busy until complete or interrupted."
+  ],
+  "a11y": {
+    "role": "article",
+    "notes": "Visible speaker, no interactive descendants. The owner manages scroll."
+  },
+  "lvgl": {
+    "create": "nn_bubble_create",
+    "source": "ui-embedded/widgets/bubble/nn_bubble.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_chat_parts.c",
+    "states": {},
+    "enums": []
+  }
+}

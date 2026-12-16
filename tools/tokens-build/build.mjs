@@ -155,6 +155,8 @@ const AUDIT = [
   { fg: 'component.empty-state.error-fg', bg: 'bg.surface-1', min: 3, kind: 'ui' },
   // Badge: its words on its own fill, and the fill against the surface it sits on. StatusDot on a surface: the words
   // (neutral, warning, critical are text) and the dot (ui).
+  { fg: 'component.bubble.speaker', bg: 'component.bubble.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.bubble.fg', bg: 'component.bubble.bg', min: 4.5, kind: 'text' },
   { fg: 'component.badge.neutral.fg', bg: 'component.badge.neutral.bg', min: 4.5, kind: 'text' },
   { fg: 'component.badge.accent.fg', bg: 'component.badge.accent.bg', min: 4.5, kind: 'text' },
   { fg: 'component.badge.critical.fg', bg: 'component.badge.critical.bg', min: 4.5, kind: 'text' },

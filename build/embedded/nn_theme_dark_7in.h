@@ -288,6 +288,17 @@
 #define NN_TK_BANNER_STATUS_CRITICAL 0xFF6B6B /* #FF6B6B; use lv_color_hex(NN_TK_BANNER_STATUS_CRITICAL) */
 #define NN_TK_BANNER_STATUS_CRITICAL_565 0xFB4D
 
+/* ---- bubble ---- */
+#define NN_TK_BUBBLE_BG 0x15181C /* #15181C; use lv_color_hex(NN_TK_BUBBLE_BG) */
+#define NN_TK_BUBBLE_BG_565 0x10C3
+#define NN_TK_BUBBLE_FG 0xF6F7F8 /* #F6F7F8; use lv_color_hex(NN_TK_BUBBLE_FG) */
+#define NN_TK_BUBBLE_FG_565 0xF7BF
+#define NN_TK_BUBBLE_SPEAKER 0x959CA4 /* #959CA4; use lv_color_hex(NN_TK_BUBBLE_SPEAKER) */
+#define NN_TK_BUBBLE_SPEAKER_565 0x94F4
+#define NN_TK_BUBBLE_RADIUS 12
+#define NN_TK_BUBBLE_PADDING 12
+#define NN_TK_BUBBLE_GAP 4
+
 /* ---- button ---- */
 #define NN_TK_BUTTON_RADIUS 12
 #define NN_TK_BUTTON_BORDER_WIDTH 1

@@ -31,7 +31,12 @@
     "notes": "Named \"Loading\" from the catalog; decorative (aria-hidden) when a label next to it already says it."
   },
   "lvgl": {
-    "create": "nn_spinner_create",
-    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: lv_spinner with the arc width from spinner.stroke and the size from spinner.size.*."
+    "create": "nn_spinner_create_sized",
+    "source": "ui-embedded/widgets/spinner/nn_spinner.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_chat_parts.c",
+    "states": {},
+    "enums": [
+      "size"
+    ]
   }
 }

@@ -1,0 +1,24 @@
+.nn-bubble {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--nn-bubble-padding);
+  border-radius: var(--nn-bubble-radius);
+  background: var(--nn-bubble-bg);
+  color: var(--nn-bubble-fg);
+  font-family: var(--nn-font-family);
+  overflow-wrap: anywhere;
+}
+
+.nn-bubble__role {
+  color: var(--nn-bubble-speaker);
+  font-size: var(--nn-type-caption-size);
+  font-weight: var(--nn-font-weight-semibold);
+  line-height: var(--nn-type-caption-line-height);
+}
+
+.nn-bubble__text {
+  margin: var(--nn-bubble-gap) 0 0;
+  white-space: pre-wrap;
+  font-size: var(--nn-type-body-size);
+  line-height: var(--nn-type-body-line-height);
+}

@@ -201,6 +201,13 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .banner_status_info = 0x0B7FA3, /* #0B7FA3 */
     .banner_status_warning = 0x8F5600, /* #8F5600 */
     .banner_status_critical = 0xC92A2A, /* #C92A2A */
+    /* ---- bubble ---- */
+    .bubble_bg = 0xFFFFFF, /* #FFFFFF */
+    .bubble_fg = 0x15181C, /* #15181C */
+    .bubble_speaker = 0x535A62, /* #535A62 */
+    .bubble_radius = 12,
+    .bubble_padding = 12,
+    .bubble_gap = 4,
     /* ---- button ---- */
     .button_radius = 12,
     .button_border_width = 1,

@@ -56,7 +56,9 @@ static const page_t pages[] = {
     { "device-card-live", nn_specimen_device_card_live },
 };
 
+void nn_specimen_chat_parts(lv_obj_t *, const nn_specimen_config_t *);
 static const page_t compact_pages[] = {
+    { "chat-parts", nn_specimen_chat_parts },
     { "badge", nn_specimen_badge },
     { "status-dot", nn_specimen_status_dot },
     { "status-bar", nn_specimen_status_bar },

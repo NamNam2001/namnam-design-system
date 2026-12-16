@@ -43,6 +43,17 @@
   },
   "lvgl": {
     "create": "nn_segmented_create",
-    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: a flex row of lv_buttons in a radio group (one checked); not lv_buttonmatrix, whose options cannot hold a spinner."
+    "source": "ui-embedded/widgets/segmented/nn_segmented.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_chat_parts.c",
+    "states": {
+      "selected": "LV_STATE_CHECKED",
+      "pending": "nn_segmented_select",
+      "disabled": "LV_STATE_DISABLED",
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY"
+    },
+    "enums": [
+      "width"
+    ]
   }
 }

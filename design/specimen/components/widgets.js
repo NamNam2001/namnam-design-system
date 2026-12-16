@@ -2829,5 +2829,19 @@
     return root;
   }
 
-  window.NN = { button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, idleFace, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
+  function bubble(props) {
+    const role = el('div', { class: 'nn-bubble__role' });
+    const body = el('p', { class: 'nn-bubble__text' });
+    const node = el('article', { class: 'nn-bubble' }, role, body);
+    node.setMessage = ({ speaker, text, suffix, partial = false }) => {
+      role.textContent = suffix ? speaker + ' · ' + suffix : speaker;
+      body.textContent = text;
+      node.setAttribute('aria-label', role.textContent);
+      node.setAttribute('aria-busy', String(partial));
+    };
+    node.setMessage(props);
+    return node;
+  }
+
+  window.NN = { bubble, button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, idleFace, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
 })();

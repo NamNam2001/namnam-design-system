@@ -110,6 +110,45 @@ function parseCss(color) {
  * the block itself). The case lists come from the simulator (ui-embedded/sim/sim_parity.c).
  */
 const WIDGETS = {
+  bubble: {
+    page: 'bubble.html', stretch: true,
+    create: ({ index }) => NN.bubble({ speaker: ['You', 'Assistant', 'You · Incomplete'][index], text: 'Hello' }),
+    parts: { root: '' },
+  },
+  progress: {
+    page: 'progress.html', stretch: true,
+    create: ({ index }) => NN.progress({ label: 'Saving', value: index === 1 ? null : 0.6, status: index === 2 ? 'error' : null }),
+    parts: { root: '', track: '.nn-progress__track' },
+  },
+  'empty-state': {
+    page: 'empty-state.html', stretch: true,
+    create: ({ index }) => NN.emptyState({ title: 'Status', kind: ['empty', 'error', 'loading'][index] }),
+    parts: { root: '' },
+  },
+  spinner: {
+    page: 'progress.html',
+    create: ({ index }) => {
+      const node = NN.spinner({ size: ['sm', 'md', 'lg'][index] });
+      node.style.animation = 'none';
+      return node;
+    },
+    parts: { root: '' },
+  },
+  segmented: {
+    page: 'segmented.html', stretch: true,
+    create: ({ index }) => {
+      const node = NN.segmented({ fill: true, value: 0, options: [
+        { label: 'One', value: 0, disabled: index === 2 }, { label: 'Two', value: 1 },
+      ] });
+      return index === 1 ? node.setPending(1) : node;
+    },
+    parts: { root: '', option: '.nn-segmented__option' },
+  },
+  'qr-code': {
+    page: 'qr-code.html', stretch: true,
+    create: ({ index }) => NN.qrCode({ data: 'WIFI:T:nopass;S:NamNam;;', caption: 'Scan', state: ['ready', 'loading', 'expired'][index] }),
+    parts: { root: '.nn-qr-code__plate' },
+  },
   button: {
     page: 'button.html',
     create: (p, label) => window.NN.button({
@@ -307,7 +346,7 @@ const runs = [
 ];
 const files = runs.flatMap((run) => existsSync(run.dir) ? readdirSync(run.dir)
   .filter((file) => /^parity-[a-z-]+-(dark|light)\.json$/.test(file)).sort().map((file) => ({ ...run, file })) : []);
-const compactWidgets = ['badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
+const compactWidgets = ['bubble', 'progress', 'empty-state', 'segmented', 'spinner', 'qr-code', 'badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
 const missing = runs.flatMap(({ dir, platform }) => compactWidgets.flatMap((widget) => ['light', 'dark']
   .filter((theme) => !existsSync(join(dir, `parity-${widget}-${theme}.json`)))
   .map((theme) => `${platform}/${widget}-${theme}`)));

@@ -114,6 +114,7 @@
     ['stat-tile.html', 'Stat tile'],
     ['sparkline.html', 'Sparkline'],
     ['progress.html', 'Progress'],
+    ['bubble.html', 'Transcript bubble'],
     ['badge.html', 'Badge'],
     ['empty-state.html', 'Empty state'],
     ['segmented.html', 'Segmented'],
@@ -201,7 +202,7 @@
         }
       });
 
-      document.querySelectorAll('.nn-device-card, .nn-stat-tile, .nn-sparkline, .nn-arc, .nn-list, .nn-button, .nn-setpoint, .nn-stepper, .nn-input, .nn-picker, .nn-calendar, .nn-qr-code, .nn-keyboard, .nn-slider, .nn-dialog, .nn-sheet, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail, .nn-idle-face').forEach((box) => {
+      document.querySelectorAll('.nn-bubble, .nn-device-card, .nn-stat-tile, .nn-sparkline, .nn-arc, .nn-list, .nn-button, .nn-setpoint, .nn-stepper, .nn-input, .nn-picker, .nn-calendar, .nn-qr-code, .nn-keyboard, .nn-slider, .nn-dialog, .nn-sheet, .nn-banner, .nn-toast, .nn-status-bar, .nn-progress, .nn-empty-state, .nn-segmented, .nn-nav-rail, .nn-idle-face').forEach((box) => {
         if (!shown(box)) return;
         // Compare against the padding box's inner edge (content box): parts may not sit in the padding or border.
         const rect = box.getBoundingClientRect();

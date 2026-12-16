@@ -35,6 +35,13 @@
   },
   "lvgl": {
     "create": "nn_progress_create",
-    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: an lv_bar in LV_BAR_MODE_NORMAL; indeterminate as an animated start_value / value pair; the label row as two lv_labels."
+    "source": "ui-embedded/widgets/progress/nn_progress.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_chat_parts.c",
+    "states": {
+      "determinate": "nn_progress_set",
+      "indeterminate": "nn_progress_set",
+      "error": "nn_progress_set"
+    },
+    "enums": []
   }
 }
