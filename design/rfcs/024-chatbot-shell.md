@@ -1,6 +1,6 @@
 # RFC 024 · Chatbot shell and Home projection
 
-Draft · F · Gate 2 requested · additive
+Status: Approved (2026-12-17) Type: F; additive
 
 The four [T3 screens](../requests/2026-12-16-chatbot-screens.md) need local navigation during a service outage. Building AppShell locks controller actions and owns alarms. IdleFace takes over the entire screen. Neither lifecycle fits.
 

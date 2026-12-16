@@ -1,6 +1,6 @@
 # RFC 026 · Local preferences
 
-Draft · F · Gate 2 requested · additive
+Status: Approved (2026-12-17) Type: F; additive
 
 [Settings](../screens/chatbot-settings.spec.md) and the shell share a reported panel locale. Volume also changes by hardware keys. P1 device commands would wrongly depend on the network.
 

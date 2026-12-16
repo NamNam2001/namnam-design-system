@@ -1,6 +1,6 @@
 # RFC 006: Progress, Spinner and Skeleton
 
-Status: draft (Gate 2: specimen review)      Type: E (three small new widgets)
+Status: Approved (2026-12-17) Type: E (three small new widgets)
 
 **Problem.** Screens wait for things: a firmware update downloads, a calibration runs, a screen opens before its data
 has arrived from the devices. The Home screen spec (`design/screens/home.spec.md`) lists Progress / Skeleton as

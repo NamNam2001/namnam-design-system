@@ -1,6 +1,6 @@
 # RFC 023 · TranscriptBubble
 
-Draft · E · Gate 2 requested · additive
+Status: Approved (2026-12-17) Type: E; additive
 
 User recognition and assistant playback both need a labeled, wrapping paragraph that can change as words arrive. ListItem has row actions and truncated text. Neither belongs in a transcript. Follow the HIG reading order and ISA-101 neutral surfaces.
 

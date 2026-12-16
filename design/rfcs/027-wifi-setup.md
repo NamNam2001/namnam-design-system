@@ -1,6 +1,6 @@
 # RFC 027 · Wi-Fi setup
 
-Draft · F · Gate 2 requested · additive
+Status: Approved (2026-12-17) Type: F; additive
 
 First boot and confirmed re-provisioning share [setup](../screens/wifi-setup.spec.md). A QR widget alone cannot determine whether an access point is still live.
 

@@ -1,6 +1,6 @@
 # RFC 025 · Chat session
 
-Draft · F · Gate 2 requested · additive
+Status: Approved (2026-12-17) Type: F; additive
 
 [Chat](../screens/chat.spec.md) and the shell need one authoritative turn guard. A generic scrolling List cannot settle audio requests or correlate transcript updates.
 

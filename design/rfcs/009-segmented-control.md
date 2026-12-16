@@ -1,6 +1,6 @@
 # RFC 009: SegmentedControl
 
-Status: draft (Gate 2: specimen review)      Type: E (new widget)
+Status: Approved (2026-12-17) Type: E (new widget)
 
 **Problem.** Many device settings are one choice out of a few: an air conditioner's mode (cool / heat / auto / fan),
 a fan speed (low / medium / high), a schedule's days view. Screens also switch between two or three views of the same

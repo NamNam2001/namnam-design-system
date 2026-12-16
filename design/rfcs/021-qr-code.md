@@ -1,6 +1,6 @@
 # RFC 021: QrCode
 
-Status: draft (Gate 2: specimen review)      Type: E (new widget)
+Status: Approved (2026-12-17) Type: E (new widget)
 
 **Problem.** Pairing the panel with the phone app, joining its setup Wi-Fi and opening a support page all start with "scan this". Typing a long link or a Wi-Fi password on a phone is slow and error-prone; a QR code is the standard bridge.
 
