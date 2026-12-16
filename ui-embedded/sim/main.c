@@ -27,6 +27,7 @@
 #include "nn_hal_lvgl.h"
 #include "nn_mock_hal.h"
 #include "sim_home.h"
+#include "sim_chatbot.h"
 #include "sim_parity.h"
 #include "sim_png.h"
 
@@ -271,6 +272,7 @@ static int run_headless(const char * out_dir, bool compact)
     const sim_parity_target_t target = { display, frame, width, height, render };
     for(size_t t = 0; t < 2; t++) {
         nn_ui_set_tokens(themes[t]);
+        if(compact) failures += sim_chatbot(&target, out_dir, theme_names[t]);
         failures += sim_parity_run(&target, out_dir, theme_names[t], compact);
     }
 

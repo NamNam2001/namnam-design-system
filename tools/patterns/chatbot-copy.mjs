@@ -1,4 +1,4 @@
-// Keep embedded copy identical to the web catalog. Run with --write after editing bot.* strings.
+// Mirror the web catalog with ASCII dots for Montserrat's missing ellipsis. Run with --write after editing bot.* strings.
 import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -11,7 +11,7 @@ const { en, vi } = window.NN.MESSAGES;
 const keys = Object.keys(en).filter((k) => k.startsWith('bot.'));
 const literal = (text) =>
   'u8' +
-  JSON.stringify(text).replace(/[^\x00-\x7f]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  JSON.stringify(text.replaceAll('…', '...')).replace(/[^\x00-\x7f]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 const name = (key) => 'BOT_' + key.slice(4).toUpperCase();
 const out = [
   '/* Generated from widgets.js by tools/patterns/chatbot-copy.mjs --write. */',

@@ -114,8 +114,10 @@
       lock = M.locked(s);
     const connected = s.wifi === 'connected';
     const id = connected ? s.ssid : s.saved;
+    const inline = connected && id && new TextEncoder().encode(id).length <= 16;
     const row = NN.listItem({
-      title: t('setup'),
+      title: inline ? id : t('setup'),
+      trailing: inline ? t('setup') : null,
       icon: 'wifi',
       subtitle: t(s.wifi),
       interactive: true,
@@ -150,7 +152,7 @@
     const list = box(
       'bot-scroll',
       NN.list({ items: [row] }),
-      caption(id ? (connected ? '' : t('saved') + ' · ') + id : t('noNetwork')),
+      !inline && caption(id ? (connected ? '' : t('saved') + ' · ') + id : t('noNetwork')),
       box('bot-row bot-between', text(t('volume')), p.volume && caption(t('saving')), readout),
       volume,
       box(

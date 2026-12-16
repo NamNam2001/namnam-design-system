@@ -19,6 +19,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { compareChatbot } from './chatbot-parity.mjs';
 import { compareHome } from './home-parity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -431,6 +432,8 @@ try {
       }
     });
   }
+  const chatCount = await compareChatbot(browser, ROOT, differences, decodePng);
+  console.log('     Chatbot: ' + chatCount + ' screen cases at 800x480 including QR modules');
   homeCount = await compareHome(browser, runs, ROOT, differences, decodePng);
 } finally {
   await browser.close();

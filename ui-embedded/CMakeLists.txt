@@ -16,6 +16,7 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/core/nn_ui.c
     ${NN_UI_ROOT}/core/nn_audit.c
     ${NN_UI_ROOT}/app/nn_hal_lvgl.c
+    ${NN_UI_ROOT}/app/nn_chat_app.c
     ${NN_UI_ROOT}/app/nn_home.c
     ${NN_UI_ROOT}/app/nn_panel_app.c
     ${NN_UI_ROOT}/widgets/bubble/nn_bubble.c

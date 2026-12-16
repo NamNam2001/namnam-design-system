@@ -106,7 +106,7 @@ CONFIG_SPIRAM=y
 CONFIG_SPIRAM_USE_MALLOC=y
 ```
 
-When the later ports land, also enable `CONFIG_LV_USE_QRCODE=y` (QrCode, P8).
+Enable `CONFIG_LV_USE_QRCODE=y` for chatbot provisioning. If unavailable, the screen keeps its manual network and portal instructions.
 
 ## 4. Boot sequence
 
@@ -197,6 +197,36 @@ Your transport only reports facts: snapshot, reports, results, availability, ala
 - Map your protocol onto `nn_model.h` types, never the other way round. The types are generated from `design/contracts/panel-data.schema.json`; read `panel-data.spec.md` for the meaning of every field and the command lifecycle.
 - The domain is provisional (generic building control: HVAC, light, relay, sensor; PLAYBOOK §18 Q4). A device kind or field that is missing is a **contract change** in this repository: schema → regenerate → the sync test `npm run test:contract`. It is not a local edit of `nn_model.h`.
 - Lifetimes: arrays in an event only need to live until the next `receive()`. Strings and IDs must stay valid for the whole session, because alarm history keeps pointers to them. Intern them in a pool that lives as long as the app.
+
+### 5.2 ESP32-S31 chatbot review target
+
+Use this separate composition on the 800×480 display. Initialize LVGL, bind the generic HAL display and touch and use `nn_tokens_dark_4in3` or `nn_tokens_light_4in3`. Supply `wall_clock` with UTC epoch milliseconds and the current local offset. No backlight or P1 controller transport is involved.
+
+```c
+#include "nn_chat_app.h"
+
+const nn_chat_config_t config = {
+    .vi = false,
+    .idle_ms = 60000,
+    .request_ms = 5000,
+    .send = queue_chat_request,
+    .context = product_queue,
+};
+nn_chat_app_t *app = nn_chat_app_create(lv_screen_active(), &board_hal, &config);
+if (!app) return;
+for (;;) {
+    nn_chat_event_t report;
+    uint32_t now = tick_ms();
+    while (next_chat_report(&report)) nn_chat_app_event(app, &report, now);
+    nn_chat_app_poll(app, now);
+    lv_timer_handler();
+    vTaskDelay(pdMS_TO_TICKS(10));
+}
+```
+
+The queue callbacks and clock are host functions. Keep the screen and HAL alive through the last poll. Review defaults are a 60-second idle interval and a 5-second preference or stop deadline. T7 owns setup deadlines. The [adapter contract](../ui-embedded/modules/chatbot/README.md) defines session IDs, UTF-8 lifetimes, handling of hardware keys and confirmation. Confirm those bounds with the firmware lead before deployment.
+
+Open [the web specimen](../design/screens/chatbot.html) and compare the four native renders in `ui-embedded/sim/out/4in3/` named `home-clock`, `chat`, `chatbot-settings` and `wifi-setup` followed by locale and theme. Both locales are exercised. Built-in Montserrat substitutes the largest enabled face for the clock. Vietnamese glyph coverage, final Material icons and glass scans remain review items.
 
 ## 6. Run it on the PC first
 
