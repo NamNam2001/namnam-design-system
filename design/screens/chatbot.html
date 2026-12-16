@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chatbot · NamNam</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="../specimen/specimen.css">
+  <link rel="stylesheet" href="../specimen/components/base.css">
+  <link rel="stylesheet" href="../specimen/components/button.css">
+  <link rel="stylesheet" href="../specimen/components/badge.css">
+  <link rel="stylesheet" href="../specimen/components/status-bar.css">
+  <link rel="stylesheet" href="../specimen/components/nav-rail.css">
+  <link rel="stylesheet" href="../specimen/components/bubble.css">
+  <link rel="stylesheet" href="../specimen/components/progress.css">
+  <link rel="stylesheet" href="../specimen/components/empty-state.css">
+  <link rel="stylesheet" href="../specimen/components/slider.css">
+  <link rel="stylesheet" href="../specimen/components/segmented.css">
+  <link rel="stylesheet" href="../specimen/components/list-item.css">
+  <link rel="stylesheet" href="../specimen/components/qr-code.css">
+  <link rel="stylesheet" href="../specimen/components/dialog.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="../specimen/specimen.js"></script>
+  <script src="../specimen/components/widgets.js"></script>
+  <script src="../specimen/modules/chatbot.js"></script>
+  <style>
+    .bot { display:grid; grid-template-rows:auto minmax(0,1fr); width:var(--ds-screen-w);height:var(--ds-screen-h);
+      background:var(--nn-bg-canvas); color:var(--nn-text-primary); font-size:var(--nn-type-body-size);
+      line-height:var(--nn-type-body-line-height); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+    .bot-layout {display:grid; grid-template-columns:auto minmax(0,1fr); min-height:0}
+    .bot-page,.bot-stack,.bot-scroll {display:flex;flex-direction:column;min-height:0;min-width:0;gap:var(--nn-space-sm)}
+    .bot-page {padding:var(--nn-space-md);justify-content:center}
+    .bot-scroll {overflow-y:auto;flex:1;scrollbar-width:thin}
+    .bot-scroll > * {flex:none}
+    .bot-row {display:flex;align-items:center;gap:var(--nn-space-sm);min-width:0}
+    .bot-leading {flex:1}
+    .bot-between {justify-content:space-between}
+    .bot-center {align-items:center;justify-content:center}
+    .bot-title {font-size:var(--nn-type-title-size);line-height:var(--nn-type-title-line-height);font-weight:var(--nn-font-weight-semibold)}
+    .bot-caption {font-size:var(--nn-type-caption-size);line-height:var(--nn-type-caption-line-height);color:var(--nn-text-secondary)}
+    .bot-time {font-size:var(--nn-type-idle-clock-size);line-height:var(--nn-type-idle-clock-line-height);font-weight:var(--nn-font-weight-semibold)}
+    .bot-weather {font-size:var(--nn-type-display-size);line-height:var(--nn-type-display-line-height);font-weight:var(--nn-font-weight-semibold)}
+    .bot-forecast {border-left:var(--nn-stroke-border) solid var(--nn-border-default);padding-left:var(--nn-space-lg);width:45%}
+    .bot-qr {width:calc(var(--nn-qr-code-size) + var(--nn-space-lg));flex:none}
+    .bot-instructions {align-self:stretch; align-items:flex-start;justify-content:center}
+    .bot-instructions .bot-scroll {flex:0 1 auto;width:100%}
+    .bot-scenarios {display:flex;flex-wrap:wrap;gap:var(--nn-space-xs);margin-top:var(--nn-space-sm)}
+    .bot-scenarios button {font:inherit;background:var(--nn-bg-surface-1);color:var(--nn-text-primary);
+      padding:var(--nn-space-xs);border:var(--nn-stroke-border) solid var(--nn-border-default);border-radius:var(--nn-radius-sm);cursor:pointer}
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Chatbot · 4.3-inch panel</h2>
+      <div class="ds-frame-wrap" data-platform="embedded-4in3"><div class="bot" id="panel"></div></div>
+      <h2>Simulate a screen state</h2>
+      <div class="bot-scenarios" id="scenes"></div>
+      <h2>Send a firmware report</h2>
+      <div class="bot-scenarios" id="events"></div>
+    </section>
+  </main>
+  <script src="chatbot.js"></script>
+  <script src="chatbot-demo.js"></script>
+</body>
+</html>
