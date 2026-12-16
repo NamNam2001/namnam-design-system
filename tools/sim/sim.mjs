@@ -120,6 +120,8 @@ for (const suite of ['alarm-center', 'app-shell']) {
 if (spawnSync(modules, [], { stdio: 'inherit' }).status !== 0) fail('module scenario tests failed');
 if (spawnSync(binary('nn_test_home'), [], { stdio: 'inherit' }).status !== 0) fail('Home HAL tests failed');
 
+if (spawnSync(binary('nn_test_chatbot'), [], { stdio: 'inherit' }).status !== 0) fail('chatbot state tests failed');
+
 // Behaviour tests first (taps, loading, theme switch, hit area); renders only when they pass.
 if (spawnSync(binary('nn_test'), [], { stdio: 'inherit' }).status !== 0) fail('widget behaviour tests failed');
 const run = spawnSync(binary('nn_sim'), window ? windowArgs : ['--out', OUT], { stdio: 'inherit' });

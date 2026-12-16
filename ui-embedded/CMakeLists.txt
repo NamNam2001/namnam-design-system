@@ -11,6 +11,8 @@ get_filename_component(NN_TOKENS_DIR ${NN_UI_ROOT}/../build/embedded ABSOLUTE)
 file(GLOB NN_TOKEN_TABLES ${NN_TOKENS_DIR}/nn_tokens_*.c)
 
 set(NN_UI_SOURCES
+    ${NN_UI_ROOT}/modules/chatbot/nn_chatbot.c
+    ${NN_UI_ROOT}/modules/chatbot/nn_chat_text.c
     ${NN_UI_ROOT}/core/nn_ui.c
     ${NN_UI_ROOT}/core/nn_audit.c
     ${NN_UI_ROOT}/app/nn_hal_lvgl.c
@@ -60,6 +62,7 @@ set(NN_UI_SOURCES
     ${NN_TOKEN_TABLES})
 
 set(NN_UI_INCLUDES
+    ${NN_UI_ROOT}/modules/chatbot
     ${NN_UI_ROOT}/core
     ${NN_UI_ROOT}/app
     ${NN_UI_ROOT}/widgets/bubble
