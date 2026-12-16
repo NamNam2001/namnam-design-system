@@ -23,7 +23,8 @@ typedef enum {
 
 /**
  * Makes `screen` a specimen page: canvas color, a column of sections, and a header with `title`, the panel and
- * theme, and a button that switches theme at run time (nn_ui_set_tokens). `config` must outlive the screen.
+ * theme, and a button that switches theme at run time (nn_ui_set_tokens). A NULL title omits the header
+ * for specimens that supply their own. `config` must outlive the screen.
  */
 void nn_specimen_page(lv_obj_t * screen, const nn_specimen_config_t * config, const char * title);
 

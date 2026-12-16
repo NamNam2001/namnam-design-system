@@ -149,6 +149,7 @@ void nn_specimen_page(lv_obj_t * screen, const nn_specimen_config_t * config, co
     lv_obj_add_style(screen, &st.screen, LV_PART_MAIN);
     lv_obj_set_scrollable(screen, false);
     lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
+    if(title == NULL) return;
 
     header_t * h = lv_malloc_zeroed(sizeof(*h));
     LV_ASSERT_MALLOC(h);

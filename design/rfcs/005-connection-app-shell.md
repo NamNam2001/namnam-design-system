@@ -68,7 +68,8 @@ StatusBar (RFC 004), Banner, Dialog, Toast (through the AlarmCenter), DeviceCard
 No new widget, no new token.
 
 **Platform notes.** LVGL (after Gate 2): `ui-embedded/modules/connection/` and `app-shell/`, the statechart in
-their `*.spec.md`; the reducers port to C as they are (no DOM, no timers inside).
+the [ConnectionState spec](../../ui-embedded/modules/connection/connection.spec.md) and
+[AppShell spec](../../ui-embedded/modules/app-shell/app-shell.spec.md). The P4 reducers have no UI or timers.
 
 **Code and test.** `design/specimen/modules/connection.js` (pure `initial`, `reduce`, `view`) and
 `modules/app-shell.js` (the renderer that wires StatusBar, AlarmCenter and ConnectionState).

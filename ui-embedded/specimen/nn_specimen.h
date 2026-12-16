@@ -47,6 +47,21 @@ void nn_specimen_dialog_neutral(lv_obj_t * screen, const nn_specimen_config_t * 
 void nn_specimen_dialog_info(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_dialog_warning(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_dialog_critical(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_alarm_center(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_alarm_latched(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_alarm_queue(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_alarm_toast(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_alarm_banner(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_connection(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_app_shell(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_app_shell_lost(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_app_shell_reconnecting(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_app_shell_offline(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_app_shell_alarms(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_app_shell_recovered(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_app_shell_vi(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_app_shell_pending(lv_obj_t *screen, const nn_specimen_config_t *config);
+void nn_specimen_app_shell_timeout(lv_obj_t *screen, const nn_specimen_config_t *config);
 
 #ifdef __cplusplus
 }

@@ -45,6 +45,8 @@ lv_obj_t * nn_dialog_create_inline(lv_obj_t * parent, const nn_dialog_config_t *
 lv_obj_t * nn_dialog_create(lv_obj_t * owner, lv_obj_t * opener, const nn_dialog_config_t * config);
 /** Closes the modal, restoring focus without choosing an action. */
 void nn_dialog_close(lv_obj_t * dialog);
+/** Returns the live modal on the default display, or NULL. */
+lv_obj_t * nn_dialog_active(void);
 bool nn_dialog_is_open(void);
 void nn_dialog_set_status(lv_obj_t * panel, nn_dialog_status_t status);
 

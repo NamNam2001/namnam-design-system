@@ -135,8 +135,8 @@ The panel composes these widgets over the [data contract](design/contracts/panel
 
 | Module | Code | Specimen | LVGL | Notes |
 |---|---|---|---|---|
-| AlarmCenter | `NN.alarmCenter` (`design/specimen/modules/alarm-center.js`) | `alarm-center.html` | after Gate 2 ([RFC 003](design/rfcs/003-alarm-center.md)) | which alarm shows where (§9): critical dialog until acknowledged (latching, first out), banner, toast, history; every branch simulated and tested |
-| ConnectionState, AppShell | `NN.connection`, `NN.appShell` (`design/specimen/modules/`) | `app-shell.html` | after Gate 2 ([RFC 005](design/rfcs/005-connection-app-shell.md)) | link lost → 3 s → reconnecting (controls locked) → 30 s → offline (the panel's own warning); status bar with clock, alarm count and connection; fake clock |
+| AlarmCenter | `NN.alarmCenter` (`design/specimen/modules/alarm-center.js`) | `alarm-center.html` | [`nn_alarm_center`](ui-embedded/modules/alarm-center/alarm-center.spec.md), 7" and 4.3" sim | critical dialog until acknowledged, banner, toast and event history ([RFC 003](design/rfcs/003-alarm-center.md)) |
+| ConnectionState, AppShell | `NN.connection`, `NN.appShell` (`design/specimen/modules/`) | `app-shell.html` | [`nn_connection`](ui-embedded/modules/connection/connection.spec.md), [`nn_app_shell`](ui-embedded/modules/app-shell/app-shell.spec.md), 7" and 4.3" sim | link grace and offline lock, local navigation, alarm count and clock ([RFC 005](design/rfcs/005-connection-app-shell.md)) |
 | Idle Display | `NNIdle` (`design/specimen/modules/idle.js`) | `idle.html` | after Gate 2 ([RFC 022](design/rfcs/022-idle.md)) | composes IdleFace and StatusDot for scheduled night dimming, optional screen-off, alarm priority and touch to wake |
 
 ## Screens so far
@@ -183,6 +183,7 @@ Code that only needs one fixed theme can use the macros instead: `#include "nn_t
 the first run), runs the widget behaviour tests, audits every specimen screen with `nn_audit` (hit area, overlapping
 touch areas, containment, overflow; the same call works on the board) and writes `ui-embedded/sim/out/<widget>-<theme>.png`.
 Badge, StatusDot, StatusBar, NavRail, Banner, Toast and Dialog also render and audit at 800×480 under `ui-embedded/sim/out/4in3/`.
+AlarmCenter, ConnectionState and AppShell render at both sizes. The simulator checks the compiled C and web scenario names and runs the C scenarios before rendering. On Windows, open the live module specimen with `npm run sim -- --window --specimen app-shell` or `--specimen alarm-center`.
 It also measures a set of cases for each widget with LVGL code (`out/parity-<widget>-<theme>.json|png`, listed in
 `ui-embedded/sim/sim_parity.c`); `npm run test:parity` renders the same cases on the web specimen and compares them
 (needs Chrome).

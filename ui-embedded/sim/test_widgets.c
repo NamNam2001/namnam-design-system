@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "lvgl.h"
+#include "nn_app_shell_lvgl.h"
 #include "nn_audit.h"
 #include "nn_badge.h"
 #include "nn_banner.h"
@@ -14,6 +15,7 @@
 #include "nn_button.h"
 #include "nn_device_card.h"
 #include "nn_list.h"
+#include "nn_module_fixtures.h"
 #include "nn_setpoint.h"
 #include "nn_slider.h"
 #include "nn_status_bar.h"
@@ -1252,6 +1254,77 @@ static void test_status_navigation(lv_obj_t * parent)
     lv_group_delete(group);
 }
 
+static void test_shell_renderer(lv_obj_t * parent)
+{
+    const nn_tokens_t *t = nn_ui_tokens();
+    lv_obj_t *owner = lv_obj_get_screen(parent);
+    lv_obj_t *frame = lv_obj_create(parent);
+    lv_obj_remove_style_all(frame);
+    lv_obj_set_size(frame, lv_pct(100), lv_pct(100));
+    lv_obj_set_flex_flow(frame, LV_FLEX_FLOW_COLUMN);
+    lv_obj_t *bar = lv_obj_create(frame);
+    lv_obj_t *rail = lv_obj_create(frame);
+    lv_obj_t *banner = lv_obj_create(frame);
+    lv_obj_t *history = lv_obj_create(frame);
+    lv_obj_set_width(bar, lv_pct(100));
+    lv_obj_set_width(banner, lv_pct(100));
+    nn_alarm_condition_t storage[8];
+    nn_app_shell_t shell;
+    nn_shell_renderer_t ui;
+    nn_app_shell_init(&shell, storage, sizeof(storage) / sizeof(storage[0]));
+    const nn_shell_slots_t slots = {
+        .owner = owner, .bar_slot = bar, .rail_slot = rail, .banner_slot = banner, .history_slot = history,
+    };
+    nn_app_shell_bind(&ui, &shell, &slots);
+    const nn_shell_event_t info = nn_demo_info(NN_DEMO_TIME);
+    nn_app_shell_dispatch(&ui, &info);
+    check(nn_toast_is_open() && ui.alarm.toast, "modules: info renders in Toast and history");
+    const nn_dialog_config_t confirmation = { .title = "Delete the timer?", .dismiss = "Cancel",
+                                              .confirm = "Delete", .destructive = true };
+    nn_dialog_create(owner, NULL, &confirmation);
+    const nn_shell_event_t critical = nn_demo_temperature(NN_DEMO_TIME);
+    nn_app_shell_dispatch(&ui, &critical);
+    check(nn_dialog_is_open() && !nn_toast_is_open() && lv_obj_get_child_count(lv_layer_top()) == 1,
+          "modules: a critical dialog replaces an unrelated confirmation and removes the live toast");
+    nn_app_shell_dispatch(&ui, &info);
+    check(!nn_toast_is_open() && shell.center.history_count == 3,
+          "modules: info under a critical dialog goes to history only");
+    const nn_shell_event_t clear = nn_demo_close(NN_MODEL_ALARM_KIND_CLEAR, "temperature", NN_DEMO_TIME + 60000);
+    nn_app_shell_dispatch(&ui, &clear);
+    lv_obj_t *panel = lv_obj_get_child(ui.alarm.dialog, 0);
+    check(nn_dialog_is_open() && strstr(text_of(lv_obj_get_child(panel, 2)), "Back to normal at 14:31"),
+          "modules: a cleared critical alarm is still visible and shows its clear time");
+    const char *title = text_of(lv_obj_get_child(lv_obj_get_child(panel, 0), 1));
+    check(strcmp(title, "High temperature") == 0, "modules: the dialog renders the condition title");
+    ui.vi = true;
+    nn_app_shell_render(&ui, NULL);
+    panel = lv_obj_get_child(ui.alarm.dialog, 0);
+    check(strcmp(text_of(lv_obj_get_child(lv_obj_get_child(panel, 0), 1)), critical.data.alarm.title.vi) == 0 &&
+          nn_app_shell_view(&shell).alarms.buzzer, "modules: changing language updates the dialog and preserves its latch");
+    lv_obj_t *ack = lv_obj_get_child(lv_obj_get_child(panel, -1), 0);
+    wait_ms(t->motion_duration_enter + 20);
+    tap(ack);
+    check(!nn_dialog_is_open() && !nn_app_shell_view(&shell).alarms.count,
+          "modules: a real acknowledge tap removes the cleared alarm and its buzzer request");
+
+    const nn_shell_event_t warning = nn_demo_humidity(NN_DEMO_TIME);
+    nn_app_shell_dispatch(&ui, &warning);
+    check(ui.alarm.banner != NULL && lv_obj_get_child_count(ui.rail) == NN_SHELL_DESTINATIONS,
+          "modules: a warning populates Banner and the four-destination shell");
+    lv_obj_t *bar_alarm = lv_obj_get_child(lv_obj_get_child(ui.bar, 1), 0);
+    lv_obj_send_event(bar_alarm, LV_EVENT_CLICKED, NULL);
+    check(shell.screen == NN_SHELL_ALARMS, "modules: the StatusBar alarm count opens Alarms");
+    const nn_shell_event_t offline[] = { nn_demo_link(false, NN_DEMO_TIME), nn_demo_tick(NN_DEMO_TIME + NN_CONNECTION_OFFLINE_MS) };
+    nn_app_shell_replay(&ui, offline, sizeof(offline) / sizeof(offline[0]));
+    lv_obj_t *settings = lv_obj_get_child(ui.rail, NN_SHELL_SETTINGS);
+    check(!lv_obj_has_state(settings, LV_STATE_DISABLED) && shell.connection.phase == NN_CONNECTION_OFFLINE &&
+          shell.screen == NN_SHELL_ALARMS && ui.alarm.banner && !nn_toast_is_open(),
+          "modules: replay preserves navigation and restores the offline warning without old toasts");
+    lv_obj_send_event(settings, LV_EVENT_CLICKED, NULL);
+    check(shell.screen == NN_SHELL_SETTINGS, "modules: NavRail stays usable while devices are locked");
+    lv_obj_delete(frame);
+}
+
 static void test_banner(lv_obj_t * parent)
 {
     const nn_tokens_t * t = nn_ui_tokens();
@@ -1315,19 +1388,20 @@ static void test_toast(lv_obj_t * parent)
           "toast: tapping through the message triggers the underlying action");
     nn_toast_dismiss();
     nn_toast_dismiss();
-    check(!nn_toast_is_open() && lv_obj_is_in_widget_tree(toast), "toast: explicit dismissal starts one exit fade");
-    wait_ms(t->motion_duration_exit + 20);
-    check(!lv_obj_is_in_widget_tree(toast), "toast: explicit dismissal removes the surface after its exit fade");
+    check(!nn_toast_is_open() && lv_obj_get_child_count(lv_layer_top()) == 1, "toast: explicit dismissal starts one exit fade");
+    /* Animation completion runs on LVGL refresh ticks, whose phase differs after the module scenarios. */
+    wait_ms(t->motion_duration_exit + 2 * LV_DEF_REFR_PERIOD);
+    check(lv_obj_get_child_count(lv_layer_top()) == 0, "toast: explicit dismissal removes the surface after its exit fade");
 
     nn_toast_config_t timed = { .status = NN_TOAST_STATUS_INFO, .text = "Info: changes saved",
                                 .duration = NN_TOAST_DEFAULT_DURATION };
-    toast = nn_toast_show(screen, &timed);
+    nn_toast_show(screen, &timed);
     wait_ms(t->toast_duration - 20);
     check(nn_toast_is_open(), "toast: remains open until the default dwell time");
     wait_ms(30);
-    check(!nn_toast_is_open() && lv_obj_is_in_widget_tree(toast), "toast: auto-hide starts the exit fade at the deadline");
-    wait_ms(t->motion_duration_exit + 20);
-    check(!lv_obj_is_in_widget_tree(toast), "toast: timed dismissal removes the top-layer surface");
+    check(!nn_toast_is_open() && lv_obj_get_child_count(lv_layer_top()) == 1, "toast: auto-hide starts the exit fade at the deadline");
+    wait_ms(t->motion_duration_exit + 2 * LV_DEF_REFR_PERIOD);
+    check(lv_obj_get_child_count(lv_layer_top()) == 0, "toast: timed dismissal removes the top-layer surface");
 
     timed.duration = t->motion_duration_enter;
     nn_toast_show(screen, &timed);
@@ -1441,10 +1515,14 @@ static void test_dialog(lv_obj_t * parent)
     wait_ms(t->motion_duration_enter + 20);
     check(audit_area(lv_layer_top()) == 0, "dialog: Vietnamese title, body and action fit inside the modal");
     lv_obj_delete(opener);
+    nn_dialog_close(dialog);
+    check(!nn_dialog_is_open() && lv_indev_get_group(keypad) == base,
+          "dialog: closing restores the input group after its opener was deleted");
+    nn_dialog_create(screen, NULL, &config);
     lv_obj_t * other = lv_obj_create(NULL);
     lv_screen_load(other);
     check(!nn_dialog_is_open() && results[NN_DIALOG_RESULT_CONFIRMED] == 2 && lv_indev_get_group(keypad) == base,
-          "dialog: unloading the owner cancels the modal even after the opener was deleted");
+          "dialog: unloading the owner cancels the modal");
     lv_screen_load(screen);
     lv_obj_delete(other);
     lv_indev_delete(keypad);
@@ -1490,6 +1568,7 @@ int main(void)
     test_banner(parent);
     test_toast(parent);
     test_dialog(parent);
+    test_shell_renderer(parent);
     lv_display_set_resolution(display, 800, 480);
     nn_ui_set_tokens(&nn_tokens_light_4in3);
     lv_obj_update_layout(parent);
@@ -1498,6 +1577,7 @@ int main(void)
     test_banner(parent);
     test_toast(parent);
     test_dialog(parent);
+    test_shell_renderer(parent);
 
     printf("%s %d checks, %d failed\n", failures ? "FAIL" : "ok  ", checks, failures);
     return failures ? 1 : 0;

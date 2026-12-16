@@ -65,6 +65,21 @@ static const page_t compact_pages[] = {
     { "dialog-info", nn_specimen_dialog_info },
     { "dialog-warning", nn_specimen_dialog_warning },
     { "dialog-critical", nn_specimen_dialog_critical },
+    { "alarm-center", nn_specimen_alarm_center },
+    { "alarm-latched", nn_specimen_alarm_latched },
+    { "alarm-queue", nn_specimen_alarm_queue },
+    { "alarm-toast", nn_specimen_alarm_toast },
+    { "alarm-banner", nn_specimen_alarm_banner },
+    { "connection-state", nn_specimen_connection },
+    { "app-shell", nn_specimen_app_shell },
+    { "app-shell-lost", nn_specimen_app_shell_lost },
+    { "app-shell-reconnecting", nn_specimen_app_shell_reconnecting },
+    { "app-shell-offline", nn_specimen_app_shell_offline },
+    { "app-shell-alarms", nn_specimen_app_shell_alarms },
+    { "app-shell-recovered", nn_specimen_app_shell_recovered },
+    { "app-shell-vi", nn_specimen_app_shell_vi },
+    { "app-shell-pending", nn_specimen_app_shell_pending },
+    { "app-shell-timeout", nn_specimen_app_shell_timeout },
 };
 
 static const nn_specimen_config_t config = { &nn_tokens_dark_7in, &nn_tokens_light_7in, PANEL_NAME };
@@ -256,7 +271,7 @@ static uint32_t windows_tick(void)
     return (uint32_t)GetTickCount();
 }
 
-static int run_window(void)
+static int run_window(const char *name)
 {
     lv_tick_set_cb(windows_tick);
     lv_display_t * display =
@@ -273,8 +288,19 @@ static int run_window(void)
 
     nn_ui_init(config.dark);
     lv_obj_t * screen = lv_obj_create(NULL);
-    nn_specimen_button(screen, &config);
     lv_screen_load(screen);
+    const page_t *page = NULL;
+    for(size_t i = 0; i < sizeof(pages) / sizeof(pages[0]); i++) {
+        if(strcmp(pages[i].name, name) == 0) page = &pages[i];
+    }
+    for(size_t i = 0; i < sizeof(compact_pages) / sizeof(compact_pages[0]); i++) {
+        if(strcmp(compact_pages[i].name, name) == 0) page = &compact_pages[i];
+    }
+    if(!page) {
+        fprintf(stderr, "FAIL unknown specimen %s\n", name);
+        return 2;
+    }
+    page->build(screen, &config);
 
     HWND window = lv_windows_get_display_window_handle(display);
     while(IsWindow(window)) {
@@ -288,12 +314,14 @@ static int run_window(void)
 int main(int argc, char ** argv)
 {
     const char * out_dir = "out";
+    const char * specimen = "button";
     int window = 0;
     for(int i = 1; i < argc; i++) {
         if(strcmp(argv[i], "--out") == 0 && i + 1 < argc) out_dir = argv[++i];
         else if(strcmp(argv[i], "--window") == 0) window = 1;
+        else if(strcmp(argv[i], "--specimen") == 0 && i + 1 < argc) specimen = argv[++i];
         else {
-            fprintf(stderr, "usage: nn_sim [--out DIR] [--window]\n");
+            fprintf(stderr, "usage: nn_sim [--out DIR] [--window [--specimen NAME]]\n");
             return 2;
         }
     }
@@ -301,8 +329,9 @@ int main(int argc, char ** argv)
     lv_init();
     if(window) {
 #if LV_USE_WINDOWS
-        return run_window();
+        return run_window(specimen);
 #else
+        (void)specimen;
         fprintf(stderr, "FAIL --window needs the Windows build (LV_USE_WINDOWS)\n");
         return 2;
 #endif

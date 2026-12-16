@@ -144,11 +144,13 @@ typedef struct {
     lv_obj_t * opener;
     lv_obj_t * dismiss;
     lv_event_dsc_t * owner_event;
+    lv_event_dsc_t * opener_event;
     lv_group_t * focus;
     nn_dialog_done_t on_done;
     void * context;
     size_t input_count;
     input_t * inputs;
+    bool restore_focus;
 } dialog_data_t;
 
 static bool modal_input(lv_indev_t * indev, lv_display_t * display)
@@ -173,10 +175,19 @@ static void deleted(lv_event_t * event)
         }
     }
     lv_group_delete(data->focus);
-    if(data->opener && lv_obj_is_in_widget_tree(data->opener) && lv_obj_get_group(data->opener))
-        lv_group_focus_obj(data->opener);
+    if(data->opener) {
+        lv_obj_remove_event_dsc(data->opener, data->opener_event);
+        if(data->restore_focus && lv_obj_get_group(data->opener)) lv_group_focus_obj(data->opener);
+    }
     lv_free(data->inputs);
     lv_free(data);
+}
+
+static void opener_deleted(lv_event_t * event)
+{
+    dialog_data_t * data = lv_event_get_user_data(event);
+    data->opener = NULL;
+    data->opener_event = NULL;
 }
 
 static void screen_event(lv_event_t * event)
@@ -184,7 +195,7 @@ static void screen_event(lv_event_t * event)
     lv_event_code_t code = lv_event_get_code(event);
     if(code == LV_EVENT_SCREEN_UNLOAD_START || code == LV_EVENT_DELETE) {
         dialog_data_t * data = lv_event_get_user_data(event);
-        data->opener = NULL;
+        data->restore_focus = false;
         nn_dialog_close(data->scrim);
     }
 }
@@ -206,17 +217,22 @@ static void action_event(lv_event_t * event)
     if(done) done(result, context);
 }
 
-bool nn_dialog_is_open(void)
+lv_obj_t * nn_dialog_active(void)
 {
     lv_obj_t * top = lv_layer_top();
-    if(!top) return false;
+    if(!top) return NULL;
     for(uint32_t i = 0; i < lv_obj_get_child_count(top); i++) {
         lv_obj_t * obj = lv_obj_get_child(top, (int32_t)i);
         for(uint32_t j = 0; j < lv_obj_get_event_count(obj); j++) {
-            if(lv_event_dsc_get_cb(lv_obj_get_event_dsc(obj, j)) == deleted) return true;
+            if(lv_event_dsc_get_cb(lv_obj_get_event_dsc(obj, j)) == deleted) return obj;
         }
     }
-    return false;
+    return NULL;
+}
+
+bool nn_dialog_is_open(void)
+{
+    return nn_dialog_active() != NULL;
 }
 
 lv_obj_t * nn_dialog_create(lv_obj_t * owner, lv_obj_t * opener, const nn_dialog_config_t * config)
@@ -248,6 +264,7 @@ lv_obj_t * nn_dialog_create(lv_obj_t * owner, lv_obj_t * opener, const nn_dialog
     }
     data->owner = owner ? owner : lv_screen_active();
     data->opener = opener;
+    data->restore_focus = true;
     data->on_done = config->on_done;
     data->context = config->context;
     lv_group_set_wrap(data->focus, true);
@@ -259,6 +276,10 @@ lv_obj_t * nn_dialog_create(lv_obj_t * owner, lv_obj_t * opener, const nn_dialog
         lv_indev_set_group(indev, data->focus);
     }
     if(!data->opener && lv_group_get_default()) data->opener = lv_group_get_focused(lv_group_get_default());
+    if(data->opener) {
+        data->opener_event = lv_obj_add_event_cb(data->opener, opener_deleted, LV_EVENT_DELETE, data);
+        if(!data->opener_event) data->opener = NULL;
+    }
 
     nn_ui_register_styles(build_styles);
     const nn_tokens_t * t = nn_ui_tokens();

@@ -26,6 +26,12 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/widgets/banner/nn_banner.c
     ${NN_UI_ROOT}/widgets/toast/nn_toast.c
     ${NN_UI_ROOT}/widgets/dialog/nn_dialog.c
+    ${NN_UI_ROOT}/modules/alarm-center/nn_alarm_center.c
+    ${NN_UI_ROOT}/modules/alarm-center/nn_alarm_center_lvgl.c
+    ${NN_UI_ROOT}/modules/connection/nn_connection.c
+    ${NN_UI_ROOT}/modules/connection/nn_connection_lvgl.c
+    ${NN_UI_ROOT}/modules/app-shell/nn_app_shell.c
+    ${NN_UI_ROOT}/modules/app-shell/nn_app_shell_lvgl.c
     ${NN_UI_ROOT}/specimen/nn_specimen_kit.c
     ${NN_UI_ROOT}/specimen/nn_specimen_button.c
     ${NN_UI_ROOT}/specimen/nn_specimen_toggle.c
@@ -40,6 +46,7 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/specimen/nn_specimen_banner.c
     ${NN_UI_ROOT}/specimen/nn_specimen_toast.c
     ${NN_UI_ROOT}/specimen/nn_specimen_dialog.c
+    ${NN_UI_ROOT}/specimen/nn_specimen_modules.c
     ${NN_TOKEN_TABLES})
 
 set(NN_UI_INCLUDES
@@ -57,6 +64,10 @@ set(NN_UI_INCLUDES
     ${NN_UI_ROOT}/widgets/banner
     ${NN_UI_ROOT}/widgets/toast
     ${NN_UI_ROOT}/widgets/dialog
+    ${NN_UI_ROOT}/modules
+    ${NN_UI_ROOT}/modules/alarm-center
+    ${NN_UI_ROOT}/modules/connection
+    ${NN_UI_ROOT}/modules/app-shell
     ${NN_UI_ROOT}/specimen
     ${NN_TOKENS_DIR})
 

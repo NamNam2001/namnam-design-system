@@ -77,7 +77,7 @@ history). No new widget, no new token.
 screen, so the simulation buttons stay usable while an alarm waits, and puts toasts in that screen too. LVGL (after
 Gate 2): `ui-embedded/modules/alarm-center/` with this statechart in its `alarm-center.spec.md`; the list is a fixed
 array (alarms and a 50-line history ring), the presentation a function of it; the dialog and toasts on
-`lv_layer_top()`.
+`lv_layer_top()`. The P4 port and simulator cases are recorded in the [LVGL module spec](../../ui-embedded/modules/alarm-center/alarm-center.spec.md).
 
 **Breaking change.** Small: the Toast widget's `show(duration)` becomes `show({ duration, host })`. With a host the
 toast goes into that element (a screen that is not the whole page); without one it behaves as before. The only caller

@@ -10,7 +10,7 @@
  * elsewhere. Ninja is used when found (ESP-IDF ships CMake and Ninja too), else CMake's default generator.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +22,8 @@ const IS_WINDOWS = process.platform === 'win32';
 
 const args = process.argv.slice(2);
 const window = args.includes('--window');
+const specimenIndex = args.indexOf('--specimen');
+const windowArgs = specimenIndex >= 0 ? ['--window', '--specimen', args[specimenIndex + 1]] : ['--window'];
 const lvglIndex = args.indexOf('--lvgl');
 const lvglDir = lvglIndex >= 0 ? resolve(args[lvglIndex + 1] ?? '') : null;
 
@@ -101,7 +103,23 @@ function binary(name) {
   return candidates.find((p) => existsSync(p)) ?? fail(`${name} binary not found after the build`);
 }
 
+// Check the registries that the browser suites and compiled C runner actually execute.
+const modules = binary('nn_test_modules');
+const listing = spawnSync(modules, ['--list'], { encoding: 'utf8' });
+if (listing.status !== 0) fail('could not list C module scenarios');
+const cases = listing.stdout.trim().split(/\r?\n/).map((line) => line.split('\t'));
+for (const suite of ['alarm-center', 'app-shell']) {
+  const source = readFileSync(join(ROOT, 'tools', 'patterns', `${suite}.test.mjs`), 'utf8');
+  const web = [...source.matchAll(/^scenario = '([^']+)';$/gm)].map((match) => match[1]);
+  const embedded = cases.filter(([name]) => name === suite).map(([, scenario]) => scenario);
+  if (!web.length || JSON.stringify(web) !== JSON.stringify(embedded)) {
+    fail(`${suite} scenario drift: web [${web.join(', ')}], C [${embedded.join(', ')}]`);
+  }
+  console.log(`ok   ${suite}: ${web.length} scenario names match web and C`);
+}
+if (spawnSync(modules, [], { stdio: 'inherit' }).status !== 0) fail('module scenario tests failed');
+
 // Behaviour tests first (taps, loading, theme switch, hit area); renders only when they pass.
 if (spawnSync(binary('nn_test'), [], { stdio: 'inherit' }).status !== 0) fail('widget behaviour tests failed');
-const run = spawnSync(binary('nn_sim'), window ? ['--window'] : ['--out', OUT], { stdio: 'inherit' });
+const run = spawnSync(binary('nn_sim'), window ? windowArgs : ['--out', OUT], { stdio: 'inherit' });
 process.exit(run.status ?? 1);
