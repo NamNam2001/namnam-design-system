@@ -11,6 +11,19 @@
  */
 import { fileURLToPath } from 'node:url';
 
+// Material Symbols Rounded, FILL 0, GRAD 0, wght 500. PUA glyphs belong to the icon face.
+export const WEATHER_ICONS = {
+  'clear-day': 0xf157,
+  'clear-night': 0xf159,
+  'partly-cloudy': 0xf172,
+  cloudy: 0xf15c,
+  fog: 0xe818,
+  rain: 0xf176,
+  'heavy-rain': 0xf61f,
+  thunderstorm: 0xebdb,
+  snow: 0xe2cd,
+};
+
 export const GLYPH_GROUPS = [
   { name: 'Basic Latin', ranges: [[0x20, 0x7e]] },
   {
@@ -53,6 +66,10 @@ export function lvFontConvRanges() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  console.log(`${codepoints().length} glyphs`);
-  console.log(lvFontConvRanges());
+  if (process.argv[2] === '--weather-icons') {
+    console.log(Object.values(WEATHER_ICONS).map(cp => `0x${cp.toString(16)}`).join(','));
+  } else {
+    console.log(`${codepoints().length} glyphs`);
+    console.log(lvFontConvRanges());
+  }
 }
