@@ -4,7 +4,7 @@ Requested by: firmware plan, milestone M1 (F1, F6, F9)
 
 Date: 2026-12-16
 
-Type: G (four new screens) · Size: M · Status: proposed for Gate 1
+Type: G (four new screens) · Size: M · Status: Gate 1 approved by the owner on 2026-12-16
 
 **Problem and purpose.** Give the owner a glanceable clock, visible feedback during a voice conversation, and a way to set up and maintain the device from its panel.
 

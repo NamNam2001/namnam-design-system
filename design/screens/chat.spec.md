@@ -1,6 +1,6 @@
 # Screen: Chat
 
-Status: proposed for Gate 1
+Status: Gate 1 approved by the owner on 2026-12-16
 
 Brief: [T3 chatbot screens and shared navigation](../requests/2026-12-16-chatbot-screens.md)
 
