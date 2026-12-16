@@ -47,6 +47,12 @@ static void acknowledgment(nn_dialog_result_t result, void *context)
         ui->slots.acknowledge(ui->dialog_snapshot.record.id, ui->slots.context);
 }
 
+static void format_time(const nn_alarm_renderer_t *ui, char *text, size_t capacity, nn_model_timestamp_t at)
+{
+    if(ui->slots.format_time) ui->slots.format_time(text, capacity, at, ui->slots.context);
+    else nn_module_hm(text, capacity, at);
+}
+
 static bool same_condition(const nn_alarm_condition_t *a, const nn_alarm_condition_t *b, bool vi)
 {
     return a->record.id == b->record.id && a->record.at == b->record.at && a->record.level == b->record.level &&
@@ -69,11 +75,11 @@ static void render_dialog(nn_alarm_renderer_t *ui, nn_alarm_view_t view, bool vi
     nn_dialog_close(nn_dialog_active());
 
     char time[8], meta[224];
-    nn_module_hm(time, sizeof(time), alarm->record.at);
+    format_time(ui, time, sizeof(time), alarm->record.at);
     const char *source = alarm->record.has_source ? nn_module_text(alarm->record.source, vi) : "";
     snprintf(meta, sizeof(meta), "%s%s%s", time, *source ? " | " : "", source);
     if(!alarm->active) {
-        nn_module_hm(time, sizeof(time), alarm->cleared_at);
+        format_time(ui, time, sizeof(time), alarm->cleared_at);
         const size_t offset = strlen(meta);
         snprintf(meta + offset, sizeof(meta) - offset, " | %s %s",
                  vi ? u8"B\u00ECnh th\u01B0\u1EDDng l\u1EA1i l\u00FAc" : "Back to normal at", time);
@@ -105,7 +111,7 @@ static void render_banner(nn_alarm_renderer_t *ui, nn_alarm_view_t view, bool vi
     const char *source = alarm->record.has_source ? nn_module_text(alarm->record.source, vi) : "";
     char title[256], meta[64], action[32], time[8];
     snprintf(title, sizeof(title), "%s%s%s", nn_module_text(alarm->record.title, vi), *source ? " | " : "", source);
-    nn_module_hm(time, sizeof(time), critical ? alarm->acked_at : alarm->record.at);
+    format_time(ui, time, sizeof(time), critical ? alarm->acked_at : alarm->record.at);
     snprintf(meta, sizeof(meta), "%s%s", critical ? (vi ? u8"\u0110\u00E3 x\u00E1c nh\u1EADn " : "Acknowledged ") : "", time);
     snprintf(action, sizeof(action), vi ? "%zu c\xE1\xBA\xA3nh b\xC3\xA1o" : "%zu alarms", view.count);
     const nn_banner_config_t config = {
@@ -118,8 +124,9 @@ static void render_banner(nn_alarm_renderer_t *ui, nn_alarm_view_t view, bool vi
     track(&ui->banner, nn_banner_create(ui->slots.banner_slot, &config));
 }
 
-static void render_history(lv_obj_t *slot, const nn_alarm_center_t *state, bool vi)
+static void render_history(const nn_alarm_renderer_t *ui, const nn_alarm_center_t *state, bool vi)
 {
+    lv_obj_t *slot = ui->slots.history_slot;
     if(!slot) return;
     lv_obj_clean(slot);
     lv_obj_t *list = nn_list_create(slot);
@@ -137,7 +144,7 @@ static void render_history(lv_obj_t *slot, const nn_alarm_center_t *state, bool 
         snprintf(subtitle, sizeof(subtitle), "%s%s%s",
                  line->kind != NN_ALARM_LOG_INFO ? nn_module_text(levels[line->level], vi) : "",
                  line->kind != NN_ALARM_LOG_INFO ? " | " : "", event);
-        nn_module_hm(time, sizeof(time), line->at);
+        format_time(ui, time, sizeof(time), line->at);
         lv_obj_t *row = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_STATIC);
         nn_list_item_set_icon(row, history_icon(line));
         nn_list_item_set_title(row, title);
@@ -155,7 +162,7 @@ void nn_alarm_render(nn_alarm_renderer_t *ui, const nn_alarm_center_t *state,
     render_dialog(ui, view, vi, refresh);
     render_banner(ui, view, vi, refresh);
     if(refresh || ui->history_revision != state->history_revision)
-        render_history(ui->slots.history_slot, state, vi);
+        render_history(ui, state, vi);
     if(nn_alarm_center_show_toast(view, event)) {
         const nn_toast_config_t toast = {
             .status = NN_TOAST_STATUS_INFO, .icon = event->has_icon ? LV_SYMBOL_BELL : NULL,

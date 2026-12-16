@@ -30,6 +30,8 @@ Device identity, availability and reported values come from the controller. The 
 
 A controller can also publish a device report independently. Apply newer reports by device and keep them visible under pending state as the rollback value. A stale command result cannot settle a later request or overwrite a newer report. Serialize requests per device, reject unsupported controls, and lock the affected control while pending. A transport adapter must correlate results to requests and surface timeout and availability events in order. This revision assumes a coherent snapshot followed by an ordered update stream. Reconnection must refresh state before accepting new commands in production.
 
+The generated embedded model maps JSON numbers to single-precision `float` for readings, setpoints and dimmer levels. IDs, timestamps and schema integers retain their existing representation. An adapter validates incoming numbers before narrowing them to finite C values.
+
 ## Statechart
 
 ```text

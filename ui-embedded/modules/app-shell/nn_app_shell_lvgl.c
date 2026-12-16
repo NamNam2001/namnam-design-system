@@ -45,14 +45,25 @@ static void acknowledge(nn_model_id_t id, void *context)
     const nn_shell_event_t event = { .kind = NN_SHELL_ALARM, .data.alarm = {
         .type = NN_MODEL_ALARM_EVENT_TYPE, .kind = NN_MODEL_ALARM_KIND_ACKNOWLEDGE, .has_id = true, .id = id, .at = at,
     }};
+    if(ui->slots.send_ack && !ui->slots.send_ack(&event.data.alarm, ui->slots.context)) {
+        nn_app_shell_render(ui, NULL);
+        return;
+    }
     nn_app_shell_dispatch(ui, &event);
+}
+
+static void alarm_time(char *text, size_t capacity, nn_model_timestamp_t at, void *context)
+{
+    const nn_shell_renderer_t *ui = context;
+    ui->slots.alarm_time_text(text, capacity, at, ui->slots.context);
 }
 
 void nn_app_shell_bind(nn_shell_renderer_t *ui, nn_app_shell_t *state, const nn_shell_slots_t *slots)
 {
     *ui = (nn_shell_renderer_t){ .state = state, .slots = *slots, .alarm.slots = {
         .owner = slots->owner, .banner_slot = slots->banner_slot, .history_slot = slots->history_slot,
-        .acknowledge = acknowledge, .open_alarms = banner_alarms, .context = ui,
+        .acknowledge = acknowledge, .open_alarms = banner_alarms,
+        .format_time = slots->alarm_time_text ? alarm_time : NULL, .context = ui,
     }};
     if(slots->bar_slot) ui->bar = nn_status_bar_create(slots->bar_slot);
     nn_app_shell_render(ui, NULL);

@@ -24,6 +24,9 @@
 #include "nn_audit.h"
 #include "nn_specimen.h"
 #include "nn_ui.h"
+#include "nn_hal_lvgl.h"
+#include "nn_mock_hal.h"
+#include "sim_home.h"
 #include "sim_parity.h"
 #include "sim_png.h"
 
@@ -152,17 +155,6 @@ static uint32_t sim_tick(void)
     return sim_time_ms;
 }
 
-static void flush_cb(lv_display_t * display, const lv_area_t * area, uint8_t * px_map)
-{
-    int32_t width = lv_area_get_width(area);
-    for(int32_t y = area->y1; y <= area->y2; y++) {
-        memcpy(&frame[(size_t)y * (size_t)lv_display_get_horizontal_resolution(display) + (size_t)area->x1],
-               px_map + (size_t)(y - area->y1) * (size_t)width * 2,
-               (size_t)width * 2);
-    }
-    lv_display_flush_ready(display);
-}
-
 static void settle(void)
 {
     for(int i = 0; i < SETTLE_STEPS; i++) {
@@ -206,7 +198,10 @@ static int run_headless(const char * out_dir, bool compact)
         return 1;
     }
     lv_display_set_buffers(display, buffer, NULL, (uint32_t)buffer_size, LV_DISPLAY_RENDER_MODE_FULL);
-    lv_display_set_flush_cb(display, flush_cb);
+    nn_mock_hal_t framebuffer;
+    nn_mock_hal_init(&framebuffer, frame, width, height);
+    nn_hal_display_binding_t binding = { &framebuffer.hal, (size_t)width * sizeof(*frame) };
+    nn_hal_bind_display(display, &binding);
     headless_display = display;
     make_dir(out_dir);
 
@@ -244,6 +239,31 @@ static int run_headless(const char * out_dir, bool compact)
                 fprintf(stderr, "FAIL could not write %s\n", path);
                 failures++;
             }
+        }
+    }
+    for(size_t scene = 0; scene < SIM_HOME_SCENE_COUNT; scene++) {
+        for(size_t t = 0; t < 2; t++) {
+            nn_ui_set_tokens(themes[t]);
+            lv_obj_t *previous = lv_screen_active();
+            lv_obj_t *screen = lv_obj_create(NULL);
+            lv_screen_load(screen);
+            if(previous) lv_obj_delete(previous);
+            const char *name = sim_home_name(scene);
+            if(!sim_home_build(screen, scene)) {
+                fprintf(stderr, "FAIL could not build %s\n", name);
+                failures++;
+                continue;
+            }
+            render();
+            char label[64], path[512];
+            snprintf(label, sizeof(label), "%s-%s%s", name, theme_names[t], compact ? "-4in3" : "");
+            if(nn_audit(screen, print_problem, label) == 0) printf("ok   audit %s: hit-area, overlap, containment, overflow\n", label);
+            else failures++;
+            snprintf(path, sizeof(path), "%s/%s-%s.png", out_dir, name, theme_names[t]);
+            if(sim_png_write_rgb565(path, frame, width, height) == 0) printf("ok   %s\n", path);
+            else failures++;
+            snprintf(path, sizeof(path), "%s/%s-%s.json", out_dir, name, theme_names[t]);
+            if(sim_home_measure(path, frame, width, height) != 0) failures++;
         }
     }
     const sim_parity_target_t target = { display, frame, width, height, render };
@@ -296,14 +316,23 @@ static int run_window(const char *name)
     for(size_t i = 0; i < sizeof(compact_pages) / sizeof(compact_pages[0]); i++) {
         if(strcmp(compact_pages[i].name, name) == 0) page = &compact_pages[i];
     }
-    if(!page) {
+    size_t home = 0;
+    while(home < SIM_HOME_SCENE_COUNT && strcmp(sim_home_name(home), name) != 0) home++;
+    if(!page && home == SIM_HOME_SCENE_COUNT) {
         fprintf(stderr, "FAIL unknown specimen %s\n", name);
         return 2;
     }
-    page->build(screen, &config);
+    if(page) page->build(screen, &config);
+    else if(!sim_home_build(screen, home)) return 2;
+    uint32_t last = windows_tick();
 
     HWND window = lv_windows_get_display_window_handle(display);
     while(IsWindow(window)) {
+        if(!page) {
+            const uint32_t now = windows_tick();
+            sim_home_poll(now - last);
+            last = now;
+        }
         uint32_t idle_ms = lv_timer_handler();
         Sleep(idle_ms > 0 && idle_ms < 50 ? idle_ms : 5);
     }

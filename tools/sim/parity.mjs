@@ -19,6 +19,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { compareHome } from './home-parity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'ui-embedded', 'sim', 'out');
@@ -326,6 +327,7 @@ try {
 
 const differences = [];
 const counted = {};
+let homeCount = 0;
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   for (const { file, dir, platform, panel } of files) {
@@ -390,6 +392,7 @@ try {
       }
     });
   }
+  homeCount = await compareHome(browser, runs, ROOT, differences, decodePng);
 } finally {
   await browser.close();
 }
@@ -397,4 +400,5 @@ try {
 for (const d of differences) console.log(`     ${d}`);
 const summary = Object.entries(counted).map(([widget, n]) => `${widget} ${n}`).join(', ');
 console.log(`${differences.length ? 'FAIL' : 'ok  '} parity: ${summary} cases (web vs LVGL at 7in and status and feedback widgets at 4.3in), ${differences.length} difference(s)`);
+console.log(`     Home: ${homeCount} screen cases at 1024x600 and 800x480`);
 process.exit(differences.length ? 1 : 0);

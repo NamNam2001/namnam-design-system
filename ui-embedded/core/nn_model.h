@@ -62,11 +62,11 @@ typedef enum {
 
 typedef struct {
     bool has_temperature;
-    double temperature;
+    float temperature;
     bool has_humidity;
-    double humidity;
+    float humidity;
     bool has_co2;
-    double co2;
+    float co2;
     bool has_text;
     nn_model_localized_text_t text;
 } nn_model_reading_t;
@@ -79,9 +79,9 @@ typedef struct {
     bool has_fan;
     nn_model_fan_mode_t fan;
     bool has_setpoint;
-    double setpoint;
+    float setpoint;
     bool has_level;
-    double level;
+    float level;
 } nn_model_controls_t;
 
 typedef struct {
@@ -92,9 +92,9 @@ typedef struct {
     bool has_fan;
     nn_model_fan_mode_t fan;
     bool has_setpoint;
-    double setpoint;
+    float setpoint;
     bool has_level;
-    double level;
+    float level;
 } nn_model_desired_t;
 
 typedef struct {

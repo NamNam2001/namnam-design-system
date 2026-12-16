@@ -70,10 +70,19 @@ status text uses plural rules (`area.warning.one/other`, `area.critical.one/othe
 step 5: the area status with a count ("{n} warnings", "{n} alarms"), the empty and error messages. Numbers through
 `NN.num`; times 24 h `HH:MM`.
 
-**Platform notes.** 7": three columns, vertical scroll. 4.3" (800×480, measured in the specimen): the same three
-columns are 239 px wide and a card 230 px tall, so about 1.5 rows show under the status bar; vertical scroll as on the
-7". Two columns would show fewer areas at once; a denser card for 4.3" is a widget change (D) to decide on the board. Web: the same cards in an auto-fill grid; the AppShell's
+**Platform notes.** 7": three columns, vertical scroll. At 800×480 the composed panel's three columns are about
+200 px wide. Cards are 206 px tall with a one-line status, and grow by 24 px for each additional status line.
+The grid scrolls beneath the status bar. Web: the same cards in an auto-fill grid; the AppShell's
 status bar becomes the app header.
+
+**LVGL implementation (P5).** [nn_panel_app.c](../../ui-embedded/app/nn_panel_app.c) places Home inside
+AppShell. [nn_home.c](../../ui-embedded/app/nn_home.c) renders the area grid, loading placeholders, and the
+empty and retry views from P1 snapshots and events delivered through the [HAL](../../ui-embedded/app/README.md).
+The status bar stays in place when the grid scrolls. Area and Alarms actions report navigation intent to
+the host. Home continues to show last reported readings while a separate device command is pending.
+The simulator compares all three columns, card geometry and visible status text with this web panel at
+1024×600 and 800×480 in dark and light. The comparison accounts for whole status lines when the provisional
+LVGL font and the browser font wrap the same text differently.
 
 **Done criteria.** Gate 1 approved; the missing parts through their own gates; then step 5: `design/screens/home.html`
 in the 7" frame with mock data and a button for every screen state, `npm run verify` passing.

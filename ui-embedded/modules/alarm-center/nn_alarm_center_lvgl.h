@@ -5,6 +5,7 @@
 #include "lvgl.h"
 
 typedef void (*nn_alarm_intent_t)(nn_model_id_t id, void *context);
+typedef void (*nn_alarm_time_t)(char *text, size_t capacity, nn_model_timestamp_t at, void *context);
 
 typedef struct {
     lv_obj_t *owner;
@@ -12,6 +13,7 @@ typedef struct {
     lv_obj_t *history_slot;
     nn_alarm_intent_t acknowledge;
     lv_event_cb_t open_alarms;
+    nn_alarm_time_t format_time;
     void *context;
 } nn_alarm_slots_t;
 

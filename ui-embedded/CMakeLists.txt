@@ -13,6 +13,9 @@ file(GLOB NN_TOKEN_TABLES ${NN_TOKENS_DIR}/nn_tokens_*.c)
 set(NN_UI_SOURCES
     ${NN_UI_ROOT}/core/nn_ui.c
     ${NN_UI_ROOT}/core/nn_audit.c
+    ${NN_UI_ROOT}/app/nn_hal_lvgl.c
+    ${NN_UI_ROOT}/app/nn_home.c
+    ${NN_UI_ROOT}/app/nn_panel_app.c
     ${NN_UI_ROOT}/widgets/button/nn_button.c
     ${NN_UI_ROOT}/widgets/toggle/nn_toggle.c
     ${NN_UI_ROOT}/widgets/slider/nn_slider.c
@@ -51,6 +54,7 @@ set(NN_UI_SOURCES
 
 set(NN_UI_INCLUDES
     ${NN_UI_ROOT}/core
+    ${NN_UI_ROOT}/app
     ${NN_UI_ROOT}/widgets/button
     ${NN_UI_ROOT}/widgets/toggle
     ${NN_UI_ROOT}/widgets/slider

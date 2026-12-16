@@ -265,6 +265,7 @@ static void start(lv_obj_t *screen, const nn_specimen_config_t *config, sample_t
         slots.connection_dot = nn_status_dot_create(demo.body, NN_STATUS_DOT_LAYOUT_WRAP);
         demo.reading = nn_specimen_text(demo.body, NN_SPECIMEN_TEXT_CAPTION, "");
         lv_obj_t *fan_row = toolbar(demo.body);
+        lv_obj_set_flex_align(fan_row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
         demo.summary = nn_specimen_text(fan_row, NN_SPECIMEN_TEXT_CAPTION, "Exhaust fan");
         demo.fan = nn_toggle_create(fan_row);
         lv_obj_add_event_cb(demo.fan, fan_changed, LV_EVENT_VALUE_CHANGED, NULL);

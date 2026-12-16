@@ -184,6 +184,8 @@ the first run), runs the widget behaviour tests, audits every specimen screen wi
 touch areas, containment, overflow; the same call works on the board) and writes `ui-embedded/sim/out/<widget>-<theme>.png`.
 Badge, StatusDot, StatusBar, NavRail, Banner, Toast and Dialog also render and audit at 800×480 under `ui-embedded/sim/out/4in3/`.
 AlarmCenter, ConnectionState and AppShell render at both sizes. The simulator checks the compiled C and web scenario names and runs the C scenarios before rendering. On Windows, open the live module specimen with `npm run sim -- --window --specimen app-shell` or `--specimen alarm-center`.
+
+The [firmware HAL](ui-embedded/app/README.md) hosts native Home inside AppShell. `npm run test:parity` also checks the composed Home panel at both sizes against its web implementation. On Windows, `npm run sim -- --window --specimen home` opens the native view with the mock transport.
 It also measures a set of cases for each widget with LVGL code (`out/parity-<widget>-<theme>.json|png`, listed in
 `ui-embedded/sim/sim_parity.c`); `npm run test:parity` renders the same cases on the web specimen and compares them
 (needs Chrome).

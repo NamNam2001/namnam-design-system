@@ -418,6 +418,7 @@ Modules / Patterns:
 - [~] Banner + Toast: web and LVGL specimens at 7" and 4.3" (RFC 002, Gate 2 pending). AlarmDialog = Dialog with status critical (RFC 001)
 - [~] AlarmCenter (alarm pattern: levels, latching, queue, priority, history): web module + specimen + scenario test (RFC 003, 2026-12-15); Gate 2 pending, LVGL after it
 - [~] AlarmCenter, ConnectionState and AppShell: web and LVGL modules with scenario checks at 7" and 4.3" (RFCs 003 and 005, Gate 2 pending). OTA is a feature (§16.14), not started
+- [~] Home: LVGL AppShell and read-only area overview with P1 transport and web parity at both panel sizes. Configuration loading, empty and retry views belong to Home until the shared widget ports.
 - [~] IdleFace widget and Idle Display module (day clock, scheduled night clock, optional screen-off): web specimens at 7" and 4.3" + scenario test (RFC 022, 2026-12-15); Gate 2 pending
 - [~] EmptyState / ErrorState: one widget, kinds empty / error / loading (RFC 008, 2026-12-15); Gate 2 pending
 - [~] QrCode (pairing, setup Wi-Fi): web specimen (RFC 021, 2026-12-15), Gate 2 pending; encoder checked against lv_qrcode (`npm run test:qr`)
@@ -1173,6 +1174,7 @@ General principles when assigning work:
 | 2026-12-16 | **LVGL status widgets (P2)**: Badge, StatusDot, StatusBar and NavRail share the web tokens and run at both native simulator sizes. StatusBar preserves focus by item ID and can shorten long labels. NavRail reports selection and reselection and composes Badge. | Provide the navigation and status widgets that the LVGL AppShell will compose | codex-nn, pending coord and board review |
 | 2026-12-16 | **LVGL feedback widgets (P3)**: Banner stays in flow. Toast and Dialog use `lv_layer_top()`. Toast passes input through and replaces the previous timed message. Dialog blocks underlying input, focuses Cancel when present and restores focus to the opener. | Match the RFC behaviour with token-driven, flat surfaces at both simulator sizes | codex-nn, pending coord, Gate 2 and board review |
 | 2026-12-16 | **LVGL modules (P4)**: AlarmCenter, ConnectionState and AppShell consume the P1 records in pure C reducers. LVGL companions compose widget slots. The simulator compares the compiled C and browser scenario lists. | Verify first-out critical latching, control lock and local navigation before composing production screens | codex-nn, pending coord and Gate 2 review |
+| 2026-12-16 | **HAL and Home (P5)**: transport exchanges typed P1 records. The app borrows session text, correlates configuration requests, and keeps reported readings and stable area order during live updates. C readings and control quantities use single precision. | Exercise the same Home composition on the simulator and firmware while keeping panel driver details in the host | codex-nn, pending coord and board review |
 
 ---
 

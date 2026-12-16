@@ -12,6 +12,7 @@ Current state: tokens + build pipeline + web specimens for 29 widgets (Button, T
 LVGL code in `ui-embedded/` covers Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard, Badge, StatusDot, StatusBar, NavRail, Banner, Toast and Dialog. The PC simulator runs behaviour tests, geometry audits, web parity and run-time theme switching, with native 4.3-inch coverage for the status and feedback widgets. The [production checklist](docs/PRODUCTION.md) tracks remaining ports and review. Dialog, Banner, Toast, StatusBar and the patterns AlarmCenter, ConnectionState, AppShell and Idle Display are awaiting Gate 2 review (RFCs in `design/rfcs/`).
 AlarmCenter, ConnectionState and AppShell have LVGL renderers and pure C statecharts in `ui-embedded/modules/`. The simulator checks their scenarios against the web scenario lists and renders them at both panel sizes.
 Screens: Home, Alarms, Area, Devices and Settings composed in `design/screens/panel.html` (mock transport in `design/contracts/`, a simulation for every screen state, `tools/patterns/panel.test.mjs`; specs in `design/screens/`). The contract has a JSON Schema and matching C model in `ui-embedded/core/nn_model.h`. The Figma plugin generates variables, a Foundations page and a Components page (14 component sets: Button, Toggle, Badge, StatusDot, ListItem, DeviceCard, SegmentedControl, NavRail, StatusBar, Banner, Progress, EmptyState; + a spec sheet per widget).
+Home also runs in native LVGL through the generic app HAL and simulator transport, with screen parity at both panel sizes. The generated C model uses `float` for readings, setpoints and levels.
 **Not done yet:** LVGL ports for the remaining widgets, firmware transport integration, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
 
 ## Commands
@@ -42,6 +43,7 @@ npm run test:parity     # after sim: compare LVGL widgets with their web specime
 | `design/specimen/components/widgets.js` | Widget factories `NN.*` + simulated device command | Yes |
 | `design/specimen/modules/<name>.js` | Modules (patterns): a pure statechart (`reduce`, `view`) + a renderer that composes widgets; no colors or sizes of their own | Yes, after its RFC (`design/rfcs/`) |
 | `ui-embedded/modules/<name>/` | Pure C statecharts consume the P1 model. Companion LVGL renderers compose widgets and report intent. | Yes, with their web modules and C simulator scenarios |
+| `ui-embedded/app/` | Firmware HAL interfaces, LVGL adapters and the Home composition that consumes P1 records | Yes, with the screen spec and simulator parity |
 | `design/rfcs/`, `design/requests/`, `design/screens/` | RFCs for new widgets / patterns (Gate 2), briefs, screen specs (Gate 1); templates in PLAYBOOK §16.18 | Yes |
 | `tools/patterns/` | `<name>.test.mjs`: drives every branch of a pattern's statechart in its specimen, and `panel.test.mjs` every screen of the composed panel (`npm run test:patterns`) | Yes, with the module or screen |
 | `design/screens/panel.{html,js}` | The composed panel: screens compose widgets and modules only; layout CSS from tokens; covered by the lint and the browser audit | Yes, after the screen's spec |

@@ -21,7 +21,7 @@ function generateHeader() {
       return modelType(name);
     }
     if (rule.type === 'integer') return (rule.minimum ?? rule.const ?? -1) >= 0 ? 'uint64_t' : 'int64_t';
-    const scalar = { boolean: 'bool', number: 'double', string: 'const char *' }[rule.type];
+    const scalar = { boolean: 'bool', number: 'float', string: 'const char *' }[rule.type];
     assert(scalar, `Unsupported C model type: ${JSON.stringify(rule)}`);
     return scalar;
   }

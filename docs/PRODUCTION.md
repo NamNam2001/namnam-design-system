@@ -24,7 +24,7 @@ The 7-inch dark and light renders showed complete state tables, aligned Setpoint
 | P2 | LVGL Badge, StatusDot, StatusBar and NavRail with behaviour tests, geometry audits, and parity at 7" and 4.3" | Ready for review |
 | P3 | LVGL Banner, Toast and Dialog with behaviour tests, geometry audits, and parity at 7" and 4.3" | Ready for review |
 | P4 | LVGL AlarmCenter, ConnectionState and AppShell with pure C scenario coverage, web scenario drift check and audited dark/light specimens at both sizes | Ready for review |
-| P5 | Display flush, touch, backlight, clock and transport interfaces with a simulator HAL. Home uses the shared model and has web parity | Open |
+| P5 | Generic display, touch, backlight, wall-clock and P1 transport HAL with a simulator mock. LVGL Home, both-size web parity and single-precision model sync | Ready for review |
 | P6 | LVGL Progress, Spinner, Skeleton, EmptyState, SegmentedControl, Checkbox and Stepper | Open |
 | P7 | LVGL Input and Keyboard/Keypad | Open |
 | P8 | LVGL Sheet, Picker, Calendar and QrCode using `lv_qrcode` | Open |

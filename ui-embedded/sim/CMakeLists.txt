@@ -38,10 +38,11 @@ file(WRITE "${CMAKE_BINARY_DIR}/lvgl-source.txt" "${nn_lvgl_source_dir}\n")
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/.. ${CMAKE_BINARY_DIR}/namnam_ui)
 
-add_executable(nn_sim main.c sim_parity.c sim_png.c)
+add_executable(nn_sim main.c sim_parity.c sim_png.c sim_home.c nn_mock_hal.c)
 add_executable(nn_test test_widgets.c)
 add_executable(nn_test_modules test_modules.c)
-foreach(target nn_sim nn_test nn_test_modules)
+add_executable(nn_test_home test_home.c nn_mock_hal.c)
+foreach(target nn_sim nn_test nn_test_modules nn_test_home)
     target_link_libraries(${target} PRIVATE namnam_ui)
     if(MSVC)
         target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS)
