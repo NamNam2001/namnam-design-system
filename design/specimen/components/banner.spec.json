@@ -1,0 +1,43 @@
+{
+  "name": "Banner",
+  "block": "banner",
+  "layer": "widget",
+  "purpose": "Persistent status row at the top of the content area: a warning until its cause clears (PLAYBOOK §9), a critical alarm that was acknowledged but is still active, a system notice. RFC 002.",
+  "css": "banner.css",
+  "specimen": "banner.html",
+  "factory": "banner",
+  "elements": {
+    "icon": "Status icon, always there: its color and shape say the level; named by the status word for screen readers.",
+    "title": "The message; wraps, and the row grows.",
+    "meta": "Optional time (and source), one line, after the title like a log.",
+    "action": "Optional slot holding one nn-button, ghost, sm (View, Details, the number of alarms)."
+  },
+  "modifiers": {},
+  "defaults": { "status": "info" },
+  "states": {
+    "info": "[data-status='info']",
+    "warning": "[data-status='warning']",
+    "critical": "[data-status='critical']"
+  },
+  "tokens": ["banner"],
+  "dependsOn": ["button"],
+  "behavior": [
+    "In the screen's flow at the top of the content area, under the status bar; the AppShell owns that slot.",
+    "Not a control: only its action takes a tap. No close button: whatever raised it removes it when the condition clears (§9).",
+    "One row tall (control.row-height) with or without the action. A long title wraps: two lines fit in the row on the panel, more grow it; on the web it grows from the second line.",
+    "The status only colors the icon (and picks its shape); the surface stays neutral (ISA-101).",
+    "Enters with a fade over motion.duration.enter; leaves at once and the content moves up (§10: no animated layout)."
+  ],
+  "a11y": { "role": "alert for warning and critical, status for info", "notes": "The icon is role=img named by the status word (catalog status.*). The action is control.height.sm tall, at least hit-area.min." },
+  "lvgl": {
+    "create": "nn_banner_create",
+    "source": "ui-embedded/widgets/banner/nn_banner.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_banner.c",
+    "states": {
+      "info": "nn_banner_set_status",
+      "warning": "nn_banner_set_status",
+      "critical": "nn_banner_set_status"
+    },
+    "notes": "A token-sized inline row with a status icon and title, optional metadata and one action. The owner removes it when the cause clears."
+  }
+}

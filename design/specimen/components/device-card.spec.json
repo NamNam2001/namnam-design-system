@@ -10,6 +10,7 @@
     "header": "Icon on the left, control on the right.",
     "icon": "Device glyph; filled when the device is on.",
     "control": "Toggle placed in the header; its visible track stays inside the padding box.",
+    "chevron": "Interactive cards only: chevron at the end of the header, in the meta color.",
     "title": "Device name, single line with ellipsis.",
     "value": "Main reading or mode.",
     "unit": "Unit suffix; must not grow the value's line box.",
@@ -42,5 +43,22 @@
     "A card is either one tap target (interactive) or contains a control, never both."
   ],
   "a11y": { "role": "group or button", "notes": "Status is aria-live=polite and always has text, not color alone." },
-  "lvgl": { "create": "nn_device_card_create", "notes": "Status and active are setters: nn_device_card_set_status(), nn_device_card_set_active()." }
+  "lvgl": {
+    "create": "nn_device_card_create",
+    "source": "ui-embedded/widgets/device-card/nn_device_card.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_device_card.c",
+    "enums": ["density", "behavior"],
+    "states": {
+      "active": "nn_device_card_set_active",
+      "pending": "nn_device_card_set_pending",
+      "error": "nn_device_card_set_error",
+      "warning": "nn_device_card_set_status",
+      "critical": "nn_device_card_set_status",
+      "info": "nn_device_card_set_status",
+      "offline": "nn_device_card_set_status",
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY"
+    },
+    "notes": "The behavior is fixed at creation, nn_device_card_create(parent, NN_DEVICE_CARD_BEHAVIOR_*): TOGGLE puts an nn_toggle in the header, READ_ONLY has no control and takes no input, INTERACTIVE makes the whole card an lv_button with a chevron (focus group, pressed state layer, ring outside the card). The card owns its toggle: a tap shows the desired state at once (toggle and icon), clears a failed command's message and sends LV_EVENT_VALUE_CHANGED to the card; the owner answers with nn_device_card_set_pending(), then set_active() + set_status() on ack or set_active(previous) + set_error() on error or timeout. The status row shows the error first, then the pending message with a spinner after it, then the reported text; an error stays through status updates until the next command. Offline: LV_STATE_DISABLED on the toggle, the icon and the number. The header shows overflow (the toggle's hit area spills into the padding as on the web, the focused ring past it) and grows its redraw area to match. Status text and value wrap at a px max-width the card computes from its width (LVGL ignores a percentage max-width on content-width labels). No reading: an em dash, or \"-\" where the font lacks one."
+  }
 }

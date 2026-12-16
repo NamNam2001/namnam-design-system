@@ -1,0 +1,39 @@
+{
+  "name": "Sparkline",
+  "block": "sparkline",
+  "layer": "widget",
+  "purpose": "Show how one measured reading has moved lately as a bare single-series line (no axes, gridlines or tooltips), inside StatTile or standalone in a list row. RFC 016.",
+  "css": "sparkline.css",
+  "specimen": "sparkline.html",
+  "factory": "sparkline",
+  "elements": {
+    "svg": "Container SVG sized 1:1 to the measured CSS pixel box via ResizeObserver so stroke width never distorts.",
+    "band": "Optional normal-range band (low to high) drawn behind the line in a flat neutral fill.",
+    "line": "Neutral 2 px line with round caps and joins; null samples break the path without interpolating across gaps.",
+    "dot": "Current (last valid) point marker with a 2 px surface-colored ring so it stays legible where it crosses the line."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "warning": "[data-status='warning']",
+    "critical": "[data-status='critical']",
+    "stale": "[data-status='stale']",
+    "offline": "[data-status='offline']"
+  },
+  "tokens": ["sparkline"],
+  "behavior": [
+    "ISA-101 Calm Control: line and normal-range band are always neutral; warning and critical color only the current-point dot (and the parent pairs it with status words).",
+    "Stale and offline dim the whole sparkline at sparkline.dimmed-opacity.",
+    "Missing samples (null or non-finite) break the line into separate segments without interpolating across gaps.",
+    "Y domain auto-scales from valid points and optional low/high band with small padding (or uses fixed min/max); a flat series renders centered without dividing by zero.",
+    "Not interactive: no hover, tooltips, axes, numbers or legend."
+  ],
+  "a11y": {
+    "role": "img",
+    "notes": "Localized aria-label summarizes low, high and current reading via NN.num; inner SVG is aria-hidden."
+  },
+  "lvgl": {
+    "create": "nn_sparkline_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: lv_chart (LV_CHART_TYPE_LINE, point count = samples, no div lines); normal-range band as a background rectangle or second series; end dot on the last valid sample."
+  }
+}

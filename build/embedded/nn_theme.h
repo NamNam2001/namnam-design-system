@@ -10,6 +10,12 @@
 #  else
 #    include "nn_theme_dark_7in.h"
 #  endif
+#elif defined(NN_PLATFORM_4IN3)
+#  if defined(NN_THEME_LIGHT)
+#    include "nn_theme_light_4in3.h"
+#  else
+#    include "nn_theme_dark_4in3.h"
+#  endif
 #else /* default: first embedded platform */
 #  if defined(NN_THEME_LIGHT)
 #    include "nn_theme_light_7in.h"

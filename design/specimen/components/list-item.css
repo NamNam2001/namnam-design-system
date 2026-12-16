@@ -3,6 +3,9 @@
  *   list elements:      list__header
  *   list-item elements: list-item__leading, list-item__content, list-item__title, list-item__subtitle, list-item__trailing
  *   list-item modifier: list-item--interactive (whole row is one tap target; rendered as <button>)
+ *   list-item status:   data-status = warning | critical | info | offline (none = normal). Only the leading icon
+ *                       takes the color (offline greys the title); the row never does (ISA-101). The caller pairs it
+ *                       with a status glyph and words: never color alone.
  *   States: :active / :focus-visible / :hover (web), aria-disabled, data-state forces a state in specimens.
  */
 .nn-list {
@@ -18,6 +21,7 @@
   color: var(--nn-list-header-fg);
   font-size: var(--nn-list-header-size);
   font-weight: var(--nn-font-weight-semibold);
+  line-height: var(--nn-list-header-line); /* its own line, not the host page's */
   letter-spacing: calc(var(--nn-font-tracking-caps) * 1em);
   text-transform: uppercase;
 }
@@ -61,6 +65,17 @@
   font-size: var(--nn-list-item-icon-size);
 }
 
+/* ---- Status ---- */
+.nn-list-item[data-status='warning'] { --_status: var(--nn-list-item-status-warning); }
+.nn-list-item[data-status='critical'] { --_status: var(--nn-list-item-status-critical); }
+.nn-list-item[data-status='info'] { --_status: var(--nn-list-item-status-info); }
+.nn-list-item[data-status='offline'] { --_status: var(--nn-list-item-status-offline); }
+
+.nn-list-item[data-status] .nn-list-item__leading,
+.nn-list-item[data-status='offline'] .nn-list-item__title {
+  color: var(--_status);
+}
+
 .nn-list-item__content {
   flex: 1;
   min-width: 0;
@@ -92,6 +107,7 @@
   gap: var(--nn-space-xs);
   color: var(--nn-list-item-trailing-fg);
   font-size: var(--nn-list-item-title-size);
+  line-height: var(--nn-list-item-title-line); /* same size as the title; a <button> row would use "normal" */
   font-variant-numeric: tabular-nums;
 }
 

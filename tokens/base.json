@@ -48,6 +48,16 @@
     "weight": { "$value": 500, "$description": "Material Symbols wght axis; one value for the whole system (playbook 7)." },
     "grade":  { "$value": 0, "$description": "Material Symbols GRAD axis." }
   },
+  "display": {
+    "backlight": {
+      "$type": "number",
+      "$description": "Provisional backlight duty percentages for the idle display pattern (RFC 022).",
+      "full":  { "$value": 100 },
+      "dim":   { "$value": 40 },
+      "night": { "$value": 10 },
+      "off":   { "$value": 0 }
+    }
+  },
   "opacity": {
     "$type": "number",
     "state": {
@@ -62,7 +72,8 @@
       "exit":     { "$value": "150ms" },
       "enter":    { "$value": "200ms" },
       "emphasis": { "$value": "300ms" },
-      "spin":     { "$value": "800ms", "$description": "One revolution of a pending/loading spinner (ambient loop, linear)." }
+      "spin":     { "$value": "800ms", "$description": "One revolution of a pending/loading spinner (ambient loop, linear)." },
+      "dwell":    { "$value": "3000ms", "$description": "How long a transient message stays on screen: an info toast (PLAYBOOK §9). Not an animation." }
     },
     "easing": {
       "$type": "cubicBezier",

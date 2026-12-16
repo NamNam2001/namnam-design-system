@@ -1,0 +1,53 @@
+{
+  "name": "Keyboard",
+  "block": "keyboard",
+  "layer": "widget",
+  "purpose": "The on-screen keyboard docked at the bottom of a screen: a text layout (letters, two pages of symbols) for a Wi-Fi password or a name, and a numeric layout (the keypad) for a PIN or an exact value. It types into the focused Input. RFC 014.",
+  "css": "keyboard.css",
+  "specimen": "keyboard.html",
+  "factory": "keyboard",
+  "elements": {
+    "row": "One row of keys: a grid of 20 half-key columns (text) or 3 columns (numeric).",
+    "key": "A key (a button). Modifiers: --wide (1.5 keys), --space (5 keys), --action (shift, delete, mode), --primary (Done).",
+    "row--inset": "A row of nine keys, half a key in from each side.",
+    "key--wide": "1.5 keys: shift, delete, the page keys.",
+    "key--space": "The space bar: 5 keys.",
+    "key--action": "Shift, delete, the page keys: the action fill and label words.",
+    "key--primary": "Done: the accent fill; 1.5 keys; ends its row.",
+    "spacer": "An empty cell of the keypad (no decimal key)."
+  },
+  "modifiers": {
+    "layout": [
+      "text",
+      "numeric"
+    ]
+  },
+  "defaults": {
+    "layout": "text"
+  },
+  "states": {
+    "hover": ":hover",
+    "pressed": ":active",
+    "latched": "[aria-pressed='true']",
+    "disabled": ":disabled"
+  },
+  "tokens": [
+    "keyboard"
+  ],
+  "behavior": [
+    "A key types into the target Input at its caret (or replaces the selection) and fires the input's input event; the maxlength is kept. Keys never take the focus: the Input keeps it (and its focus ring).",
+    "Text layout: letters (QWERTY), ?123 for numbers and symbols, =\\< for more symbols; together every printable ASCII character, so any Wi-Fi password can be typed. Shift once makes the next letter a capital; a second tap within 400 ms locks capitals (caps lock icon). The latched shift is inverted (never color alone).",
+    "Done is the primary key: it submits the Input (as Enter) and calls onDone.",
+    "Numeric layout (the keypad): 1-9, 0, delete, and the locale's decimal separator when decimal is set; bigger keys (keyboard.numeric.*).",
+    "Every key is at least keyboard.hit-area; the keyboard is never narrower than ten (text) or three (numeric) keys at that size.",
+    "Vietnamese letters are not typed yet: Telex input is an open question (RFC 014)."
+  ],
+  "a11y": {
+    "role": "group",
+    "notes": "Named \"Keyboard\". Keys are buttons with tabindex=-1 (the physical keyboard and the Input keep the focus on the web); icon keys have localized aria-labels; shift has aria-pressed."
+  },
+  "lvgl": {
+    "create": "nn_keyboard_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: lv_keyboard with a custom map per page (lv_keyboard_set_map with LV_BUTTONMATRIX_CTRL_WIDTH_ for the wide keys), LV_KEYBOARD_MODE_NUMBER for the keypad, lv_keyboard_set_textarea to the Input's lv_textarea; key looks from keyboard.* on LV_PART_ITEMS."
+  }
+}

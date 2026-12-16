@@ -1,0 +1,35 @@
+{
+  "$description": "Component tokens for StatTile (BEM: stat-tile): one measured, read-only value for dashboards. Neutral tile; abnormal states show only a StatusDot row (ISA-101, RFC 015).",
+  "component": {
+    "stat-tile": {
+      "bg":               { "$value": "{bg.surface-1}" },
+      "border":           { "$value": "{border.subtle}" },
+      "radius":           { "$value": "{radius.lg}" },
+      "padding":          { "$value": "{space.md}" },
+      "gap":              { "$value": "{space.xs}" },
+      "hit-area":         { "$value": "{hit-area.min}" },
+      "label-fg":         { "$value": "{text.secondary}" },
+      "label-size":       { "$value": "{type.label.size}" },
+      "label-line":       { "$value": "{type.label.line-height}" },
+      "label-weight":     { "$value": "{font.weight.medium}" },
+      "chevron-size":     { "$value": "{icon.size.md}", "$description": "Interactive tiles only: the chevron at the end of the header." },
+      "value-fg":         { "$value": "{text.primary}" },
+      "value-size":       { "$value": "{type.display.size}" },
+      "value-line":       { "$value": "{type.display.line-height}" },
+      "value-weight":     { "$value": "{font.weight.semibold}" },
+      "unit-size":        { "$value": "{type.body.size}" },
+      "unit-gap":         { "$value": "{space.2xs}" },
+      "meta-fg":          { "$value": "{text.secondary}" },
+      "meta-size":        { "$value": "{type.caption.size}" },
+      "meta-line":        { "$value": "{type.caption.line-height}" },
+      "state-layer":      { "$value": "{text.primary}" },
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" },
+      "compact": {
+        "padding":        { "$value": "{space.sm}" },
+        "gap":            { "$value": "{space.2xs}" },
+        "value-size":     { "$value": "{type.headline.size}" },
+        "value-line":     { "$value": "{type.headline.line-height}" }
+      }
+    }
+  }
+}

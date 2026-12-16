@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel screens · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="../specimen/specimen.css">
+  <link rel="stylesheet" href="../specimen/components/base.css">
+  <link rel="stylesheet" href="../specimen/components/button.css">
+  <link rel="stylesheet" href="../specimen/components/toggle.css">
+  <link rel="stylesheet" href="../specimen/components/slider.css">
+  <link rel="stylesheet" href="../specimen/components/list-item.css">
+  <link rel="stylesheet" href="../specimen/components/device-card.css">
+  <link rel="stylesheet" href="../specimen/components/dialog.css">
+  <link rel="stylesheet" href="../specimen/components/banner.css">
+  <link rel="stylesheet" href="../specimen/components/toast.css">
+  <link rel="stylesheet" href="../specimen/components/status-bar.css">
+  <link rel="stylesheet" href="../specimen/components/badge.css">
+  <link rel="stylesheet" href="../specimen/components/progress.css">
+  <link rel="stylesheet" href="../specimen/components/empty-state.css">
+  <link rel="stylesheet" href="../specimen/components/segmented.css">
+  <link rel="stylesheet" href="../specimen/components/nav-rail.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="../specimen/specimen.js"></script>
+  <script src="../specimen/components/widgets.js"></script>
+  <script src="../specimen/modules/alarm-center.js"></script>
+  <script src="../specimen/modules/connection.js"></script>
+  <script src="../specimen/modules/app-shell.js"></script>
+  <style>
+    /* Specimen chrome: the simulation controls around the panel. */
+    .sim { display: grid; gap: var(--nn-space-xs); }
+    .sim__row { display: flex; flex-wrap: wrap; gap: var(--nn-space-xs); align-items: center; }
+    .sim__label { min-width: calc(var(--nn-space-xl) * 6); color: var(--nn-text-secondary); font-size: var(--nn-type-caption-size); }
+    .caption { margin: var(--nn-space-xs) 0 0; color: var(--nn-text-secondary); font-size: var(--nn-type-caption-size); }
+    .back-link { color: var(--nn-accent-text); font-size: var(--nn-type-caption-size); }
+
+    /* The screen layer: only layout, from tokens. Status bar on top, rail on the left, one view at a time. */
+    .screen { grid-row: 1 / -1; display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+    .app { display: grid; grid-template-columns: auto 1fr; min-height: 0; }
+    .app__content { display: flex; flex-direction: column; gap: var(--nn-space-md); min-height: 0; overflow: auto; padding: var(--nn-space-sm) var(--nn-space-lg) var(--nn-space-lg); }
+    .app__content > [hidden] { display: none; }
+    #banner-slot:empty { display: none; }
+    /* The Alarms screen lists them all: the banner would repeat its first row (alarms spec). */
+    .app__content:has(> [data-view='alarms']:not([hidden])) > #banner-slot { display: none; }
+    .view { display: grid; flex: 1 0 auto; align-content: start; gap: var(--nn-space-md); }
+    .view:has(> .nn-empty-state) { align-content: center; }
+    .view__head { display: flex; align-items: center; gap: var(--nn-space-sm); }
+    .view__title { margin: 0; overflow: hidden; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+    .view__head > .nn-status-dot { margin-inline-start: auto; }
+    /* Home and Area: three columns on the panels (home spec); an auto-fill grid on the web. */
+    .grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    :root[data-platform='web'] .grid { grid-template-columns: repeat(auto-fill, minmax(calc(var(--nn-layout-dialog-width) / 2), 1fr)); }
+    /* A card-shaped placeholder while the configuration loads: the DeviceCard's surface, skeletons where its parts go. */
+    .loading-card { display: grid; gap: var(--nn-device-card-gap); padding: var(--nn-device-card-padding); border: var(--nn-stroke-border) solid var(--nn-device-card-border); border-radius: var(--nn-device-card-radius); background: var(--nn-device-card-bg); }
+    .loading-card__lines { display: block; }
+    .loading-card__header { display: flex; align-items: center; min-height: max(var(--nn-device-card-icon-size), var(--nn-device-card-control-height)); }
+    /* A setting with its own control under its label (the brightness slider), aligned with the list rows. */
+    .setting { display: grid; gap: var(--nn-space-xs); padding-inline: var(--nn-space-md); }
+    .setting__head { display: flex; justify-content: space-between; gap: var(--nn-space-sm); font-size: var(--nn-type-body-size); line-height: var(--nn-type-body-line-height); }
+    .setting__value { color: var(--nn-text-secondary); font-variant-numeric: tabular-nums; }
+    .update { display: grid; gap: var(--nn-space-sm); justify-items: start; }
+    .update > .nn-progress { justify-self: stretch; }
+    .toast-layer { position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; padding: var(--nn-toast-margin); pointer-events: none; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <a class="back-link" href="../specimen/index.html">Specimens</a></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Panel <span class="ds-mono">· screens · Home, Alarms, Area, Devices, Settings · <span data-ds-screen>7" 1024×600 @1x</span></span></h2>
+      <p class="ds-lead">The composed panel: the AppShell (status bar, banner, alarm dialog, toasts) with the nav rail, and the screens from <code>design/screens/*.spec.md</code>. Areas, devices and readings are <strong>mock data</strong> until the data contract exists (PLAYBOOK §16.14, §18 Q4). Everything on the panel can be tapped; the controls below drive what the panel cannot do by itself.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame ds-frame--overlay" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Simulation</h2>
+      <div class="ds-panel">
+        <div class="sim" id="sim"></div>
+        <p class="caption" id="clock"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="../contracts/mock-transport.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

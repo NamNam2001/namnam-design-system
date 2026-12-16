@@ -22,7 +22,10 @@
   align-items: center;
   justify-content: center;
   gap: var(--nn-button-gap);
-  min-width: var(--_height);
+  /* Never narrower than it looks tall (panel pixels may not be square: display.pixel-aspect) nor than the touch
+     minimum; the touch minimum wins where they disagree. */
+  --_min-width: max(calc(var(--_height) / var(--nn-display-pixel-aspect)), var(--nn-hit-area-min));
+  min-width: var(--_min-width);
   max-width: 100%;
   height: var(--_height);
   padding: 0 var(--_pad);
@@ -88,9 +91,9 @@
   --_icon: var(--nn-button-icon-size-lg);
 }
 
-/* ---- Modifier: icon-only (square; aria-label is mandatory) ---- */
+/* ---- Modifier: icon-only (looks square on the panel; aria-label is mandatory) ---- */
 .nn-button--icon {
-  width: var(--_height);
+  width: var(--_min-width);
   padding: 0;
 }
 

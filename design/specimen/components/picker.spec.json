@@ -1,0 +1,45 @@
+{
+  "name": "Picker",
+  "block": "picker",
+  "layer": "widget",
+  "purpose": "Single-choice control for lists longer than a SegmentedControl (~4+ options or long labels): closed field styled after Input that presents a Sheet of ListItem radio options. RFC 019.",
+  "css": "picker.css",
+  "specimen": "picker.html",
+  "factory": "picker",
+  "elements": {
+    "label": "Field label above the closed button.",
+    "field": "Full-width interactive <button> (>= control.height.md / hit-area.min) with aria-haspopup=dialog and aria-expanded.",
+    "icon": "Optional leading icon of the current selection.",
+    "value": "Single-line selected option label (ellipsis truncation; placeholder tone when unset).",
+    "chevron": "Trailing expand_more icon.",
+    "message": "Helper line, pending spinner + sending text, or error/offline message below the field.",
+    "message-icon": "Error icon paired with critical error text (never color alone).",
+    "check": "Trailing check icon inside the selected ListItem row inside the Sheet."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": "[aria-disabled='true']",
+    "pending": "[aria-busy='true']",
+    "error": "[data-status='error']"
+  },
+  "tokens": ["picker"],
+  "dependsOn": ["sheet", "list-item"],
+  "behavior": [
+    "Closed state renders as one tap target >= control.height.md (>= hit-area.min) looking like Input, with single-line ellipsis truncation for long values while keeping the full value in aria-label.",
+    "Tapping or pressing Enter/Space presents an NN.sheet via present(field) following Sheet placement rules (bottom on 4.3in/web, --end on 7in unless placement prop overrides), scrolls the selected option into view, and renders options via NN.list + NN.listItem.",
+    "Tapping an enabled option selects it and calls dismiss('action'), returning focus to the field; disabled options show their reason line dimmed and cannot be selected.",
+    "Supports shared desired/reported device mode changes via NN.bindChoice (pending -> ack / error / timeout revert / offline disabled)."
+  ],
+  "a11y": {
+    "role": "button (aria-haspopup=dialog, aria-expanded) opening a dialog Sheet with role=radiogroup and role=radio items",
+    "notes": "Closed button sets aria-label to '{label}: {value}'. Option rows use role=radiogroup / role=radio with aria-checked, arrow-key + Home/End roving navigation, and Enter/Space selection."
+  },
+  "lvgl": {
+    "create": "nn_picker_create",
+    "notes": "Not ported yet: deferred until firmware needs it. Recommend mapping to an Input-styled trigger button that opens an lv_layer_top() Sheet containing an lv_list of interactive rows (rather than lv_dropdown) so touch hit areas, disabled option reasons, and responsive 7in/4.3in placements match Sheet + ListItem cleanly."
+  }
+}

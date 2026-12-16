@@ -1,0 +1,53 @@
+{
+  "name": "NavRail",
+  "block": "nav-rail",
+  "layer": "widget",
+  "purpose": "The top-level destinations (Home, Alarms, Devices, Settings) on the left of every top-level screen. RFC 010.",
+  "css": "nav-rail.css",
+  "specimen": "nav-rail.html",
+  "factory": "navRail",
+  "elements": {
+    "item": "One destination: a button; the whole item is the tap target.",
+    "indicator": "The pill behind the icon; filled for the current screen.",
+    "icon": "Icon of the destination.",
+    "label": "One short word; one line.",
+    "badge": "Optional Badge (RFC 007) at the indicator's top end."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "current": "[aria-current='page']",
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": ":disabled"
+  },
+  "tokens": [
+    "nav-rail"
+  ],
+  "dependsOn": [
+    "badge"
+  ],
+  "behavior": [
+    "Three to five destinations, top-aligned. The current one has the accent fill behind its icon and its label in text.primary, semibold.",
+    "Each item is at least nav-rail.item-size (control.height.lg) tall and item-size + item-extra wide.",
+    "A tap on the current item reports onReselect: the screen goes back to that destination's top level (from an Area to Home).",
+    "The Alarms item carries the alarm count as a Badge (critical tone when one is critical); its count is part of the item's name."
+  ],
+  "a11y": {
+    "role": "navigation",
+    "notes": "<nav aria-label>; items are buttons with aria-current=\"page\" on the current one."
+  },
+  "lvgl": {
+    "create": "nn_nav_rail_create",
+    "source": "ui-embedded/widgets/nav-rail/nn_nav_rail.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_nav_rail.c",
+    "states": {
+      "current": "LV_STATE_CHECKED",
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY",
+      "disabled": "LV_STATE_DISABLED"
+    },
+    "notes": "Native LVGL buttons report selection and reselection. Badge composes into the indicator corner. A height-constrained rail can scroll vertically."
+  }
+}

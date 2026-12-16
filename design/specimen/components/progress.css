@@ -1,0 +1,159 @@
+/*
+ * Progress (BEM block: progress), Spinner (BEM block: spinner) and Skeleton (BEM block: skeleton). RFC 006.
+ *   progress elements:  progress__header, progress__label, progress__value, progress__track, progress__fill
+ *   progress states:    determinate ([aria-valuenow]), indeterminate (no aria-valuenow), data-status="error"
+ *   spinner modifiers:  spinner--sm | --md | --lg
+ *   skeleton modifiers: skeleton--text | --block | --circle; text size skeleton--caption | --body | --title |
+ *                       --headline | --display (the type role whose line it stands for)
+ * None of them is interactive. Skeletons are static: no shimmer, no pulse (embedded budget, RFC 006).
+ */
+
+/* ---- Progress ---- */
+.nn-progress {
+  --_value: 0;
+  display: grid;
+  gap: var(--nn-progress-gap);
+  min-width: 0;
+  font-family: var(--nn-font-family);
+}
+
+.nn-progress__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--nn-progress-gap);
+  min-width: 0;
+}
+
+.nn-progress__label {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nn-progress-label-fg);
+  font-size: var(--nn-progress-label-size);
+  line-height: var(--nn-progress-label-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nn-progress__value {
+  flex: none;
+  color: var(--nn-progress-value-fg);
+  font-size: var(--nn-progress-value-size);
+  line-height: var(--nn-progress-value-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.nn-progress__track {
+  position: relative;
+  overflow: hidden;
+  height: var(--nn-progress-track-height);
+  border: var(--nn-stroke-border) solid var(--nn-progress-track-border);
+  border-radius: var(--nn-progress-radius);
+  background: var(--nn-progress-track-bg);
+}
+
+/* Determinate: the fill is as wide as the value; it jumps between values (no layout animation, §10). */
+.nn-progress__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--_value) * 100%);
+  border-radius: inherit;
+  background: var(--nn-progress-fill-bg);
+}
+
+/* Indeterminate: a segment a third of the track slides through it (transform only). */
+.nn-progress:not([aria-valuenow]) .nn-progress__fill {
+  width: calc(100% / 3);
+  animation: nn-progress-slide calc(var(--nn-motion-duration-spin) * 2) var(--nn-motion-easing-standard) infinite;
+}
+
+@keyframes nn-progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(300%);
+  }
+}
+
+/* Error: the fill stops where it was and turns critical; the value words say what failed (color + text). */
+.nn-progress[data-status='error'] .nn-progress__fill {
+  background: var(--nn-progress-error-bg);
+  animation: none;
+}
+
+.nn-progress[data-status='error'] .nn-progress__value {
+  color: var(--nn-progress-error-fg);
+}
+
+/* ---- Spinner ---- */
+.nn-spinner {
+  --_size: var(--nn-spinner-size-md);
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  /* round on the glass: height / pixel-aspect wide (§13) */
+  width: calc(var(--_size) / var(--nn-display-pixel-aspect));
+  height: var(--_size);
+  border: var(--nn-spinner-stroke) solid var(--nn-spinner-fg);
+  border-right-color: transparent;
+  border-radius: var(--nn-radius-pill);
+  vertical-align: middle;
+  animation: nn-spin var(--nn-motion-duration-spin) linear infinite;
+}
+
+.nn-spinner--sm { --_size: var(--nn-spinner-size-sm); }
+.nn-spinner--md { --_size: var(--nn-spinner-size-md); }
+.nn-spinner--lg { --_size: var(--nn-spinner-size-lg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-spinner {
+    animation-duration: calc(var(--nn-motion-duration-spin) * 2.5);
+  }
+
+  .nn-progress:not([aria-valuenow]) .nn-progress__fill {
+    animation-duration: calc(var(--nn-motion-duration-spin) * 5);
+  }
+}
+
+/* ---- Skeleton ---- */
+.nn-skeleton {
+  --_line: var(--nn-skeleton-line-body);
+  display: block;
+  box-sizing: border-box;
+  border-radius: var(--nn-skeleton-radius);
+  background: var(--nn-skeleton-bg);
+}
+
+/* A text line: the line box of its type role, less the inset above and below, so the layout does not move when the
+   words arrive. The last of several lines is shorter, as a paragraph ends. */
+.nn-skeleton--text {
+  width: 100%;
+  height: var(--_line);
+  border-block: var(--nn-skeleton-inset) solid transparent;
+  background-clip: padding-box;
+}
+
+.nn-skeleton--text + .nn-skeleton--text:last-child {
+  width: 60%;
+}
+
+.nn-skeleton--caption { --_line: var(--nn-skeleton-line-caption); }
+.nn-skeleton--body { --_line: var(--nn-skeleton-line-body); }
+.nn-skeleton--title { --_line: var(--nn-skeleton-line-title); }
+.nn-skeleton--headline { --_line: var(--nn-skeleton-line-headline); }
+.nn-skeleton--display { --_line: var(--nn-skeleton-line-display); }
+
+/* A block fills the slot it stands in for (a chart, an image, a card's body). */
+.nn-skeleton--block {
+  width: 100%;
+  height: 100%;
+  min-height: var(--nn-skeleton-block-min-height);
+}
+
+.nn-skeleton--circle {
+  width: calc(var(--nn-skeleton-circle-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-skeleton-circle-size);
+  border-radius: var(--nn-radius-pill);
+}

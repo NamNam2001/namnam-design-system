@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkbox · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/checkbox.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--nn-space-md); }
+    .rows { display: grid; gap: var(--nn-space-lg); }
+    .sample { display: grid; gap: var(--nn-space-xs); justify-items: start; }
+    .caption { color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .group { display: grid; justify-items: start; }
+    .group__children { display: grid; justify-items: start; padding-inline-start: var(--nn-space-xl); }
+    .narrow { max-width: 320px; }
+    .detail { display: grid; gap: var(--nn-space-md); }
+    .detail__name { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); }
+    .field { display: grid; gap: var(--nn-space-xs); }
+    .field__label { color: var(--nn-text-secondary); font-size: var(--nn-type-caption-size); line-height: var(--nn-type-caption-line-height); }
+    .days { display: grid; grid-template-columns: repeat(4, max-content); gap: 0 var(--nn-space-lg); }
+    .actions { display: flex; gap: var(--nn-space-sm); }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Checkbox <span class="ds-mono">· widget · BEM block <code>checkbox</code> · RFC 011</span></h2>
+      <p class="ds-lead">Pick any number of options in a form or a filter. Box + words are one tap target. Not a device on/off: that is the Toggle, which waits for the device; a checkbox changes at once.</p>
+      <div class="ds-panel"><div class="grid" id="states"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Variants</h2>
+      <div class="ds-panel"><div class="rows" id="variants"></div></div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">A schedule's repeat days, in the panel frame.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, node) => el('div', { class: 'sample' }, el('span', { class: 'caption', text: caption }), node);
+    const words = () => DS.L({ en: 'Skip public holidays', vi: 'Bỏ qua ngày lễ' });
+
+    function renderStates() {
+      const cells = [];
+      for (const checked of [false, true, 'mixed']) {
+        for (const state of ['default', 'hover', 'pressed', 'focused', 'disabled']) {
+          const n = state === 'hover' && DS.isTouch() ? ' (n/a on touch)' : '';
+          cells.push(sample(`${checked === 'mixed' ? 'mixed' : checked ? 'checked' : 'unchecked'} · ${state}${n}`, NN.checkbox({ checked, label: words(), state })));
+        }
+      }
+      document.getElementById('states').replaceChildren(...cells);
+    }
+
+    // A parent with mixed: some of its children are checked. The caller keeps them in step.
+    function levelFilter() {
+      const levels = [
+        ['critical', DS.L({ en: 'Critical', vi: 'Nghiêm trọng' }), true],
+        ['warning', DS.L({ en: 'Warning', vi: 'Cảnh báo' }), true],
+        ['info', DS.L({ en: 'Info', vi: 'Thông tin' }), false],
+      ];
+      const kids = levels.map(([, label, on]) => NN.checkbox({ checked: on, label, onChange: () => sync() }));
+      const parent = NN.checkbox({ label: DS.L({ en: 'All levels', vi: 'Tất cả mức' }), onChange: (on) => kids.forEach((k) => k.setChecked(on)) });
+      function sync() {
+        const n = kids.filter((k) => k.isChecked()).length;
+        parent.setChecked(n === 0 ? false : n === kids.length ? true : 'mixed');
+      }
+      sync();
+      return el('div', { class: 'group', role: 'group', 'aria-label': DS.L({ en: 'Show levels', vi: 'Hiện các mức' }) },
+        parent, el('div', { class: 'group__children' }, ...kids));
+    }
+
+    function renderVariants() {
+      document.getElementById('variants').replaceChildren(
+        sample('group with a mixed parent · filter of the alarm history', levelFilter()),
+        sample('no label · aria-label (a row or a table cell names it)', NN.checkbox({ ariaLabel: words(), checked: true })),
+        sample('longest · a label that wraps; the box stays on the first line', el('div', { class: 'narrow' }, NN.checkbox({ checked: true, label: DS.L({ en: 'Send a notification to the building manager when this schedule is skipped', vi: 'Gửi thông báo tới quản lý toà nhà khi lịch này bị bỏ qua' }) }))));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const days = [
+        DS.L({ en: 'Mon', vi: 'Thứ Hai' }), DS.L({ en: 'Tue', vi: 'Thứ Ba' }), DS.L({ en: 'Wed', vi: 'Thứ Tư' }),
+        DS.L({ en: 'Thu', vi: 'Thứ Năm' }), DS.L({ en: 'Fri', vi: 'Thứ Sáu' }), DS.L({ en: 'Sat', vi: 'Thứ Bảy' }),
+        DS.L({ en: 'Sun', vi: 'Chủ Nhật' }),
+      ];
+      const repeat = el('div', { class: 'days', role: 'group', 'aria-label': DS.L({ en: 'Repeat on', vi: 'Lặp lại vào' }) },
+        ...days.map((d, i) => NN.checkbox({ label: d, checked: i < 5 })));
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: DS.L({ en: 'Connected', vi: 'Đã kết nối' }) }] }),
+        el('div', { class: 'ds-frame__body' }, el('div', { class: 'detail' },
+          el('h3', { class: 'detail__name', text: DS.L({ en: 'Schedule · Office hours', vi: 'Lịch · Giờ hành chính' }) }),
+          el('div', { class: 'field' }, el('span', { class: 'field__label', text: DS.L({ en: 'Repeat on', vi: 'Lặp lại vào' }) }), repeat),
+          NN.checkbox({ label: words(), checked: true }),
+          el('div', { class: 'actions' },
+            NN.button({ variant: 'primary', label: DS.L({ en: 'Save', vi: 'Lưu' }) }),
+            NN.button({ variant: 'secondary', label: NN.t('cancel') })))));
+    }
+
+    function render() {
+      renderStates();
+      renderVariants();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('checkbox'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

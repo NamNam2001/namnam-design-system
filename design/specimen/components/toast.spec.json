@@ -1,0 +1,40 @@
+{
+  "name": "Toast",
+  "block": "toast",
+  "layer": "widget",
+  "purpose": "Short message over the bottom of the screen that hides itself: an info event (PLAYBOOK §9) or a failed command from a control with no status line of its own (§6.2). RFC 002.",
+  "css": "toast.css",
+  "specimen": "banner.html",
+  "factory": "toast",
+  "elements": {
+    "icon": "Optional status icon, in the status color.",
+    "text": "The message; wraps at toast.max-width."
+  },
+  "modifiers": {},
+  "defaults": { "status": "info" },
+  "states": {
+    "info": "[data-status='info']",
+    "error": "[data-status='error']",
+    "open": ":popover-open"
+  },
+  "tokens": ["toast"],
+  "behavior": [
+    "Over the bottom of the screen, centered, toast.margin above the edge, at most toast.max-width wide.",
+    "Hides itself after toast.duration (§9: 3 s). One at a time: a new toast replaces the one on screen at once and starts the time again.",
+    "Never takes a tap or the focus, so it has no buttons (WCAG 2.2.1): to try a failed command again, the user taps the control again.",
+    "Fades in over motion.duration.enter and out over motion.duration.exit (§10: opacity only).",
+    "show({ duration, host }): in the top layer over the page by default; with host, appended to that element instead (a screen that is not the whole page, as in the alarm specimen)."
+  ],
+  "a11y": { "role": "status for info, alert for error", "notes": "Not focusable. Status is icon + color + text; the message is also kept in the event history (the alarm pattern)." },
+  "lvgl": {
+    "create": "nn_toast_show",
+    "source": "ui-embedded/widgets/toast/nn_toast.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_toast.c",
+    "states": {
+      "info": "nn_toast_set_status",
+      "error": "nn_toast_set_status",
+      "open": "nn_toast_is_open"
+    },
+    "notes": "A noninteractive overlay on lv_layer_top() that fades, replaces the previous toast, and auto-hides with an LVGL timer."
+  }
+}

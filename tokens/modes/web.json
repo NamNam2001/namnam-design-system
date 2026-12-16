@@ -8,7 +8,8 @@
     "title":    { "size": { "$value": "18px" }, "line-height": { "$value": "26px" } },
     "headline": { "size": { "$value": "24px" }, "line-height": { "$value": "32px" } },
     "display":  { "size": { "$value": "30px" }, "line-height": { "$value": "38px" } },
-    "hero":     { "size": { "$value": "40px" }, "line-height": { "$value": "48px" } }
+    "hero":     { "size": { "$value": "40px" }, "line-height": { "$value": "48px" } },
+    "idle-clock": { "size": { "$value": "72px" }, "line-height": { "$value": "84px" } }
   },
   "control": {
     "$type": "dimension",
@@ -21,7 +22,9 @@
     "switch-thumb":  { "$value": "18px" },
     "track-height":  { "$value": "4px" },
     "thumb-size":    { "$value": "16px" },
-    "row-height":    { "$value": "48px" }
+    "row-height":    { "$value": "48px" },
+    "arc-size":      { "$value": "220px", "$description": "Provisional diameter of the Arc widget." },
+    "qr-size":       { "$value": "176px", "$description": "Provisional side of the QrCode plate (quiet zone included)." }
   },
   "icon": {
     "$type": "dimension",
@@ -30,5 +33,16 @@
   "hit-area": {
     "$type": "dimension",
     "min": { "$value": "24px", "$description": "WCAG 2.2 target size minimum (pointer input)." }
+  },
+  "layout": {
+    "$type": "dimension",
+    "dialog-width":     { "$value": "480px", "$description": "Dialog width: about 50 characters of type.body per line." },
+    "toast-width":      { "$value": "480px", "$description": "Widest a toast gets: one line of a short message in type.body." },
+    "sheet-width":      { "$value": "420px", "$description": "Provisional width of an end-edge Sheet." },
+    "sheet-max-height": { "$type": "number", "$value": 0.85, "$description": "Provisional max height of a bottom Sheet as a share of the screen." }
+  },
+  "display": {
+    "$type": "number",
+    "pixel-aspect": { "$value": 1, "$description": "Physical pixel width / height. CSS pixels are square." }
   }
 }

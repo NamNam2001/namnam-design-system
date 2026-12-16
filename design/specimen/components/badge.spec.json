@@ -1,0 +1,43 @@
+{
+  "name": "Badge",
+  "block": "badge",
+  "layer": "widget",
+  "purpose": "A count or a short tag on something else: an alarm count on a tab, \"New\" on a setting. RFC 007.",
+  "css": "badge.css",
+  "specimen": "badge.html",
+  "factory": "badge",
+  "elements": {},
+  "modifiers": {
+    "tone": [
+      "neutral",
+      "accent",
+      "critical"
+    ]
+  },
+  "defaults": {
+    "tone": "neutral"
+  },
+  "states": {},
+  "tokens": [
+    "badge"
+  ],
+  "behavior": [
+    "A count above max (default 99) shows as \"99+\"; a count of zero renders nothing (the factory returns null).",
+    "As tall as a caption line, line-height 1: it sits on a line of text without growing it. Never narrower than tall.",
+    "No warning tone: a warning count uses neutral (RFC 007).",
+    "Not interactive."
+  ],
+  "a11y": {
+    "role": "none",
+    "notes": "Plain text; the caller names a count where the number alone says too little (aria-label \"3 critical alarms\")."
+  },
+  "lvgl": {
+    "create": "nn_badge_create",
+    "source": "ui-embedded/widgets/badge/nn_badge.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_badge.c",
+    "enums": [
+      "tone"
+    ],
+    "notes": "LVGL label with token padding and native pill radius. Hide on zero; set_text and set_count both copy the display text."
+  }
+}

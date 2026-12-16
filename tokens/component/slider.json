@@ -19,6 +19,7 @@
     "setpoint": {
       "gap":         { "$value": "{space.md}" },
       "label-size":  { "$value": "{type.body.size}" },
+      "label-line":  { "$value": "{type.body.line-height}" },
       "value-size":  { "$value": "{type.hero.size}" },
       "value-line":  { "$value": "{type.hero.line-height}" },
       "unit-size":   { "$value": "{type.title.size}" },

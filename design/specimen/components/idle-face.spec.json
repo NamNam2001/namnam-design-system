@@ -1,0 +1,36 @@
+{
+  "name": "IdleFace",
+  "block": "idle-face",
+  "layer": "widget",
+  "purpose": "Shows a full-frame clock and an optional status with a wake target. RFC 022.",
+  "css": "idle-face.css",
+  "specimen": "idle.html",
+  "factory": "idleFace",
+  "elements": {
+    "content": "Centered clock and optional status. Hidden when the presentation is blank.",
+    "time": "Localized time with tabular figures.",
+    "date": "Localized date.",
+    "status": "Optional slot for a presentation node supplied by the owner.",
+    "wake": "Full-cover native button with a localized accessible name."
+  },
+  "modifiers": { "form": ["day", "night"] },
+  "defaults": { "form": "day" },
+  "states": {
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": ":disabled",
+    "blank": "[hidden]"
+  },
+  "tokens": ["idle-face"],
+  "behavior": [
+    "The host gives the widget its frame and supplies localized time and date strings, an optional ISO dateTime and a status node.",
+    "The night modifier uses smaller figures and secondary text. The host owns theme, schedule and backlight.",
+    "When time and date are absent the clock content is hidden and the frame can still accept a wake.",
+    "The optional onWake callback runs on completed activation. The cover consumes the activation at its own button."
+  ],
+  "a11y": {
+    "role": "div with an optional native button",
+    "notes": "Time and date use time elements. The wake button has a localized accessible name and accepts keyboard activation. The owner makes covered controls inert."
+  }
+}

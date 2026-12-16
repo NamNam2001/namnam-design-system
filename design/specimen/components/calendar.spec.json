@@ -1,0 +1,57 @@
+{
+  "name": "Calendar",
+  "block": "calendar",
+  "layer": "widget",
+  "purpose": "Pick a date or a date range on a month grid: a schedule's exception day, away mode from-to, filtering alarm history by day. Inline on a screen or inside a Sheet. RFC 020.",
+  "css": "calendar.css",
+  "specimen": "calendar.html",
+  "factory": "calendar",
+  "dependsOn": ["button"],
+  "elements": {
+    "header": "Month title and the previous/next month buttons; a column above the aside in the side layout.",
+    "title": "Month and year from Intl.DateTimeFormat in the UI locale (first letter capitalized); aria-live, so a month change is announced.",
+    "nav": "Two ghost icon Buttons (chevron_left / chevron_right), disabled past min / max.",
+    "aside": "Optional slot under the title in the side layout: a summary line, an action.",
+    "grid": "role=grid labelled by the title: a weekday header row and six week rows, always (the height never jumps).",
+    "row": "role=row; display: contents, so the seven cells sit on the grid's columns.",
+    "weekday": "Short weekday name from Intl (EN 'Mon', VI 'Th 2'); the long name is its accessible name.",
+    "day": "<button role=gridcell>, the whole cell is the tap target, calendar.cell (control.height.sm, at least hit-area.min) both ways.",
+    "disc": "The round day number (NN.num): today's ring, the selected fill, the focus ring; an inset smaller than the cell.",
+    "mark": "Inside the disc, in its own row under the number (numbers stay level, marked or not): a neutral dot: the day has a schedule or an event. Never a status color."
+  },
+  "modifiers": {
+    "layout": ["side"]
+  },
+  "defaults": {},
+  "states": {
+    "selected": "[aria-selected='true']",
+    "range": "[data-range='middle']",
+    "today": "[aria-current='date']",
+    "outside": "[data-outside]",
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": "[aria-disabled='true']"
+  },
+  "tokens": [
+    "calendar"
+  ],
+  "behavior": [
+    "Values are ISO 'YYYY-MM-DD' strings in and out: a calendar day, not an instant, so no time zone shifts it.",
+    "Single mode: a tap selects the day and reports it (onChange(iso)). Range mode: the first tap sets the start, the second the end; the order is normalized (an earlier second tap becomes the start). A tap after a complete range starts a new one. onChange({ start, end }) after every tap; end is null while the second tap is pending.",
+    "A day of the previous or next month is shown dimmed and can be tapped: it is selected and the grid moves to its month.",
+    "Days before min, after max or in disabledDates are dimmed and cannot be selected; they stay focusable (aria-disabled, APG) so arrow keys do not jump over them.",
+    "Today: a ring around the number (aria-current=date), never color alone. Selected: the accent fill with the on-accent number. A range: its start and end filled, a neutral band between them.",
+    "The week starts on the locale's first day (Intl.Locale weekInfo: VI Monday, EN Sunday); firstDay overrides it; Monday when the engine has no week info.",
+    "Keyboard (web, APG date grid): arrows move a day / a week, Home / End to the week's start / end, PageUp / PageDown a month (Shift: a year), Enter / Space select. One day is in the tab order (roving tabindex).",
+    "Pressed and hover: a state layer over the disc."
+  ],
+  "a11y": {
+    "role": "grid",
+    "notes": "role=grid labelled by the month title (aria-live polite); weekday columnheaders named with the long weekday; each day a role=gridcell button named with the full date (Intl dateStyle full, plus 'has a schedule' when marked), aria-selected, aria-current=date for today, aria-disabled outside the bounds. Follows the WAI-ARIA APG date picker grid."
+  },
+  "lvgl": {
+    "create": "nn_calendar_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: lv_calendar with lv_calendar_header_arrow; lv_calendar_set_highlighted_dates for marked days; the range band and start/end fills drawn in an LV_EVENT_DRAW_TASK_ADDED handler on the button matrix; lv_calendar_set_day_names from the same locale table as the web."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "Progress",
+  "block": "progress",
+  "layer": "widget",
+  "purpose": "How far a long task has come (a firmware update, a calibration), or that it is under way when the amount is not known. RFC 006.",
+  "css": "progress.css",
+  "specimen": "progress.html",
+  "factory": "progress",
+  "elements": {
+    "header": "Optional row with the label and the value.",
+    "label": "What is happening; one line with ellipsis.",
+    "value": "The amount (\"42 %\") or words (\"Installing…\"); never shrinks.",
+    "track": "The bar.",
+    "fill": "How far: as wide as the value; a sliding segment when indeterminate."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "determinate": "[aria-valuenow]",
+    "indeterminate": ":not([aria-valuenow])",
+    "error": "[data-status='error']"
+  },
+  "tokens": [
+    "progress"
+  ],
+  "behavior": [
+    "The caller sets the value (0 to 1); the fill jumps to it, no animation between values (§10).",
+    "Indeterminate (value null): a segment a third of the track slides through it, transform only.",
+    "Error: the fill stops where it was and turns critical; the value words say what failed (color + text).",
+    "Not interactive: no tap, no focus. A screen that can cancel puts a Button next to it."
+  ],
+  "a11y": {
+    "role": "progressbar",
+    "notes": "aria-valuemin 0, aria-valuemax 100, aria-valuenow when determinate, aria-valuetext from the value words, aria-label from the label."
+  },
+  "lvgl": {
+    "create": "nn_progress_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: an lv_bar in LV_BAR_MODE_NORMAL; indeterminate as an animated start_value / value pair; the label row as two lv_labels."
+  }
+}

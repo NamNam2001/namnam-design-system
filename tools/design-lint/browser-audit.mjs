@@ -9,13 +9,14 @@
  * NN_BROWSER_CHANNEL (e.g. msedge, chromium).
  */
 import { readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SPECIMEN = join(ROOT, 'design', 'specimen');
+const SCREENS = join(ROOT, 'design', 'screens');
 const THEMES = ['dark', 'light'];
-const PLATFORMS = ['web', 'embedded-7in'];
+const PLATFORMS = ['web', 'embedded-7in', 'embedded-4in3'];
 const LOCALES = ['en', 'vi'];
 
 let chromium;
@@ -36,7 +37,14 @@ try {
   process.exit(1);
 }
 
-const pages = readdirSync(SPECIMEN).filter((f) => f.endsWith('.html')).sort();
+// Specimens, then the composed screens (design/screens).
+const pages = [
+  ...readdirSync(SPECIMEN).filter((f) => f.endsWith('.html')).sort().map((f) => join(SPECIMEN, f)),
+  ...readdirSync(SCREENS).filter((f) => f.endsWith('.html')).sort().map((f) => join(SCREENS, f)),
+];
+// The first page loads the icon font (about 5 MB) from the font CDN; later pages reuse the browser cache. A slow
+// network must not fail the audit: a page waits this long for its load event (offline, the requests fail at once).
+const LOAD_TIMEOUT = 180000;
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 const problems = [];
 let runs = 0;
@@ -53,9 +61,9 @@ for (const file of pages) {
       for (const locale of LOCALES) {
         runs += 1;
         pageErrors = [];
-        const where = `${file} [${theme}, ${platform}, ${locale}]`;
-        const url = `${pathToFileURL(join(SPECIMEN, file)).href}?theme=${theme}&platform=${platform}&locale=${locale}`;
-        await page.goto(url, { waitUntil: 'load' });
+        const where = `${relative(ROOT, file)} [${theme}, ${platform}, ${locale}]`;
+        const url = `${pathToFileURL(file).href}?theme=${theme}&platform=${platform}&locale=${locale}`;
+        await page.goto(url, { waitUntil: 'load', timeout: LOAD_TIMEOUT });
         await page.evaluate(() => Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]));
         const failures = await page.evaluate(() => (window.DS && window.DS.audit ? window.DS.audit() : [{ rule: 'setup', el: 'page', detail: 'DS.audit() is not available' }]));
         for (const f of failures) problems.push(`${where}  ${f.rule}: ${f.el} ${f.detail}`);

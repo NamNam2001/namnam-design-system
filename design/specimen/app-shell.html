@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App shell · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/toggle.css">
+  <link rel="stylesheet" href="components/list-item.css">
+  <link rel="stylesheet" href="components/device-card.css">
+  <link rel="stylesheet" href="components/dialog.css">
+  <link rel="stylesheet" href="components/banner.css">
+  <link rel="stylesheet" href="components/toast.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/badge.css">
+  <link rel="stylesheet" href="components/empty-state.css">
+  <link rel="stylesheet" href="components/nav-rail.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <script src="modules/alarm-center.js"></script>
+  <script src="modules/connection.js"></script>
+  <script src="modules/app-shell.js"></script>
+  <style>
+    .sim { display: grid; gap: var(--nn-space-xs); }
+    .sim__row { display: flex; flex-wrap: wrap; gap: var(--nn-space-xs); align-items: center; }
+    .sim__label { min-width: 200px; color: var(--nn-text-secondary); font-size: 13px; }
+    .screen { grid-row: 1 / -1; display: grid; grid-template-rows: auto 1fr; min-height: 0; }
+    .app { display: grid; grid-template-columns: auto 1fr; min-height: 0; }
+    .app__content { display: flex; flex-direction: column; gap: var(--nn-space-md); min-height: 0; overflow: auto; padding: var(--nn-space-sm) var(--nn-space-lg) var(--nn-space-lg); }
+    .app__content > [hidden] { display: none; }
+    .view { display: grid; flex: 1 0 auto; align-content: start; gap: var(--nn-space-md); }
+    .view:has(> .nn-empty-state) { align-content: center; }
+    .view__title { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); }
+    #banner-slot:empty { display: none; }
+    /* The Alarms screen lists them all: the banner would repeat its first row. */
+    .app__content:has(> [data-view='alarms']:not([hidden])) > #banner-slot { display: none; }
+    .dash__grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .toast-layer { position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; padding: var(--nn-toast-margin); pointer-events: none; }
+    .columns { display: grid; gap: var(--nn-space-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); align-items: start; }
+    .caption { margin: 8px 0 0; color: var(--nn-text-secondary); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>App shell <span class="ds-mono">· patterns · modules <code>app-shell</code>, <code>connection</code> · RFC 005</span></h2>
+      <p class="ds-lead">The frame every screen sits in: the status bar (clock, alarm count, connection), the banner, the alarm dialog and the toasts. When the link to the controller drops, nothing shows for 3 s; then the panel says it is <strong>reconnecting</strong> and locks the device controls; after 30 s it is <strong>offline</strong> and raises its own warning. The clock below is a fake one: the link timers only move when you move it.</p>
+      <div class="ds-panel">
+        <div class="sim" id="sim"></div>
+        <p class="caption" id="clock"></p>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Screen · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">A room dashboard in the shell, with the nav rail (RFC 010) on the left. While the controls are locked, each card keeps its last value and says why it cannot be used; the fan's toggle is disabled. The Alarms item carries the same count as the status bar; the count, the banner's action and the rail all open the Alarms screen. Navigation is local, so it still works offline.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame ds-frame--overlay" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <div class="columns">
+        <div>
+          <h2>State</h2>
+          <p class="ds-lead">What the modules hold and what the screen derives from it.</p>
+          <div class="ds-panel" id="readout"></div>
+        </div>
+        <div id="history-section">
+          <h2>History</h2>
+          <p class="ds-lead">The AlarmCenter's event history: the panel's own offline warning goes in like any other.</p>
+          <div class="ds-panel" id="history"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Statechart · ConnectionState</h2>
+      <pre class="ds-statechart"> online ──link down──► lost ──link up──► online                 a blip: nothing shown
+                        │
+                        │ 3 s after the link went down
+                        ▼
+                  reconnecting ──link up──► online               controls unlock
+                        │
+                        │ 30 s after the link went down
+                        ▼
+                     offline ──link up──► online                 the warning clears
+
+lost          status bar as online; a tap goes pending and ends by its own timeout (§6.2)
+reconnecting  "Reconnecting…" (neutral icon); device controls disabled; cards keep their last value
+offline       "Offline" (warning icon); controls disabled; cards "Offline since HH:MM";
+              warning "Panel offline" raised in the AlarmCenter: banner + history
+the times count from the first drop: a link that keeps dropping does not reset them</pre>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const START = new Date(2026, 10, 16, 14, 30).getTime();
+
+    /* The fake panel clock (ms) and the log of what happened, kept as recipes so a language switch rebuilds the
+       words; both live in the tab's session storage because the language switch reloads the page. */
+    const STORE = 'ds.app-shell';
+    let clock = START;
+    let log = [];
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(STORE));
+      if (saved && Array.isArray(saved.log)) ({ clock, log } = saved);
+    } catch { /* a new tab */ }
+    const save = () => { try { sessionStorage.setItem(STORE, JSON.stringify({ clock, log })); } catch { /* no storage */ } };
+    const now = () => new Date(clock);
+
+    const SOURCES = {
+      temperature: {
+        id: 'server-room.temperature-high', level: 'critical',
+        title: () => DS.L({ en: 'High temperature', vi: 'Nhiệt độ cao' }),
+        body: () => DS.L({ en: `Server room is at ${NN.num(41, 0)} °C, above its ${NN.num(35, 0)} °C limit.`, vi: `Phòng máy chủ đang ở ${NN.num(41, 0)} °C, vượt ngưỡng ${NN.num(35, 0)} °C.` }),
+        place: () => DS.L({ en: 'Server room', vi: 'Phòng máy chủ' }),
+      },
+      humidity: {
+        id: 'meeting-room-a.humidity-high', level: 'warning',
+        title: () => DS.L({ en: 'High humidity', vi: 'Độ ẩm cao' }),
+        body: () => DS.L({ en: `Meeting room A is at ${NN.num(72, 0)}%.`, vi: `Phòng họp A đang ở ${NN.num(72, 0)}%.` }),
+        place: () => DS.L({ en: 'Meeting room A', vi: 'Phòng họp A' }),
+      },
+    };
+    const build = (x) => {
+      if (x.type === 'raise') {
+        const s = SOURCES[x.key];
+        return { type: 'raise', id: s.id, level: s.level, title: s.title(), body: s.body(), source: s.place(), at: x.at };
+      }
+      if (x.type === 'clear') return { type: 'clear', id: SOURCES[x.key].id, at: x.at };
+      if (x.type === 'info') return { type: 'info', title: DS.L({ en: 'Exhaust fan turned off by schedule', vi: 'Quạt hút đã tắt theo lịch' }), icon: 'schedule', at: x.at };
+      return x; // link, tick, acknowledge
+    };
+
+    let shell = null;
+    let dom = {};
+    let fanOn = true;
+    let screen = 'home';
+    try { screen = sessionStorage.getItem(STORE + '.screen') || 'home'; } catch { /* no storage */ }
+    const destinations = () => [
+      { id: 'home', icon: 'home', label: NN.t('nav.home') },
+      { id: 'alarms', icon: 'notifications', label: NN.t('nav.alarms') },
+      { id: 'devices', icon: 'devices', label: NN.t('nav.devices') },
+      { id: 'settings', icon: 'settings', label: NN.t('nav.settings') },
+    ];
+    /** The screen shows one view; the cards stay built while hidden, so a command in flight keeps its state. */
+    function show(id) {
+      screen = id;
+      try { sessionStorage.setItem(STORE + '.screen', id); } catch { /* no storage */ }
+      for (const [key, node] of Object.entries(dom.views)) node.hidden = key !== id;
+    }
+
+    function send(entry) {
+      log.push(entry);
+      shell.dispatch(build(entry));
+    }
+    const advance = (ms) => () => { clock += ms; send({ type: 'tick', at: clock }); };
+
+    function renderSim() {
+      const btn = (label, onClick) => NN.button({ variant: 'secondary', size: 'sm', label, onClick });
+      const row = (label, ...buttons) => el('div', { class: 'sim__row' }, el('span', { class: 'sim__label', text: label }), ...buttons);
+      document.getElementById('sim').replaceChildren(
+        row('Link to the controller', btn('Link down', () => send({ type: 'link', up: false, at: clock })), btn('Link up', () => send({ type: 'link', up: true, at: clock }))),
+        row('Panel clock', btn('+1 s', advance(1000)), btn('+5 s', advance(5000)), btn('+30 s', advance(30000))),
+        row('Alarms', btn('Raise temperature', () => send({ type: 'raise', key: 'temperature', at: clock })), btn('Clear temperature', () => send({ type: 'clear', key: 'temperature', at: clock })),
+          btn('Raise humidity', () => send({ type: 'raise', key: 'humidity', at: clock })), btn('Clear humidity', () => send({ type: 'clear', key: 'humidity', at: clock }))),
+        row('Events', btn('Info event', () => send({ type: 'info', at: clock })), btn('Reset', () => { log = []; clock = START; fanOn = true; makeCards(); shell.navigate('home'); show('home'); shell.replay([]); })));
+    }
+
+    /* The cards are built once per render and then updated in place, so a command in flight keeps its pending state. */
+    let cards = null;
+    let wasLocked = null;
+    function makeCards() {
+      const fan = NN.deviceCard({ icon: 'mode_fan', title: DS.L({ en: 'Exhaust fan', vi: 'Quạt hút' }), active: fanOn,
+        value: fanOn ? DS.L({ en: 'On', vi: 'Bật' }) : DS.L({ en: 'Off', vi: 'Tắt' }), statusText: NN.t(fanOn ? 'running' : 'off'),
+        // §6.2: a tap while the link is down (before the controls lock) goes pending and ends by its own timeout.
+        onToggle: (next) => toggleFan(next) });
+      const toggleFan = NN.bindOnOff(fan, {
+        getOutcome: () => (shell.view().connection.phase === 'online' ? 'ack' : 'timeout'),
+        onActive: (on) => { fanOn = on; fan.update({ value: on ? DS.L({ en: 'On', vi: 'Bật' }) : DS.L({ en: 'Off', vi: 'Tắt' }) }); },
+      });
+      cards = {
+        temperature: NN.deviceCard({ icon: 'thermostat', title: SOURCES.temperature.place(), control: 'none', value: NN.num(24, 0), unit: '°C', statusText: NN.t('status.ok') }),
+        humidity: NN.deviceCard({ icon: 'humidity_percentage', title: SOURCES.humidity.place(), control: 'none', value: NN.num(55, 0), unit: '%', statusText: NN.t('status.ok') }),
+        fan,
+      };
+      wasLocked = null;
+      dom.cards.replaceChildren(cards.temperature, cards.humidity, cards.fan);
+    }
+
+    function renderCards(v) {
+      const active = new Set(v.alarmState.alarms.filter((a) => a.active).map((a) => a.id));
+      const c = v.connection;
+      const hm = (at) => new Intl.DateTimeFormat(NN.locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+      const locked = c.locked ? { status: 'offline', statusText: c.phase === 'offline' ? NN.t('connection.offlineSince', { time: hm(c.downAt) }) : NN.t('connection.reconnecting') } : null;
+      // The last value stays while the panel cannot hear the sensor: only the status line says why.
+      const sensor = (card, source, alarmValue, normalValue, alarmText) => {
+        const on = active.has(source.id);
+        if (!locked) card.update({ value: NN.num(on ? alarmValue : normalValue, 0) });
+        card.update(locked || (on ? { status: source.level, statusText: alarmText } : { status: 'ok', statusText: NN.t('status.ok') }));
+      };
+      sensor(cards.temperature, SOURCES.temperature, 41, 24, DS.L({ en: `Above the ${NN.num(35, 0)} °C limit`, vi: `Vượt ngưỡng ${NN.num(35, 0)} °C` }));
+      sensor(cards.humidity, SOURCES.humidity, 72, 55, DS.L({ en: `Above the ${NN.num(65, 0)}% limit`, vi: `Vượt ngưỡng ${NN.num(65, 0)}%` }));
+      if (locked) cards.fan.update(locked);
+      else if (wasLocked !== false) cards.fan.update({ status: 'ok', pending: false, statusText: NN.t(fanOn ? 'running' : 'off') });
+      wasLocked = !!locked;
+    }
+
+    function renderAlarms(v) {
+      const hm = (at) => new Intl.DateTimeFormat(NN.locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+      const alarms = v.alarmState.alarms.slice().reverse(); // the newest first
+      const rows = alarms.map((a) => NN.listItem({
+        status: a.level, icon: a.level === 'critical' ? 'error' : 'warning', interactive: true,
+        title: a.title,
+        subtitle: [NN.t(`level.${a.level}`), a.source, a.active ? null : NN.t('backToNormalAt', { time: hm(a.clearedAt) }), a.ackedAt ? NN.t('acknowledgedAt', { time: hm(a.ackedAt) }) : null].filter(Boolean).join(' · '),
+        trailing: hm(a.raisedAt),
+      }));
+      dom.alarmList.replaceChildren(rows.length ? NN.list({ items: rows })
+        : NN.emptyState({ icon: 'notifications_off', title: DS.L({ en: 'No active alarms', vi: 'Không có cảnh báo nào' }), body: DS.L({ en: 'New alarms appear here and on the status bar.', vi: 'Cảnh báo mới sẽ hiện ở đây và trên thanh trạng thái.' }) }));
+    }
+
+    function renderReadout(v) {
+      const c = v.connection;
+      const name = (a) => (a ? `${a.title} · ${a.source}` : '-');
+      const hms = (at) => new Intl.DateTimeFormat(NN.locale(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(at);
+      const conn = dom.bar.querySelector('[data-id="connection"]');
+      const rows = [
+        ['Connection', c.phase],
+        ['Link down since', c.downAt === null ? '-' : hms(c.downAt)],
+        ['Controls locked', c.locked ? 'yes' : 'no'],
+        ['Status bar connection', conn ? (conn.textContent.replace(/^\S+/, '').trim() || '(icon only)') : '-'],
+        ['Alarm count', String(v.alarms.count)],
+        ['Screen', v.screen],
+        ['Banner', name(v.alarms.banner)],
+        ['Dialog', name(v.alarms.dialog)],
+      ];
+      document.getElementById('readout').replaceChildren(el('table', { class: 'ds-table' },
+        el('tbody', {}, ...rows.map(([k, val]) => el('tr', {}, el('th', { text: k, scope: 'row' }), el('td', { text: val, 'data-readout': k }))))));
+      document.getElementById('clock').textContent = `Panel clock: ${hms(clock)}`;
+    }
+
+    function renderFrame() {
+      dom = {
+        bar: el('div', { id: 'bar-slot' }),
+        rail: el('div', { id: 'rail-slot', style: 'display:contents' }),
+        banner: el('div', { id: 'banner-slot' }),
+        cards: el('div', { class: 'dash__grid' }),
+        alarmList: el('div', { class: 'view', id: 'alarm-list' }),
+        overlay: el('div', { class: 'ds-stage ds-stage--cover', id: 'overlay', hidden: '' }),
+        toasts: el('div', { class: 'toast-layer', id: 'toasts' }),
+      };
+      const placeholder = (id) => el('div', { class: 'view', 'data-view': id },
+        NN.emptyState({ icon: 'construction', title: DS.L({ en: 'Not part of this specimen', vi: 'Không có trong mẫu này' }), body: DS.L({ en: 'The shell only: this screen has its own spec.', vi: 'Chỉ có khung: màn hình này có đặc tả riêng.' }) }));
+      dom.views = {
+        home: el('div', { class: 'view', 'data-view': 'home' }, dom.cards),
+        alarms: el('div', { class: 'view', 'data-view': 'alarms' }, el('h3', { class: 'view__title', text: NN.t('nav.alarms') }), dom.alarmList),
+        devices: placeholder('devices'),
+        settings: placeholder('settings'),
+      };
+      document.getElementById('frame').replaceChildren(
+        el('div', { class: 'screen' }, dom.bar, el('div', { class: 'app' }, dom.rail, el('div', { class: 'app__content' }, dom.banner, ...Object.values(dom.views)))),
+        dom.overlay,
+        dom.toasts);
+    }
+
+    function render() {
+      renderSim();
+      renderFrame();
+      shell = NN.appShell({
+        statusBar: dom.bar,
+        bannerSlot: dom.banner,
+        overlay: dom.overlay,
+        toastHost: dom.toasts,
+        history: document.getElementById('history'),
+        now,
+        onOpenAlarms: () => { shell.navigate('alarms'); show('alarms'); renderReadout(shell.view()); },
+        nav: { slot: dom.rail, items: destinations(), current: screen, onSelect: (id) => { show(id); renderReadout(shell.view()); } },
+        onChange: (v, event) => {
+          if (event && event.type === 'acknowledge') log.push({ ...event, at: +event.at });
+          save();
+          renderCards(v);
+          renderAlarms(v);
+          renderReadout(v);
+        },
+      });
+      makeCards();
+      show(screen);
+      shell.replay(log.map(build));
+    }
+
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

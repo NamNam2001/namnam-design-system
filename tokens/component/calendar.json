@@ -1,0 +1,36 @@
+{
+  "$description": "Component tokens for Calendar (BEM: calendar): a month grid for picking a date or a date range (RFC 020).",
+  "component": {
+    "calendar": {
+      "cell":          { "$value": "{control.height.sm}" },
+      "inset":         { "$value": "{space.2xs}" },
+      "gap":           { "$value": "{space.xs}" },
+      "side-gap":      { "$value": "{space.lg}" },
+      "title-fg":      { "$value": "{text.primary}" },
+      "title-size":    { "$value": "{type.title.size}" },
+      "title-line":    { "$value": "{type.title.line-height}" },
+      "weekday-fg":    { "$value": "{text.secondary}" },
+      "weekday-size":  { "$value": "{type.caption.size}" },
+      "weekday-line":  { "$value": "{type.caption.line-height}" },
+      "day-fg":        { "$value": "{text.primary}" },
+      "day-size":      { "$value": "{type.body.size}" },
+      "day-line":      { "$value": "{type.body.line-height}" },
+      "outside-fg":    { "$value": "{text.secondary}" },
+      "today-ring":    { "$value": "{text.secondary}" },
+      "ring-width":    { "$value": "{stroke.icon}" },
+      "selected": {
+        "bg":          { "$value": "{accent.default}" },
+        "fg":          { "$value": "{on.accent}" }
+      },
+      "range": {
+        "bg":          { "$value": "{bg.surface-2}" },
+        "fg":          { "$value": "{text.primary}" }
+      },
+      "mark":          { "$value": "{text.secondary}" },
+      "mark-size":     { "$value": "{space.2xs}" },
+      "radius":        { "$value": "{radius.pill}" },
+      "state-layer":   { "$value": "{text.primary}" },
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" }
+    }
+  }
+}

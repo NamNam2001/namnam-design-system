@@ -1,0 +1,46 @@
+{
+  "name": "Skeleton",
+  "block": "skeleton",
+  "layer": "widget",
+  "purpose": "A flat placeholder where content will be, so the screen keeps its layout while data loads. RFC 006.",
+  "css": "progress.css",
+  "specimen": "progress.html",
+  "factory": "skeleton",
+  "elements": {},
+  "modifiers": {
+    "shape": [
+      "text",
+      "block",
+      "circle"
+    ],
+    "size": [
+      "caption",
+      "body",
+      "title",
+      "headline",
+      "display"
+    ]
+  },
+  "defaults": {
+    "shape": "text",
+    "size": "body"
+  },
+  "states": {},
+  "tokens": [
+    "skeleton"
+  ],
+  "behavior": [
+    "Static: no shimmer, no pulse (a whole-screen shimmer is a continuous full-screen redraw on the MCU, §13).",
+    "A text skeleton is its type role's line box less skeleton.inset above and below, so nothing moves when the words arrive; the last of several lines is 60 % wide.",
+    "A block fills its slot (at least skeleton.block-min-height); a circle is icon-sized and round on the glass.",
+    "The caller replaces the skeletons of a card all at once when its data arrives (no staggered pop-in)."
+  ],
+  "a11y": {
+    "role": "none",
+    "notes": "aria-hidden=\"true\"; the region that is loading carries aria-busy=\"true\"."
+  },
+  "lvgl": {
+    "create": "nn_skeleton_create",
+    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: an lv_obj with the skeleton background and radius, no children."
+  }
+}

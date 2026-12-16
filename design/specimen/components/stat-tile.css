@@ -1,0 +1,205 @@
+/*
+ * StatTile widget (BEM block: stat-tile). RFC 015, ISA-101 Calm Control.
+ *   Elements:  stat-tile__header, stat-tile__label, stat-tile__chevron, stat-tile__value,
+ *              stat-tile__number, stat-tile__unit, stat-tile__trend, stat-tile__secondary, stat-tile__status
+ *   Modifiers: stat-tile--compact ; stat-tile--interactive (whole tile is one tap target) ;
+ *              stat-tile--aligned (subgrid row alignment across a dashboard row)
+ *   States (never in class names):
+ *     data-status = warning | critical | info | stale | offline (absent when normal; status row shown only when present)
+ *     :disabled, :hover (web only), :active, :focus-visible; data-state forces interaction states in specimens.
+ *   Abnormal = status row (StatusDot + text) only. Tile background, border and value never turn red/amber.
+ */
+.nn-stat-tile {
+  --_pad: var(--nn-stat-tile-padding);
+  --_gap: var(--nn-stat-tile-gap);
+  --_value-size: var(--nn-stat-tile-value-size);
+  --_value-line: var(--nn-stat-tile-value-line);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: start;
+  gap: var(--_gap);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--_pad);
+  border: var(--nn-stroke-border) solid var(--nn-stat-tile-border);
+  border-radius: var(--nn-stat-tile-radius);
+  background: var(--nn-stat-tile-bg);
+  color: var(--nn-stat-tile-value-fg);
+  font-family: var(--nn-font-family);
+  text-align: start;
+}
+
+.nn-stat-tile--compact {
+  --_pad: var(--nn-stat-tile-compact-padding);
+  --_gap: var(--nn-stat-tile-compact-gap);
+  --_value-size: var(--nn-stat-tile-compact-value-size);
+  --_value-line: var(--nn-stat-tile-compact-value-line);
+}
+
+/*
+ * Opt-in CSS subgrid alignment: tiles in a dashboard row share header/value/trend/secondary/status tracks so values
+ * sit on the same horizontal line even when one label wraps or another tile omits a trend. Uses row-gap: 0 and
+ * margin-block-start on present items after the header so hidden/empty tracks collapse to 0 without doubling gaps.
+ * The parent grid must set `display: grid`, its columns, and `row-gap: 0` (CSS subgrid inherits/keeps parent row-gaps
+ * across empty 0 px tracks if the parent sets a non-zero row-gap). Stack multiple rows in a parent flex/grid column.
+ */
+.nn-stat-tile--aligned {
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+.nn-stat-tile--aligned > .nn-stat-tile__header { grid-row: 1; }
+.nn-stat-tile--aligned > .nn-stat-tile__value { grid-row: 2; align-self: start; margin-block-start: var(--_gap); }
+.nn-stat-tile--aligned > .nn-stat-tile__trend { grid-row: 3; margin-block-start: var(--_gap); }
+.nn-stat-tile--aligned > .nn-stat-tile__secondary { grid-row: 4; margin-block-start: var(--_gap); }
+.nn-stat-tile--aligned > .nn-stat-tile__status { grid-row: 5; margin-block-start: var(--_gap); }
+
+.nn-stat-tile__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--nn-space-xs);
+  min-width: 0;
+}
+
+.nn-stat-tile__label {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--nn-stat-tile-label-fg);
+  font-size: var(--nn-stat-tile-label-size);
+  font-weight: var(--nn-stat-tile-label-weight);
+  line-height: var(--nn-stat-tile-label-line);
+  overflow-wrap: anywhere;
+}
+
+.nn-stat-tile__chevron {
+  flex: none;
+  color: var(--nn-stat-tile-meta-fg);
+  font-size: var(--nn-stat-tile-chevron-size);
+  line-height: var(--nn-stat-tile-label-line);
+}
+
+.nn-stat-tile__value {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--nn-stat-tile-value-fg);
+  font-size: var(--_value-size);
+  font-weight: var(--nn-stat-tile-value-weight);
+  line-height: var(--_value-line);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nn-stat-tile__number {
+  font-variant-numeric: tabular-nums;
+}
+
+.nn-stat-tile__unit {
+  /* smaller inline text must not grow the value's line box */
+  line-height: 1;
+  margin-left: var(--nn-stat-tile-unit-gap);
+  color: var(--nn-stat-tile-meta-fg);
+  font-size: var(--nn-stat-tile-unit-size);
+  font-weight: var(--nn-font-weight-regular);
+}
+
+.nn-stat-tile__trend {
+  display: block;
+  min-width: 0;
+}
+
+.nn-stat-tile__trend[hidden] {
+  display: none;
+}
+
+.nn-stat-tile__secondary {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  color: var(--nn-stat-tile-meta-fg);
+  font-size: var(--nn-stat-tile-meta-size);
+  line-height: var(--nn-stat-tile-meta-line);
+  overflow-wrap: anywhere;
+}
+
+.nn-stat-tile__secondary[hidden] {
+  display: none;
+}
+
+.nn-stat-tile__status {
+  display: none;
+  min-width: 0;
+  margin: 0;
+}
+
+.nn-stat-tile[data-status='warning'] .nn-stat-tile__status,
+.nn-stat-tile[data-status='critical'] .nn-stat-tile__status,
+.nn-stat-tile[data-status='info'] .nn-stat-tile__status,
+.nn-stat-tile[data-status='stale'] .nn-stat-tile__status,
+.nn-stat-tile[data-status='offline'] .nn-stat-tile__status {
+  display: flex;
+}
+
+/* Stale / offline: reported readings are old, so dim the value text while keeping the tile neutral (ISA-101). */
+.nn-stat-tile[data-status='stale'] .nn-stat-tile__value,
+.nn-stat-tile[data-status='offline'] .nn-stat-tile__value {
+  color: var(--nn-stat-tile-meta-fg);
+}
+
+/* ---- Modifier: interactive (whole tile is a button) ---- */
+.nn-stat-tile--interactive {
+  min-width: var(--nn-stat-tile-hit-area);
+  min-height: var(--nn-stat-tile-hit-area);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nn-stat-tile--interactive::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--nn-stat-tile-state-layer);
+  opacity: 0;
+  transition: opacity var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+:root[data-platform='web'] .nn-stat-tile--interactive:hover:not(:disabled)::after,
+.nn-stat-tile--interactive[data-state='hover']::after {
+  opacity: var(--nn-opacity-state-hover);
+}
+
+.nn-stat-tile--interactive:active:not(:disabled)::after,
+.nn-stat-tile--interactive[data-state='pressed']::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+.nn-stat-tile--interactive:focus-visible,
+.nn-stat-tile--interactive[data-state='focused'] {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: var(--nn-stroke-focus-offset);
+}
+
+.nn-stat-tile--interactive:disabled {
+  cursor: not-allowed;
+}
+
+.nn-stat-tile--interactive:disabled > * {
+  opacity: var(--nn-stat-tile-disabled-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-stat-tile--interactive::after {
+    transition: none;
+  }
+}

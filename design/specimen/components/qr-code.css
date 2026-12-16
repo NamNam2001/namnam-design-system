@@ -1,0 +1,87 @@
+/*
+ * QrCode widget (BEM block: qr-code). RFC 021.
+ * A QR code for a phone to scan (pair the panel, join its Wi-Fi, open a support page), always with words: what
+ * scanning does (caption) and the same thing to type by hand (meta). Never the code alone.
+ *   Elements:  qr-code__plate (the light square, qr-code.size), qr-code__code (<svg role=img>, whole pixels per module),
+ *              qr-code__modules (one path of dark modules), qr-code__text (figcaption), qr-code__caption,
+ *              qr-code__meta, qr-code__action (Refresh, only when expired)
+ *   States (never in class names): [aria-busy='true'] (making the code: spinner on the plate), [data-expired]
+ *     (dimmed code, the caption says so, Refresh shown).
+ * Dark modules on a light plate in both themes (scan.*): many phone scanners fail on inverted codes. The 4-module
+ * quiet zone is part of the plate. Flat, no shadow (embedded-first).
+ */
+.nn-qr-code {
+  display: grid;
+  justify-items: center;
+  gap: var(--nn-qr-code-gap);
+  min-width: 0;
+  margin: 0;
+  font-family: var(--nn-font-family);
+  text-align: center;
+}
+
+.nn-qr-code__plate {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(var(--nn-qr-code-size) / var(--nn-display-pixel-aspect)); /* square on the glass */
+  max-width: 100%;
+  height: var(--nn-qr-code-size);
+  overflow: hidden;
+  border: var(--nn-stroke-border) solid var(--nn-qr-code-plate-border);
+  border-radius: var(--nn-qr-code-plate-radius);
+  background: var(--nn-qr-code-plate-bg);
+}
+
+.nn-qr-code__code {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.nn-qr-code[aria-busy='true'] .nn-qr-code__code {
+  display: none; /* the spinner stands on the plate instead */
+}
+
+.nn-qr-code__modules {
+  fill: var(--nn-qr-code-module);
+}
+
+.nn-qr-code[data-expired] .nn-qr-code__code {
+  opacity: var(--nn-qr-code-disabled-opacity);
+}
+
+.nn-qr-code__text {
+  display: grid;
+  gap: var(--nn-space-2xs);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.nn-qr-code__caption {
+  margin: 0;
+  color: var(--nn-qr-code-caption-fg);
+  font-size: var(--nn-qr-code-caption-size);
+  line-height: var(--nn-qr-code-caption-line);
+  overflow-wrap: anywhere;
+}
+
+.nn-qr-code__meta {
+  margin: 0;
+  color: var(--nn-qr-code-meta-fg);
+  font-size: var(--nn-qr-code-meta-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--nn-qr-code-meta-line);
+  overflow-wrap: anywhere;
+}
+
+.nn-qr-code__caption[hidden],
+.nn-qr-code__meta[hidden],
+.nn-qr-code__action[hidden] {
+  display: none;
+}
+
+.nn-qr-code__action {
+  display: flex;
+  justify-content: center;
+}

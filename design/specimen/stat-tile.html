@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stat tile · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/badge.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/sparkline.css">
+  <link rel="stylesheet" href="components/stat-tile.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .tiles { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    .tiles--compact { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .sample { display: grid; gap: var(--nn-space-xs); align-content: start; }
+    .caption { margin: 0; color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .narrow { max-width: 240px; }
+    .live-row { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: start; }
+    .dash { display: grid; gap: var(--nn-space-md); align-content: start; }
+    .dash__title { display: flex; justify-content: space-between; align-items: baseline; margin: 0; font-size: var(--nn-type-headline-size); line-height: var(--nn-type-headline-line-height); font-weight: var(--nn-font-weight-semibold); }
+    .dash__summary { color: var(--nn-text-secondary); font-size: var(--nn-type-body-size); font-weight: var(--nn-font-weight-regular); }
+    .dash__grid { display: grid; gap: 0 var(--nn-space-md); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .aligned-row { display: grid; gap: 0 var(--nn-space-md); grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 24px; }
+    @media (max-width: 900px) { .aligned-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    :root[data-platform='embedded-4in3'] .dash { gap: var(--nn-space-sm); }
+    :root[data-platform='embedded-4in3'] .dash__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :root[data-platform='embedded-4in3'] .dash__grid--secondary { display: none; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Stat tile <span class="ds-mono">· widget · BEM block <code>stat-tile</code> · RFC 015</span></h2>
+      <p class="ds-lead">Shows one measured, read-only value on a dashboard. The tile stays neutral; abnormal, stale and offline readings show a status row (StatusDot + text) instead of coloring the tile or adding colored trend arrows (ISA-101).</p>
+      <div class="ds-panel"><div class="tiles" id="gallery"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Modifiers</h2>
+      <p class="ds-lead"><code>--compact</code> uses smaller padding and headline-sized numbers for dense grids. <code>--interactive</code> renders a button with a chevron when <code>onPress</code> is given.</p>
+      <div class="ds-panel">
+        <div class="tiles tiles--compact" id="compact"></div>
+        <div class="tiles" style="margin-top: 24px" id="interactive"></div>
+        <div class="aligned-row" id="aligned-demo"></div>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Live · updates</h2>
+      <div class="ds-panel">
+        <div class="ds-controls">
+          <span id="live-controls"></span>
+          <span id="live-status"></span>
+        </div>
+        <div class="live-row" id="live"></div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">Area sensor summary: quiet normal tiles draw attention straight to the warning and stale readings.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, node) => el('div', { class: 'sample' }, node, el('p', { class: 'caption', text: caption }));
+
+    function gallerySamples() {
+      return [
+        {
+          caption: 'normal · with trend & band',
+          props: {
+            label: DS.L({ en: 'Indoor temperature', vi: 'Nhiệt độ trong phòng' }),
+            value: 23.5, decimals: 1, unit: '°C',
+            trend: { points: [21.2, 22.5, 23.8, 22.9, 21.4, 21.9, 23.4, 23.5], low: 21.0, high: 24.0 },
+            secondary: DS.L({ en: `Setpoint ${NN.num(22.0, 1)} °C`, vi: `Đặt ${NN.num(22.0, 1)} °C` }),
+          },
+        },
+        {
+          caption: 'normal · minimal (no secondary)',
+          props: {
+            label: DS.L({ en: 'Relative humidity', vi: 'Độ ẩm tương đối' }),
+            value: 58, decimals: 0, unit: '%',
+          },
+        },
+        {
+          caption: 'normal · neutral delta',
+          props: {
+            label: DS.L({ en: 'Power demand', vi: 'Công suất tiêu thụ' }),
+            value: 12.4, decimals: 1, unit: 'kW',
+            secondary: DS.L({ en: `+${NN.num(0.6, 1)} kW vs 1 h ago`, vi: `+${NN.num(0.6, 1)} kW so với 1 giờ trước` }),
+          },
+        },
+        {
+          caption: 'warning · trend out of band',
+          props: {
+            label: DS.L({ en: 'CO2 level', vi: 'Nồng độ CO2' }),
+            value: 1180, decimals: 0, unit: 'ppm',
+            trend: { points: [580, 630, 710, 660, 760, 920, 1110, 1230, 1180], low: 400, high: 1000 },
+            secondary: DS.L({ en: `Target below ${NN.num(1000)} ppm`, vi: `Mục tiêu dưới ${NN.num(1000)} ppm` }),
+            status: 'warning',
+            statusText: DS.L({ en: 'Above target', vi: 'Vượt ngưỡng mục tiêu' }),
+          },
+        },
+        {
+          caption: 'critical · status row only',
+          props: {
+            label: DS.L({ en: 'Chilled water supply', vi: 'Nước lạnh cấp' }),
+            value: 18.2, decimals: 1, unit: '°C',
+            secondary: DS.L({ en: `Normal ${NN.num(6.0, 1)}–${NN.num(12.0, 1)} °C`, vi: `Bình thường ${NN.num(6.0, 1)}–${NN.num(12.0, 1)} °C` }),
+            status: 'critical',
+            statusText: DS.L({ en: 'High temperature', vi: 'Nhiệt độ cao' }),
+          },
+        },
+        {
+          caption: 'info · calibrating',
+          props: {
+            label: DS.L({ en: 'Outdoor air intake', vi: 'Gió tươi ngoài trời' }),
+            value: 26.0, decimals: 1, unit: '°C',
+            status: 'info',
+            statusText: DS.L({ en: 'Calibrating', vi: 'Đang hiệu chuẩn' }),
+          },
+        },
+        {
+          caption: 'stale · dimmed trend & value',
+          props: {
+            label: DS.L({ en: 'Return air temperature', vi: 'Nhiệt độ gió hồi' }),
+            value: 24.1, decimals: 1, unit: '°C',
+            trend: { points: [21.6, 22.9, 24.3, 24.8, 23.2, 24.1], low: 21.0, high: 25.0 },
+            status: 'stale',
+            statusText: DS.L({ en: 'Stale · 15 min ago', vi: 'Dữ liệu cũ · 15 phút trước' }),
+          },
+        },
+        {
+          caption: 'offline · last value dimmed',
+          props: {
+            label: DS.L({ en: 'Floor 2 power', vi: 'Công suất tầng 2' }),
+            value: 8.6, decimals: 1, unit: 'kW',
+            status: 'offline',
+            statusText: DS.L({ en: 'Offline · 12 min ago', vi: 'Mất kết nối · 12 phút trước' }),
+          },
+        },
+        {
+          caption: 'offline · no reading (em dash)',
+          props: {
+            label: DS.L({ en: 'Duct static pressure', vi: 'Áp suất tĩnh ống gió' }),
+            value: null, unit: 'Pa',
+            status: 'offline',
+            statusText: DS.L({ en: 'Sensor offline', vi: 'Cảm biến mất kết nối' }),
+          },
+        },
+        {
+          caption: 'edge · long label wrapping in narrow width',
+          narrow: true,
+          props: {
+            label: DS.L({ en: 'North-west conference room supply air temperature', vi: 'Nhiệt độ gió cấp phòng hội nghị Tây Bắc tầng 3' }),
+            value: 21.8, decimals: 1, unit: '°C',
+            secondary: DS.L({ en: 'Updated just now · sensor A-04', vi: 'Vừa cập nhật · cảm biến A-04' }),
+            status: 'warning',
+            statusText: DS.L({ en: 'Drift detected on primary probe', vi: 'Phát hiện trôi giá trị cảm biến chính' }),
+          },
+        },
+      ];
+    }
+
+    function renderGallery() {
+      document.getElementById('gallery').replaceChildren(...gallerySamples().map((s) => {
+        const tile = NN.statTile(s.props);
+        return sample(s.caption, s.narrow ? el('div', { class: 'narrow' }, tile) : tile);
+      }));
+    }
+
+    function renderModifiers() {
+      const compactItems = gallerySamples().slice(0, 4);
+      document.getElementById('compact').replaceChildren(...compactItems.map((s) =>
+        sample(`--compact · ${s.caption}`, NN.statTile({ ...s.props, compact: true }))));
+
+      const interactiveNodes = ['default', 'hover', 'pressed', 'focused', 'disabled'].map((state) => {
+        const note = state === 'hover' && DS.isTouch() ? ' (n/a on touch)' : '';
+        return sample(`--interactive · ${state}${note}`, NN.statTile({
+          label: DS.L({ en: 'Indoor temperature', vi: 'Nhiệt độ trong phòng' }),
+          value: 23.5, decimals: 1, unit: '°C',
+          secondary: DS.L({ en: `Setpoint ${NN.num(22.0, 1)} °C`, vi: `Đặt ${NN.num(22.0, 1)} °C` }),
+          interactive: true,
+          state,
+        }));
+      });
+      interactiveNodes.push(sample('--compact --interactive · warning', NN.statTile({
+        label: DS.L({ en: 'CO2 level', vi: 'Nồng độ CO2' }),
+        value: 1180, decimals: 0, unit: 'ppm',
+        status: 'warning',
+        statusText: DS.L({ en: 'Above target', vi: 'Vượt ngưỡng mục tiêu' }),
+        compact: true,
+        interactive: true,
+      })));
+      document.getElementById('interactive').replaceChildren(...interactiveNodes);
+
+      document.getElementById('aligned-demo').replaceChildren(
+        NN.statTile({
+          label: DS.L({ en: 'North-west conference room supply temperature', vi: 'Nhiệt độ gió cấp phòng hội nghị Tây Bắc' }),
+          value: 21.8, decimals: 1, unit: '°C',
+          trend: { points: [20.4, 22.6, 21.2, 22.4, 21.8], low: 20.0, high: 23.0 },
+          secondary: DS.L({ en: `Setpoint ${NN.num(21.5, 1)} °C`, vi: `Đặt ${NN.num(21.5, 1)} °C` }),
+          aligned: true,
+        }),
+        NN.statTile({
+          label: DS.L({ en: 'Relative humidity', vi: 'Độ ẩm tương đối' }),
+          value: 56, decimals: 0, unit: '%',
+          secondary: DS.L({ en: `Normal ${NN.num(40)}–${NN.num(60)}%`, vi: `Bình thường ${NN.num(40)}–${NN.num(60)}%` }),
+          aligned: true,
+        }),
+        NN.statTile({
+          label: DS.L({ en: 'Power demand', vi: 'Công suất tiêu thụ' }),
+          value: 12.4, decimals: 1, unit: 'kW',
+          trend: { points: [9.8, 12.1, 10.6, 13.0, 12.4] },
+          aligned: true,
+        }),
+        NN.statTile({
+          label: DS.L({ en: 'CO2 level', vi: 'Nồng độ CO2' }),
+          value: 1180, decimals: 0, unit: 'ppm',
+          status: 'warning',
+          statusText: DS.L({ en: 'Above target', vi: 'Vượt ngưỡng mục tiêu' }),
+          aligned: true,
+        }),
+      );
+    }
+
+    function renderLive() {
+      let currentVal = 23.5;
+      let currentStatus = 'ok';
+      let taps = 0;
+
+      const readout = el('p', { class: 'caption', 'aria-live': 'polite', text: 'onPress: 0' });
+      const liveTile = NN.statTile({
+        label: DS.L({ en: 'Indoor temperature', vi: 'Nhiệt độ trong phòng' }),
+        value: currentVal, decimals: 1, unit: '°C',
+        secondary: DS.L({ en: 'Updated just now', vi: 'Vừa cập nhật' }),
+      });
+      const pressTile = NN.statTile({
+        label: DS.L({ en: 'Power demand', vi: 'Công suất tiêu thụ' }),
+        value: 12.4, decimals: 1, unit: 'kW',
+        secondary: DS.L({ en: 'Tap for energy history', vi: 'Chạm để xem lịch sử điện năng' }),
+        onPress: () => {
+          taps += 1;
+          readout.textContent = `onPress: ${taps}`;
+        },
+      });
+
+      const statusMessages = {
+        ok: '',
+        warning: DS.L({ en: 'Above target', vi: 'Vượt ngưỡng mục tiêu' }),
+        critical: DS.L({ en: 'High temperature', vi: 'Nhiệt độ cao' }),
+        stale: DS.L({ en: 'Stale · 15 min ago', vi: 'Dữ liệu cũ · 15 phút trước' }),
+        offline: DS.L({ en: 'Sensor offline', vi: 'Cảm biến mất kết nối' }),
+      };
+
+      function syncLive(nextVal) {
+        currentVal = nextVal;
+        liveTile.setValue(currentVal);
+        liveTile.setStatus(currentStatus, statusMessages[currentStatus]);
+      }
+
+      const nudgeControls = el('span', { style: 'display:inline-flex;gap:8px;align-items:center' },
+        NN.button({ variant: 'secondary', size: 'sm', label: `-${NN.num(0.5, 1)}`, onClick: () => syncLive(Number(((currentVal ?? 23.5) - 0.5).toFixed(1))) }),
+        NN.button({ variant: 'secondary', size: 'sm', label: `+${NN.num(0.5, 1)}`, onClick: () => syncLive(Number(((currentVal ?? 23.5) + 0.5).toFixed(1))) }),
+        NN.button({ variant: 'secondary', size: 'sm', label: 'No reading', onClick: () => { currentVal = null; syncLive(null); } }),
+      );
+      const statusChoice = NN.choice('status', [
+        ['ok', 'ok'], ['warning', 'warning'], ['critical', 'critical'], ['stale', 'stale'], ['offline', 'offline'],
+      ], currentStatus, (v) => {
+        currentStatus = v;
+        if (v !== 'offline' && currentVal === null) currentVal = 23.5;
+        syncLive(currentVal);
+      });
+
+      document.getElementById('live-controls').replaceChildren(nudgeControls);
+      document.getElementById('live-status').replaceChildren(statusChoice);
+      document.getElementById('live').replaceChildren(
+        sample('live setValue / setStatus', liveTile),
+        sample('interactive onPress', el('div', { class: 'sample' }, pressTile, readout)),
+      );
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const is4in3 = DS.platform() === 'embedded-4in3';
+      const primaryTiles = [
+        NN.statTile({
+          label: DS.L({ en: 'Indoor temperature', vi: 'Nhiệt độ trong phòng' }),
+          value: 23.5, decimals: 1, unit: '°C',
+          trend: is4in3 ? null : { points: [21.2, 22.5, 23.8, 22.9, 21.4, 21.9, 23.4, 23.5], low: 21.0, high: 24.0 },
+          secondary: DS.L({ en: `Setpoint ${NN.num(22.0, 1)} °C`, vi: `Đặt ${NN.num(22.0, 1)} °C` }),
+          compact: is4in3,
+          aligned: true,
+          onPress: () => {},
+        }),
+        NN.statTile({
+          label: DS.L({ en: 'Relative humidity', vi: 'Độ ẩm tương đối' }),
+          value: 56, decimals: 0, unit: '%',
+          trend: is4in3 ? null : { points: [43, 52, 58, 49, 44, 53, 59, 56], low: 40, high: 60 },
+          secondary: DS.L({ en: `Normal ${NN.num(40)}–${NN.num(60)}%`, vi: `Bình thường ${NN.num(40)}–${NN.num(60)}%` }),
+          compact: is4in3,
+          aligned: true,
+        }),
+        NN.statTile({
+          label: DS.L({ en: 'Power demand', vi: 'Công suất tiêu thụ' }),
+          value: 12.4, decimals: 1, unit: 'kW',
+          trend: is4in3 ? null : { points: [9.4, 11.8, 10.2, 13.1, 11.5, 10.9, 12.4] },
+          secondary: DS.L({ en: `+${NN.num(0.6, 1)} kW vs 1 h ago`, vi: `+${NN.num(0.6, 1)} kW so với 1 giờ trước` }),
+          compact: is4in3,
+          aligned: true,
+        }),
+        NN.statTile({
+          label: DS.L({ en: 'CO2 level', vi: 'Nồng độ CO2' }),
+          value: 1180, decimals: 0, unit: 'ppm',
+          trend: is4in3 ? null : { points: [580, 630, 710, 660, 760, 920, 1110, 1230, 1180], low: 400, high: 1000 },
+          secondary: DS.L({ en: `Target below ${NN.num(1000)} ppm`, vi: `Mục tiêu dưới ${NN.num(1000)} ppm` }),
+          status: 'warning',
+          statusText: DS.L({ en: 'Above target', vi: 'Vượt ngưỡng mục tiêu' }),
+          compact: is4in3,
+          aligned: true,
+          onPress: () => {},
+        }),
+      ];
+      const rows = is4in3
+        ? [el('div', { class: 'dash__grid' }, ...primaryTiles.slice(0, 2)), el('div', { class: 'dash__grid' }, ...primaryTiles.slice(2, 4))]
+        : [el('div', { class: 'dash__grid' }, ...primaryTiles)];
+      const secondaryGrid = el('div', { class: 'dash__grid dash__grid--secondary' },
+        NN.statTile({
+          label: DS.L({ en: 'Supply air', vi: 'Gió cấp' }),
+          value: 14.2, decimals: 1, unit: '°C',
+          compact: true,
+          aligned: true,
+        }),
+        NN.statTile({
+          label: DS.L({ en: 'Return air', vi: 'Gió hồi' }),
+          value: 24.1, decimals: 1, unit: '°C',
+          status: 'stale',
+          statusText: DS.L({ en: 'Stale · 15 min ago', vi: 'Dữ liệu cũ · 15 phút trước' }),
+          compact: true,
+          aligned: true,
+        }),
+        NN.statTile({
+          label: DS.L({ en: 'Outdoor air', vi: 'Gió ngoài trời' }),
+          value: 29.5, decimals: 1, unit: '°C',
+          compact: true,
+          aligned: true,
+        }),
+        NN.statTile({
+          label: DS.L({ en: 'Fan power', vi: 'Công suất quạt' }),
+          value: 1.8, decimals: 1, unit: 'kW',
+          compact: true,
+          aligned: true,
+        }),
+      );
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
+        el('div', { class: 'ds-frame__body' },
+          el('div', { class: 'dash' },
+            el('p', { class: 'dash__title' }, DS.L({ en: 'Meeting room A · Sensors', vi: 'Phòng họp A · Cảm biến' }), el('span', { class: 'dash__summary', text: is4in3 ? DS.L({ en: '4 sensors · 1 warning', vi: '4 cảm biến · 1 cảnh báo' }) : DS.L({ en: '8 sensors · 1 warning', vi: '8 cảm biến · 1 cảnh báo' }) })),
+            ...rows,
+            secondaryGrid)));
+    }
+
+    function render() {
+      renderGallery();
+      renderModifiers();
+      renderLive();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('stat-tile'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

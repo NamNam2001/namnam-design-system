@@ -1,0 +1,48 @@
+{
+  "$description": "Platform mode: 4.3in 800x480 parallel-RGB panel (~214 x 226 ppi), capacitive touch, four keys. Sizes keep the 7in mode's millimetres where it matters (touch targets never shrink, §16.15) and come down a little for type (closer viewing). Proposed values; confirm on the real board (playbook §5, §13).",
+  "type": {
+    "$type": "dimension",
+    "caption":  { "size": { "$value": "18px" }, "line-height": { "$value": "24px" } },
+    "body":     { "size": { "$value": "22px" }, "line-height": { "$value": "30px" } },
+    "label":    { "size": { "$value": "22px" }, "line-height": { "$value": "28px" } },
+    "title":    { "size": { "$value": "28px" }, "line-height": { "$value": "36px" } },
+    "headline": { "size": { "$value": "34px" }, "line-height": { "$value": "42px" } },
+    "display":  { "size": { "$value": "42px" }, "line-height": { "$value": "50px" } },
+    "hero":     { "size": { "$value": "48px" }, "line-height": { "$value": "56px" } },
+    "idle-clock": { "size": { "$value": "88px" }, "line-height": { "$value": "104px" } }
+  },
+  "control": {
+    "$type": "dimension",
+    "height":    { "sm": { "$value": "64px" }, "md": { "$value": "72px" }, "lg": { "$value": "80px" } },
+    "padding-x": { "sm": { "$value": "16px" }, "md": { "$value": "20px" }, "lg": { "$value": "24px" } },
+    "icon-size": { "sm": { "$value": "24px" }, "md": { "$value": "28px" }, "lg": { "$value": "32px" } },
+    "gap":       { "$value": "8px" },
+    "switch-width":  { "$value": "72px" },
+    "switch-height": { "$value": "40px" },
+    "switch-thumb":  { "$value": "32px" },
+    "track-height":  { "$value": "10px" },
+    "thumb-size":    { "$value": "32px" },
+    "row-height":    { "$value": "80px" },
+    "arc-size":      { "$value": "292px", "$description": "Provisional diameter of the Arc widget; fits beside a list or side column on 800x480." },
+    "qr-size":       { "$value": "256px", "$description": "Provisional side of the QrCode plate (quiet zone included); leaves room for the caption on 800x480." }
+  },
+  "icon": {
+    "$type": "dimension",
+    "size": { "md": { "$value": "28px" }, "lg": { "$value": "36px" }, "xl": { "$value": "44px" } }
+  },
+  "hit-area": {
+    "$type": "dimension",
+    "min": { "$value": "64px", "$description": "About 7.2 mm tall and 7.6 mm wide at 226 x 214 ppi: the 7 mm minimum (§5). 48 px here would be 5.4 mm." }
+  },
+  "layout": {
+    "$type": "dimension",
+    "dialog-width":     { "$value": "560px", "$description": "Dialog width: about 45 characters of type.body (22 px here) per line, 120 px of screen left on each side of 800." },
+    "toast-width":      { "$value": "640px", "$description": "Widest a toast gets: 80 px clear on each side of 800." },
+    "sheet-width":      { "$value": "420px", "$description": "Provisional width of an end-edge Sheet on 800x480." },
+    "sheet-max-height": { "$type": "number", "$value": 0.85, "$description": "Provisional max height of a bottom Sheet (leaves >= 72 px context above on 480 px)." }
+  },
+  "display": {
+    "$type": "number",
+    "pixel-aspect": { "$value": 1.059, "$description": "Physical pixel width / height: about 95.0 x 53.9 mm of glass for 800 x 480 px (common 4.3in 800x480 glass). Provisional until the panel's datasheet is checked." }
+  }
+}

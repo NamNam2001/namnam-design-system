@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-idle-title>Idle display</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/badge.css">
+  <link rel="stylesheet" href="components/idle-face.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <script src="modules/alarm-center.js"></script>
+  <script src="modules/idle.js"></script>
+  <style>
+    .idle-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nn-space-xs); }
+    .idle-preview { margin: 0 0 var(--nn-space-lg); }
+    .idle-preview__label { margin-block-end: var(--nn-space-xs); color: var(--nn-text-secondary); }
+    .idle-preview__frame[data-platform='web'] { inline-size: min(100%, var(--ds-screen-w)); }
+    .idle-preview__frame { --_preview-dim-max: 0.2; }
+    .idle-preview__frame[data-theme='light'] { --_preview-dim-max: 0.06; }
+    .idle-preview__frame[data-face='off'] { background: black; }
+    .idle-preview__frame[data-face='clock'] { --_brightness: var(--nn-display-backlight-dim); }
+    .idle-preview__frame[data-face='night'] { --_brightness: var(--nn-display-backlight-night); }
+    .idle-preview__frame:is([data-face='clock'], [data-face='night'])::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: black;
+      opacity: calc((1 - var(--_brightness) / var(--nn-display-backlight-full)) * var(--_preview-dim-max));
+      pointer-events: none;
+    }
+    .idle-preview__frame > .idle-preview__active:not([hidden]) {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: var(--nn-space-sm);
+      padding: var(--nn-space-md);
+      text-align: center;
+    }
+    .idle-states {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--nn-type-idle-clock-size) * 6)), 1fr));
+      gap: var(--nn-space-md);
+      margin-block-start: var(--nn-space-md);
+    }
+    .idle-states__example {
+      position: relative;
+      min-block-size: calc(var(--nn-type-idle-clock-line-height) + var(--nn-space-3xl) + var(--nn-space-2xl));
+      border: var(--nn-stroke-border) solid var(--nn-border-default);
+    }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title"><span data-idle-title>Idle display</span> <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+  <main class="ds-main">
+    <section class="ds-section">
+      <div class="ds-panel">
+        <div class="idle-controls" id="controls"></div>
+        <pre class="ds-statechart" id="readout"></pre>
+      </div>
+    </section>
+    <section class="ds-section" id="live"></section>
+    <section class="ds-section" id="examples"></section>
+    <section class="ds-section" id="wake-states"></section>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const { el, L } = DS;
+    const idle = NNIdle;
+    const alarmCenter = NN.alarmCenter;
+    const second = 1000;
+    const minute = 60 * second;
+    const sample = new Date(2026, 8, 30, 12, 59).getTime();
+    const timestamp = new Intl.DateTimeFormat(NN.locale(), { dateStyle: 'medium', timeStyle: 'short' });
+    const timeOnly = new Intl.DateTimeFormat(NN.locale(), { hour: 'numeric', minute: '2-digit' });
+    const nightAt = new Date(sample).setHours(22, 0, 0, 0);
+    const morningAt = new Date(sample).setHours(6, 30, 0, 0);
+    const critical = { type: 'raise', id: 'critical', level: 'critical' };
+    const warning = { type: 'raise', id: 'warning', level: 'warning' };
+    const labels = {
+      'embedded-7in': `${NN.num(7)}" · ${NN.num(1024)}×${NN.num(600)}`,
+      'embedded-4in3': `${NN.num(4.3, 1)}" · ${NN.num(800)}×${NN.num(480)}`,
+      web: 'Web',
+    };
+    let state = idle.initial({ now: sample });
+    let alarmState = alarmCenter.initial();
+    let commands = 0;
+
+    document.querySelectorAll('[data-idle-title]').forEach((node) => {
+      node.textContent = L({ en: 'Idle display', vi: 'Màn hình chờ' });
+    });
+    const controls = document.getElementById('controls');
+    const live = document.getElementById('live');
+    const examples = document.getElementById('examples');
+    const readout = document.getElementById('readout');
+    live.append(el('h2', { text: L({ en: 'Live displays', vi: 'Màn hình mô phỏng' }) }));
+    examples.append(el('h2', { text: L({ en: 'Display states', vi: 'Trạng thái màn hình' }) }));
+
+    function dispatch(event) {
+      state = idle.reduce(state, event);
+      refresh();
+    }
+    const touch = () => dispatch({ type: 'touch' });
+    const tick = (now) => dispatch({ type: 'tick', now });
+    function jump(hours, minutes = 0) {
+      const date = new Date(state.now);
+      date.setHours(hours, minutes, 0, 0);
+      if (date.getTime() < state.now) date.setDate(date.getDate() + 1);
+      tick(date.getTime());
+    }
+    function alarm(event) {
+      alarmState = alarmCenter.reduce(alarmState, { ...event, at: state.now });
+      dispatch({ type: 'alarms', summary: idle.summarizeAlarms(alarmState.alarms) });
+    }
+
+    function addControl(id, label, onClick) {
+      const button = NN.button({ variant: 'secondary', label, onClick });
+      button.dataset.action = id;
+      controls.append(button);
+      return button;
+    }
+    addControl('minute', L({ en: `+${NN.num(1)} min`, vi: `+${NN.num(1)} phút` }), () => tick(state.now + minute));
+    addControl('night', L({ en: `Jump to ${timeOnly.format(nightAt)}`, vi: `Đến ${timeOnly.format(nightAt)}` }), () => jump(22));
+    addControl('morning', L({ en: `Jump to ${timeOnly.format(morningAt)}`, vi: `Đến ${timeOnly.format(morningAt)}` }), () => jump(6, 30));
+    addControl('touch', L({ en: 'Touch display', vi: 'Chạm màn hình' }), touch);
+    addControl('wake', L({ en: 'Hardware wake', vi: 'Đánh thức bằng phím cứng' }), () => dispatch({ type: 'wake' }));
+    addControl('raise', L({ en: 'Raise critical alarm', vi: 'Tạo cảnh báo nghiêm trọng' }), () => alarm(critical));
+    addControl('ack', L({ en: 'Acknowledge', vi: 'Xác nhận' }), () => alarm({ type: 'acknowledge', id: critical.id }));
+    addControl('clear', L({ en: 'Clear alarm', vi: 'Xoá cảnh báo' }), () => alarm({ type: 'clear', id: critical.id }));
+    const nightEnabled = addControl('night-mode', L({ en: 'Night schedule', vi: 'Lịch ban đêm' }),
+      () => dispatch({ type: 'settings', change: { night: { enabled: !state.settings.night.enabled } } }));
+    const offEnabled = addControl('night-off', L({ en: 'Screen off at night', vi: 'Tắt màn hình ban đêm' }),
+      () => dispatch({ type: 'settings', change: { offAtNight: !state.settings.offAtNight } }));
+    const longerDelay = addControl('longer-delay', L({ en: `Use ${NN.num(2)} min timeout`, vi: `Chờ ${NN.num(2)} phút trước khi nghỉ` }),
+      () => dispatch({ type: 'settings', change: { idleAfter: state.settings.idleAfter === 60 ? 120 : 60 } }));
+
+    function preview(host, { id, platform, label, interactive = false }) {
+      const figure = el('figure', { class: 'idle-preview ds-frame-wrap' });
+      const frame = el('div', { class: 'idle-preview__frame ds-frame ds-frame--overlay', 'data-preview': id });
+      const caption = el('figcaption', { class: 'idle-preview__label', text: label });
+      const alert = el('div');
+      const count = el('output', { 'data-commands': true });
+      const button = NN.button({
+        size: 'lg', variant: 'secondary', label: L({ en: 'Test control', vi: 'Thử điều khiển' }),
+        onClick: () => { commands += 1; refresh(); },
+      });
+      const active = el('div', { class: 'idle-preview__active' }, alert);
+      if (interactive) active.append(button, count);
+      frame.append(active);
+      figure.append(caption, frame);
+      host.append(figure);
+      const render = idle.render({ frame, active: interactive ? active : null, onTouch: touch });
+
+      return (snapshot) => {
+        const output = render(snapshot);
+        frame.dataset.platform = platform ?? DS.platform();
+        frame.dataset.theme = output.theme ?? DS.theme();
+        if (!interactive) active.hidden = output.face !== 'none';
+        const blocked = snapshot.alarms.blocking;
+        alert.hidden = !blocked;
+        alert.replaceChildren(...(blocked ? [NN.statusDot({
+          status: 'critical',
+          label: L({ en: 'Critical alarm needs acknowledgement', vi: 'Cảnh báo nghiêm trọng cần xác nhận' }),
+          wrap: true,
+        })] : []));
+        count.textContent = L({ en: `Commands: ${NN.num(commands)}`, vi: `Lệnh: ${NN.num(commands)}` });
+        figure.hidden = platform === 'web' && DS.platform() !== 'web';
+      };
+    }
+
+    const screens = Object.entries(labels).reverse().map(([platform, label]) =>
+      preview(live, { id: platform, platform, label, interactive: true }));
+    const snapshot = (at, alarmEvent) => {
+      let example = idle.initial({ now: at - minute });
+      example = idle.reduce(example, { type: 'tick', now: at });
+      if (alarmEvent) {
+        const alarms = alarmCenter.reduce(alarmCenter.initial(), { ...alarmEvent, at }).alarms;
+        example = idle.reduce(example, { type: 'alarms', summary: idle.summarizeAlarms(alarms) });
+      }
+      return example;
+    };
+    const off = idle.reduce(snapshot(nightAt), { type: 'tick', now: nightAt + 10 * minute });
+    const staticStates = [
+      ['day', L({ en: 'Day clock', vi: 'Đồng hồ ban ngày' }), snapshot(sample)],
+      ['warning', L({ en: 'Day clock with an active warning', vi: 'Đồng hồ ban ngày có cảnh báo' }), snapshot(sample, warning)],
+      ['night', L({ en: 'Night clock', vi: 'Đồng hồ ban đêm' }), snapshot(nightAt)],
+      ['off', L({ en: 'Screen off. Touch wakes a live display.', vi: 'Màn hình đã tắt. Chạm màn hình mô phỏng để đánh thức.' }), off],
+      ['blocked', L({ en: 'Idle blocked by an unacknowledged critical alarm', vi: 'Cảnh báo nghiêm trọng chưa được xác nhận giữ màn hình sáng' }), snapshot(sample, critical)],
+    ].map(([id, label, value]) => [preview(examples, { id, label }), value]);
+
+    const dateOnly = new Intl.DateTimeFormat(NN.locale(), { dateStyle: 'full' });
+    const widgetStates = [
+      ['default', L({ en: 'Default', vi: 'Mặc định' })],
+      ['hover', L({ en: 'Hover', vi: 'Rê chuột' })],
+      ['pressed', L({ en: 'Pressed', vi: 'Đang nhấn' })],
+      ['focused', L({ en: 'Focused', vi: 'Có tiêu điểm' })],
+      ['disabled', L({ en: 'Disabled', vi: 'Vô hiệu' })],
+    ];
+    const matrix = el('div', { class: 'idle-states' });
+    const widgetExamples = [false, true].flatMap((night) => widgetStates.map(([state, caption]) => {
+      const at = night ? nightAt : sample;
+      const face = NN.idleFace({ time: timeOnly.format(at), date: dateOnly.format(at), night, state, onWake() {} });
+      const stage = el('div', { class: 'idle-states__example' }, face);
+      const form = night ? L({ en: 'Night', vi: 'Ban đêm' }) : L({ en: 'Day', vi: 'Ban ngày' });
+      matrix.append(el('div', {}, el('div', { text: `${form} · ${caption}` }), stage));
+      return { stage, night };
+    }));
+    document.getElementById('wake-states').append(el('details', {},
+      el('summary', { text: L({ en: 'Wake button states', vi: 'Trạng thái nút đánh thức' }) }), matrix));
+
+    function refresh() {
+      screens.forEach((render) => render(state));
+      staticStates.forEach(([render, value]) => render(value));
+      for (const { stage, night } of widgetExamples) {
+        stage.dataset.platform = DS.platform();
+        stage.dataset.theme = night ? 'dark' : DS.theme();
+      }
+      const output = idle.view(state);
+      readout.textContent = `${timestamp.format(state.now)}\n${JSON.stringify({ phase: state.phase, ...output })}`;
+      readout.dataset.phase = state.phase;
+      nightEnabled.setAttribute('aria-pressed', state.settings.night.enabled);
+      offEnabled.setAttribute('aria-pressed', state.settings.offAtNight);
+      longerDelay.setAttribute('aria-pressed', state.settings.idleAfter === 120);
+    }
+
+    DS.onChange(refresh);
+    refresh();
+  })();
+  </script>
+</body>
+</html>

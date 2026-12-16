@@ -1,0 +1,29 @@
+{
+  "$description": "Component tokens for NavRail (BEM: nav-rail): the top-level destinations on the left of the screen (RFC 010).",
+  "component": {
+    "nav-rail": {
+      "item-size":        { "$value": "{control.height.lg}" },
+      "item-extra":       { "$value": "{space.lg}", "$description": "Added to item-size for the item's width, so a one-word label fits on one line." },
+      "padding":          { "$value": "{space.xs}" },
+      "gap":              { "$value": "{space.2xs}" },
+      "indicator-pad-y":  { "$value": "{space.2xs}" },
+      "indicator-pad-x":  { "$value": "{space.md}" },
+      "radius":           { "$value": "{radius.pill}" },
+      "item-radius":      { "$value": "{radius.md}" },
+      "icon-size":        { "$value": "{icon.size.md}" },
+      "label-size":       { "$value": "{type.caption.size}" },
+      "label-line":       { "$value": "{type.caption.line-height}" },
+      "bg":               { "$value": "{bg.canvas}" },
+      "border":           { "$value": "{border.subtle}" },
+      "fg":               { "$value": "{text.secondary}" },
+      "state-layer":      { "$value": "{text.primary}" },
+      "selected": {
+        "bg":          { "$value": "{accent.default}" },
+        "fg":          { "$value": "{on.accent}" },
+        "label":       { "$value": "{text.primary}" },
+        "state-layer": { "$value": "{state.layer-fill}" }
+      },
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" }
+    }
+  }
+}

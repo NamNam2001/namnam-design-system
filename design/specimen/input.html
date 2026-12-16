@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Input · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/input.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--nn-space-lg); }
+    .sample { display: grid; gap: var(--nn-space-xs); align-content: start; }
+    .caption { color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .note { margin: 0; color: var(--nn-text-secondary); font-size: var(--nn-type-caption-size); line-height: var(--nn-type-caption-line-height); }
+    .detail { display: grid; gap: var(--nn-space-md); max-width: var(--nn-layout-dialog-width); }
+    .detail__name { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); }
+    .actions { display: flex; gap: var(--nn-space-sm); }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Input <span class="ds-mono">· widget · BEM block <code>input</code> · RFC 013</span></h2>
+      <p class="ds-lead">A text field with its label always above and a helper or error line below. On the panel it has no system keyboard: the screen shows the Keypad or the Keyboard, which type into it.</p>
+      <div class="ds-panel"><div class="grid" id="states"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Variants</h2>
+      <div class="ds-panel"><div class="grid" id="variants"></div></div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">Joining a Wi-Fi network: the password was wrong. (The on-screen keyboard is RFC 015.)</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, node) => el('div', { class: 'sample' }, el('span', { class: 'caption', text: caption }), node);
+    const name = () => DS.L({ en: 'Device name', vi: 'Tên thiết bị' });
+    const example = () => DS.L({ en: 'e.g. Meeting room A', vi: 'Ví dụ: Phòng họp A' });
+    const filled = () => DS.L({ en: 'Air conditioner 2', vi: 'Điều hoà 2' });
+    const wrongPassword = () => DS.L({ en: 'Wrong password. Check it and try again.', vi: 'Sai mật khẩu. Kiểm tra lại rồi thử lần nữa.' });
+
+    function renderStates() {
+      const vk = DS.isTouch();
+      const forced = (state, extra = {}) => NN.input({ label: name(), placeholder: example(), value: filled(), virtualKeyboard: vk, state, ...extra });
+      document.getElementById('states').replaceChildren(
+        sample('empty · placeholder is an example, not the label', NN.input({ label: name(), placeholder: example(), virtualKeyboard: vk })),
+        sample('filled · default', forced('default')),
+        sample(`hover${vk ? ' (n/a on touch)' : ''}`, forced('hover')),
+        sample('pressed', forced('pressed')),
+        sample('focused', forced('focused')),
+        sample('disabled', forced('disabled')),
+        sample('error · rim + icon + words', forced('default', { error: DS.L({ en: 'This name is already used.', vi: 'Tên này đã được dùng.' }) })),
+        sample('helper line', forced('default', { helper: DS.L({ en: 'Shown on the Home screen.', vi: 'Hiện trên màn hình chính.' }) })));
+    }
+
+    function renderVariants() {
+      const vk = DS.isTouch();
+      const note = el('p', { class: 'note', 'aria-live': 'polite' });
+      document.getElementById('variants').replaceChildren(
+        sample('password · show / hide', NN.input({ label: DS.L({ en: 'Password', vi: 'Mật khẩu' }), type: 'password', value: 'correct horse', virtualKeyboard: vk })),
+        sample('search · leading icon, clear while there is text', NN.input({ label: DS.L({ en: 'Find a device', vi: 'Tìm thiết bị' }), icon: 'search', clearable: true, value: DS.L({ en: 'pump', vi: 'bơm' }), virtualKeyboard: vk })),
+        sample('live · Enter submits; empty is an error', el('div', { class: 'sample' }, NN.input({
+          label: name(), placeholder: example(), virtualKeyboard: vk,
+          onInput: (v, f) => { if (v.trim()) f.setError(null); },
+          onSubmit: (v, f) => { if (!v.trim()) f.setError(DS.L({ en: 'Enter a name.', vi: 'Hãy nhập tên.' })); else note.textContent = `onSubmit(${v})`; },
+        }), note)),
+        sample('longest · Vietnamese label and error', NN.input({ label: DS.L({ en: 'Controller address (IP or host name)', vi: 'Địa chỉ bộ điều khiển (IP hoặc tên máy)' }), value: '192.168.1.300', error: DS.L({ en: 'Not an IP address: each part is 0 to 255.', vi: 'Không phải địa chỉ IP: mỗi phần từ 0 đến 255.' }), virtualKeyboard: vk })));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const password = NN.input({ label: DS.L({ en: 'Password', vi: 'Mật khẩu' }), type: 'password', value: 'office2025', error: wrongPassword(), virtualKeyboard: true });
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi_off', name: DS.L({ en: 'Not connected', vi: 'Chưa kết nối' }) }] }),
+        el('div', { class: 'ds-frame__body' }, el('div', { class: 'detail' },
+          el('h3', { class: 'detail__name', text: DS.L({ en: 'Join "Office-5G"', vi: 'Kết nối "Office-5G"' }) }),
+          password,
+          el('div', { class: 'actions' },
+            NN.button({ variant: 'primary', label: DS.L({ en: 'Join', vi: 'Kết nối' }) }),
+            NN.button({ variant: 'secondary', label: NN.t('cancel') })))));
+    }
+
+    function render() {
+      renderStates();
+      renderVariants();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('input'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

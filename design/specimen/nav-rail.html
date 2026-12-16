@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nav rail · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/toggle.css">
+  <link rel="stylesheet" href="components/list-item.css">
+  <link rel="stylesheet" href="components/device-card.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/badge.css">
+  <link rel="stylesheet" href="components/progress.css">
+  <link rel="stylesheet" href="components/empty-state.css">
+  <link rel="stylesheet" href="components/nav-rail.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .states { display: flex; flex-wrap: wrap; gap: var(--nn-space-xl); align-items: flex-start; }
+    .sample { display: grid; gap: var(--nn-space-xs); justify-items: start; }
+    .caption { color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    /* The app layout: status bar on top (the frame's first row), rail on the left, the screen's content on the right. */
+    .app { display: grid; grid-template-columns: auto 1fr; min-height: 0; }
+    .app > .nn-nav-rail { justify-content: flex-start; }
+    .app__content { display: grid; grid-template-rows: auto 1fr; gap: var(--nn-space-md); min-height: 0; overflow: auto; padding: var(--nn-space-sm) var(--nn-space-lg) var(--nn-space-lg); }
+    .app__title { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); }
+    .app__body { display: grid; min-height: 0; align-content: start; }
+    .app__body:has(> .nn-empty-state) { align-content: center; }
+    .cards { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Nav rail <span class="ds-mono">· widget · BEM block <code>nav-rail</code> · RFC 010</span></h2>
+      <p class="ds-lead">The top-level destinations, on the left: the panels are landscape and short, so the rail costs width (spare) and no height. The whole item is the tap target; the pill shows the current screen. Forced states are on "Devices".</p>
+      <div class="ds-panel"><div class="states" id="states"></div></div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">The app layout: status bar, rail, content. Tap the rail to change screens; the Alarms item carries the count.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, node) => el('div', { class: 'sample' }, el('span', { class: 'caption', text: caption }), node);
+    const destinations = () => [
+      { id: 'home', icon: 'home', label: NN.t('nav.home') },
+      { id: 'alarms', icon: 'notifications', label: NN.t('nav.alarms'), badge: { count: 3, tone: 'critical', label: DS.L({ en: '3 alarms, 1 critical', vi: '3 cảnh báo, 1 nghiêm trọng' }) } },
+      { id: 'devices', icon: 'devices', label: NN.t('nav.devices') },
+      { id: 'settings', icon: 'settings', label: NN.t('nav.settings') },
+    ];
+
+    function renderStates() {
+      const forced = (state) => {
+        const rail = NN.navRail({ items: destinations(), current: 'home' });
+        const devices = rail.querySelector('[data-id="devices"]');
+        if (state === 'disabled') devices.disabled = true;
+        else if (state !== 'default') devices.dataset.state = state;
+        return sample(`${state}${state === 'hover' && DS.isTouch() ? ' (n/a on touch)' : ''}`, rail);
+      };
+      document.getElementById('states').replaceChildren(...['default', 'hover', 'pressed', 'focused', 'disabled'].map(forced));
+    }
+
+    // ---- In context: four screens behind the rail.
+    let screen = 'home';
+    const screens = {
+      home: () => [DS.L({ en: 'Meeting room A', vi: 'Phòng họp A' }), el('div', { class: 'cards' },
+        NN.deviceCard({ icon: 'ac_unit', title: DS.L({ en: 'Air conditioner', vi: 'Điều hoà' }), value: NN.num(24, 0), unit: '°C', status: 'ok', statusText: DS.L({ en: 'Cooling', vi: 'Đang làm mát' }), control: 'chevron' }),
+        NN.deviceCard({ icon: 'lightbulb', title: DS.L({ en: 'Ceiling light', vi: 'Đèn trần' }), value: NN.num(70, 0), unit: '%', status: 'ok', statusText: DS.L({ en: 'On', vi: 'Đang bật' }), control: 'chevron' }),
+        NN.deviceCard({ icon: 'mode_fan', title: DS.L({ en: 'Exhaust fan', vi: 'Quạt hút' }), value: DS.L({ en: 'Level 3', vi: 'Mức 3' }), status: 'warning', statusText: DS.L({ en: 'Filter needs cleaning', vi: 'Lọc gió cần vệ sinh' }), control: 'chevron' }))],
+      alarms: () => [NN.t('nav.alarms'), NN.list({ items: [
+        NN.listItem({ status: 'critical', icon: 'error', title: DS.L({ en: 'High temperature', vi: 'Nhiệt độ cao' }), subtitle: DS.L({ en: 'Critical · Server room · 41 °C', vi: 'Nghiêm trọng · Phòng máy chủ · 41 °C' }), trailing: '14:32', interactive: true }),
+        NN.listItem({ status: 'warning', icon: 'warning', title: DS.L({ en: 'High humidity', vi: 'Độ ẩm cao' }), subtitle: DS.L({ en: 'Warning · Meeting room A · 78 %', vi: 'Cảnh báo · Phòng họp A · 78 %' }), trailing: '14:30', interactive: true }),
+        NN.listItem({ status: 'warning', icon: 'warning', title: DS.L({ en: 'Filter due for cleaning', vi: 'Đến hạn vệ sinh lọc gió' }), subtitle: DS.L({ en: 'Warning · Exhaust fan', vi: 'Cảnh báo · Quạt hút' }), trailing: '09:15', interactive: true }),
+      ] })],
+      devices: () => [NN.t('nav.devices'), NN.emptyState({ icon: 'devices_off', title: DS.L({ en: 'No devices added yet', vi: 'Chưa thêm thiết bị nào' }), body: DS.L({ en: 'Add devices from the web app.', vi: 'Thêm thiết bị từ ứng dụng web.' }) })],
+      settings: () => [NN.t('nav.settings'), NN.list({ items: [
+        NN.listItem({ icon: 'wifi', title: 'Wi-Fi', trailing: 'Office-5G', interactive: true }),
+        NN.listItem({ icon: 'brightness_6', title: DS.L({ en: 'Screen brightness', vi: 'Độ sáng màn hình' }), trailing: '70%', interactive: true }),
+        NN.listItem({ icon: 'system_update', title: DS.L({ en: 'Software update', vi: 'Cập nhật phần mềm' }), trailing: NN.badge({ text: DS.L({ en: 'New', vi: 'Mới' }), tone: 'accent' }), interactive: true }),
+      ] })],
+    };
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const [title, body] = screens[screen]();
+      const rail = NN.navRail({ items: destinations(), current: screen, onSelect: (id) => { screen = id; renderFrame(); } });
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: DS.L({ en: 'Connected', vi: 'Đã kết nối' }) }] }),
+        el('div', { class: 'app' }, rail,
+          el('div', { class: 'app__content' }, el('h3', { class: 'app__title', text: title }), el('div', { class: 'app__body' }, body))));
+    }
+
+    function render() {
+      renderStates();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('nav-rail'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

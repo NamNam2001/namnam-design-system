@@ -24,8 +24,20 @@
   "dependsOn": [],
   "behavior": [
     "Drag, tap on the track, or use arrow / PageUp / PageDown / Home / End keys.",
-    "onInput fires while moving; onChange fires on release (send one device command then)."
+    "onInput fires while moving; onChange fires on release (send one device command then).",
+    "The thumb is slider.thumb-size / display.pixel-aspect wide, so it looks round on panels with non-square pixels; the pressed halo reaches thumb-size / 2 past the thumb's padding box."
   ],
   "a11y": { "role": "slider", "notes": "aria-valuemin/max/now and aria-valuetext with the unit; aria-label is required." },
-  "lvgl": { "create": "nn_slider_create", "notes": "lv_slider; the normal-range band is an extra drawn part." }
+  "lvgl": {
+    "create": "nn_slider_create",
+    "source": "ui-embedded/widgets/slider/nn_slider.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_slider.c",
+    "enums": [],
+    "states": {
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY",
+      "disabled": "LV_STATE_DISABLED"
+    },
+    "notes": "Not lv_slider: an lv_button with no look is the hit area, with track (fill inside), normal band and thumb as plain children, placed from the root's width as the web's calc()s. LV_EVENT_VALUE_CHANGED while the value moves (onInput), LV_EVENT_READY when the finger lifts or after a key step (onChange: send the command then); nn_slider_set_value() sends nothing. Keys RIGHT/UP, LEFT/DOWN, HOME/END; no page keys; an encoder cannot edit yet (§18 Q2). The halo is the thumb's outline at the pressed opacity with the thumb's colors pre-blended, shown without a fade; disabled fades track, band and thumb (opa_layered)."
+  }
 }

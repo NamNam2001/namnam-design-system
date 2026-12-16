@@ -1,0 +1,60 @@
+/*
+ * Sparkline widget (BEM block: sparkline). RFC 016, ISA-101 Calm Control.
+ *   Elements:  sparkline__svg, sparkline__band (optional normal-range fill), sparkline__line, sparkline__dot (current point)
+ *   Modifiers: none
+ *   States (never in class names):
+ *     data-status = warning | critical | stale | offline (absent when normal).
+ *     Warning/critical color ONLY the end dot; line and band stay neutral. Stale/offline dims the whole graphic.
+ *   Not interactive; no hover/pressed states, no tooltips, no axes or labels on the line.
+ */
+.nn-sparkline {
+  --_dot: var(--nn-sparkline-dot-color);
+  display: block;
+  width: 100%;
+  height: var(--nn-sparkline-height);
+  min-width: 0;
+}
+
+.nn-sparkline__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.nn-sparkline__band {
+  fill: var(--nn-sparkline-band-bg);
+}
+
+.nn-sparkline__line {
+  fill: none;
+  stroke: var(--nn-sparkline-line-color);
+  stroke-width: var(--nn-sparkline-line-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nn-sparkline__dot {
+  fill: var(--_dot);
+  stroke: var(--nn-sparkline-dot-ring);
+  stroke-width: calc(var(--nn-sparkline-dot-ring-width) * 2);
+  paint-order: stroke fill;
+}
+
+.nn-sparkline[data-status='warning'] {
+  --_dot: var(--nn-sparkline-status-warning);
+}
+
+.nn-sparkline[data-status='critical'] {
+  --_dot: var(--nn-sparkline-status-critical);
+}
+
+.nn-sparkline[data-status='stale'],
+.nn-sparkline[data-status='offline'] {
+  --_dot: var(--nn-sparkline-line-color);
+}
+
+.nn-sparkline[data-status='stale'] .nn-sparkline__svg,
+.nn-sparkline[data-status='offline'] .nn-sparkline__svg {
+  opacity: var(--nn-sparkline-dimmed-opacity);
+}

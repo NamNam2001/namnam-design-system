@@ -1,0 +1,293 @@
+/*
+ * Arc widget (BEM block: arc). RFC 017, ISA-101. Two modes in one widget:
+ *   Gauge (read-only, default): role="meter", shows reading + optional normal-range band + optional status row.
+ *   Dial (arc--interactive):     role="slider", drag along ring or arrow keys, knob at desired, tick at current,
+ *                                debounced commit with pending / error / offline statechart matching Setpoint.
+ *   Elements:  arc__dial, arc__svg, arc__track-border, arc__track, arc__range, arc__fill, arc__marker,
+ *              arc__knob, arc__thumb, arc__center, arc__label, arc__value, arc__number, arc__unit,
+ *              arc__meta, arc__actions, arc__feedback, arc__status
+ *   States (never in class names):
+ *     data-status = warning | critical | info | stale | offline
+ *     aria-busy="true" (pending), data-error (failed command), aria-disabled="true" (offline/disabled),
+ *     data-state="hover|pressed|focused" (specimen forcing only).
+ *   ISA-101: track, fill and normal band never turn red/amber; abnormal shows in status row (+ marker at most).
+ */
+.nn-arc {
+  --_w: calc(var(--nn-arc-size) / var(--nn-display-pixel-aspect));
+  --_marker: var(--nn-arc-marker-color);
+
+  display: inline-grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0;
+  box-sizing: border-box;
+  font-family: var(--nn-font-family);
+  user-select: none;
+}
+
+.nn-arc__dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--_w);
+  height: var(--nn-arc-size);
+}
+
+.nn-arc--interactive .nn-arc__dial {
+  touch-action: none;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Nestled into the empty 90-degree bottom opening clear of the stroke and knob. */
+.nn-arc__actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nn-space-sm);
+  margin-block-start: calc(min(var(--nn-control-height-sm), var(--nn-space-2xl)) * -1);
+}
+
+.nn-arc__svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.nn-arc__track-border {
+  fill: none;
+  stroke: var(--nn-arc-track-border);
+  stroke-width: calc(var(--nn-arc-track-width) + var(--nn-stroke-border) * 2);
+  stroke-linecap: round;
+}
+
+.nn-arc__track {
+  fill: none;
+  stroke: var(--nn-arc-track-bg);
+  stroke-width: var(--nn-arc-track-width);
+  stroke-linecap: round;
+}
+
+.nn-arc__range {
+  fill: none;
+  stroke: var(--nn-arc-range-bg);
+  stroke-width: var(--nn-stroke-focus);
+  stroke-linecap: round;
+}
+
+.nn-arc__fill {
+  fill: none;
+  stroke: var(--nn-arc-fill-bg);
+  stroke-width: var(--nn-arc-track-width);
+  stroke-linecap: round;
+}
+
+.nn-arc__marker {
+  fill: none;
+  stroke: var(--_marker);
+  stroke-width: var(--nn-stroke-icon);
+  stroke-linecap: round;
+}
+
+/* Hit-area wrapper >= hit-area.min centered at the knob angle along the ring. */
+.nn-arc__knob {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--nn-arc-hit-area);
+  height: var(--nn-arc-hit-area);
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.nn-arc__thumb {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(var(--nn-arc-thumb-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-arc-thumb-size);
+  border: var(--nn-stroke-border) solid var(--nn-arc-thumb-border);
+  border-radius: var(--nn-radius-pill);
+  background: var(--nn-arc-thumb-bg);
+}
+
+.nn-arc__thumb::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--nn-arc-thumb-size) / -2);
+  border-radius: var(--nn-radius-pill);
+  background: var(--nn-arc-fill-bg);
+  opacity: 0;
+  transition: opacity var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+:root[data-platform='web'] .nn-arc--interactive:hover:not([aria-disabled='true']) .nn-arc__thumb::after,
+.nn-arc--interactive[data-state='hover'] .nn-arc__thumb::after {
+  opacity: var(--nn-opacity-state-hover);
+}
+
+.nn-arc--interactive[data-state='pressed'] .nn-arc__thumb::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+.nn-arc--interactive .nn-arc__dial:focus-visible .nn-arc__thumb,
+.nn-arc--interactive[data-state='focused'] .nn-arc__thumb {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: var(--nn-stroke-focus-offset);
+}
+
+/* Inner readout stays strictly inside the inner circle (radius - track/2 - border - padding). */
+.nn-arc__center {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--nn-space-2xs);
+  max-width: calc(var(--_w) - var(--nn-arc-hit-area) - var(--nn-arc-thumb-size) - var(--nn-space-lg));
+  text-align: center;
+  pointer-events: none;
+}
+
+.nn-arc__label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: calc(var(--_w) - var(--nn-arc-hit-area) - var(--nn-arc-thumb-size) - var(--nn-space-2xl));
+  margin: 0;
+  color: var(--nn-arc-meta-fg);
+  font-size: var(--nn-arc-meta-size);
+  line-height: var(--nn-arc-meta-line);
+  overflow-wrap: anywhere;
+}
+
+.nn-arc__value {
+  margin: 0;
+  color: var(--nn-arc-value-fg);
+  font-size: var(--nn-arc-value-size);
+  font-weight: var(--nn-arc-value-weight);
+  line-height: var(--nn-arc-value-line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: color var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+.nn-arc__number {
+  display: inline-block;
+  min-width: calc(var(--_chars, 2) * 1ch);
+}
+
+.nn-arc__unit {
+  /* smaller inline text must not grow the value's line box */
+  line-height: 1;
+  margin-left: var(--nn-arc-unit-gap);
+  color: var(--nn-arc-meta-fg);
+  font-size: var(--nn-arc-unit-size);
+  font-weight: var(--nn-font-weight-regular);
+}
+
+.nn-arc__meta {
+  max-width: calc(var(--_w) - var(--nn-arc-hit-area) - var(--nn-arc-thumb-size) - var(--nn-space-2xl));
+  margin: 0;
+  color: var(--nn-arc-meta-fg);
+  font-size: var(--nn-arc-meta-size);
+  line-height: var(--nn-arc-meta-line);
+  overflow-wrap: anywhere;
+}
+
+.nn-arc__meta[hidden],
+.nn-arc__feedback[hidden] {
+  display: none;
+}
+
+/* Pending / error / offline feedback below the dial (outside the ring so long messages never wrap against the track). */
+.nn-arc__feedback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nn-space-2xs);
+  max-width: var(--_w);
+  margin: var(--nn-space-xs) 0 0;
+  color: var(--nn-arc-meta-fg);
+  font-size: var(--nn-arc-meta-size);
+  line-height: var(--nn-arc-meta-line);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.nn-arc__status {
+  display: none;
+  justify-content: center;
+  max-width: var(--_w);
+  margin: calc(var(--nn-space-md) * -1) 0 0;
+}
+
+.nn-arc--interactive .nn-arc__status {
+  margin-block-start: var(--nn-space-xs);
+}
+
+.nn-arc[data-status='warning'] .nn-arc__status,
+.nn-arc[data-status='critical'] .nn-arc__status,
+.nn-arc[data-status='info'] .nn-arc__status,
+.nn-arc[data-status='stale'] .nn-arc__status,
+.nn-arc[data-status='offline'] .nn-arc__status {
+  display: flex;
+}
+
+/* Abnormal: only the status row (+ optional marker) changes color, never the track or fill (ISA-101). */
+.nn-arc[data-status='warning'] { --_marker: var(--nn-arc-status-warning); }
+.nn-arc[data-status='critical'] { --_marker: var(--nn-arc-status-critical); }
+
+/* Stale / offline: dim value and graphic while keeping the track neutral. */
+.nn-arc[data-status='stale'] .nn-arc__value,
+.nn-arc[data-status='offline'] .nn-arc__value {
+  color: var(--nn-arc-meta-fg);
+}
+
+.nn-arc[data-status='stale'] .nn-arc__svg,
+.nn-arc[data-status='offline'] .nn-arc__svg {
+  opacity: var(--nn-arc-dimmed-opacity);
+}
+
+/* Pending command on dial: desired value dimmed + inline spinner centered with feedback text. */
+.nn-arc[aria-busy='true'] .nn-arc__value {
+  color: var(--nn-arc-meta-fg);
+}
+
+.nn-arc[aria-busy='true'] .nn-arc__feedback::before {
+  content: '';
+  flex: none;
+  width: calc(var(--nn-arc-meta-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-arc-meta-size);
+  border: var(--nn-stroke-focus) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--nn-radius-pill);
+  animation: nn-spin var(--nn-motion-duration-spin) linear infinite;
+}
+
+.nn-arc[data-error] .nn-arc__feedback {
+  color: var(--nn-arc-error-fg);
+}
+
+.nn-arc[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.nn-arc[aria-disabled='true'] .nn-arc__svg,
+.nn-arc[aria-disabled='true'] .nn-arc__knob,
+.nn-arc[aria-disabled='true'] .nn-arc__value {
+  opacity: var(--nn-arc-disabled-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-arc__thumb::after,
+  .nn-arc__value {
+    transition: none;
+  }
+}

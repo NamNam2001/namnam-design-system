@@ -1,11 +1,18 @@
 {
   "$description": "Semantic color roles, dark theme (default for control-room use). Neutral UI, color only for meaning (ISA-101).",
+  "scan": {
+    "$type": "color",
+    "$description": "A machine-readable code (QR): dark modules on a light plate in both themes, so every phone camera reads it (inverted codes fail on many scanners).",
+    "plate":     { "$value": "{color.white}" },
+    "module":    { "$value": "{color.gray.950}" }
+  },
   "bg": {
     "$type": "color",
     "canvas":    { "$value": "{color.gray.950}" },
     "surface-1": { "$value": "{color.gray.900}" },
     "surface-2": { "$value": "{color.gray.850}" },
-    "surface-3": { "$value": "{color.gray.800}" }
+    "surface-3": { "$value": "{color.gray.800}" },
+    "scrim":     { "$value": "{color.gray.950}", "$description": "Covers the screen behind a modal surface (dialog), at opacity.scrim." }
   },
   "text": {
     "$type": "color",
@@ -48,6 +55,7 @@
     "$type": "number",
     "state": {
       "disabled": { "$value": 0.38, "$description": "Content opacity for disabled controls; audited >= 3:1 on bg.surface-3." }
-    }
+    },
+    "scrim": { "$value": 0.6, "$description": "Opacity of bg.scrim behind a modal surface. Provisional (Gate 2)." }
   }
 }

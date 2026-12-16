@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Progress · Spinner · Skeleton · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/toggle.css">
+  <link rel="stylesheet" href="components/device-card.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/progress.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .rows { display: grid; gap: var(--nn-space-lg); max-width: 560px; }
+    .sample { display: grid; gap: var(--nn-space-xs); }
+    .caption { color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .spinners { display: flex; align-items: center; gap: var(--nn-space-xl); }
+    .cards { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: start; }
+    /* A card-shaped placeholder: the DeviceCard's own surface and padding, with skeletons where its parts go. */
+    .loading-card {
+      display: grid; gap: var(--nn-device-card-gap); padding: var(--nn-device-card-padding);
+      border: var(--nn-stroke-border) solid var(--nn-device-card-border); border-radius: var(--nn-device-card-radius);
+      background: var(--nn-device-card-bg);
+    }
+    .loading-card__lines { display: block; }
+    /* The card's header row: as tall as a control, the icon at its start. */
+    .loading-card__header { display: flex; align-items: center; min-height: max(var(--nn-device-card-icon-size), var(--nn-device-card-control-height)); }
+    .update { display: grid; gap: var(--nn-space-lg); max-width: 640px; margin: var(--nn-space-xl) auto 0; }
+    .update__title { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); }
+    .update__body { margin: 0; color: var(--nn-text-secondary); font-size: var(--nn-type-body-size); line-height: var(--nn-type-body-line-height); }
+    .update__actions { display: flex; justify-content: flex-end; gap: var(--nn-space-sm); }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Progress <span class="ds-mono">· widget · BEM block <code>progress</code> · RFC 006</span></h2>
+      <p class="ds-lead">How far a long task has come. The caller sets the value; the fill jumps to it (no animation between values). Unknown amount: a segment slides. A failure stops the fill and turns it critical, and the words say what failed.</p>
+      <div class="ds-panel"><div class="rows" id="progress"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Spinner <span class="ds-mono">· widget · BEM block <code>spinner</code> · size sm | md | lg</span></h2>
+      <p class="ds-lead">Loading with no idea of the shape yet. Neutral color: loading is normal. Round on the glass (width = height / pixel aspect).</p>
+      <div class="ds-panel"><div class="spinners" id="spinners"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Skeleton <span class="ds-mono">· widget · BEM block <code>skeleton</code> · shape text | block | circle</span></h2>
+      <div class="ds-panel" style="margin-bottom: var(--nn-space-md)"><div class="rows" id="lines"></div></div>
+      <p class="ds-lead">Flat placeholders where content will be, so nothing moves when it arrives. <strong>Static</strong>: no shimmer (a whole-screen shimmer is a continuous redraw on the MCU). Left: the placeholder; right: the loaded card, same height.</p>
+      <div class="ds-panel">
+        <div class="cards" id="skeletons"></div>
+        <p class="caption" id="heights"></p>
+      </div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">A software update screen. "Run" steps through download, install and a failure.</p>
+      <p><button type="button" id="run">Run</button> <button type="button" id="fail">Fail at 60 %</button></p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, node) => el('div', { class: 'sample' }, el('span', { class: 'caption', text: caption }), node);
+
+    function renderProgress() {
+      const update = DS.L({ en: 'Downloading update', vi: 'Đang tải bản cập nhật' });
+      document.getElementById('progress').replaceChildren(
+        sample('determinate · 0', NN.progress({ label: update, value: 0 })),
+        sample('determinate · 0.42', NN.progress({ label: update, value: 0.42 })),
+        sample('determinate · 1', NN.progress({ label: update, value: 1 })),
+        sample('indeterminate · value null, words instead of a number', NN.progress({ label: DS.L({ en: 'Installing', vi: 'Đang cài đặt' }), valueText: DS.L({ en: 'Do not turn off', vi: 'Không tắt nguồn' }) })),
+        sample('error · data-status="error"', NN.progress({ label: update, value: 0.6, status: 'error', valueText: DS.L({ en: 'Connection lost', vi: 'Mất kết nối' }) })),
+        sample('no header · the bar alone', NN.progress({ value: 0.75 })),
+        sample('longest · Vietnamese label truncates, the value never does', NN.progress({ label: DS.L({ en: 'Copying the office-hours schedule to every device on floor 3', vi: 'Đang sao chép lịch giờ hành chính tới mọi thiết bị trên tầng 3' }), value: 0.33 })));
+    }
+
+    function renderSpinners() {
+      document.getElementById('spinners').replaceChildren(
+        sample('sm', NN.spinner({ size: 'sm' })), sample('md (default)', NN.spinner()), sample('lg', NN.spinner({ size: 'lg' })));
+    }
+
+    function renderLines() {
+      const box = (size) => el('span', { class: 'loading-card__lines' }, NN.skeleton({ size }));
+      document.getElementById('lines').replaceChildren(
+        ...['caption', 'body', 'title', 'headline', 'display'].map((size) => sample(`text · ${size} (one line box of type.${size})`, box(size))),
+        sample('text · lines: 3 (the last is shorter)', el('span', { class: 'loading-card__lines' }, NN.skeleton({ lines: 3 }))),
+        sample('circle · icon-sized, round on the glass', NN.skeleton({ shape: 'circle' })));
+    }
+
+    function renderSkeletons() {
+      const placeholder = () => {
+        // One skeleton per part of the card, each on its part's line box: header (icon), title, value, status.
+        return el('div', { class: 'loading-card', 'aria-busy': 'true', 'aria-label': NN.t('loading') },
+          el('span', { class: 'loading-card__header' }, NN.skeleton({ shape: 'circle' })),
+          NN.skeleton({ size: 'body' }),
+          NN.skeleton({ size: 'headline' }),
+          el('span', { class: 'loading-card__lines' }, NN.skeleton({ size: 'caption' })));
+      };
+      const loaded = NN.deviceCard({
+        icon: 'ac_unit', title: DS.L({ en: 'Air conditioner', vi: 'Điều hoà' }), value: NN.num(24, 0), unit: '°C',
+        status: 'ok', statusText: DS.L({ en: 'Cooling · room 26°C', vi: 'Đang làm mát · phòng 26°C' }), control: 'chevron',
+      });
+      const ph = placeholder();
+      document.getElementById('skeletons').replaceChildren(ph, loaded,
+        el('div', { class: 'sample' },
+          el('span', { class: 'caption', text: 'block · fills its slot' }), NN.skeleton({ shape: 'block' })));
+      requestAnimationFrame(() => {
+        document.getElementById('heights').textContent = `placeholder ${Math.round(ph.getBoundingClientRect().height)} px · loaded card ${Math.round(loaded.getBoundingClientRect().height)} px`;
+      });
+    }
+
+    // ---- In context: a software update screen.
+    let timer = null;
+    let step = { phase: 'idle', value: 0 };
+    const bar = () => NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: DS.L({ en: 'Connected', vi: 'Đã kết nối' }) }] });
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const words = {
+        idle: [DS.L({ en: 'Software update', vi: 'Cập nhật phần mềm' }), DS.L({ en: 'Version 1.5.0 is ready. The panel restarts when it is done; devices keep running.', vi: 'Đã có phiên bản 1.5.0. Màn hình sẽ khởi động lại khi xong; các thiết bị vẫn chạy bình thường.' })],
+        download: [DS.L({ en: 'Downloading update', vi: 'Đang tải bản cập nhật' }), DS.L({ en: 'You can keep using the panel.', vi: 'Bạn vẫn dùng màn hình được.' })],
+        install: [DS.L({ en: 'Installing', vi: 'Đang cài đặt' }), DS.L({ en: 'Do not turn off the power.', vi: 'Không tắt nguồn.' })],
+        error: [DS.L({ en: 'Update failed', vi: 'Cập nhật thất bại' }), DS.L({ en: 'The connection was lost. Nothing was changed; try again later.', vi: 'Mất kết nối. Chưa có gì bị thay đổi; hãy thử lại sau.' })],
+      }[step.phase];
+      const progress = step.phase === 'idle' ? null : NN.progress({
+        label: words[0],
+        value: step.phase === 'install' ? null : step.value,
+        status: step.phase === 'error' ? 'error' : undefined,
+        valueText: step.phase === 'install' ? DS.L({ en: 'Do not turn off', vi: 'Không tắt nguồn' }) : step.phase === 'error' ? DS.L({ en: 'Connection lost', vi: 'Mất kết nối' }) : undefined,
+      });
+      const actions = step.phase === 'idle' || step.phase === 'error'
+        ? [NN.button({ variant: 'ghost', label: DS.L({ en: 'Later', vi: 'Để sau' }) }), NN.button({ variant: 'primary', label: step.phase === 'error' ? DS.L({ en: 'Try again', vi: 'Thử lại' }) : DS.L({ en: 'Update now', vi: 'Cập nhật ngay' }), onClick: () => run() })]
+        : step.phase === 'download' ? [NN.button({ variant: 'secondary', label: DS.L({ en: 'Cancel', vi: 'Huỷ' }), onClick: reset })] : [];
+      document.getElementById('frame').replaceChildren(bar(),
+        el('div', { class: 'ds-frame__body' },
+          el('div', { class: 'update' },
+            el('h3', { class: 'update__title', text: words[0] }),
+            el('p', { class: 'update__body', text: words[1] }),
+            progress || '',
+            el('div', { class: 'update__actions' }, ...actions))));
+    }
+
+    function reset() { clearInterval(timer); step = { phase: 'idle', value: 0 }; renderFrame(); }
+    function run(failAt) {
+      clearInterval(timer);
+      step = { phase: 'download', value: 0 };
+      timer = setInterval(() => {
+        if (step.phase === 'download') {
+          step.value = Math.round((step.value + 0.1) * 10) / 10;
+          if (typeof failAt === 'number' && step.value >= failAt) { step.phase = 'error'; clearInterval(timer); }
+          else if (step.value >= 1) step.phase = 'install';
+        } else if (step.phase === 'install') { step.phase = 'idle'; clearInterval(timer); }
+        renderFrame();
+      }, 400);
+      renderFrame();
+    }
+    document.getElementById('run').addEventListener('click', () => run());
+    document.getElementById('fail').addEventListener('click', () => run(0.6));
+
+    function render() {
+      renderProgress();
+      renderSpinners();
+      renderLines();
+      renderSkeletons();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('progress', 'spinner', 'skeleton'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

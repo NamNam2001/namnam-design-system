@@ -1,0 +1,29 @@
+{
+  "$description": "Component tokens for Badge (BEM: badge) and StatusDot (BEM: status-dot): a count or short tag on something else, and a device's health as a dot and words (RFC 007).",
+  "component": {
+    "badge": {
+      "height":      { "$value": "{type.caption.line-height}" },
+      "padding-x":   { "$value": "{space.xs}" },
+      "radius":      { "$value": "{radius.pill}" },
+      "font-size":   { "$value": "{type.caption.size}" },
+      "font-weight": { "$value": "{font.weight.semibold}" },
+      "neutral":  { "bg": { "$value": "{bg.surface-3}" },          "fg": { "$value": "{text.primary}" } },
+      "accent":   { "bg": { "$value": "{accent.default}" },        "fg": { "$value": "{on.accent}" } },
+      "critical": { "bg": { "$value": "{status.critical-strong}" }, "fg": { "$value": "{on.critical}" } }
+    },
+    "status-dot": {
+      "size":       { "$value": "{space.xs}" },
+      "gap":        { "$value": "{space.xs}" },
+      "label-size": { "$value": "{type.caption.size}" },
+      "label-line": { "$value": "{type.caption.line-height}" },
+      "label-fg":   { "$value": "{text.secondary}" },
+      "status": {
+        "ok":       { "$value": "{status.success}" },
+        "warning":  { "$value": "{status.warning}" },
+        "critical": { "$value": "{status.critical}" },
+        "info":     { "$value": "{status.info}" },
+        "offline":  { "$value": "{text.secondary}" }
+      }
+    }
+  }
+}

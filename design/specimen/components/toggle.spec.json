@@ -25,8 +25,22 @@
   "behavior": [
     "The button element is the hit area (>= control.height.md); the track is what is drawn.",
     "Pending: the thumb moves to the desired side immediately and shows a spinner until the device confirms.",
-    "On error or timeout the owner reverts aria-checked and reports why (desired vs reported, playbook 6.2)."
+    "On error or timeout the owner reverts aria-checked and reports why (desired vs reported, playbook 6.2).",
+    "The thumb is toggle.thumb-size / display.pixel-aspect wide, so it looks round on panels with non-square pixels; its travel keeps the same gap to both ends."
   ],
   "a11y": { "role": "switch", "notes": "aria-checked reflects the desired state; aria-label names the device." },
-  "lvgl": { "create": "nn_toggle_create", "notes": "lv_switch with LV_STATE_CHECKED; pending is a custom state flag plus spinner." }
+  "lvgl": {
+    "create": "nn_toggle_create",
+    "source": "ui-embedded/widgets/toggle/nn_toggle.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_toggle.c",
+    "enums": [],
+    "states": {
+      "on": "LV_STATE_CHECKED",
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY",
+      "disabled": "LV_STATE_DISABLED",
+      "pending": "nn_toggle_set_pending"
+    },
+    "notes": "Not lv_switch: an lv_button with no look is the hit area, max(toggle.hit-area, track), with the track and thumb as plain children; states trickle down from the button. A tap flips LV_STATE_CHECKED and sends LV_EVENT_VALUE_CHANGED; nn_toggle_set_checked() (the device's reported state) sends nothing and does not slide before the first draw. Pressed is the thumb color pre-blended into the track; disabled fades track and thumb as one layer (opa_layered); the thumb slides with translate_x. Pending ignores taps and turns a spinner on the thumb; offline is LV_STATE_DISABLED plus the owner's label."
+  }
 }

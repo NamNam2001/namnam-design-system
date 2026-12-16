@@ -1,0 +1,24 @@
+{
+  "$description": "Component tokens for Toast (BEM: toast): a short message over the bottom of the screen that hides itself: an info event (PLAYBOOK §9) or a failed command (§6.2), RFC 002. Flat, 1 px border, no shadow.",
+  "component": {
+    "toast": {
+      "bg":        { "$value": "{bg.surface-3}", "$description": "A step off the cards it covers, so it reads as on top without a shadow." },
+      "fg":        { "$value": "{text.primary}" },
+      "border":    { "$value": "{border.default}" },
+      "radius":    { "$value": "{radius.md}" },
+      "max-width": { "$value": "{layout.toast-width}" },
+      "margin":    { "$value": "{space.lg}", "$description": "Room between the toast and the bottom and side edges of the screen." },
+      "padding-x": { "$value": "{space.md}" },
+      "padding-y": { "$value": "{space.sm}" },
+      "gap":       { "$value": "{space.sm}" },
+      "icon-size": { "$value": "{icon.size.md}" },
+      "text-size": { "$value": "{type.body.size}" },
+      "text-line": { "$value": "{type.body.line-height}" },
+      "duration":  { "$value": "{motion.duration.dwell}" },
+      "status": {
+        "info":  { "$value": "{status.info}" },
+        "error": { "$value": "{status.critical}", "$description": "A failed command: the critical color, with an icon and words that say so." }
+      }
+    }
+  }
+}

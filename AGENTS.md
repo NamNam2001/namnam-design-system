@@ -5,11 +5,15 @@ The full rulebook is [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md). Read the sections t
 
 ## What this repo is
 
-**NamNam** is a design system for IoT control UIs: one token source → embedded UI (LVGL on ESP32-P4, 7" 1024×600 touch panel for now) and web app.
+**NamNam** is a design system for IoT control UIs: one token source → embedded UI (LVGL on ESP32-S31, 7" 1024×600 parallel-RGB touch panel, PLAYBOOK §13) and web app.
 Design philosophy: **Calm Control** (PLAYBOOK §1–§2): ISA-101 High-Performance HMI as the backbone (neutral UI, color only for abnormal states, state always visible), Apple HIG for refinement.
 
-Current state: tokens + build pipeline + web specimens for 5 widgets (Button, Toggle, Slider/Setpoint, List/ListItem, DeviceCard).
-**Not done yet:** LVGL widget code, real-board review, final font, final panel size (open questions: PLAYBOOK §18).
+Current state: tokens + build pipeline + web specimens for 29 widgets (Button, Toggle, Checkbox, Slider/Setpoint/Arc, Stepper, Input, Keyboard/Keypad, List/ListItem, DeviceCard, StatTile, Sparkline, Dialog, Sheet, Picker, Calendar, QrCode, IdleFace, Banner, Toast, StatusBar, Progress, Spinner, Skeleton, Badge, StatusDot, EmptyState, SegmentedControl, NavRail);
+LVGL code in `ui-embedded/` covers Button, Toggle, Slider, Setpoint, List/ListItem, DeviceCard, Badge, StatusDot, StatusBar, NavRail, Banner, Toast and Dialog. The PC simulator runs behaviour tests, geometry audits, web parity and run-time theme switching, with native 4.3-inch coverage for the status and feedback widgets. The [production checklist](docs/PRODUCTION.md) tracks remaining ports and review. To build panel firmware on this UI (by hand or with an AI agent), follow [`docs/FIRMWARE-GUIDE.md`](docs/FIRMWARE-GUIDE.md). Dialog, Banner, Toast, StatusBar and the patterns AlarmCenter, ConnectionState, AppShell and Idle Display are awaiting Gate 2 review (RFCs in `design/rfcs/`).
+AlarmCenter, ConnectionState and AppShell have LVGL renderers and pure C statecharts in `ui-embedded/modules/`. The simulator checks their scenarios against the web scenario lists and renders them at both panel sizes.
+Screens: Home, Alarms, Area, Devices and Settings composed in `design/screens/panel.html` (mock transport in `design/contracts/`, a simulation for every screen state, `tools/patterns/panel.test.mjs`; specs in `design/screens/`). The contract has a JSON Schema and matching C model in `ui-embedded/core/nn_model.h`. The Figma plugin generates variables, a Foundations page and a Components page (14 component sets: Button, Toggle, Badge, StatusDot, ListItem, DeviceCard, SegmentedControl, NavRail, StatusBar, Banner, Progress, EmptyState; + a spec sheet per widget).
+Home also runs in native LVGL through the generic app HAL and simulator transport, with screen parity at both panel sizes. The generated C model uses `float` for readings, setpoints and levels.
+**Not done yet:** LVGL ports for the remaining widgets, firmware transport integration, real-board review, final font, exact panel model (open questions: PLAYBOOK §18).
 
 ## Commands
 
@@ -17,7 +21,10 @@ Current state: tokens + build pipeline + web specimens for 5 widgets (Button, To
 npm run tokens          # build tokens -> build/ (CSS, JS, LVGL headers) + contrast audit
 npm run check           # tokens (strict contrast audit) + static design lint
 npm run test:browser    # geometry audit of every specimen: hit areas, containment, line boxes (needs Chrome)
-npm run verify          # check + test:browser; run before every commit
+npm run test:patterns   # drive every statechart branch of each pattern specimen and every screen state of the composed panel
+npm run verify          # check + test:browser + test:patterns; run before every commit
+npm run sim             # LVGL: build the PC simulator, run widget behaviour tests + geometry audit, render specimens to PNG
+npm run test:parity     # after sim: compare LVGL widgets with their web specimens (size, radius, border, ring, pixel colors)
 ```
 
 `npm install` once (only dev dependency: playwright-core, drives the installed Chrome; nothing is downloaded). The token build itself has no dependencies (Node >= 18). Specimens: open `design/specimen/index.html` in a browser (works from file://).
@@ -28,13 +35,22 @@ npm run verify          # check + test:browser; run before every commit
 |---|---|---|
 | `tokens/` | Source of truth, W3C DTCG JSON: `primitive.json` → `base.json` + `semantic/<theme>.json` + `modes/<platform>.json` → `component/<widget>.json` | **Yes: the only place values change** |
 | `tools/tokens-build/build.mjs` | Zero-dependency build: resolve aliases, emit CSS/JS/C, run contrast audit. System prefix lives in `SYSTEM` | Yes, carefully |
-| `build/` | GENERATED: `web/tokens.css`, `web/tokens.js`, `embedded/nn_theme*.h`, `audit.md` | **Never by hand**; regenerate and commit with `tokens/` |
+| `build/` | GENERATED: `web/tokens.css`, `web/tokens.js`, `embedded/nn_theme*.h` (macros), `embedded/nn_tokens*.{h,c}` (run-time tables), `audit.md` | **Never by hand**; regenerate and commit with `tokens/` |
 | `design/specimen/components/*.css` | Widget styles (BEM, `nn-` prefix); `base.css` holds shared keyframes | Yes |
 | `design/specimen/components/<block>.spec.json` | Machine-readable widget spec: elements, modifiers, state hooks, tokens, behavior. Must match the CSS | Yes, in the same commit as the CSS |
 | `tools/design-lint/` | `lint.mjs` (static rules) and `browser-audit.mjs` (runs `DS.audit()` on every specimen) | Yes, when adding a rule |
 | `tools/figma-plugin/` | Figma plugin source (`plugin.js`, `manifest.json`) and `test-sync.mjs` (runs it against a fake Figma API). Built to `build/figma/` by `npm run tokens` | Yes; Figma output is generated, never edited by hand |
 | `design/specimen/components/widgets.js` | Widget factories `NN.*` + simulated device command | Yes |
+| `design/specimen/modules/<name>.js` | Modules (patterns): a pure statechart (`reduce`, `view`) + a renderer that composes widgets; no colors or sizes of their own | Yes, after its RFC (`design/rfcs/`) |
+| `ui-embedded/modules/<name>/` | Pure C statecharts consume the P1 model. Companion LVGL renderers compose widgets and report intent. | Yes, with their web modules and C simulator scenarios |
+| `ui-embedded/app/` | Firmware HAL interfaces, LVGL adapters and the Home composition that consumes P1 records | Yes, with the screen spec and simulator parity |
+| `design/rfcs/`, `design/requests/`, `design/screens/` | RFCs for new widgets / patterns (Gate 2), briefs, screen specs (Gate 1); templates in PLAYBOOK §16.18 | Yes |
+| `tools/patterns/` | `<name>.test.mjs`: drives every branch of a pattern's statechart in its specimen, and `panel.test.mjs` every screen of the composed panel (`npm run test:patterns`) | Yes, with the module or screen |
+| `design/screens/panel.{html,js}` | The composed panel: screens compose widgets and modules only; layout CSS from tokens; covered by the lint and the browser audit | Yes, after the screen's spec |
 | `design/specimen/*.html` | One specimen page per layer/widget | Yes |
+| `ui-embedded/` | LVGL 9 code, an ESP-IDF component: `core/nn_ui` (token table, theme switch, fonts), `core/nn_audit` (geometry audit), `widgets/<block>/nn_<block>.{c,h}`, `specimen/` (LVGL screens on `nn_specimen_kit`), `sim/` (simulator, `test_widgets.c`, parity cases in `sim_parity.c`) | Yes; values only through `nn_ui_tokens()`, public LVGL API only |
+| `tools/sim/` | `sim.mjs` builds and runs the simulator (`npm run sim`; finds CMake, Ninja and MSVC on its own); `parity.mjs` compares its measurements with the web (`npm run test:parity`) | Yes |
+| `tools/fonts/glyphs.mjs` | The embedded font's glyph subset (PLAYBOOK §13.1); checked against UI copy by the lint | Yes, when copy needs a new symbol |
 | `docs/PLAYBOOK.md` | Rules, workflows, decision log | Yes: record every decision in §19 |
 
 ## Hard rules (never break these)
@@ -54,6 +70,7 @@ npm run verify          # check + test:browser; run before every commit
 9. **Localization**: all docs and code comments are in English. UI copy is localized: English is the default, Vietnamese ships at launch.
    Widget/system strings live in the `MESSAGES` catalog in `widgets.js` (`NN.t('key')`); specimen sample copy uses `DS.L({ en, vi })`.
    Numbers via `NN.num(value, decimals)` (Intl.NumberFormat), never a hard-coded `,` or `.`. Check the longest string and Vietnamese diacritics with the EN/VI switch in the specimen toolbar.
+   UI copy uses only characters in `tools/fonts/glyphs.mjs` (the panel font's subset) and Vietnamese is precomposed (NFC); `lint: glyphs` enforces both.
 
 ## How to handle a request
 
@@ -77,6 +94,7 @@ Templates (brief, RFC, screen spec, feature spec): PLAYBOOK §16.18.
 ## Definition of done (self-check before asking for review: PLAYBOOK §16.17)
 
 - [ ] `npm run verify` passes (contrast, raw values, token refs, naming, spec vs CSS, English, hit areas, containment, line boxes)
+- [ ] LVGL widget: `npm run sim` passes (behaviour tests + `nn_audit` on its specimen), `npm run test:parity` passes with the widget's cases (in `ui-embedded/sim/sim_parity.c`, plus an adapter in `tools/sim/parity.mjs`), and its PNGs were looked at in dark + light; the spec's `lvgl` section names the real code
 - [ ] New or changed widget: `<block>.spec.json` updated together with the CSS
 - [ ] Specimen shows every modifier × state, checked in dark + light and web + embedded-7in
 - [ ] Every statechart branch can be simulated and renders correctly

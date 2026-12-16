@@ -1,0 +1,63 @@
+/*
+ * Banner widget (BEM block: banner). Playbook §9 (warnings until they clear), acknowledged alarms still active,
+ * system notices; RFC 002.
+ *   Elements:  banner__icon, banner__title, banner__meta, banner__action (one ghost button, sm)
+ *   States (never in class names):
+ *     data-status = info | warning | critical   (the icon's color and shape only: the surface stays neutral, ISA-101)
+ *   In the screen's flow, under the status bar. Not a control itself: only its action takes a tap. One row tall
+ *   with or without the action; a long title wraps (two lines fit on the panel) and grows the row past that.
+ *   Flat surface + 1 px border, no shadow (embedded-first, AGENTS rule 7).
+ */
+.nn-banner {
+  --_icon: var(--nn-banner-status-info);
+
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--nn-banner-gap);
+  min-height: var(--nn-banner-min-height);
+  padding: var(--nn-banner-padding-y) var(--nn-banner-padding-x);
+  border: var(--nn-stroke-border) solid var(--nn-banner-border);
+  border-radius: var(--nn-banner-radius);
+  background: var(--nn-banner-bg);
+  color: var(--nn-banner-fg);
+  font-family: var(--nn-font-family);
+  animation: nn-fade-in var(--nn-motion-duration-enter) var(--nn-motion-easing-standard);
+}
+
+.nn-banner[data-status='info'] { --_icon: var(--nn-banner-status-info); }
+.nn-banner[data-status='warning'] { --_icon: var(--nn-banner-status-warning); }
+.nn-banner[data-status='critical'] { --_icon: var(--nn-banner-status-critical); }
+
+.nn-banner__icon {
+  flex: none;
+  width: var(--nn-banner-icon-size);
+  height: var(--nn-banner-icon-size);
+  color: var(--_icon);
+  font-size: var(--nn-banner-icon-size);
+}
+
+.nn-banner__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--nn-banner-title-size);
+  font-weight: var(--nn-font-weight-medium);
+  line-height: var(--nn-banner-title-line);
+  overflow-wrap: anywhere;
+}
+
+/* The time (and source): one line, after the title, like a log. */
+.nn-banner__meta {
+  flex: none;
+  color: var(--nn-banner-meta-fg);
+  font-size: var(--nn-banner-meta-size);
+  line-height: var(--nn-banner-meta-line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nn-banner__action {
+  flex: none;
+  display: flex;
+}

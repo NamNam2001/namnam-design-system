@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alarms · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/list-item.css">
+  <link rel="stylesheet" href="components/device-card.css">
+  <link rel="stylesheet" href="components/dialog.css">
+  <link rel="stylesheet" href="components/banner.css">
+  <link rel="stylesheet" href="components/toast.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <script src="modules/alarm-center.js"></script>
+  <style>
+    .sim { display: grid; gap: var(--nn-space-xs); }
+    .sim__row { display: flex; flex-wrap: wrap; gap: var(--nn-space-xs); align-items: center; }
+    .sim__label { min-width: 280px; color: var(--nn-text-secondary); font-size: 13px; }
+    .dash { display: grid; align-content: start; gap: var(--nn-space-md); }
+    .dash__grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(2, 1fr); }
+    /* Where the module's toasts appear: over the screen's bottom edge. */
+    .toast-layer { position: absolute; inset: 0; display: grid; align-items: end; justify-items: center; padding: var(--nn-toast-margin); pointer-events: none; }
+    .columns { display: grid; gap: var(--nn-space-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); align-items: start; }
+    .caption { margin: 8px 0 0; color: var(--nn-text-secondary); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Alarms <span class="ds-mono">· pattern · module <code>alarm-center</code> · RFC 003</span></h2>
+      <p class="ds-lead">Decides which alarm shows where (§9). A <strong>critical</strong> alarm blocks the screen until it is acknowledged, the oldest first, one at a time, even after it clears. A <strong>warning</strong> stays in the banner until it clears; an acknowledged critical alarm that is still active takes the banner first. <strong>Info</strong> is a toast, unless a dialog is up. Every change goes into the history. The screen opens on a warning and a critical alarm; the buttons simulate every branch of the statechart.</p>
+      <div class="ds-panel">
+        <div class="sim" id="sim"></div>
+        <p class="caption" id="clock"></p>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Screen · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">The module's output on a room dashboard. The dialog is shown in place on its scrim, so the buttons above stay usable while an alarm waits (the app shows it as a modal). Each card shows its own state from the device: a critical alarm that cleared shows a normal card while its dialog still waits.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame ds-frame--overlay" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <div class="columns">
+        <div>
+          <h2>State</h2>
+          <p class="ds-lead">The alarm list and what the screen derives from it.</p>
+          <div class="ds-panel" id="readout"></div>
+        </div>
+        <div id="history-section">
+          <h2>History</h2>
+          <p class="ds-lead">Every transition and info event, the newest first (the panel keeps 50). Neutral icons: a record, not a live state.</p>
+          <div class="ds-panel" id="history"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Statechart</h2>
+      <pre class="ds-statechart">critical: latching (ISA-18.2), it needs the acknowledgment even when it clears first
+
+  (none) ──raise──► active, unacked ──acknowledge──► active, acked ──clear──► (none)
+                      │        ▲
+                clear │        │ raise
+                      ▼        │
+                    cleared, unacked ──acknowledge──► (none)
+
+warning: gone when resolved, no acknowledgment (§9)
+
+  (none) ──raise──► active ──clear──► (none)
+
+info: an event, not a state ──► a toast (unless a dialog is up) and a history line
+
+dialog  = the oldest critical alarm waiting for its acknowledgment ("1 of n" while others wait)
+banner  = the most severe active alarm not waiting, the newest first; its action: "View" or "n alarms"
+buzzer  = on while a critical alarm waits for its acknowledgment</pre>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+
+    /* The simulated sources: what a controller would report, in the panel's language. */
+    const SOURCES = {
+      temperature: {
+        id: 'server-room.temperature-high', level: 'critical', icon: 'thermostat',
+        place: () => DS.L({ en: 'Server room', vi: 'Phòng máy chủ' }),
+        title: () => DS.L({ en: 'High temperature', vi: 'Nhiệt độ cao' }),
+        body: () => DS.L({ en: `Server room is at ${NN.num(41, 0)} °C, above its ${NN.num(35, 0)} °C limit. Check the air conditioner.`, vi: `Phòng máy chủ đang ở ${NN.num(41, 0)} °C, vượt ngưỡng ${NN.num(35, 0)} °C. Hãy kiểm tra điều hoà.` }),
+        normal: () => ({ value: NN.num(24, 0), unit: '°C' }),
+        alarm: () => ({ value: NN.num(41, 0), unit: '°C', statusText: DS.L({ en: `Above the ${NN.num(35, 0)} °C limit`, vi: `Vượt ngưỡng ${NN.num(35, 0)} °C` }) }),
+      },
+      leak: {
+        id: 'plant-room.water-leak', level: 'critical', icon: 'water_drop',
+        place: () => DS.L({ en: 'Plant room', vi: 'Phòng kỹ thuật' }),
+        title: () => DS.L({ en: 'Water leak', vi: 'Rò rỉ nước' }),
+        body: () => DS.L({ en: 'The sensor under the chiller is wet. Close the supply valve.', vi: 'Cảm biến dưới máy làm lạnh bị ướt. Hãy khoá van cấp nước.' }),
+        normal: () => ({ value: DS.L({ en: 'Dry', vi: 'Khô' }) }),
+        alarm: () => ({ value: DS.L({ en: 'Wet', vi: 'Ướt' }), statusText: DS.L({ en: 'Leak under the chiller', vi: 'Rò rỉ dưới máy làm lạnh' }) }),
+      },
+      humidity: {
+        id: 'meeting-room-a.humidity-high', level: 'warning', icon: 'humidity_percentage',
+        place: () => DS.L({ en: 'Meeting room A', vi: 'Phòng họp A' }),
+        title: () => DS.L({ en: 'High humidity', vi: 'Độ ẩm cao' }),
+        body: () => DS.L({ en: `Meeting room A is at ${NN.num(72, 0)}%, above its ${NN.num(65, 0)}% limit.`, vi: `Phòng họp A đang ở ${NN.num(72, 0)}%, vượt ngưỡng ${NN.num(65, 0)}%.` }),
+        normal: () => ({ value: NN.num(55, 0), unit: '%' }),
+        alarm: () => ({ value: NN.num(72, 0), unit: '%', statusText: DS.L({ en: `Above the ${NN.num(65, 0)}% limit`, vi: `Vượt ngưỡng ${NN.num(65, 0)}%` }) }),
+      },
+      filter: {
+        id: 'ahu-2.filter-dirty', level: 'warning', icon: 'air',
+        place: () => DS.L({ en: 'Air handling unit 2', vi: 'Máy xử lý không khí 2' }),
+        title: () => DS.L({ en: 'Filter needs cleaning', vi: 'Bộ lọc cần vệ sinh' }),
+        body: () => DS.L({ en: `Airflow is ${NN.num(30, 0)}% below normal.`, vi: `Lưu lượng gió thấp hơn bình thường ${NN.num(30, 0)}%.` }),
+        normal: () => ({ value: NN.num(100, 0), unit: '%' }),
+        alarm: () => ({ value: NN.num(70, 0), unit: '%', statusText: DS.L({ en: 'Filter needs cleaning', vi: 'Bộ lọc cần vệ sinh' }) }),
+      },
+    };
+    const INFO = () => ({ title: DS.L({ en: 'Exhaust fan turned off by schedule', vi: 'Quạt hút đã tắt theo lịch' }), icon: 'schedule' });
+
+    /* A panel clock that moves one minute per event, so times read in order and tests are repeatable. */
+    const START = new Date(2026, 10, 16, 14, 30).getTime();
+    let minute = 0;
+    const tick = () => new Date(START + (minute++) * 60000);
+
+    /* The log is the specimen's record of what happened, kept as recipes so a language switch rebuilds the words.
+       It lives in the tab's session storage: the language switch reloads the page, and the alarms must survive it. */
+    const STORE = 'ds.alarm-center';
+    let log = [];
+    const save = () => { try { sessionStorage.setItem(STORE, JSON.stringify({ minute, log })); } catch { /* file:// without storage */ } };
+    const load = () => {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(STORE));
+        if (!saved || !Array.isArray(saved.log)) return false;
+        minute = saved.minute;
+        log = saved.log.map((x) => ({ ...x, at: new Date(x.at) }));
+        return true;
+      } catch { return false; }
+    };
+    const OPENING = [['raise', 'humidity'], ['raise', 'temperature']];
+    const build = (x) => {
+      if (x.type === 'raise') {
+        const s = SOURCES[x.key];
+        return { type: 'raise', id: s.id, level: s.level, title: s.title(), body: s.body(), source: s.place(), at: x.at };
+      }
+      if (x.type === 'clear') return { type: 'clear', id: SOURCES[x.key].id, at: x.at };
+      if (x.type === 'info') return { type: 'info', ...INFO(), at: x.at };
+      return x; // acknowledge: { type, id, at }
+    };
+
+    let center = null;
+    let dom = {};
+
+    function simulate(type, key) {
+      const entry = { type, key, at: tick() };
+      log.push(entry);
+      center.dispatch(build(entry));
+    }
+
+    function reset() {
+      log = [];
+      minute = 0;
+      center.replay([]);
+    }
+
+    function renderSim() {
+      const btn = (label, onClick) => NN.button({ variant: 'secondary', size: 'sm', label, onClick });
+      const row = (label, ...buttons) => el('div', { class: 'sim__row' }, el('span', { class: 'sim__label', text: label }), ...buttons);
+      document.getElementById('sim').replaceChildren(
+        row('Server room · high temperature (critical)', btn('Raise temperature', () => simulate('raise', 'temperature')), btn('Clear temperature', () => simulate('clear', 'temperature'))),
+        row('Plant room · water leak (critical)', btn('Raise leak', () => simulate('raise', 'leak')), btn('Clear leak', () => simulate('clear', 'leak'))),
+        row('Meeting room A · high humidity (warning)', btn('Raise humidity', () => simulate('raise', 'humidity')), btn('Clear humidity', () => simulate('clear', 'humidity'))),
+        row('Air handling unit 2 · filter (warning)', btn('Raise filter', () => simulate('raise', 'filter')), btn('Clear filter', () => simulate('clear', 'filter'))),
+        row('Events', btn('Info event', () => simulate('info')), btn('Reset', reset)));
+    }
+
+    /* The device layer of the simulation: each card shows its source's own state. */
+    function renderCards(state) {
+      const active = new Set(state.alarms.filter((a) => a.active).map((a) => a.id));
+      dom.cards.replaceChildren(...Object.values(SOURCES).map((s) => {
+        const on = active.has(s.id);
+        const data = on ? s.alarm() : s.normal();
+        return NN.deviceCard({ icon: s.icon, title: s.place(), control: 'none', status: on ? s.level : 'ok', ...data });
+      }));
+    }
+
+    function stateWords(a) {
+      if (a.level === 'warning') return 'active';
+      return `${a.active ? 'active' : 'cleared'}, ${a.unacked ? 'unacked' : 'acked'}`;
+    }
+
+    function renderReadout(state, v) {
+      const name = (a) => (a ? `${a.title} · ${a.source}` : '-');
+      const rows = [
+        ['Dialog', v.dialog ? `${name(v.dialog)}${v.waiting > 1 ? ` (1 of ${v.waiting})` : ''}` : '-'],
+        ['Banner', name(v.banner)],
+        ['Alarms in the list', String(v.count)],
+        ['Buzzer', v.buzzer ? 'on' : 'off'],
+        ...state.alarms.map((a) => [`${a.level}: ${a.title}`, stateWords(a)]),
+      ];
+      document.getElementById('readout').replaceChildren(el('table', { class: 'ds-table' },
+        el('tbody', {}, ...rows.map(([k, val]) => el('tr', {}, el('th', { text: k, scope: 'row' }), el('td', { text: val, 'data-readout': k }))))));
+      const hm = new Intl.DateTimeFormat(NN.locale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(START + minute * 60000);
+      document.getElementById('clock').textContent = `Panel clock: ${hm} (one minute per event)`;
+      dom.bar.update({ time: `${hm} · ${DS.L({ en: 'Mon 16 Nov', vi: 'Thứ Hai 16/11' })}` });
+    }
+
+    function renderFrame() {
+      const frame = document.getElementById('frame');
+      dom = {
+        bar: NN.statusBar({ items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
+        banner: el('div', { id: 'banner-slot' }),
+        cards: el('div', { class: 'dash__grid' }),
+        overlay: el('div', { class: 'ds-stage ds-stage--cover', id: 'overlay', hidden: '' }),
+        toasts: el('div', { class: 'toast-layer', id: 'toasts' }),
+      };
+      frame.replaceChildren(
+        dom.bar,
+        el('div', { class: 'ds-frame__body' }, el('div', { class: 'dash' }, dom.banner, dom.cards)),
+        dom.overlay,
+        dom.toasts);
+    }
+
+    function render() {
+      renderSim();
+      renderFrame();
+      center = NN.alarmCenter({
+        bannerSlot: dom.banner,
+        overlay: dom.overlay,
+        toastHost: dom.toasts,
+        history: document.getElementById('history'),
+        now: tick,
+        onOpenList: () => document.getElementById('history-section').scrollIntoView({ behavior: 'smooth' }),
+        onChange: (state, v, event) => {
+          if (event && event.type === 'acknowledge') log.push({ ...event });
+          save();
+          renderCards(state);
+          renderReadout(state, v);
+        },
+      });
+      center.replay(log.map(build));
+    }
+
+    /* Opening state (a new tab): a warning, then a critical alarm on top of it. */
+    if (!load()) for (const [type, key] of OPENING) log.push({ type, key, at: tick() });
+
+    DS.onChange(render);
+    render();
+    window.ALARM_SPECIMEN = { view: () => center.view(), state: () => center.state() };
+  })();
+  </script>
+</body>
+</html>

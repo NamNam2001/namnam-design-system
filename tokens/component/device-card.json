@@ -8,6 +8,7 @@
       "padding":     { "$value": "{space.md}" },
       "gap":         { "$value": "{space.sm}" },
       "icon-size":   { "$value": "{icon.size.lg}" },
+      "chevron-size": { "$value": "{icon.size.md}", "$description": "Interactive cards: the chevron at the end of the header." },
       "icon-off":    { "$value": "{text.secondary}" },
       "icon-on":     { "$value": "{accent.text}" },
       "title-size":  { "$value": "{type.body.size}" },

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sheet · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/checkbox.css">
+  <link rel="stylesheet" href="components/stepper.css">
+  <link rel="stylesheet" href="components/list-item.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/sheet.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .stages { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr)); }
+    .stage { height: 420px; padding: 0; }
+    .caption { margin: 8px 0 0; color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .detail { max-width: 640px; display: grid; gap: var(--nn-space-md); }
+    .detail__name { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: 600; }
+    .days { display: flex; flex-wrap: wrap; gap: var(--nn-space-sm); }
+    .note { margin: 0; color: var(--nn-text-secondary); }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Sheet <span class="ds-mono">· widget · BEM block <code>sheet</code> · role=dialog · RFC 018</span></h2>
+      <p class="ds-lead">Non-critical modal panel sliding from the bottom or end edge for secondary tasks (mode selection, schedule editing, device details, filters, and later Picker options). Never for critical alarms (use Dialog, RFC 001). Flat surface, 1 px border on exposed edges, no shadow. Shown here in place on the scrim.</p>
+      <div class="ds-panel"><div class="stages" id="gallery"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Live: modal</h2>
+      <p class="ds-lead">Opens each sheet via <code>showModal()</code>. Focus enters the sheet and returns to the opener on close. Scrim tap and Esc dismiss by default; <code>dismissible: false</code> ignores both when actions own Cancel / Save.</p>
+      <div class="ds-panel">
+        <div class="ds-controls" id="openers"></div>
+        <p class="caption" id="result" aria-live="polite">Closed with: -</p>
+      </div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">Settings schedule edit: 7" uses the trailing <code>--end</code> sheet beside settings context; 4.3" uses the full-width <code>bottom</code> sheet leaving context visible above while its body scrolls.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame ds-frame--overlay" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const clock = (v) => `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`;
+    const modes = () => [
+      { icon: 'ac_unit', title: DS.L({ en: 'Cooling', vi: 'Làm mát' }), trailing: DS.L({ en: 'Active', vi: 'Đang dùng' }) },
+      { icon: 'eco', title: DS.L({ en: 'Eco', vi: 'Tiết kiệm' }) },
+      { icon: 'air', title: DS.L({ en: 'Fan only', vi: 'Chỉ quạt' }) },
+      { icon: 'water_drop', title: DS.L({ en: 'Dry', vi: 'Hút ẩm' }) },
+    ];
+    const modeList = () => NN.list({ items: modes().map((m) => NN.listItem({ ...m, interactive: true })) });
+
+    const scheduleBody = () => {
+      const days = [
+        DS.L({ en: 'Mon', vi: 'T2' }),
+        DS.L({ en: 'Tue', vi: 'T3' }),
+        DS.L({ en: 'Wed', vi: 'T4' }),
+        DS.L({ en: 'Thu', vi: 'T5' }),
+        DS.L({ en: 'Fri', vi: 'T6' }),
+        DS.L({ en: 'Sat', vi: 'T7' }),
+        DS.L({ en: 'Sun', vi: 'CN' }),
+      ];
+      return [
+        el('div', { class: 'days' }, ...days.map((d, i) => NN.checkbox({ label: d, checked: i < 5 }))),
+        NN.list({ items: [
+          NN.listItem({
+            icon: 'schedule',
+            title: DS.L({ en: 'Start', vi: 'Bắt đầu' }),
+            trailing: NN.stepper({ label: DS.L({ en: 'Start', vi: 'Bắt đầu' }), value: 7 * 60 + 30, min: 0, max: 23 * 60 + 45, step: 15, format: clock }),
+          }),
+          NN.listItem({
+            icon: 'bedtime',
+            title: DS.L({ en: 'End', vi: 'Kết thúc' }),
+            trailing: NN.stepper({ label: DS.L({ en: 'End', vi: 'Kết thúc' }), value: 18 * 60, min: 0, max: 23 * 60 + 45, step: 15, format: clock }),
+          }),
+        ] }),
+      ];
+    };
+
+    const longBody = () => [
+      NN.list({ items: Array.from({ length: 12 }, (_, i) => NN.listItem({
+        icon: 'tune',
+        title: DS.L({ en: `Zone ${NN.num(i + 1, 0)} preset`, vi: `Cấu hình vùng ${NN.num(i + 1, 0)}` }),
+        trailing: `${NN.num(21 + (i % 4), 0)} °C`,
+        interactive: true,
+      })) }),
+    ];
+
+    const SAMPLES = [
+      {
+        id: 'title-only',
+        caption: 'bottom · title only (close or scrim dismisses)',
+        props: () => ({
+          title: DS.L({ en: 'Device info', vi: 'Thông tin thiết bị' }),
+          content: el('p', { class: 'note', text: DS.L({ en: 'Living room AC controller · firmware 1.5.0 · online.', vi: 'Bộ điều khiển điều hoà phòng khách · phần mềm 1.5.0 · đã kết nối.' }) }),
+        }),
+      },
+      {
+        id: 'footer',
+        caption: 'bottom · with footer actions',
+        props: () => ({
+          title: DS.L({ en: 'Select mode', vi: 'Chọn chế độ' }),
+          content: modeList(),
+          actions: [
+            { label: NN.t('cancel'), variant: 'secondary' },
+            { label: DS.L({ en: 'Apply', vi: 'Áp dụng' }), variant: 'primary' },
+          ],
+        }),
+      },
+      {
+        id: 'long-title',
+        caption: 'bottom · long Vietnamese title wraps cleanly',
+        props: () => ({
+          title: DS.L({ en: 'Filter active and historical alarms by room and severity level', vi: 'Lọc danh sách cảnh báo đang hoạt động và lịch sử theo phòng và mức độ nghiêm trọng' }),
+          content: [
+            NN.checkbox({ label: DS.L({ en: 'Critical alarms', vi: 'Cảnh báo nghiêm trọng' }), checked: true }),
+            NN.checkbox({ label: DS.L({ en: 'Warnings', vi: 'Cảnh báo nhẹ' }), checked: true }),
+            NN.checkbox({ label: DS.L({ en: 'Cleared events', vi: 'Sự kiện đã bình thường lại' }), checked: false }),
+          ],
+          actions: [
+            { label: NN.t('cancel'), variant: 'secondary' },
+            { label: DS.L({ en: 'Show matching', vi: 'Hiển thị kết quả' }), variant: 'primary' },
+          ],
+        }),
+      },
+      {
+        id: 'scrolling',
+        caption: 'bottom · scrolling body with fixed header and footer',
+        props: () => ({
+          title: DS.L({ en: 'Zone presets', vi: 'Cấu hình từng vùng' }),
+          content: longBody(),
+          actions: [
+            { label: NN.t('cancel'), variant: 'secondary' },
+            { label: DS.L({ en: 'Done', vi: 'Xong' }), variant: 'primary' },
+          ],
+        }),
+      },
+      {
+        id: 'end-locked',
+        caption: 'end · non-dismissible with Cancel / Save',
+        props: () => ({
+          placement: 'end',
+          title: DS.L({ en: 'Weekday schedule', vi: 'Lịch ngày trong tuần' }),
+          content: scheduleBody(),
+          actions: [
+            { label: NN.t('cancel'), variant: 'secondary' },
+            { label: DS.L({ en: 'Save', vi: 'Lưu' }), variant: 'primary' },
+          ],
+          dismissible: false,
+        }),
+      },
+    ];
+
+    function shown(props) {
+      const s = NN.sheet(props);
+      s.setAttribute('open', '');
+      return s;
+    }
+
+    function renderGallery() {
+      document.getElementById('gallery').replaceChildren(...SAMPLES.map((s) => el('div', { 'data-sample': s.id },
+        el('div', { class: 'ds-stage stage' }, shown(s.props())),
+        el('p', { class: 'caption', text: s.caption }))));
+    }
+
+    function renderOpeners() {
+      const result = document.getElementById('result');
+      document.getElementById('openers').replaceChildren(...SAMPLES.filter((s) => s.id !== 'long-title').map((s) => {
+        let opener = null;
+        opener = NN.button({
+          variant: 'secondary',
+          size: 'sm',
+          label: `Open: ${s.id}`,
+          onClick: () => {
+            const modal = NN.sheet({
+              ...s.props(),
+              onClose: (reason) => {
+                result.textContent = `Closed with: ${reason} (${s.id})`;
+                modal.remove();
+              },
+            });
+            modal.present(opener);
+          },
+        });
+        opener.dataset.openId = s.id;
+        return opener;
+      }));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const placement = DS.platform() === 'embedded-4in3' ? 'bottom' : 'end';
+      const editSheet = shown({
+        placement,
+        title: DS.L({ en: 'Edit morning schedule', vi: 'Chỉnh lịch buổi sáng' }),
+        content: scheduleBody(),
+        actions: [
+          { label: NN.t('cancel'), variant: 'secondary' },
+          { label: DS.L({ en: 'Save', vi: 'Lưu' }), variant: 'primary' },
+        ],
+        dismissible: false,
+      });
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
+        el('div', { class: 'ds-frame__body' },
+          el('div', { class: 'detail' },
+            el('h3', { class: 'detail__name', text: NN.t('nav.settings') }),
+            NN.list({ items: [
+              NN.listItem({ icon: 'schedule', title: DS.L({ en: 'Morning schedule', vi: 'Lịch buổi sáng' }), trailing: '07:30 – 18:00', interactive: true }),
+              NN.listItem({ icon: 'bedtime', title: DS.L({ en: 'Night mode', vi: 'Chế độ ban đêm' }), trailing: '22:00', interactive: true }),
+            ] }))),
+        el('div', { class: 'ds-stage ds-stage--cover' }, editSheet));
+    }
+
+    function render() {
+      renderGallery();
+      renderOpeners();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('sheet'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

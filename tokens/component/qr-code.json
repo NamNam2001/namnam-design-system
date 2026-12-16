@@ -1,0 +1,20 @@
+{
+  "$description": "Component tokens for QrCode (BEM: qr-code): a QR code on a light plate with a caption and a typed fallback (RFC 021).",
+  "component": {
+    "qr-code": {
+      "size":          { "$value": "{control.qr-size}" },
+      "plate-bg":      { "$value": "{scan.plate}" },
+      "module":        { "$value": "{scan.module}" },
+      "plate-border":  { "$value": "{border.default}" },
+      "plate-radius":  { "$value": "{radius.md}" },
+      "gap":           { "$value": "{space.sm}" },
+      "caption-fg":    { "$value": "{text.primary}" },
+      "caption-size":  { "$value": "{type.body.size}" },
+      "caption-line":  { "$value": "{type.body.line-height}" },
+      "meta-fg":       { "$value": "{text.secondary}" },
+      "meta-size":     { "$value": "{type.label.size}" },
+      "meta-line":     { "$value": "{type.label.line-height}" },
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" }
+    }
+  }
+}

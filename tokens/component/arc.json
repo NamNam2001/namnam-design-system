@@ -1,0 +1,34 @@
+{
+  "$description": "Component tokens for Arc (BEM: arc): 270-degree circular gauge (read-only) and dial (interactive setpoint). Mirrors Slider/Setpoint semantic roles (ISA-101, RFC 017).",
+  "component": {
+    "arc": {
+      "size":             { "$value": "{control.arc-size}" },
+      "track-width":      { "$value": "{control.track-height}" },
+      "track-bg":         { "$value": "{bg.canvas}" },
+      "track-border":     { "$value": "{border.strong}" },
+      "fill-bg":          { "$value": "{accent.default}" },
+      "range-bg":         { "$value": "{text.secondary}" },
+      "thumb-size":       { "$value": "{control.thumb-size}" },
+      "thumb-bg":         { "$value": "{on.accent}" },
+      "thumb-border":     { "$value": "{border.strong}" },
+      "hit-area":         { "$value": "{hit-area.min}" },
+      "marker-color":     { "$value": "{text.primary}" },
+      "value-fg":         { "$value": "{text.primary}" },
+      "value-size":       { "$value": "{type.headline.size}" },
+      "value-line":       { "$value": "{type.headline.line-height}" },
+      "value-weight":     { "$value": "{font.weight.semibold}" },
+      "unit-size":        { "$value": "{type.body.size}" },
+      "unit-gap":         { "$value": "{space.2xs}" },
+      "meta-fg":          { "$value": "{text.secondary}" },
+      "meta-size":        { "$value": "{type.caption.size}" },
+      "meta-line":        { "$value": "{type.caption.line-height}" },
+      "error-fg":         { "$value": "{status.critical}" },
+      "disabled-opacity": { "$value": "{opacity.state.disabled}" },
+      "dimmed-opacity":   { "$value": "{opacity.state.disabled}" },
+      "status": {
+        "warning":        { "$value": "{status.warning}" },
+        "critical":       { "$value": "{status.critical}" }
+      }
+    }
+  }
+}

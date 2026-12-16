@@ -1,0 +1,148 @@
+/*
+ * Keyboard widget (BEM block: keyboard). RFC 014. The on-screen keyboard, docked at the bottom of a screen; it types
+ * into the focused Input and never takes the focus itself.
+ *   Elements:  keyboard__row (a grid row), keyboard__key (a button), keyboard__spacer (an empty cell of the keypad)
+ *   Element modifiers: keyboard__row--inset (nine keys, half a key in from each side),
+ *              keyboard__key--wide (1.5 keys), keyboard__key--space (5 keys), keyboard__key--action (shift, delete,
+ *              mode), keyboard__key--primary (Done)
+ *   Modifier:  keyboard--numeric (the keypad: 3 x 4 bigger keys)
+ *   States (never in class names): key :active (pressed), :hover (web only), :disabled, aria-pressed="true"
+ *   (a latched shift); data-state forces one in specimens.
+ * Text layout: each row is a grid of 20 half-key columns, a key takes 2. Every key is at least keyboard.hit-area.
+ */
+.nn-keyboard {
+  --_cols: 20;
+  --_min-keys: 10;
+  display: grid;
+  gap: var(--nn-keyboard-gap);
+  box-sizing: border-box;
+  /* never so narrow that a key drops below the touch minimum */
+  min-width: calc(var(--_min-keys) * var(--nn-keyboard-hit-area) + (var(--_min-keys) - 1) * var(--nn-keyboard-gap) + 2 * var(--nn-keyboard-padding));
+  padding: var(--nn-keyboard-padding);
+  border-top: var(--nn-stroke-border) solid var(--nn-keyboard-border);
+  background: var(--nn-keyboard-bg);
+  font-family: var(--nn-font-family);
+  user-select: none;
+}
+
+.nn-keyboard--numeric {
+  --_cols: 3;
+  --_min-keys: 3;
+}
+
+.nn-keyboard__row {
+  display: grid;
+  grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
+  gap: var(--nn-keyboard-gap);
+}
+
+.nn-keyboard__row--inset > :first-child {
+  grid-column: 2 / span 2;
+}
+
+.nn-keyboard__key {
+  --_layer: var(--nn-keyboard-state-layer);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  grid-column: span 2;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--nn-keyboard-key-height);
+  padding: 0;
+  overflow: hidden;
+  border: var(--nn-stroke-border) solid var(--nn-keyboard-key-border);
+  border-radius: var(--nn-keyboard-key-radius);
+  background: var(--nn-keyboard-key-bg);
+  color: var(--nn-keyboard-key-fg);
+  font: inherit;
+  font-size: var(--nn-keyboard-key-size);
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nn-keyboard__key .material-symbols-rounded {
+  font-size: var(--nn-keyboard-icon-size);
+}
+
+.nn-keyboard__key--wide {
+  grid-column: span 3;
+}
+
+.nn-keyboard__key--space {
+  grid-column: span 10;
+}
+
+/* Delete and Done end their row, also on a row with fewer keys. */
+.nn-keyboard__row > .nn-keyboard__key--wide:last-child,
+.nn-keyboard__row > .nn-keyboard__key--primary:last-child {
+  grid-column-end: -1;
+}
+
+.nn-keyboard__key--action {
+  background: var(--nn-keyboard-action-bg);
+  font-size: var(--nn-keyboard-label-size);
+  font-weight: var(--nn-keyboard-label-weight);
+}
+
+.nn-keyboard__key--primary {
+  --_layer: var(--nn-keyboard-primary-state-layer);
+  grid-column: span 3;
+  border-color: var(--nn-keyboard-primary-bg);
+  background: var(--nn-keyboard-primary-bg);
+  color: var(--nn-keyboard-primary-fg);
+  font-size: var(--nn-keyboard-label-size);
+  font-weight: var(--nn-keyboard-label-weight);
+}
+
+/* A latched shift (once, or caps lock): inverted, so it reads as "on" without color. */
+.nn-keyboard__key[aria-pressed='true'] {
+  border-color: var(--nn-keyboard-latched-bg);
+  background: var(--nn-keyboard-latched-bg);
+  color: var(--nn-keyboard-latched-fg);
+}
+
+.nn-keyboard__spacer {
+  visibility: hidden;
+}
+
+/* ---- The keypad: three columns of bigger keys ---- */
+.nn-keyboard--numeric .nn-keyboard__key,
+.nn-keyboard--numeric .nn-keyboard__row > .nn-keyboard__key--wide:last-child {
+  grid-column: span 1;
+  min-height: var(--nn-keyboard-numeric-key-height);
+  font-size: var(--nn-keyboard-numeric-key-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Pressed / hover: a state layer under the content ---- */
+.nn-keyboard__key::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--_layer);
+  opacity: 0;
+}
+
+:root[data-platform='web'] .nn-keyboard__key:hover:not(:disabled)::after,
+.nn-keyboard__key[data-state='hover']::after {
+  opacity: var(--nn-opacity-state-hover);
+}
+
+.nn-keyboard__key:active:not(:disabled)::after,
+.nn-keyboard__key[data-state='pressed']::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+.nn-keyboard__key:disabled {
+  cursor: not-allowed;
+}
+
+.nn-keyboard__key:disabled > * {
+  opacity: var(--nn-keyboard-disabled-opacity);
+}

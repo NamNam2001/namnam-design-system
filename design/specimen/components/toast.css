@@ -1,0 +1,76 @@
+/*
+ * Toast widget (BEM block: toast). Playbook §9 (info events) and §6.2 (a failed command); RFC 002.
+ *   Elements:  toast__icon, toast__text
+ *   States (never in class names):
+ *     data-status = info | error   (the icon's color: a failed command takes the critical color)
+ *     :popover-open                (on screen: a manual popover in the top layer, centered over the bottom edge)
+ *   Shown in place (no popover attribute) it is a plain block. A closed popover keeps the user agent's
+ *   display: none, so the layout is set on :popover-open (or without the attribute) only.
+ *   Never takes a tap or the focus. Flat surface + 1 px border, no shadow (embedded-first, AGENTS rule 7).
+ */
+.nn-toast {
+  --_icon: var(--nn-toast-status-info);
+
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--nn-toast-gap);
+  width: fit-content;
+  max-width: min(var(--nn-toast-max-width), 100%);
+  padding: var(--nn-toast-padding-y) var(--nn-toast-padding-x);
+  border: var(--nn-stroke-border) solid var(--nn-toast-border);
+  border-radius: var(--nn-toast-radius);
+  background: var(--nn-toast-bg);
+  color: var(--nn-toast-fg);
+  font-family: var(--nn-font-family);
+}
+
+.nn-toast:not([popover]),
+.nn-toast:popover-open {
+  display: flex;
+}
+
+.nn-toast[data-status='info'] { --_icon: var(--nn-toast-status-info); }
+.nn-toast[data-status='error'] { --_icon: var(--nn-toast-status-error); }
+
+.nn-toast__icon {
+  flex: none;
+  width: var(--nn-toast-icon-size);
+  height: var(--nn-toast-icon-size);
+  color: var(--_icon);
+  font-size: var(--nn-toast-icon-size);
+}
+
+.nn-toast__text {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--nn-toast-text-size);
+  line-height: var(--nn-toast-text-line);
+  overflow-wrap: anywhere;
+}
+
+/* Live: over the bottom edge, centered; taps go through to the screen. Fades in and out (playbook §10). */
+.nn-toast[popover] {
+  position: fixed;
+  inset: auto 0 var(--nn-toast-margin);
+  max-width: min(var(--nn-toast-max-width), 100% - 2 * var(--nn-toast-margin));
+  margin: 0 auto;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--nn-motion-duration-exit) var(--nn-motion-easing-exit),
+    overlay var(--nn-motion-duration-exit) allow-discrete,
+    display var(--nn-motion-duration-exit) allow-discrete;
+}
+
+.nn-toast[popover]:popover-open {
+  opacity: 1;
+  transition-duration: var(--nn-motion-duration-enter);
+  transition-timing-function: var(--nn-motion-easing-standard);
+}
+
+@starting-style {
+  .nn-toast[popover]:popover-open {
+    opacity: 0;
+  }
+}

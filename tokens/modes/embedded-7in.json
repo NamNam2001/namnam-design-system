@@ -8,7 +8,8 @@
     "title":    { "size": { "$value": "24px" }, "line-height": { "$value": "32px" } },
     "headline": { "size": { "$value": "30px" }, "line-height": { "$value": "38px" } },
     "display":  { "size": { "$value": "38px" }, "line-height": { "$value": "46px" } },
-    "hero":     { "size": { "$value": "48px" }, "line-height": { "$value": "56px" } }
+    "hero":     { "size": { "$value": "48px" }, "line-height": { "$value": "56px" } },
+    "idle-clock": { "size": { "$value": "104px" }, "line-height": { "$value": "120px" } }
   },
   "control": {
     "$type": "dimension",
@@ -21,7 +22,9 @@
     "switch-thumb":  { "$value": "28px" },
     "track-height":  { "$value": "8px" },
     "thumb-size":    { "$value": "28px" },
-    "row-height":    { "$value": "72px" }
+    "row-height":    { "$value": "72px" },
+    "arc-size":      { "$value": "300px", "$description": "Provisional diameter of the Arc widget." },
+    "qr-size":       { "$value": "264px", "$description": "Provisional side of the QrCode plate (quiet zone included); read by a phone at arm's length." }
   },
   "icon": {
     "$type": "dimension",
@@ -30,5 +33,16 @@
   "hit-area": {
     "$type": "dimension",
     "min": { "$value": "48px", "$description": "About 7mm at 170 DPI. Recommended target is 60px (about 9mm)." }
+  },
+  "layout": {
+    "$type": "dimension",
+    "dialog-width":     { "$value": "560px", "$description": "Dialog width: about 50 characters of type.body (20 px here) per line." },
+    "toast-width":      { "$value": "640px", "$description": "Widest a toast gets: a Vietnamese command error (about 50 characters at 20 px) on one line." },
+    "sheet-width":      { "$value": "480px", "$description": "Provisional width of an end-edge Sheet on 1024x600." },
+    "sheet-max-height": { "$type": "number", "$value": 0.85, "$description": "Provisional max height of a bottom Sheet as a share of the screen." }
+  },
+  "display": {
+    "$type": "number",
+    "pixel-aspect": { "$value": 1.052, "$description": "Physical pixel width / height: about 154.2 x 85.9 mm of glass for 1024 x 600 px, so pixels are about 5% wider than tall. Shapes that must look square or round use width = height / pixel-aspect. Provisional until the exact panel model is chosen (PLAYBOOK §18 Q9); 1 turns the correction off." }
   }
 }

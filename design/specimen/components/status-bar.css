@@ -1,0 +1,123 @@
+/*
+ * StatusBar widget (BEM block: status-bar). The line at the top of every screen: the clock, then the indicators
+ * (connection, alarms). PLAYBOOK §8.4 (AppShell), §9 (connection indicator); RFC 004.
+ *   Elements:  status-bar__time, status-bar__items, status-bar__item (span, or button when tappable),
+ *              status-bar__icon, status-bar__label
+ *   States (never in class names):
+ *     item data-status = info | warning | critical   (the icon's color only, ISA-101; its words turn primary)
+ *     tappable item: :active / :focus-visible / :hover (web), :disabled; data-state forces a state in specimens
+ *   One small control tall, so a tappable item is the touch minimum without a hit area outside the bar.
+ *   Part of the canvas: no border, no shadow (embedded-first, AGENTS rule 7). No animation of its own (§10).
+ */
+.nn-status-bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--nn-status-bar-gap);
+  height: var(--nn-status-bar-height);
+  padding: 0 var(--nn-status-bar-padding-x);
+  background: var(--nn-status-bar-bg);
+  color: var(--nn-status-bar-fg);
+  font-family: var(--nn-font-family);
+  font-size: var(--nn-status-bar-text-size);
+  line-height: var(--nn-status-bar-text-line);
+}
+
+.nn-status-bar__time {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--nn-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nn-status-bar__items {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--nn-status-bar-gap);
+  height: 100%;
+}
+
+/* ---- Item: an indicator; a button when it can be tapped ---- */
+.nn-status-bar__item {
+  --_icon: currentColor;
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--nn-status-bar-item-gap);
+  height: 100%;
+  min-width: var(--nn-status-bar-height); /* an icon alone is still a square touch target */
+  padding: 0 var(--nn-status-bar-item-padding-x);
+  border: 0;
+  border-radius: var(--nn-status-bar-item-radius);
+  background: none;
+  color: var(--nn-status-bar-fg);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nn-status-bar__item[data-status] { color: var(--nn-status-bar-label-fg); }
+.nn-status-bar__item[data-status='info'] { --_icon: var(--nn-status-bar-status-info); }
+.nn-status-bar__item[data-status='warning'] { --_icon: var(--nn-status-bar-status-warning); }
+.nn-status-bar__item[data-status='critical'] { --_icon: var(--nn-status-bar-status-critical); }
+
+.nn-status-bar__icon {
+  flex: none;
+  width: var(--nn-status-bar-icon-size);
+  height: var(--nn-status-bar-icon-size);
+  color: var(--_icon);
+  font-size: var(--nn-status-bar-icon-size);
+}
+
+.nn-status-bar__label {
+  font-weight: var(--nn-font-weight-medium);
+}
+
+/* ---- Tappable item: state layer behind the icon and words (§6) ---- */
+button.nn-status-bar__item {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.nn-status-bar__item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--nn-status-bar-label-fg);
+  opacity: 0;
+  transition: opacity var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+:root[data-platform='web'] button.nn-status-bar__item:hover:not(:disabled)::after,
+button.nn-status-bar__item[data-state='hover']::after {
+  opacity: var(--nn-opacity-state-hover);
+}
+
+button.nn-status-bar__item:active:not(:disabled)::after,
+button.nn-status-bar__item[data-state='pressed']::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+button.nn-status-bar__item:focus-visible,
+button.nn-status-bar__item[data-state='focused'] {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: calc(var(--nn-stroke-focus) * -1);
+}
+
+button.nn-status-bar__item:disabled {
+  cursor: not-allowed;
+}
+
+button.nn-status-bar__item:disabled > * {
+  opacity: var(--nn-status-bar-disabled-opacity);
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Empty state · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/toggle.css">
+  <link rel="stylesheet" href="components/list-item.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/progress.css">
+  <link rel="stylesheet" href="components/empty-state.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .grid { display: grid; gap: var(--nn-space-lg); grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    .sample { display: grid; gap: var(--nn-space-xs); align-content: start; }
+    .caption { color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .area { display: grid; min-height: 320px; border: 1px dashed var(--nn-border-default); border-radius: var(--nn-radius-md); background: var(--nn-bg-canvas); }
+    .screen { display: grid; grid-template-rows: auto 1fr; gap: var(--nn-space-md); height: 100%; }
+    .screen__title { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: var(--nn-font-weight-semibold); }
+    .screen__content { display: grid; min-height: 0; align-content: start; }
+    .screen__content:has(> .nn-empty-state) { align-content: center; }
+    .frame-body { height: 100%; box-sizing: border-box; padding-top: var(--nn-space-sm); }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Empty state <span class="ds-mono">· widget · BEM block <code>empty-state</code> · kind empty | error | loading · RFC 008</span></h2>
+      <p class="ds-lead">Stands in for an area's content. Empty stays neutral, even for good news. Error colors only the icon; the words say what failed and what to do. Loading shows a spinner and no action. Dashed outline = the area being replaced (specimen only).</p>
+      <div class="ds-panel"><div class="grid" id="kinds"></div></div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">A device list screen through its states. The status bar and the screen title stay; only the content area changes.</p>
+      <p id="switch"></p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, node) => el('div', { class: 'sample' }, el('span', { class: 'caption', text: caption }), el('div', { class: 'area' }, node));
+    const copy = {
+      empty: () => ({ kind: 'empty', icon: 'devices_off', title: DS.L({ en: 'No devices in this area yet', vi: 'Khu vực này chưa có thiết bị' }), body: DS.L({ en: 'Add devices from the web app; they appear here when they come online.', vi: 'Thêm thiết bị từ ứng dụng web; thiết bị sẽ hiện ở đây khi trực tuyến.' }) }),
+      noAlarms: () => ({ kind: 'empty', icon: 'notifications_off', title: DS.L({ en: 'No active alarms', vi: 'Không có cảnh báo nào' }) }),
+      error: (onClick) => ({ kind: 'error', icon: 'cloud_off', title: DS.L({ en: 'Could not load the devices', vi: 'Không tải được danh sách thiết bị' }), body: DS.L({ en: 'The controller did not answer. Check that it is powered, then try again.', vi: 'Bộ điều khiển không phản hồi. Kiểm tra nguồn của bộ điều khiển rồi thử lại.' }), action: { label: DS.L({ en: 'Try again', vi: 'Thử lại' }), onClick } }),
+      loading: () => ({ kind: 'loading', title: DS.L({ en: 'Loading devices…', vi: 'Đang tải thiết bị…' }) }),
+    };
+
+    function renderKinds() {
+      document.getElementById('kinds').replaceChildren(
+        sample('empty · title + body', NN.emptyState(copy.empty())),
+        sample('empty · good news stays neutral', NN.emptyState(copy.noAlarms())),
+        sample('error · critical icon, words, one action', NN.emptyState(copy.error())),
+        sample('loading · spinner, no action', NN.emptyState(copy.loading())));
+    }
+
+    // ---- In context: one screen, four states of its content.
+    let phase = 'loading';
+    const devices = () => NN.list({ items: [
+      NN.listItem({ icon: 'lightbulb', title: DS.L({ en: 'Ceiling light', vi: 'Đèn trần' }), subtitle: DS.L({ en: 'On', vi: 'Đang bật' }), trailing: NN.toggle({ checked: true, label: DS.L({ en: 'Ceiling light', vi: 'Đèn trần' }) }) }),
+      NN.listItem({ icon: 'mode_fan', title: DS.L({ en: 'Exhaust fan', vi: 'Quạt hút' }), subtitle: DS.L({ en: 'Off', vi: 'Đã tắt' }), trailing: NN.toggle({ checked: false, label: DS.L({ en: 'Exhaust fan', vi: 'Quạt hút' }) }) }),
+    ] });
+
+    function renderSwitch() {
+      document.getElementById('switch').replaceChildren(...['loading', 'loaded', 'empty', 'error'].map((p) =>
+        el('button', { type: 'button', 'aria-pressed': String(p === phase), onclick: () => { phase = p; renderSwitch(); renderFrame(); } }, p)));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const content = phase === 'loaded' ? devices()
+        : NN.emptyState(phase === 'error' ? copy.error(() => { phase = 'loading'; renderSwitch(); renderFrame(); setTimeout(() => { phase = 'loaded'; renderSwitch(); renderFrame(); }, 1200); }) : copy[phase]());
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: DS.L({ en: 'Connected', vi: 'Đã kết nối' }) }] }),
+        el('div', { class: 'ds-frame__body' }, el('div', { class: 'frame-body' },
+          el('div', { class: 'screen' },
+            el('h3', { class: 'screen__title', text: DS.L({ en: 'Devices · Meeting room A', vi: 'Thiết bị · Phòng họp A' }) }),
+            el('div', { class: 'screen__content', 'aria-busy': phase === 'loading' ? 'true' : null }, content)))));
+    }
+
+    function render() {
+      renderKinds();
+      renderSwitch();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('empty-state'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

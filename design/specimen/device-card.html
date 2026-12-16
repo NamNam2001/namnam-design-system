@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="../../build/web/tokens.css">
   <link rel="stylesheet" href="specimen.css">
   <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/status-bar.css">
   <link rel="stylesheet" href="components/button.css">
   <link rel="stylesheet" href="components/toggle.css">
   <link rel="stylesheet" href="components/device-card.css">
@@ -61,7 +62,7 @@
     </section>
 
     <section class="ds-section" id="frame-section">
-      <h2>In context · 7" 1024×600 @1x</h2>
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
       <p class="ds-lead">Single-room dashboard: 6 cards in a 3×2 grid. A normal screen is quiet; wherever there is color is where attention is needed.</p>
       <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
     </section>
@@ -127,7 +128,7 @@
 
     function renderFrame() {
       const section = document.getElementById('frame-section');
-      section.hidden = DS.platform() !== 'embedded-7in';
+      section.hidden = !DS.isTouch();
       if (section.hidden) return;
       const grid = el('div', { class: 'dash__grid' },
         liveCard({ icon: 'ac_unit', title: DS.L({ en: 'Air conditioner', vi: 'Điều hoà' }), value: '24', unit: '°C', active: true, status: 'ok', statusText: DS.L({ en: 'Cooling · room 26°C', vi: 'Đang làm mát · phòng 26°C' }) }),
@@ -137,9 +138,7 @@
         NN.deviceCard({ icon: 'humidity_percentage', title: DS.L({ en: 'Humidity', vi: 'Độ ẩm' }), value: '58', unit: '%', status: 'ok', statusText: DS.L({ en: 'Normal 40–60%', vi: 'Bình thường 40–60%' }), control: null }),
         liveCard({ icon: 'power', title: DS.L({ en: 'Projector plug', vi: 'Ổ cắm máy chiếu' }), value: NN.num(0.2, 1), unit: 'kW', active: true, status: 'offline', statusText: DS.L({ en: 'Offline · 5 min ago', vi: 'Mất kết nối · 5 phút trước' }) }));
       document.getElementById('frame').replaceChildren(
-        el('div', { class: 'ds-frame__bar' },
-          el('span', { text: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }) }),
-          el('span', { class: 'material-symbols-rounded', 'aria-hidden': 'true', text: 'wifi' })),
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
         el('div', { class: 'ds-frame__body' },
           el('div', { class: 'dash' },
             el('p', { class: 'dash__title' }, DS.L({ en: 'Meeting room A', vi: 'Phòng họp A' }), el('span', { class: 'dash__summary', text: DS.L({ en: '5/6 devices online · 1 warning', vi: '5/6 thiết bị trực tuyến · 1 cảnh báo' }) })),

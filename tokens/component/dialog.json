@@ -1,0 +1,32 @@
+{
+  "$description": "Component tokens for Dialog (BEM: dialog): a modal surface for critical alarms and confirmations (PLAYBOOK §9, RFC 001). Flat, 1 px border, no shadow; the status only colors the icon.",
+  "component": {
+    "dialog": {
+      "width":         { "$value": "{layout.dialog-width}" },
+      "bg":            { "$value": "{bg.surface-2}" },
+      "fg":            { "$value": "{text.primary}" },
+      "border":        { "$value": "{border.default}" },
+      "radius":        { "$value": "{radius.lg}" },
+      "padding":       { "$value": "{space.lg}" },
+      "gap":           { "$value": "{space.md}" },
+      "header-gap":    { "$value": "{space.sm}" },
+      "actions-gap":   { "$value": "{space.sm}" },
+      "margin":        { "$value": "{space.lg}", "$description": "Least room between the dialog and the screen edges." },
+      "icon-size":     { "$value": "{icon.size.lg}" },
+      "title-size":    { "$value": "{type.title.size}" },
+      "title-line":    { "$value": "{type.title.line-height}" },
+      "body-size":     { "$value": "{type.body.size}" },
+      "body-line":     { "$value": "{type.body.line-height}" },
+      "meta-size":     { "$value": "{type.caption.size}" },
+      "meta-line":     { "$value": "{type.caption.line-height}" },
+      "meta-fg":       { "$value": "{text.secondary}" },
+      "scrim":         { "$value": "{bg.scrim}" },
+      "scrim-opacity": { "$value": "{opacity.scrim}" },
+      "status": {
+        "info":     { "$value": "{status.info}" },
+        "warning":  { "$value": "{status.warning}" },
+        "critical": { "$value": "{status.critical}" }
+      }
+    }
+  }
+}

@@ -1,0 +1,169 @@
+/*
+ * Picker widget (BEM block: picker). RFC 019.
+ * Single-choice field styled after Input that opens a Sheet of ListItem radio options.
+ *   Elements:  picker__label, picker__field, picker__icon, picker__value, picker__chevron,
+ *              picker__message, picker__message-icon, picker__check
+ *   States (never in class names):
+ *     :hover (web only), :active (pressed), :focus-visible, :disabled / [aria-disabled="true"],
+ *     [aria-busy="true"] (pending), [data-status="error"], [data-placeholder],
+ *     [data-state="hover|pressed|focused"] (specimen forcing).
+ */
+.nn-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nn-picker-gap);
+  min-width: 0;
+  font-family: var(--nn-font-family);
+}
+
+.nn-picker__label {
+  color: var(--nn-picker-label-fg);
+  font-size: var(--nn-picker-label-size);
+  line-height: var(--nn-picker-label-line);
+}
+
+.nn-picker__field {
+  --_rim: var(--nn-picker-border);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--nn-picker-gap);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--nn-picker-height);
+  padding-inline: var(--nn-picker-padding-x);
+  border: var(--nn-stroke-border) solid var(--_rim);
+  border-radius: var(--nn-picker-radius);
+  background: var(--nn-picker-bg);
+  color: var(--nn-picker-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nn-picker__icon {
+  flex: none;
+  width: calc(var(--nn-picker-icon-size) / var(--nn-display-pixel-aspect));
+  color: var(--nn-picker-icon-fg);
+  font-size: var(--nn-picker-icon-size);
+  line-height: 1;
+}
+
+.nn-picker__value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nn-picker-fg);
+  font-size: var(--nn-picker-font-size);
+  line-height: var(--nn-picker-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nn-picker__value[data-placeholder] {
+  color: var(--nn-picker-placeholder);
+}
+
+.nn-picker__chevron {
+  flex: none;
+  width: calc(var(--nn-picker-icon-size) / var(--nn-display-pixel-aspect));
+  color: var(--nn-picker-icon-fg);
+  font-size: var(--nn-picker-icon-size);
+  line-height: 1;
+}
+
+.nn-picker__message {
+  display: flex;
+  align-items: center;
+  gap: var(--nn-space-2xs);
+  margin: 0;
+  color: var(--nn-picker-message-fg);
+  font-size: var(--nn-picker-label-size);
+  line-height: var(--nn-picker-label-line);
+}
+
+.nn-picker__icon[hidden],
+.nn-picker__message[hidden] {
+  display: none;
+}
+
+.nn-picker__message-icon {
+  flex: none;
+  font-size: var(--nn-picker-label-line);
+  line-height: 1;
+}
+
+.nn-picker__check {
+  color: var(--nn-picker-check-fg);
+}
+
+/* ---- Hover / pressed / focused: state layer in the field under its content ---- */
+.nn-picker__field::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--nn-picker-state-layer);
+  opacity: 0;
+  transition: opacity var(--nn-motion-duration-micro) var(--nn-motion-easing-standard);
+}
+
+:root[data-platform='web'] .nn-picker__field:hover:not(:disabled),
+.nn-picker[data-state='hover'] .nn-picker__field {
+  --_rim: var(--nn-picker-border-hover);
+}
+
+.nn-picker__field:active:not(:disabled)::after,
+.nn-picker[data-state='pressed'] .nn-picker__field::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+
+.nn-picker__field:focus-visible,
+.nn-picker[data-state='focused'] .nn-picker__field {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring);
+  outline-offset: calc(var(--nn-stroke-border) * -1);
+}
+
+/* ---- Pending device command ---- */
+.nn-picker[aria-busy='true'] .nn-picker__field {
+  cursor: progress;
+}
+
+.nn-picker[aria-busy='true'] .nn-picker__value {
+  color: var(--nn-picker-placeholder);
+}
+
+.nn-picker[aria-busy='true'] .nn-picker__message::before {
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--nn-picker-label-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-picker-label-size);
+  border: var(--nn-stroke-focus) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--nn-radius-pill);
+  animation: nn-spin var(--nn-motion-duration-spin) linear infinite;
+}
+
+/* ---- Error: critical rim and message with icon (never color alone) ---- */
+.nn-picker[data-status='error'] .nn-picker__field {
+  --_rim: var(--nn-picker-error);
+}
+
+.nn-picker[data-status='error'] .nn-picker__message {
+  color: var(--nn-picker-error);
+}
+
+/* ---- Disabled ---- */
+.nn-picker__field:disabled,
+.nn-picker[aria-disabled='true'] .nn-picker__field {
+  cursor: not-allowed;
+}
+
+.nn-picker:has(.nn-picker__field:disabled) > *,
+.nn-picker[aria-disabled='true'] > * {
+  opacity: var(--nn-picker-disabled-opacity);
+}

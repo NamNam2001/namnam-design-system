@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Picker · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/list-item.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/sheet.css">
+  <link rel="stylesheet" href="components/picker.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .grid { display: grid; gap: var(--nn-space-lg); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .stages { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr)); }
+    .stage { height: 420px; padding: 0; }
+    .caption { margin: 8px 0 0; color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .live-grid { display: grid; gap: var(--nn-space-lg); grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+    .live-box { display: grid; align-content: start; gap: var(--nn-space-md); }
+    .detail { display: grid; gap: var(--nn-space-md); align-content: start; }
+    .detail__name { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: 600; }
+    .detail__pickers { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Picker · field states <span class="ds-mono">· widget · BEM block <code>picker</code> · RFC 019</span></h2>
+      <p class="ds-lead">Single-choice field for lists that outgrow SegmentedControl (&gt; ~4 options or long names). Tapping opens an <code>NN.sheet</code> holding <code>NN.listItem</code> radio rows; tapping a row selects it immediately and returns focus to the field. Long field values truncate cleanly with ellipsis while keeping the full text in <code>aria-label</code>.</p>
+      <div class="ds-panel"><div class="grid" id="states"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Open sheet · options &amp; long list</h2>
+      <p class="ds-lead">Static open renders on the scrim so every option row is audited. Disabled options appear dimmed with a reason line; long lists scroll in the sheet body with the selected row scrolled into view on open.</p>
+      <div class="ds-panel"><div class="stages" id="sheets"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Live: local &amp; device choice</h2>
+      <p class="ds-lead">Left: local setting picker reporting <code>onChange</code> and close reason. Right: device mode picker wired to the shared <code>NN.bindChoice</code> desired/reported statechart (pending, ack, error/timeout revert, offline lock).</p>
+      <div class="ds-panel">
+        <div class="live-grid">
+          <div class="live-box">
+            <div id="live-local"></div>
+            <p class="caption" id="local-log" aria-live="polite">onChange: -</p>
+          </div>
+          <div class="live-box">
+            <div class="ds-controls">
+              <span>Outcome:</span><span id="outcome"></span>
+              <span id="restore-wrap"></span>
+            </div>
+            <div id="live-device"></div>
+            <p class="caption" id="device-log" aria-live="polite">device: cooling</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">Settings: air conditioner detail with Pickers for operating mode (pending command), fan speed preset, and room assignment.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    let outcome = 'ack';
+
+    const modeOptions = () => [
+      { value: 'cool', icon: 'ac_unit', label: DS.L({ en: 'Cooling', vi: 'Làm mát' }), subtitle: DS.L({ en: 'Keep target temperature', vi: 'Giữ nhiệt độ mục tiêu' }) },
+      { value: 'dry', icon: 'water_drop', label: DS.L({ en: 'Dry', vi: 'Hút ẩm' }), subtitle: DS.L({ en: 'Reduce indoor humidity', vi: 'Giảm độ ẩm trong phòng' }) },
+      { value: 'fan', icon: 'air', label: DS.L({ en: 'Fan only', vi: 'Chỉ quạt' }), subtitle: DS.L({ en: 'Circulate air without cooling', vi: 'Lưu thông khí không làm lạnh' }) },
+      { value: 'eco', icon: 'eco', label: DS.L({ en: 'Eco', vi: 'Tiết kiệm' }), subtitle: DS.L({ en: 'Lower compressor load', vi: 'Giảm tải máy nén' }) },
+      { value: 'heat', icon: 'wb_sunny', label: DS.L({ en: 'Heating', vi: 'Sưởi ấm' }), disabled: true, reason: DS.L({ en: 'Not supported by this unit', vi: 'Không hỗ trợ trên thiết bị này' }) },
+      { value: 'sleep', icon: 'bedtime', label: DS.L({ en: 'Night sleep', vi: 'Chế độ ngủ đêm' }) },
+    ];
+
+    const fanOptions = () => [
+      { value: 'auto', label: DS.L({ en: 'Auto', vi: 'Tự động' }) },
+      { value: 'quiet', label: DS.L({ en: 'Quiet', vi: 'Yên tĩnh' }) },
+      { value: 'low', label: DS.L({ en: 'Low', vi: 'Thấp' }) },
+      { value: 'medium', label: DS.L({ en: 'Medium', vi: 'Trung bình' }) },
+      { value: 'high', label: DS.L({ en: 'High', vi: 'Cao' }) },
+      { value: 'turbo', label: DS.L({ en: 'Turbo', vi: 'Tăng cường' }) },
+    ];
+
+    const roomOptions = () => Array.from({ length: 14 }, (_, i) => ({
+      value: `room-${i + 1}`,
+      icon: 'meeting_room',
+      label: DS.L({ en: `Room ${NN.num(i + 1, 0)} · Floor ${NN.num(Math.floor(i / 4) + 1, 0)}`, vi: `Phòng ${NN.num(i + 1, 0)} · Tầng ${NN.num(Math.floor(i / 4) + 1, 0)}` }),
+      subtitle: i === 10 ? DS.L({ en: 'Current controller zone', vi: 'Vùng bộ điều khiển hiện tại' }) : undefined,
+    }));
+
+    function renderStates() {
+      const lbl = () => DS.L({ en: 'Operating mode', vi: 'Chế độ hoạt động' });
+      const card = (caption, node) => el('div', {}, node, el('p', { class: 'caption', text: caption }));
+      document.getElementById('states').replaceChildren(
+        card('default · with value', NN.picker({ label: lbl(), options: modeOptions(), value: 'cool' })),
+        card('placeholder · no value', NN.picker({ label: DS.L({ en: 'Room', vi: 'Phòng' }), options: roomOptions() })),
+        card('hover (web)', NN.picker({ label: lbl(), options: modeOptions(), value: 'eco', state: 'hover' })),
+        card('pressed', NN.picker({ label: lbl(), options: modeOptions(), value: 'dry', state: 'pressed' })),
+        card('focused', NN.picker({ label: lbl(), options: modeOptions(), value: 'fan', state: 'focused' })),
+        card('disabled', NN.picker({ label: lbl(), options: modeOptions(), value: 'cool', state: 'disabled' })),
+        card('pending · desired mode', NN.picker({ label: lbl(), options: modeOptions(), value: 'eco', state: 'pending' })),
+        card('error · command failed', NN.picker({ label: lbl(), options: modeOptions(), value: 'cool', error: NN.t('stateNoResponse') })),
+        card('long VI value (ellipsis + full aria-label)', NN.picker({
+          label: DS.L({ en: 'Zone schedule preset', vi: 'Cấu hình lịch hoạt động cho vùng điều khiển' }),
+          value: 'long',
+          options: [{
+            value: 'long',
+            icon: 'schedule',
+            label: DS.L({ en: 'Weekday energy saving cooling schedule with night setback', vi: 'Chế độ làm mát tiết kiệm năng lượng ban ngày và giảm tải ban đêm' }),
+          }],
+        })),
+      );
+    }
+
+    function renderSheets() {
+      const stages = [];
+      const optPicker = NN.picker({ label: DS.L({ en: 'Operating mode', vi: 'Chế độ hoạt động' }), options: modeOptions(), value: 'eco' });
+      const optSheet = optPicker.createSheet({ staticOpen: true });
+      optSheet.setAttribute('open', '');
+      stages.push(el('div', { 'data-sheet-sample': 'options' },
+        el('div', { class: 'ds-stage stage' }, optSheet),
+        el('p', { class: 'caption', text: 'options · selected check, icon + subtitle, disabled option with reason' })));
+
+      const longPicker = NN.picker({ label: DS.L({ en: 'Assign to room', vi: 'Gán vào phòng' }), options: roomOptions(), value: 'room-11' });
+      const longSheet = longPicker.createSheet({ staticOpen: true });
+      longSheet.setAttribute('open', '');
+      stages.push(el('div', { 'data-sheet-sample': 'long' },
+        el('div', { class: 'ds-stage stage' }, longSheet),
+        el('p', { class: 'caption', text: 'long list (14 items) · selected row 11 scrolled into view' })));
+
+      document.getElementById('sheets').replaceChildren(...stages);
+      requestAnimationFrame(() => longSheet.scrollSelected());
+    }
+
+    function renderLive() {
+      const localLog = document.getElementById('local-log');
+      const local = NN.picker({
+        label: DS.L({ en: 'Assign to room', vi: 'Gán vào phòng' }),
+        options: roomOptions(),
+        value: 'room-11',
+        onChange: (val, p) => {
+          p.setValue(val);
+          localLog.textContent = `onChange(${val})`;
+        },
+        onSheetClose: (reason) => {
+          localLog.textContent += ` · closed(${reason})`;
+        },
+      });
+      local.dataset.live = 'local';
+      document.getElementById('live-local').replaceChildren(local);
+
+      const deviceLog = document.getElementById('device-log');
+      let commit = null;
+      const device = NN.picker({
+        label: DS.L({ en: 'AC mode (device)', vi: 'Chế độ điều hoà' }),
+        options: modeOptions(),
+        value: 'cool',
+        onChange: (next) => commit(next),
+      });
+      device.dataset.live = 'device';
+      const restoreWrap = document.getElementById('restore-wrap');
+      commit = NN.bindChoice(device, {
+        getOutcome: () => outcome,
+        onAck: (v) => {
+          restoreWrap.hidden = true;
+          deviceLog.textContent = `ack(${v})`;
+        },
+        onError: (reason) => {
+          restoreWrap.hidden = reason !== 'offline';
+          deviceLog.textContent = `error(${reason}) -> ${reason === 'offline' ? 'disabled' : `reverted to ${device.value}`}`;
+        },
+      });
+      const restoreBtn = NN.button({
+        variant: 'secondary',
+        size: 'sm',
+        icon: 'wifi',
+        label: 'Restore connection',
+        onClick: () => {
+          device.setDisabled(false);
+          restoreWrap.hidden = true;
+          deviceLog.textContent = `restored(${device.value})`;
+        },
+      });
+      restoreBtn.dataset.restore = 'true';
+      restoreWrap.hidden = true;
+      restoreWrap.replaceChildren(restoreBtn);
+      document.getElementById('live-device').replaceChildren(device);
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
+        el('div', { class: 'ds-frame__body' },
+          el('div', { class: 'detail' },
+            el('h3', { class: 'detail__name', text: DS.L({ en: 'Living room AC', vi: 'Điều hoà phòng khách' }) }),
+            el('div', { class: 'detail__pickers' },
+              NN.picker({ label: DS.L({ en: 'Operating mode', vi: 'Chế độ hoạt động' }), options: modeOptions(), value: 'eco', state: 'pending' }),
+              NN.picker({ label: DS.L({ en: 'Fan speed', vi: 'Tốc độ quạt' }), options: fanOptions(), value: 'auto' }),
+              NN.picker({ label: DS.L({ en: 'Room', vi: 'Phòng' }), options: roomOptions(), value: 'room-11' })))));
+    }
+
+    document.getElementById('outcome').replaceWith(NN.choice('outcome',
+      [['ack', 'Success'], ['error', 'Error'], ['timeout', 'Timeout'], ['offline', 'Offline']], outcome, (v) => { outcome = v; }));
+
+    function render() {
+      renderStates();
+      renderSheets();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('picker'));
+    }
+    DS.onChange(render);
+    render();
+    renderLive();
+  })();
+  </script>
+</body>
+</html>

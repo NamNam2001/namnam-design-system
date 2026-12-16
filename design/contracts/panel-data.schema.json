@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Panel data contract",
+  "oneOf": [
+    {"$ref":"#/$defs/Snapshot"},
+    {"$ref":"#/$defs/Command"},
+    {"$ref":"#/$defs/CommandResult"},
+    {"$ref":"#/$defs/DeviceReport"},
+    {"$ref":"#/$defs/AvailabilityEvent"},
+    {"$ref":"#/$defs/AlarmEvent"}
+  ],
+  "$defs": {
+    "Id": {"type":"string", "pattern":"^[a-z0-9][a-z0-9._-]*$"},
+    "Timestamp": {"type":"integer", "minimum": 0,"maximum": 8640000000000000},
+    "LocalizedText": {
+      "type": "object",
+      "properties": {"en": {"type":"string"},"vi": {"type":"string"}},
+      "required": ["en", "vi"],
+      "additionalProperties": false
+    },
+    "DeviceKind": {"type":"string", "enum": ["hvac", "light", "relay", "sensor"]},
+    "HvacMode": {"type":"string", "enum": ["auto", "cool", "heat", "dry", "fan"]},
+    "FanMode": {"type":"string", "enum": ["auto", "low", "medium", "high"]},
+    "CommandState": {"type":"string", "enum": ["pending", "ack", "error", "timeout", "offline"]},
+    "AlarmKind": {"type":"string", "enum": ["raise", "clear", "acknowledge", "info"]},
+    "AlarmLevel": {"type":"string", "enum": ["warning", "critical"]},
+    "Reading": {
+      "type": "object",
+      "properties": {
+        "temperature": {"type":"number", "minimum": -273.15},
+        "humidity": {"type":"number", "minimum": 0,"maximum": 100},
+        "co2": {"type":"number", "minimum": 0},
+        "text": {"$ref":"#/$defs/LocalizedText"}
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "Controls": {
+      "type": "object",
+      "properties": {
+        "power": {"type":"boolean"},
+        "mode": {"$ref":"#/$defs/HvacMode"},
+        "fan": {"$ref":"#/$defs/FanMode"},
+        "setpoint": {"type":"number", "minimum": -273.15},
+        "level": {"type":"number", "minimum": 0,"maximum": 100}
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "Desired": {
+      "type": "object",
+      "properties": {
+        "power": {"type":"boolean"},
+        "mode": {"$ref":"#/$defs/HvacMode"},
+        "fan": {"$ref":"#/$defs/FanMode"},
+        "setpoint": {"type":"number", "minimum": -273.15},
+        "level": {"type":"number", "minimum": 0,"maximum": 100}
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "Reported": {
+      "type": "object",
+      "properties": {
+        "at": {"$ref":"#/$defs/Timestamp"},
+        "controls": {"$ref":"#/$defs/Controls"},
+        "reading": {"$ref":"#/$defs/Reading"}
+      },
+      "required": ["at"],
+      "additionalProperties": false,
+      "minProperties": 2
+    },
+    "Device": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref":"#/$defs/Id"},
+        "name": {"$ref":"#/$defs/LocalizedText"},
+        "icon": {"$ref":"#/$defs/Id"},
+        "kind": {"$ref":"#/$defs/DeviceKind"},
+        "available": {"type":"boolean"},
+        "reported": {"$ref":"#/$defs/Reported"}
+      },
+      "required": ["id", "name", "icon", "kind", "available", "reported"],
+      "additionalProperties": false
+    },
+    "Area": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref":"#/$defs/Id"},
+        "name": {"$ref":"#/$defs/LocalizedText"},
+        "icon": {"$ref":"#/$defs/Id"},
+        "primaryDeviceId": {"$ref":"#/$defs/Id"},
+        "devices": {"type":"array", "items": {"$ref":"#/$defs/Device"}}
+      },
+      "required": ["id", "name", "icon", "primaryDeviceId", "devices"],
+      "additionalProperties": false
+    },
+    "Snapshot": {
+      "type": "object",
+      "properties": {
+        "version": {"type":"integer", "const": 1},
+        "areas": {"type":"array", "items": {"$ref":"#/$defs/Area"}}
+      },
+      "required": ["version", "areas"],
+      "additionalProperties": false
+    },
+    "Command": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref":"#/$defs/Id"},
+        "deviceId": {"$ref":"#/$defs/Id"},
+        "at": {"$ref":"#/$defs/Timestamp"},
+        "desired": {"$ref":"#/$defs/Desired"}
+      },
+      "required": ["id", "deviceId", "at", "desired"],
+      "additionalProperties": false
+    },
+    "CommandResult": {
+      "type": "object",
+      "properties": {
+        "type": {"type":"string", "const":"commandResult"},
+        "commandId": {"$ref":"#/$defs/Id"},
+        "deviceId": {"$ref":"#/$defs/Id"},
+        "at": {"$ref":"#/$defs/Timestamp"},
+        "state": {"$ref":"#/$defs/CommandState"},
+        "reported": {"$ref":"#/$defs/Reported"}
+      },
+      "required": ["type", "commandId", "deviceId", "at", "state", "reported"],
+      "additionalProperties": false
+    },
+    "DeviceReport": {
+      "type": "object",
+      "properties": {
+        "type": {"type":"string", "const":"report"},
+        "deviceId": {"$ref":"#/$defs/Id"},
+        "reported": {"$ref":"#/$defs/Reported"}
+      },
+      "required": ["type", "deviceId", "reported"],
+      "additionalProperties": false
+    },
+    "AvailabilityEvent": {
+      "type": "object",
+      "properties": {
+        "type": {"type":"string", "const":"availability"},
+        "at": {"$ref":"#/$defs/Timestamp"},
+        "available": {"type":"boolean"},
+        "deviceId": {"$ref":"#/$defs/Id"}
+      },
+      "required": ["type", "at", "available"],
+      "additionalProperties": false
+    },
+    "AlarmEvent": {
+      "type": "object",
+      "properties": {
+        "type": {"type":"string", "const":"alarm"},
+        "kind": {"$ref":"#/$defs/AlarmKind"},
+        "at": {"$ref":"#/$defs/Timestamp"},
+        "id": {"$ref":"#/$defs/Id"},
+        "level": {"$ref":"#/$defs/AlarmLevel"},
+        "title": {"$ref":"#/$defs/LocalizedText"},
+        "body": {"$ref":"#/$defs/LocalizedText"},
+        "source": {"$ref":"#/$defs/LocalizedText"},
+        "status": {"$ref":"#/$defs/LocalizedText"},
+        "areaId": {"$ref":"#/$defs/Id"},
+        "deviceId": {"$ref":"#/$defs/Id"},
+        "icon": {"$ref":"#/$defs/Id"}
+      },
+      "required": ["type", "kind", "at"],
+      "additionalProperties": false,
+      "dependentRequired": {"deviceId": ["areaId"]},
+      "oneOf": [
+        {
+          "properties": {"kind": {"const":"raise"}},
+          "required": ["id", "level", "title", "body", "source", "status"]
+        },
+        {"properties": {"kind": {"const":"clear"}},"required": ["id"]},
+        {"properties": {"kind": {"const":"acknowledge"}},"required": ["id"]},
+        {"properties": {"kind": {"const":"info"}},"required": ["title"]}
+      ]
+    }
+  }
+}

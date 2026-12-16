@@ -25,8 +25,20 @@
   "behavior": [
     "- / + change the desired value immediately; one command is committed 600 ms after the last tap.",
     "Pending dims the value and shows a spinner; error reverts to the last applied value and says why.",
-    "Numbers are formatted per locale (NN.num)."
+    "Numbers are formatted per locale (NN.num).",
+    "The label has its own line height (setpoint.label-line), so the widget's height does not depend on the page around it."
   ],
   "a11y": { "role": "group", "notes": "Step buttons carry localized aria-labels; meta is aria-live=polite." },
-  "lvgl": { "create": "nn_setpoint_create", "notes": "Composite of two nn_button and labels." }
+  "lvgl": {
+    "create": "nn_setpoint_create",
+    "source": "ui-embedded/widgets/setpoint/nn_setpoint.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_setpoint.c",
+    "enums": [],
+    "states": {
+      "pending": "nn_setpoint_set_pending",
+      "error": "nn_setpoint_set_error",
+      "disabled": "LV_STATE_DISABLED"
+    },
+    "notes": "Two nn_button (secondary, lg, icon only) around the number and unit, labels on CSS line heights (nn_line_box). Values are fixed-point integers (decimals from nn_setpoint_set_format), shown with nn_format_number(). LV_EVENT_VALUE_CHANGED on each tap, LV_EVENT_READY 600 ms after the last one (onCommit). Texts (context, pending and error messages) come from the owner, localized. Pending sets LV_STATE_USER_1 on the number, error LV_STATE_USER_2 on the context text and spinner."
+  }
 }

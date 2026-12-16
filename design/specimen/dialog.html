@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dialog · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/toggle.css">
+  <link rel="stylesheet" href="components/device-card.css">
+  <link rel="stylesheet" href="components/dialog.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .stages { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(auto-fill, minmax(min(100%, 600px), 1fr)); }
+    .caption { margin: 8px 0 0; color: var(--nn-text-secondary); font-size: 12px; }
+    .dash__grid { display: grid; gap: var(--nn-space-md); grid-template-columns: repeat(3, 1fr); }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Dialog <span class="ds-mono">· widget · BEM block <code>dialog</code> · role=dialog / alertdialog · RFC 001</span></h2>
+      <p class="ds-lead">Blocks the screen until the user picks an action: a <strong>critical alarm</strong> that must be acknowledged (§9), or the <strong>confirmation</strong> of a destructive or irreversible action. The surface stays neutral; only the icon takes the status color, next to a title that says it. A tap on the scrim never closes it: on a touch panel the choice is always explicit. Shown here in place, on the scrim.</p>
+      <div class="ds-panel"><div class="stages" id="gallery"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Live: modal</h2>
+      <p class="ds-lead">Opens each dialog as a real modal. Focus goes to the least destructive action; Esc picks the dismissive action, and does nothing on the alarm, which has none.</p>
+      <div class="ds-panel">
+        <div class="ds-controls" id="openers"></div>
+        <p class="caption" id="result" aria-live="polite">Closed with: -</p>
+      </div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">A critical alarm over the room dashboard: the screen behind stays readable but covered until the alarm is acknowledged.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame ds-frame--overlay" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+
+    /* Sample copy; system strings (Cancel, Acknowledge) come from the widget catalog. */
+    const SAMPLES = [
+      {
+        caption: 'confirmation · destructive action',
+        props: () => ({
+          title: DS.L({ en: 'Turn off all devices?', vi: 'Tắt tất cả thiết bị?' }),
+          body: DS.L({ en: `The ${NN.num(12, 0)} devices in Meeting room A turn off. Schedules stay on.`, vi: `${NN.num(12, 0)} thiết bị trong Phòng họp A sẽ tắt. Lịch hẹn giờ vẫn giữ nguyên.` }),
+          actions: [
+            { label: NN.t('cancel'), dismiss: true, value: 'cancel' },
+            { label: DS.L({ en: 'Turn off all', vi: 'Tắt tất cả' }), variant: 'danger', value: 'off' },
+          ],
+        }),
+      },
+      {
+        caption: 'info · status icon',
+        props: () => ({
+          status: 'info',
+          icon: 'system_update',
+          title: DS.L({ en: 'Update ready', vi: 'Bản cập nhật đã sẵn sàng' }),
+          body: DS.L({ en: `Version 1.5.0 is downloaded. The panel restarts to install it, in about ${NN.num(2, 0)} min.`, vi: `Phiên bản 1.5.0 đã tải xong. Màn hình sẽ khởi động lại để cài đặt, khoảng ${NN.num(2, 0)} phút.` }),
+          actions: [
+            { label: DS.L({ en: 'Later', vi: 'Để sau' }), dismiss: true, value: 'later' },
+            { label: DS.L({ en: 'Restart now', vi: 'Khởi động lại' }), variant: 'primary', value: 'restart' },
+          ],
+        }),
+      },
+      {
+        caption: 'warning · confirmation with a consequence',
+        props: () => ({
+          status: 'warning',
+          icon: 'warning',
+          title: DS.L({ en: 'Restart the controller?', vi: 'Khởi động lại bộ điều khiển?' }),
+          body: DS.L({ en: `Devices keep their state but do not respond for about ${NN.num(30, 0)} s.`, vi: `Thiết bị giữ nguyên trạng thái nhưng không phản hồi trong khoảng ${NN.num(30, 0)} giây.` }),
+          actions: [
+            { label: NN.t('cancel'), dismiss: true, value: 'cancel' },
+            { label: DS.L({ en: 'Restart', vi: 'Khởi động lại' }), variant: 'primary', value: 'restart' },
+          ],
+        }),
+      },
+      {
+        caption: 'critical alarm · acknowledge only, with time and source',
+        props: alarm,
+      },
+    ];
+
+    function alarm() {
+      return {
+        status: 'critical',
+        icon: 'error',
+        title: DS.L({ en: 'High temperature', vi: 'Nhiệt độ cao' }),
+        body: DS.L({ en: `Server room is at ${NN.num(41, 0)} °C, above its ${NN.num(35, 0)} °C limit. Check the air conditioner.`, vi: `Phòng máy chủ đang ở ${NN.num(41, 0)} °C, vượt ngưỡng ${NN.num(35, 0)} °C. Hãy kiểm tra điều hoà.` }),
+        meta: DS.L({ en: '14:32 · Temperature sensor 3', vi: '14:32 · Cảm biến nhiệt độ 3' }),
+        actions: [{ label: NN.t('acknowledge'), variant: 'primary', value: 'ack' }],
+      };
+    }
+
+    /* In place: the open attribute shows it without the modal's focus move (the matrix shows no focus). */
+    function shown(props) {
+      const d = NN.dialog(props);
+      d.setAttribute('open', '');
+      return d;
+    }
+
+    function renderGallery() {
+      document.getElementById('gallery').replaceChildren(...SAMPLES.map((s) => el('div', {},
+        el('div', { class: 'ds-stage' }, shown(s.props())),
+        el('p', { class: 'caption', text: s.caption }))));
+    }
+
+    function renderOpeners() {
+      const result = document.getElementById('result');
+      document.getElementById('openers').replaceChildren(...SAMPLES.map((s) => NN.button({
+        variant: 'secondary',
+        size: 'sm',
+        label: `Open: ${s.caption.split(' · ')[0]}`,
+        onClick: () => {
+          const d = NN.dialog(s.props());
+          d.addEventListener('close', () => {
+            result.textContent = `Closed with: ${d.returnValue || '-'}`;
+            d.remove();
+          });
+          document.body.append(d);
+          d.showModal();
+        },
+      })));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const card = (icon, title, value, unit, status, statusText) => NN.deviceCard({ icon, title, value, unit, active: true, status, statusText });
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '14:32 · Mon 16 Nov', vi: '14:32 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
+        el('div', { class: 'ds-frame__body' },
+          el('div', { class: 'dash__grid' },
+            card('ac_unit', DS.L({ en: 'Air conditioner', vi: 'Điều hoà' }), '24', '°C', 'ok', DS.L({ en: 'Cooling · room 26°C', vi: 'Đang làm mát · phòng 26°C' })),
+            card('thermostat', DS.L({ en: 'Server room', vi: 'Phòng máy chủ' }), '41', '°C', 'critical', DS.L({ en: 'Above the 35 °C limit', vi: 'Vượt ngưỡng 35 °C' })),
+            card('mode_fan', DS.L({ en: 'Exhaust fan', vi: 'Quạt hút' }), DS.L({ en: 'Level 3', vi: 'Mức 3' }), '', 'ok', DS.L({ en: 'Running', vi: 'Đang chạy' })))),
+        el('div', { class: 'ds-stage ds-stage--cover' }, shown(alarm())));
+    }
+
+    function render() {
+      renderGallery();
+      renderOpeners();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('dialog'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

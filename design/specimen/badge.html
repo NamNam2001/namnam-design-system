@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Badge · Status dot · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/toggle.css">
+  <link rel="stylesheet" href="components/list-item.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/badge.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .grid { display: grid; gap: var(--nn-space-lg); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-items: start; }
+    .sample { display: grid; gap: var(--nn-space-xs); justify-items: start; }
+    .caption { color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .on-text { font-size: var(--nn-type-body-size); line-height: var(--nn-type-body-line-height); display: flex; align-items: center; gap: var(--nn-space-xs); }
+    .detail { display: grid; gap: var(--nn-space-lg); }
+    .detail__head { display: flex; align-items: center; gap: var(--nn-space-md); }
+    .detail__name { margin: 0; font-size: var(--nn-type-headline-size); line-height: var(--nn-type-headline-line-height); font-weight: var(--nn-font-weight-semibold); }
+    .detail__head > .material-symbols-rounded { font-size: var(--nn-icon-size-xl); color: var(--nn-text-secondary); }
+    .detail__titles { display: grid; gap: var(--nn-space-2xs); min-width: 0; }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Badge <span class="ds-mono">· widget · BEM block <code>badge</code> · tone neutral | accent | critical · RFC 007</span></h2>
+      <p class="ds-lead">A count or a short tag on something else. Not a tap target. As tall as a caption line, so it does not grow the line it sits on. No warning tone: a warning count is neutral, and where it sits says what it counts.</p>
+      <div class="ds-panel"><div class="grid" id="badges"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Status dot <span class="ds-mono">· widget · BEM block <code>status-dot</code> · data-status</span></h2>
+      <p class="ds-lead">A device's health outside a card: dot + words, never color alone. Warning and critical color the words too, as the DeviceCard's status row.</p>
+      <div class="ds-panel"><div class="grid" id="dots"></div></div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">A device detail screen's head (name + status dot) and rows that carry badges.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const sample = (caption, ...nodes) => el('div', { class: 'sample' }, el('span', { class: 'caption', text: caption }), ...nodes.filter(Boolean));
+
+    function renderBadges() {
+      document.getElementById('badges').replaceChildren(
+        sample('neutral · count 3', NN.badge({ count: 3 })),
+        sample('neutral · count 12', NN.badge({ count: 12 })),
+        sample('critical · count 120 → 99+', NN.badge({ count: 120, tone: 'critical', label: DS.L({ en: '120 critical alarms', vi: '120 cảnh báo nghiêm trọng' }) })),
+        sample('accent · text', NN.badge({ text: DS.L({ en: 'New', vi: 'Mới' }), tone: 'accent' })),
+        sample('count 0 → nothing', NN.badge({ count: 0 }) || el('span', { class: 'caption', text: '(null)' })),
+        sample('on a line of body text', el('span', { class: 'on-text' }, DS.L({ en: 'Alarms', vi: 'Cảnh báo' }), NN.badge({ count: 3, tone: 'critical' }))));
+    }
+
+    function renderDots() {
+      document.getElementById('dots').replaceChildren(
+        sample('ok', NN.statusDot({ status: 'ok', label: DS.L({ en: 'Running normally', vi: 'Hoạt động bình thường' }) })),
+        sample('warning', NN.statusDot({ status: 'warning', label: DS.L({ en: 'Filter needs cleaning', vi: 'Lọc gió cần vệ sinh' }) })),
+        sample('critical', NN.statusDot({ status: 'critical', label: DS.L({ en: 'Over temperature', vi: 'Quá nhiệt' }) })),
+        sample('info', NN.statusDot({ status: 'info', label: DS.L({ en: 'Schedule active', vi: 'Đang chạy theo lịch' }) })),
+        sample('offline', NN.statusDot({ status: 'offline', label: DS.L({ en: 'Offline · 5 min ago', vi: 'Mất kết nối · 5 phút trước' }) })),
+        sample('--wrap · long message', el('div', { style: 'max-width: 200px' },
+          NN.statusDot({ status: 'warning', wrap: true, label: DS.L({ en: 'Drift detected on primary probe', vi: 'Phát hiện trôi giá trị cảm biến chính' }) }))));
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const bar = NN.statusBar({ time: DS.L({ en: '09:41 · Mon 16 Nov', vi: '09:41 · Thứ Hai 16/11' }), items: [{ id: 'connection', icon: 'wifi', name: DS.L({ en: 'Connected', vi: 'Đã kết nối' }) }] });
+      const head = el('div', { class: 'detail__head' },
+        NN.icon('ac_unit', ''),
+        el('div', { class: 'detail__titles' },
+          el('h3', { class: 'detail__name', text: DS.L({ en: 'Air conditioner · Meeting room A', vi: 'Điều hoà · Phòng họp A' }) }),
+          NN.statusDot({ status: 'warning', label: DS.L({ en: 'Filter needs cleaning', vi: 'Lọc gió cần vệ sinh' }) })));
+      const rows = NN.list({ items: [
+        NN.listItem({ icon: 'schedule', title: DS.L({ en: 'Schedules', vi: 'Lịch hẹn giờ' }), trailing: NN.badge({ count: 3 }), interactive: true }),
+        NN.listItem({ icon: 'notifications', title: DS.L({ en: 'Alarm history', vi: 'Lịch sử cảnh báo' }), trailing: NN.badge({ count: 2, tone: 'critical', label: DS.L({ en: '2 critical alarms', vi: '2 cảnh báo nghiêm trọng' }) }), interactive: true }),
+        NN.listItem({ icon: 'tune', title: DS.L({ en: 'Eco mode', vi: 'Chế độ tiết kiệm' }), trailing: NN.badge({ text: DS.L({ en: 'New', vi: 'Mới' }), tone: 'accent' }), interactive: true }),
+      ] });
+      document.getElementById('frame').replaceChildren(bar, el('div', { class: 'ds-frame__body' }, el('div', { class: 'detail' }, head, rows)));
+    }
+
+    function render() {
+      renderBadges();
+      renderDots();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('badge', 'status-dot'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>

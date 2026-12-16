@@ -1,0 +1,159 @@
+/*
+ * Sheet widget (BEM block: sheet). RFC 018.
+ * Non-critical modal panel sliding in from the bottom edge (default) or end edge (--end).
+ * Not for critical alarms (use Dialog, RFC 001). Flat surface + 1 px exposed border, no shadow.
+ *   Elements:  sheet__header, sheet__title, sheet__close, sheet__body, sheet__footer
+ *   Modifiers: sheet--bottom (default), sheet--end
+ *   States (never in class names): [open], [data-closing]
+ */
+.nn-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(var(--nn-sheet-max-height) * 100%);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-top: var(--nn-stroke-border) solid var(--nn-sheet-border);
+  border-radius: var(--nn-sheet-radius) var(--nn-sheet-radius) 0 0;
+  background: var(--nn-sheet-bg);
+  color: var(--nn-sheet-fg);
+  font-family: var(--nn-font-family);
+}
+
+.nn-sheet--end {
+  inset: 0 0 0 auto;
+  width: min(var(--nn-sheet-width), 100%);
+  height: 100%;
+  max-height: 100%;
+  border-top: 0;
+  border-left: var(--nn-stroke-border) solid var(--nn-sheet-border);
+  border-radius: 0;
+}
+
+.nn-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  animation: nn-sheet-in-bottom var(--nn-motion-duration-enter) var(--nn-motion-easing-standard);
+}
+
+.nn-sheet--end[open] {
+  animation-name: nn-sheet-in-end;
+}
+
+.nn-sheet[data-closing] {
+  pointer-events: none;
+  animation: nn-sheet-out-bottom var(--nn-motion-duration-exit) var(--nn-motion-easing-exit) forwards;
+}
+
+.nn-sheet--end[data-closing] {
+  animation-name: nn-sheet-out-end;
+}
+
+.nn-sheet::backdrop {
+  background: var(--nn-sheet-scrim);
+  opacity: var(--nn-sheet-scrim-opacity);
+  animation: nn-fade-in var(--nn-motion-duration-enter) var(--nn-motion-easing-standard);
+}
+
+.nn-sheet[data-closing]::backdrop {
+  animation: nn-sheet-scrim-out var(--nn-motion-duration-exit) var(--nn-motion-easing-exit) forwards;
+}
+
+.nn-sheet__header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--nn-sheet-header-gap);
+  padding: var(--nn-sheet-padding-y) var(--nn-sheet-padding-x);
+  border-bottom: var(--nn-stroke-border) solid var(--nn-sheet-divider);
+}
+
+.nn-sheet__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--nn-sheet-fg);
+  font-size: var(--nn-sheet-title-size);
+  font-weight: var(--nn-font-weight-semibold);
+  line-height: var(--nn-sheet-title-line);
+  overflow-wrap: anywhere;
+}
+
+.nn-sheet__close {
+  flex: none;
+  color: var(--nn-sheet-close-fg);
+}
+
+.nn-sheet__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: var(--nn-sheet-body-gap);
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--nn-sheet-padding-y) var(--nn-sheet-padding-x);
+  overflow-y: auto;
+  font-size: var(--nn-sheet-body-size);
+  line-height: var(--nn-sheet-body-line);
+}
+
+.nn-sheet__footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--nn-sheet-footer-gap);
+  padding: var(--nn-sheet-padding-y) var(--nn-sheet-padding-x);
+  border-top: var(--nn-stroke-border) solid var(--nn-sheet-divider);
+}
+
+.nn-sheet__footer[hidden] {
+  display: none;
+}
+
+@keyframes nn-sheet-in-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes nn-sheet-out-bottom {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes nn-sheet-in-end {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes nn-sheet-out-end {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes nn-sheet-scrim-out {
+  from {
+    opacity: var(--nn-sheet-scrim-opacity);
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-sheet[open],
+  .nn-sheet[data-closing],
+  .nn-sheet::backdrop,
+  .nn-sheet[data-closing]::backdrop {
+    animation: none;
+  }
+}

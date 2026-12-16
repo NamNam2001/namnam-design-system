@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar · NamNam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/button.css">
+  <link rel="stylesheet" href="components/status-bar.css">
+  <link rel="stylesheet" href="components/calendar.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <style>
+    .grid { display: grid; gap: var(--nn-space-xl); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(9 * var(--nn-calendar-cell))), 1fr)); align-items: start; }
+    .sample { display: grid; gap: var(--nn-space-xs); min-width: 0; }
+    .caption { margin: 0; color: var(--nn-text-secondary); font: 12px/1.4 ui-monospace, Consolas, monospace; }
+    .live { display: grid; gap: var(--nn-space-xl); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(9 * var(--nn-calendar-cell))), 1fr)); align-items: start; }
+    .away { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--nn-space-xl); align-items: start; }
+    .away__summary { display: grid; gap: var(--nn-space-sm); align-content: start; }
+    .away__heading { margin: 0; font-size: var(--nn-type-title-size); line-height: var(--nn-type-title-line-height); font-weight: 600; }
+    .away__line { margin: 0; color: var(--nn-text-secondary); font-size: var(--nn-type-body-size); line-height: var(--nn-type-body-line-height); }
+    .away__value { margin: 0; color: var(--nn-text-primary); font-size: var(--nn-type-body-size); line-height: var(--nn-type-body-line-height); }
+    /* the 4.3" screen: the calendar needs the height down to the bottom edge (RFC 020, open question 1) */
+    :root[data-platform='embedded-4in3'] #frame .ds-frame__body { padding-block-end: var(--nn-space-xs); }
+  </style>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Calendar · single date <span class="ds-mono">· widget · BEM block <code>calendar</code> · RFC 020</span></h2>
+      <p class="ds-lead">A month grid for picking a date: a schedule's exception day, a holiday, a day of alarm history. Today has a ring, the selected day the accent fill, a day with a schedule a neutral dot. Six week rows always, so the height never jumps. Month and weekday names and the first day of the week come from <code>Intl</code> in the UI locale: switch EN / VI (EN starts on Sunday, VI on Monday). "Today" is pinned to 15 Dec 2026 on this page.</p>
+      <div class="ds-panel"><div class="grid" id="single"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Range</h2>
+      <p class="ds-lead">Away mode from–to: the first tap sets the start, the second the end (an earlier second tap becomes the start). Start and end are filled; a neutral band joins them, also across the days of the next month.</p>
+      <div class="ds-panel"><div class="grid" id="range"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Live</h2>
+      <p class="ds-lead">Tap days, change months, or use the keyboard: arrows, Home / End, PageUp / PageDown (Shift: a year), Enter / Space. Days before 1 Dec 2026 and after 31 Mar 2027 are out of bounds.</p>
+      <div class="ds-panel">
+        <div class="live">
+          <div class="sample"><div id="live-single"></div><p class="caption" id="single-log" aria-live="polite">onChange: -</p></div>
+          <div class="sample"><div id="live-range"></div><p class="caption" id="range-log" aria-live="polite">onChange: -</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" id="frame-section">
+      <h2>In context · <span data-ds-screen>7" 1024×600 @1x</span></h2>
+      <p class="ds-lead">Settings → Away mode: pick the dates the home is empty. On the 4.3" screen the title and the summary sit beside the grid (<code>--side</code>), so six rows of full-size cells fit under the status bar.</p>
+      <div class="ds-frame-wrap"><div class="ds-frame" id="frame"></div></div>
+    </section>
+
+    <section class="ds-section">
+      <h2>Tokens</h2>
+      <div class="ds-panel" id="tokens"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const { el } = DS;
+    const TODAY = '2026-12-15';
+    const MARKED = ['2026-12-04', '2026-12-11', '2026-12-18', '2026-12-24', '2026-12-25', '2026-12-31'];
+    const sample = (caption, node) => el('div', { class: 'sample' }, node, el('p', { class: 'caption', text: caption }));
+    const nights = (r) => (r.start && r.end ? Math.round((Date.parse(r.end) - Date.parse(r.start)) / 86400000) : 0);
+    const fmt = (iso) => new Intl.DateTimeFormat(NN.locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.parse(iso));
+
+    function renderSingle() {
+      document.getElementById('single').replaceChildren(
+        sample('today ring · selected 18 Dec · marked days (dot)', NN.calendar({ today: TODAY, value: '2026-12-18', marked: MARKED })),
+        sample('min 10 Dec · max 24 Dec · disabled 21–22 Dec (dimmed, not selectable)', NN.calendar({
+          today: TODAY, value: '2026-12-15', min: '2026-12-10', max: '2026-12-24', disabledDates: ['2026-12-21', '2026-12-22'],
+        })),
+        sample('forced: hover 8 · pressed 9 · focused 10 · selected + marked 11', NN.calendar({
+          today: TODAY, value: '2026-12-11', marked: MARKED, forced: { '2026-12-08': 'hover', '2026-12-09': 'pressed', '2026-12-10': 'focused' },
+        })),
+      );
+    }
+
+    function renderRange() {
+      document.getElementById('range').replaceChildren(
+        sample('start only: 20 Dec (waiting for the second tap)', NN.calendar({ mode: 'range', today: TODAY, value: { start: '2026-12-20', end: null } })),
+        sample('20 Dec → 4 Jan: band across the month boundary', NN.calendar({ mode: 'range', today: TODAY, value: { start: '2026-12-20', end: '2027-01-04' }, marked: MARKED })),
+      );
+    }
+
+    function renderLive() {
+      const singleLog = document.getElementById('single-log');
+      const single = NN.calendar({
+        today: TODAY, value: '2026-12-15', min: '2026-12-01', max: '2027-03-31', marked: MARKED,
+        onChange: (v) => { singleLog.textContent = `onChange(${v})`; },
+      });
+      single.dataset.live = 'single';
+      document.getElementById('live-single').replaceChildren(single);
+
+      const rangeLog = document.getElementById('range-log');
+      const range = NN.calendar({
+        mode: 'range', today: TODAY, min: '2026-12-01', max: '2027-03-31',
+        onChange: (v) => { rangeLog.textContent = `onChange({ start: ${v.start}, end: ${v.end} })`; },
+      });
+      range.dataset.live = 'range';
+      document.getElementById('live-range').replaceChildren(range);
+    }
+
+    function renderFrame() {
+      const section = document.getElementById('frame-section');
+      section.hidden = !DS.isTouch();
+      if (section.hidden) return;
+      const side = document.documentElement.dataset.platform === 'embedded-4in3';
+      let value = { start: '2026-12-20', end: '2027-01-01' };
+      const fromTo = el('p', { class: 'away__value' });
+      const count = el('p', { class: 'away__line' });
+      const save = NN.button({ label: DS.L({ en: 'Save', vi: 'Lưu' }) });
+      const update = () => {
+        const n = nights(value);
+        fromTo.textContent = value.end ? `${fmt(value.start)} – ${fmt(value.end)}` : `${fmt(value.start)} – …`;
+        count.textContent = value.end ? DS.L({ en: `${NN.num(n, 0)} nights`, vi: `${NN.num(n, 0)} đêm` }) : DS.L({ en: 'Tap the last day', vi: 'Chạm ngày cuối' });
+        save.disabled = !value.end;
+      };
+      const summary = el('div', { class: 'away__summary' },
+        side ? '' : el('h3', { class: 'away__heading', text: DS.L({ en: 'Away mode', vi: 'Chế độ vắng nhà' }) }),
+        side ? el('p', { class: 'away__line', text: DS.L({ en: 'Away mode', vi: 'Chế độ vắng nhà' }) }) : '',
+        fromTo, count, el('div', {}, save));
+      update();
+      const cal = NN.calendar({
+        mode: 'range', today: TODAY, min: TODAY, value, marked: MARKED, layout: side ? 'side' : 'stacked',
+        aside: side ? summary : null,
+        onChange: (v) => { value = v; update(); },
+      });
+      document.getElementById('frame').replaceChildren(
+        NN.statusBar({ time: DS.L({ en: '09:41 · Tue 15 Dec', vi: '09:41 · Thứ Ba 15/12' }), items: [{ id: 'connection', icon: 'wifi', name: NN.t('connection.online') }] }),
+        el('div', { class: 'ds-frame__body' }, side ? cal : el('div', { class: 'away' }, cal, summary)));
+    }
+
+    function render() {
+      renderSingle();
+      renderRange();
+      renderLive();
+      renderFrame();
+      document.getElementById('tokens').replaceChildren(DS.tokenTable('calendar'));
+    }
+    DS.onChange(render);
+    render();
+  })();
+  </script>
+</body>
+</html>
