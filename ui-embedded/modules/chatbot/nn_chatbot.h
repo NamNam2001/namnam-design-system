@@ -29,7 +29,9 @@ typedef enum {
     NN_CHAT_STORM,
     NN_CHAT_FOG,
     NN_CHAT_SNOW,
-    NN_CHAT_UNKNOWN
+    NN_CHAT_UNKNOWN,
+    NN_CHAT_CLEAR_NIGHT,
+    NN_CHAT_HEAVY_RAIN,
 } nn_chat_sky_t;
 typedef enum {
     NN_CHAT_START,
@@ -61,6 +63,10 @@ typedef struct {
     uint32_t date;
     int current, low, high; /* tenths of Celsius, INT_MIN for missing */
     uint64_t updated_ms;
+    /* When present, the reducer projects Open-Meteo current weather into sky. */
+    bool has_wmo;
+    bool is_day;
+    int16_t wmo_code;
 } nn_chat_weather_t;
 typedef struct {
     uint32_t id;

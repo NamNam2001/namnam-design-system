@@ -117,6 +117,52 @@ static void preference(nn_chatbot_t *s, nn_chat_intent_t k, int v)
         s->language_ready = true;
     }
 }
+/* Open-Meteo current weather_code and is_day. */
+static nn_chat_sky_t weather_sky(int16_t code, bool is_day)
+{
+    switch (code) {
+    case 0:
+    case 1:
+        return is_day ? NN_CHAT_CLEAR : NN_CHAT_CLEAR_NIGHT;
+    case 2:
+        return NN_CHAT_PARTLY;
+    case 3:
+        return NN_CHAT_CLOUD;
+    case 45:
+    case 48:
+        return NN_CHAT_FOG;
+    case 51:
+    case 53:
+    case 55:
+    case 56:
+    case 57:
+    case 61:
+    case 63:
+    case 66:
+    case 80:
+    case 81:
+        return NN_CHAT_RAIN;
+    case 65:
+    case 67:
+    case 82:
+        return NN_CHAT_HEAVY_RAIN;
+    case 71:
+    case 73:
+    case 75:
+    case 77:
+    case 85:
+    case 86:
+        return NN_CHAT_SNOW;
+    case 95:
+    case 96:
+    case 97:
+    case 99:
+        return NN_CHAT_STORM;
+    default:
+        return NN_CHAT_UNKNOWN;
+    }
+}
+
 nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint32_t now)
 {
     bool was_idle = idle(s);
@@ -138,6 +184,7 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         break;
     case NN_CHAT_WEATHER:
         s->weather = e->data.weather;
+        if (s->weather.has_wmo) s->weather.sky = weather_sky(s->weather.wmo_code, s->weather.is_day);
         break;
     case NN_CHAT_ABOUT:
         s->metadata = true;

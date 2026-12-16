@@ -11,8 +11,50 @@
         }                                                                                                         \
     } while (0)
 #define SEND(...) nn_chat_reduce(&s, &(nn_chat_event_t){__VA_ARGS__}, now)
+
+static int test_wmo(void)
+{
+    static const struct {
+        int16_t code;
+        bool is_day;
+        nn_chat_sky_t sky;
+    } cases[] = {
+        {0, true, NN_CHAT_CLEAR}, {1, true, NN_CHAT_CLEAR},
+        {2, true, NN_CHAT_PARTLY},
+        {3, true, NN_CHAT_CLOUD},
+        {45, true, NN_CHAT_FOG}, {48, true, NN_CHAT_FOG},
+        {51, true, NN_CHAT_RAIN}, {53, true, NN_CHAT_RAIN}, {55, true, NN_CHAT_RAIN}, {56, true, NN_CHAT_RAIN},
+        {57, true, NN_CHAT_RAIN}, {61, true, NN_CHAT_RAIN}, {63, true, NN_CHAT_RAIN}, {66, true, NN_CHAT_RAIN},
+        {80, true, NN_CHAT_RAIN}, {81, true, NN_CHAT_RAIN},
+        {65, true, NN_CHAT_HEAVY_RAIN}, {67, true, NN_CHAT_HEAVY_RAIN}, {82, true, NN_CHAT_HEAVY_RAIN},
+        {71, true, NN_CHAT_SNOW}, {73, true, NN_CHAT_SNOW}, {75, true, NN_CHAT_SNOW},
+        {77, true, NN_CHAT_SNOW}, {85, true, NN_CHAT_SNOW}, {86, true, NN_CHAT_SNOW},
+        {95, true, NN_CHAT_STORM}, {96, true, NN_CHAT_STORM}, {97, true, NN_CHAT_STORM}, {99, true, NN_CHAT_STORM},
+        {-1, true, NN_CHAT_UNKNOWN}, {4, true, NN_CHAT_UNKNOWN}, {100, true, NN_CHAT_UNKNOWN},
+        {0, false, NN_CHAT_CLEAR_NIGHT}, {1, false, NN_CHAT_CLEAR_NIGHT},
+    };
+    nn_chatbot_t model;
+    nn_chat_init(&model, false, 0, 0);
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        const nn_chat_event_t event = {
+            .kind = NN_CHAT_WEATHER,
+            .data.weather = {.state = NN_CHAT_FRESH, .has_wmo = true,
+                             .wmo_code = cases[i].code, .is_day = cases[i].is_day},
+        };
+        nn_chat_reduce(&model, &event, 0);
+        if (model.weather.sky != cases[i].sky) {
+            fprintf(stderr, "WMO code %d (is_day=%d): expected sky %d, got %d\n",
+                    cases[i].code, cases[i].is_day, (int)cases[i].sky, (int)model.weather.sky);
+            return 1;
+        }
+    }
+    printf("ok   Home weather: %zu WMO projection checks\n", sizeof cases / sizeof cases[0]);
+    return 0;
+}
+
 int main(void)
 {
+    if (test_wmo()) return 1;
     int checks = 0;
     char text[NN_CHAT_BYTES + 1] = "previous";
     nn_chat_text(text, NULL);

@@ -14,9 +14,13 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/modules/chatbot/nn_chatbot.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chat_text.c
     ${NN_UI_ROOT}/core/nn_ui.c
+    ${NN_UI_ROOT}/core/nn_font_clock_88.c
     ${NN_UI_ROOT}/core/nn_audit.c
     ${NN_UI_ROOT}/app/nn_hal_lvgl.c
     ${NN_UI_ROOT}/app/nn_chat_app.c
+    ${NN_UI_ROOT}/app/nn_font_lunar_vi_16.c
+    ${NN_UI_ROOT}/app/nn_font_weather_24.c
+    ${NN_UI_ROOT}/app/nn_font_weather_28.c
     ${NN_UI_ROOT}/app/nn_home.c
     ${NN_UI_ROOT}/app/nn_panel_app.c
     ${NN_UI_ROOT}/widgets/bubble/nn_bubble.c

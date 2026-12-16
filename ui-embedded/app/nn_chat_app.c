@@ -32,9 +32,13 @@ struct nn_chat_app {
     uint32_t ids[NN_CHAT_LINES], revs[NN_CHAT_LINES];
 };
 typedef nn_chat_app_t app_t;
-enum { CANVAS, BODY, CAPTION, TITLE, CLOCK, TEMP, DIVIDER, STYLES };
+enum { CANVAS, BODY, CAPTION, LUNAR_VI, TITLE, CLOCK, TEMP, WEATHER_ICON, DIVIDER, STYLES };
 static lv_style_t st[STYLES];
 static bool styled;
+
+LV_FONT_DECLARE(nn_font_lunar_vi_16);
+LV_FONT_DECLARE(nn_font_weather_24);
+LV_FONT_DECLARE(nn_font_weather_28);
 
 static void styles(const nn_tokens_t *t)
 {
@@ -43,11 +47,16 @@ static void styles(const nn_tokens_t *t)
     nn_type(st + BODY, t->type_body_size, t->font_weight_regular, t->type_body_line_height, t->text_primary);
     nn_type(st + CAPTION, t->type_caption_size, t->font_weight_regular, t->type_caption_line_height,
             t->text_secondary);
+    /* The provisional panel text font does not include the lunar caption's Vietnamese letters. */
+    lv_style_set_text_font(st + LUNAR_VI, &nn_font_lunar_vi_16);
     nn_type(st + TITLE, t->type_title_size, t->font_weight_semibold, t->type_title_line_height, t->text_primary);
     nn_type(st + CLOCK, t->type_idle_clock_size, t->font_weight_semibold, t->type_idle_clock_line_height,
             t->text_primary);
     nn_type(st + TEMP, t->type_display_size, t->font_weight_semibold, t->type_display_line_height,
             t->text_primary);
+    const lv_font_t *weather_font = t->icon_size_md >= 28 ? &nn_font_weather_28 : &nn_font_weather_24;
+    lv_style_set_text_font(st + WEATHER_ICON, weather_font);
+    lv_style_set_text_color(st + WEATHER_ICON, nn_color(t->text_primary));
     lv_style_set_border_width(st + DIVIDER, t->stroke_border);
     lv_style_set_border_color(st + DIVIDER, nn_color(t->border_default));
     lv_style_set_border_side(st + DIVIDER, LV_BORDER_SIDE_LEFT);
@@ -183,6 +192,45 @@ static void temperature(char *dst, size_t n, int v)
     nn_format_number(value, sizeof value, v, 1);
     snprintf(dst, n, "%s %s", value, u8"\u00b0C");
 }
+
+static void lunar_date(const app_t *a, char *dst, size_t size)
+{
+    const nn_chat_lunar_t *date = &a->model.lunar;
+    char day[4], month[4], year[8], leap[40] = "";
+    nn_format_number(day, sizeof day, date->day, 0);
+    nn_format_number(month, sizeof month, date->month, 0);
+    nn_format_number(year, sizeof year, date->year, 0);
+    if (date->leap) snprintf(leap, sizeof leap, " (%s)", tr(a, BOT_LEAP));
+    if (a->model.vi)
+        snprintf(dst, size, u8"%s: Ng\u00e0y %s th\u00e1ng %s%s, n\u0103m %s", tr(a, BOT_LUNAR), day, month, leap, year);
+    else
+        snprintf(dst, size, "%s: Month %s%s, day %s, %s", tr(a, BOT_LUNAR), month, leap, day, year);
+}
+
+static void weather_condition(app_t *a, lv_obj_t *parent, nn_chat_sky_t sky)
+{
+    static const struct {
+        bot_key_t label;
+        const char *icon;
+    } conditions[] = {
+        [NN_CHAT_CLEAR] = {BOT_CLEAR, u8"\uf157"},
+        [NN_CHAT_CLEAR_NIGHT] = {BOT_CLEAR, u8"\uf159"},
+        [NN_CHAT_PARTLY] = {BOT_PARTLY, u8"\uf172"},
+        [NN_CHAT_CLOUD] = {BOT_CLOUDY, u8"\uf15c"},
+        [NN_CHAT_FOG] = {BOT_FOG, u8"\ue818"},
+        [NN_CHAT_RAIN] = {BOT_RAIN, u8"\uf176"},
+        [NN_CHAT_HEAVY_RAIN] = {BOT_HEAVY_RAIN, u8"\uf61f"},
+        [NN_CHAT_STORM] = {BOT_STORM, u8"\uebdb"},
+        [NN_CHAT_SNOW] = {BOT_SNOW, u8"\ue2cd"},
+        [NN_CHAT_UNKNOWN] = {BOT_UNKNOWN, NULL},
+    };
+    unsigned index = (unsigned)sky;
+    if (index >= sizeof conditions / sizeof conditions[0]) index = NN_CHAT_UNKNOWN;
+    lv_obj_t *condition = row(parent);
+    if (conditions[index].icon) short_text(condition, conditions[index].icon, WEATHER_ICON);
+    lv_obj_set_flex_grow(nn_words(condition, tr(a, conditions[index].label), st + BODY), 1);
+}
+
 static void home(app_t *a, const struct tm *date)
 {
     const nn_chatbot_t *s = &a->model;
@@ -208,23 +256,19 @@ static void home(app_t *a, const struct tm *date)
         nn_words(left, buf, st + BODY);
     } else
         nn_words(left, tr(a, l->state == NN_CHAT_LOADING ? BOT_SYNCING : BOT_NOTIME), st + TITLE);
-    if (a->day && l->date == a->day) {
-        snprintf(buf, sizeof buf, "%s %u/%u/%u %s", tr(a, BOT_LUNAR), s->vi ? l->day : l->month,
-                 s->vi ? l->month : l->day, l->year, l->leap ? tr(a, BOT_LEAP) : "");
-        nn_words(left, buf, st + CAPTION);
-    } else
-        nn_words(left, tr(a, BOT_NOLUNAR), st + CAPTION);
+    if (a->day && l->date == a->day)
+        lunar_date(a, buf, sizeof buf);
+    else
+        snprintf(buf, sizeof buf, "%s", tr(a, BOT_NOLUNAR));
+    lv_obj_t *lunar = nn_words(left, buf, st + CAPTION);
+    if (s->vi) lv_obj_add_style(lunar, st + LUNAR_VI, 0);
     lv_obj_t *right = column(main);
     lv_obj_set_width(right, lv_pct(45));
     lv_obj_add_style(right, st + DIVIDER, 0);
     if (w->state < NN_CHAT_FRESH)
         nn_words(right, tr(a, w->state == NN_CHAT_LOADING ? BOT_LOADINGWEATHER : BOT_NOWEATHER), st + BODY);
     else {
-        static const char *icons[] = {LV_SYMBOL_IMAGE,  LV_SYMBOL_IMAGE, LV_SYMBOL_IMAGE, LV_SYMBOL_TINT,
-                                      LV_SYMBOL_CHARGE, LV_SYMBOL_IMAGE, LV_SYMBOL_TINT,  "?"};
-        lv_obj_t *condition = row(right);
-        short_text(condition, icons[w->sky], TITLE);
-        lv_obj_set_flex_grow(nn_words(condition, tr(a, (bot_key_t)(BOT_CLEAR + w->sky)), st + BODY), 1);
+        weather_condition(a, right, w->sky);
         temperature(buf, sizeof buf, w->current);
         nn_words(right, buf, st + TEMP);
         for (int i = 0; i < 2; i++) {

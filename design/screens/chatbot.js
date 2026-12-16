@@ -30,7 +30,11 @@
     const lunar = l
       ? [
           t('lunar'),
-          s.locale === 'vi' ? [l.day, l.month, l.year].join('/') : [l.month, l.day, l.year].join('/'),
+          NN.t('bot.lunar_format', {
+            day: NN.num(l.day, 0),
+            month: NN.num(l.month, 0),
+            year: new Intl.NumberFormat(s.locale, { useGrouping: false }).format(l.year),
+          }),
           l.leap ? t('leap') : '',
         ]
           .filter(Boolean)

@@ -22,6 +22,8 @@ typedef struct {
     const lv_font_t * font;
 } builtin_font_t;
 
+LV_FONT_DECLARE(nn_font_clock_88);
+
 /* Built-in Montserrat sizes enabled in lv_conf.h (or Kconfig), smallest first. They also carry the
  * LV_SYMBOL_* glyphs, which stand in for icons until the icon font is generated. */
 static const builtin_font_t builtin_fonts[] = {
@@ -94,6 +96,8 @@ const lv_font_t * nn_ui_builtin_font(nn_font_role_t role, int32_t size_px, uint1
 {
     LV_UNUSED(role);
     LV_UNUSED(weight);
+    /* Exact-size Montserrat clock subset, with tabular digits and a colon. */
+    if(size_px == 88) return &nn_font_clock_88;
     const lv_font_t * best = builtin_fonts[0].font;
     for(const builtin_font_t * f = builtin_fonts; f->font != NULL; f++) {
         if(f->size_px <= size_px) best = f->font;
