@@ -29,5 +29,15 @@
     "Enters with a fade over motion.duration.enter; leaves at once and the content moves up (§10: no animated layout)."
   ],
   "a11y": { "role": "alert for warning and critical, status for info", "notes": "The icon is role=img named by the status word (catalog status.*). The action is control.height.sm tall, at least hit-area.min." },
-  "lvgl": { "create": "nn_banner_create", "notes": "Not ported yet: after Gate 2 (PLAYBOOK §16.11 step 9). Plan: an object in the screen's flex column; the fade animates opa." }
+  "lvgl": {
+    "create": "nn_banner_create",
+    "source": "ui-embedded/widgets/banner/nn_banner.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_banner.c",
+    "states": {
+      "info": "nn_banner_set_status",
+      "warning": "nn_banner_set_status",
+      "critical": "nn_banner_set_status"
+    },
+    "notes": "A token-sized inline row with a status icon and title, optional metadata and one action. The owner removes it when the cause clears."
+  }
 }

@@ -219,6 +219,40 @@ const WIDGETS = {
       icon: '[data-id="home"] .nn-nav-rail__icon', label: '[data-id="home"] .nn-nav-rail__label',
     },
   },
+  banner: {
+    page: 'banner.html',
+    stretch: true,
+    create: (p) => window.NN.banner({ status: p.status, title: p.title, meta: p.meta,
+      action: p.action ? { label: 'View' } : undefined }),
+    parts: {
+      root: null, icon: '.nn-banner__icon', title: '.nn-banner__title',
+      meta: '.nn-banner__meta', action: '.nn-banner__action button',
+    },
+  },
+  toast: {
+    page: 'banner.html',
+    create: (p) => window.NN.toast({ status: p.status, text: p.text,
+      icon: p.icon ? (p.status === 'error' ? 'error' : 'info') : undefined }),
+    parts: { root: null, icon: '.nn-toast__icon', text: '.nn-toast__text' },
+  },
+  dialog: {
+    page: 'dialog.html',
+    stretch: true,
+    create: (p) => {
+      const icon = { info: 'info', warning: 'warning', critical: 'error' }[p.status];
+      const actions = p.destructive ? [{ label: 'Cancel', dismiss: true }, { label: 'Delete', variant: 'danger' }]
+        : [{ label: 'OK', variant: 'primary' }];
+      const dialog = window.NN.dialog({ status: p.status, icon, title: p.title, body: p.body, meta: p.meta, actions });
+      dialog.open = true;
+      dialog.style.margin = '0';
+      return dialog;
+    },
+    parts: {
+      root: null, header: '.nn-dialog__header', icon: '.nn-dialog__icon', title: '.nn-dialog__title',
+      body: '.nn-dialog__body', meta: '.nn-dialog__meta', actions: '.nn-dialog__actions',
+      dismiss: '.nn-dialog__actions button:first-child', confirm: '.nn-dialog__actions button:last-child',
+    },
+  },
 };
 
 /**
@@ -272,12 +306,12 @@ const runs = [
 ];
 const files = runs.flatMap((run) => existsSync(run.dir) ? readdirSync(run.dir)
   .filter((file) => /^parity-[a-z-]+-(dark|light)\.json$/.test(file)).sort().map((file) => ({ ...run, file })) : []);
-const statusWidgets = ['badge', 'status-dot', 'status-bar', 'nav-rail'];
-const missing = runs.flatMap(({ dir, platform }) => statusWidgets.flatMap((widget) => ['light', 'dark']
+const compactWidgets = ['badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
+const missing = runs.flatMap(({ dir, platform }) => compactWidgets.flatMap((widget) => ['light', 'dark']
   .filter((theme) => !existsSync(join(dir, `parity-${widget}-${theme}.json`)))
   .map((theme) => `${platform}/${widget}-${theme}`)));
 if (missing.length) {
-  console.error(`ERR  missing status parity outputs: ${missing.join(', ')}. Run "npm run sim" first.`);
+  console.error(`ERR  missing parity outputs: ${missing.join(', ')}. Run "npm run sim" first.`);
   process.exit(1);
 }
 
@@ -362,5 +396,5 @@ try {
 
 for (const d of differences) console.log(`     ${d}`);
 const summary = Object.entries(counted).map(([widget, n]) => `${widget} ${n}`).join(', ');
-console.log(`${differences.length ? 'FAIL' : 'ok  '} parity: ${summary} cases (web vs LVGL at 7in and status widgets at 4.3in), ${differences.length} difference(s)`);
+console.log(`${differences.length ? 'FAIL' : 'ok  '} parity: ${summary} cases (web vs LVGL at 7in and status and feedback widgets at 4.3in), ${differences.length} difference(s)`);
 process.exit(differences.length ? 1 : 0);

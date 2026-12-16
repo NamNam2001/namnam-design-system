@@ -109,14 +109,14 @@ The panel composes these widgets over the [data contract](design/contracts/panel
 | DeviceCard | `nn-device-card` | `device-card.html` | `nn_device_card` (sim, not on board yet) | toggle / read-only / interactive; ok/warning/critical/info/offline, pending, failed command; compact; 7" dashboard |
 | StatTile | `nn-stat-tile` | `stat-tile.html` | when the firmware needs it ([RFC 015](design/rfcs/015-stat-tile.md)) | one measured, read-only value + unit; optional trend sparkline and neutral secondary line; status row only when abnormal, stale or offline; compact, interactive, aligned |
 | Sparkline | `nn-sparkline` | `sparkline.html` | when the firmware needs it ([RFC 016](design/rfcs/016-sparkline.md)) | bare single-series trend line (no axes/tooltips); optional normal-range band; gaps, flat series, stale dimmed; warning/critical end dot only |
-| Dialog | `nn-dialog` | `dialog.html` | after Gate 2 ([RFC 001](design/rfcs/001-dialog.md)) | critical alarm to acknowledge, confirmations; live modal; 7" frame |
+| Dialog | `nn-dialog` | `dialog.html` | `nn_dialog` (7" and 4.3" sim, [RFC 001](design/rfcs/001-dialog.md)) | critical alarm acknowledgement and confirmations with modal focus and scrim |
 | Sheet | `nn-sheet` | `sheet.html` | when the firmware needs it ([RFC 018](design/rfcs/018-sheet.md)) | non-critical bottom or `--end` modal panel (scrollable body, fixed header/footer, dismissible or locked); 7" & 4.3" frames |
 | Picker | `nn-picker` | `picker.html` | when the firmware needs it ([RFC 019](design/rfcs/019-picker.md)) | single-choice field (`Input` look) opening a Sheet of `ListItem` radio rows; disabled reasons, scrolling, desired/reported statechart |
 | Calendar | `nn-calendar` | `calendar.html` | when the firmware needs it ([RFC 020](design/rfcs/020-calendar.md)) | month grid: one date or a range (ISO dates), today ring, marked days, min/max and disabled days, locale week start, APG keyboard grid; `--side` layout for the 4.3" screen |
 | QrCode | `nn-qr-code` | `qr-code.html` | when the firmware needs it ([RFC 021](design/rfcs/021-qr-code.md)) | QR code on a light plate in both themes, whole pixels per module, caption + typed fallback, loading / expired; modules identical to `lv_qrcode` (`npm run test:qr`) |
 | IdleFace | `nn-idle-face` | `idle.html` | when the firmware needs it ([RFC 022](design/rfcs/022-idle.md)) | full-frame time and date, optional status, day and night typography, optional wake target |
-| Banner | `nn-banner` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | warning until it clears, acknowledged alarm still active, system notice; one row tall |
-| Toast | `nn-toast` | `banner.html` | after Gate 2 ([RFC 002](design/rfcs/002-banner-toast.md)) | info event or failed command; hides itself after 3 s; one at a time; never takes a tap |
+| Banner | `nn-banner` | `banner.html` | `nn_banner` (7" and 4.3" sim, [RFC 002](design/rfcs/002-banner-toast.md)) | persistent notice or alarm with an optional action |
+| Toast | `nn-toast` | `banner.html` | `nn_toast` (7" and 4.3" sim, [RFC 002](design/rfcs/002-banner-toast.md)) | one noninteractive info or error message at a time, with a default 3 s dwell |
 | StatusBar | `nn-status-bar` | `status-bar.html` | `nn_status_bar` (7" and 4.3" sim, [RFC 004](design/rfcs/004-status-bar.md)) | clock + indicators (connection, alarm count as a button); one small control tall; updates by ID |
 | Progress | `nn-progress` | `progress.html` | when the firmware needs it ([RFC 006](design/rfcs/006-progress-spinner-skeleton.md)) | determinate / indeterminate / error; label and value |
 | Spinner | `nn-spinner` | `progress.html` | when the firmware needs it (RFC 006) | sm / md / lg; neutral, round on the glass |
@@ -182,7 +182,7 @@ Code that only needs one fixed theme can use the macros instead: `#include "nn_t
 `npm run sim` builds the PC simulator (CMake + MSVC on Windows, gcc/clang elsewhere; LVGL v9.6.0 is downloaded on
 the first run), runs the widget behaviour tests, audits every specimen screen with `nn_audit` (hit area, overlapping
 touch areas, containment, overflow; the same call works on the board) and writes `ui-embedded/sim/out/<widget>-<theme>.png`.
-Badge, StatusDot, StatusBar and NavRail also render and audit at 800×480 under `ui-embedded/sim/out/4in3/`.
+Badge, StatusDot, StatusBar, NavRail, Banner, Toast and Dialog also render and audit at 800×480 under `ui-embedded/sim/out/4in3/`.
 It also measures a set of cases for each widget with LVGL code (`out/parity-<widget>-<theme>.json|png`, listed in
 `ui-embedded/sim/sim_parity.c`); `npm run test:parity` renders the same cases on the web specimen and compares them
 (needs Chrome).

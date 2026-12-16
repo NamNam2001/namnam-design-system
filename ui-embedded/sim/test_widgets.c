@@ -9,6 +9,8 @@
 #include "lvgl.h"
 #include "nn_audit.h"
 #include "nn_badge.h"
+#include "nn_banner.h"
+#include "nn_dialog.h"
 #include "nn_button.h"
 #include "nn_device_card.h"
 #include "nn_list.h"
@@ -16,6 +18,7 @@
 #include "nn_slider.h"
 #include "nn_status_bar.h"
 #include "nn_status_dot.h"
+#include "nn_toast.h"
 #include "nn_nav_rail.h"
 #include "nn_toggle.h"
 #include "nn_ui.h"
@@ -1249,6 +1252,206 @@ static void test_status_navigation(lv_obj_t * parent)
     lv_group_delete(group);
 }
 
+static void test_banner(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    const nn_banner_config_t config = {
+        .status = NN_BANNER_STATUS_WARNING, .title = "Warning: the supply filter needs attention",
+        .meta = "14:30", .action = "Details", .on_action = on_click,
+    };
+    lv_obj_t * banner = nn_banner_create(parent, &config);
+    check(lv_obj_get_style_opa(banner, LV_PART_MAIN) == LV_OPA_TRANSP, "banner: enter starts transparent");
+    wait_ms(t->motion_duration_enter + 20);
+    lv_obj_t * content = lv_obj_get_child(banner, 0);
+    lv_obj_t * title = lv_obj_get_child(content, 1);
+    lv_obj_t * action = lv_obj_get_child(content, -1);
+    lv_obj_t * icon = lv_obj_get_child(content, 0);
+    check(lv_obj_get_height(banner) == t->banner_min_height && nn_button_get_size(action) == NN_BUTTON_SIZE_SM &&
+          nn_button_get_variant(action) == NN_BUTTON_VARIANT_GHOST && audit_area(banner) == 0,
+          "banner: minimum row and ghost action fit the panel");
+    clicks = 0;
+    tap(title);
+    check(clicks == 0, "banner: message is not an action");
+    tap(action);
+    check(clicks == 1, "banner: only its button reports the action");
+    lv_obj_set_width(banner, lv_pct(55));
+    lv_label_set_text(title, "Warning: inspect the equipment before the next run. Contact the operator if the warning persists.");
+    lv_obj_update_layout(banner);
+    check(lv_obj_get_height(title) > t->banner_title_line && lv_obj_get_height(banner) > t->banner_min_height &&
+          audit_area(banner) == 0, "banner: narrow messages wrap and grow the row without clipping");
+    lv_label_set_text(title, u8"C\u1EA3nh b\u00E1o: Ki\u1EC3m tra b\u1ED9 l\u1ECDc tr\u01B0\u1EDBc khi ch\u1EA1y l\u1EA1i thi\u1EBFt b\u1ECB.");
+    lv_obj_update_layout(banner);
+    check(audit_area(banner) == 0, "banner: Vietnamese copy fits a narrow row");
+    nn_banner_set_status(banner, NN_BANNER_STATUS_CRITICAL, NULL);
+    check(text_color_is(icon, t->banner_status_critical) &&
+          lv_color_eq(lv_obj_get_style_bg_color(banner, LV_PART_MAIN), nn_color(t->banner_bg)),
+          "banner: status changes the icon but keeps the neutral surface");
+    lv_obj_delete(banner);
+}
+
+static void test_toast(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    lv_obj_t * screen = lv_obj_get_screen(parent);
+    lv_obj_t * action = nn_button_create(parent);
+    nn_button_set_text(action, "Run action");
+    lv_obj_align(action, LV_ALIGN_BOTTOM_MID, 0, -t->toast_margin);
+    lv_obj_add_event_cb(action, on_click, LV_EVENT_CLICKED, NULL);
+    const nn_toast_config_t sticky = {
+        .status = NN_TOAST_STATUS_ERROR, .icon = LV_SYMBOL_WARNING, .text = "Error: action failed", .duration = 0,
+    };
+    lv_obj_t * toast = nn_toast_show(screen, &sticky);
+    wait_ms(t->motion_duration_enter + 20);
+    check(nn_toast_is_open() && lv_obj_get_parent(toast) == lv_layer_top() &&
+          lv_obj_get_width(toast) <= t->toast_max_width && audit_area(lv_layer_top()) == 0,
+          "toast: live top-layer surface fits over the bottom edge");
+    lv_area_t under, over;
+    lv_obj_get_coords(action, &under);
+    lv_obj_get_coords(toast, &over);
+    clicks = 0;
+    const int32_t y = LV_MAX(under.y1, over.y1) + 1;
+    tap_at((under.x1 + under.x2) / 2, y);
+    check(y <= under.y2 && y <= over.y2 && clicks == 1 && nn_toast_is_open(),
+          "toast: tapping through the message triggers the underlying action");
+    nn_toast_dismiss();
+    nn_toast_dismiss();
+    check(!nn_toast_is_open() && lv_obj_is_in_widget_tree(toast), "toast: explicit dismissal starts one exit fade");
+    wait_ms(t->motion_duration_exit + 20);
+    check(!lv_obj_is_in_widget_tree(toast), "toast: explicit dismissal removes the surface after its exit fade");
+
+    nn_toast_config_t timed = { .status = NN_TOAST_STATUS_INFO, .text = "Info: changes saved",
+                                .duration = NN_TOAST_DEFAULT_DURATION };
+    toast = nn_toast_show(screen, &timed);
+    wait_ms(t->toast_duration - 20);
+    check(nn_toast_is_open(), "toast: remains open until the default dwell time");
+    wait_ms(30);
+    check(!nn_toast_is_open() && lv_obj_is_in_widget_tree(toast), "toast: auto-hide starts the exit fade at the deadline");
+    wait_ms(t->motion_duration_exit + 20);
+    check(!lv_obj_is_in_widget_tree(toast), "toast: timed dismissal removes the top-layer surface");
+
+    timed.duration = t->motion_duration_enter;
+    nn_toast_show(screen, &timed);
+    wait_ms(50);
+    lv_obj_t * replacement = nn_toast_show(screen, &sticky);
+    wait_ms(t->motion_duration_enter + t->motion_duration_exit + 20);
+    check(nn_toast_is_open() && lv_obj_get_child_count(lv_layer_top()) == 1 &&
+          strcmp(text_of(lv_obj_get_child(replacement, 1)), sticky.text) == 0,
+          "toast: the previous timer cannot close a replacement");
+    nn_toast_config_t localized = sticky;
+    localized.text = u8"L\u1ED7i: Kh\u00F4ng th\u1EC3 k\u1EBFt n\u1ED1i v\u1EDBi thi\u1EBFt b\u1ECB. Vui l\u00F2ng ki\u1EC3m tra k\u1EBFt n\u1ED1i tr\u01B0\u1EDBc khi th\u1EED l\u1EA1i.";
+    nn_toast_show(screen, &localized);
+    wait_ms(t->motion_duration_enter + 20);
+    check(audit_area(lv_layer_top()) == 0, "toast: Vietnamese copy wraps inside the top layer");
+    lv_obj_t * other = lv_obj_create(NULL);
+    lv_screen_load(other);
+    check(!nn_toast_is_open(), "toast: unloading its screen clears the overlay");
+    lv_screen_load(screen);
+    lv_obj_delete(other);
+    lv_obj_delete(action);
+}
+
+static void read_keypad(lv_indev_t * indev, lv_indev_data_t * data)
+{
+    LV_UNUSED(indev);
+    data->state = LV_INDEV_STATE_RELEASED;
+}
+
+static void dialog_done(nn_dialog_result_t result, void * context)
+{
+    unsigned * results = context;
+    results[result]++;
+}
+
+static void test_dialog(lv_obj_t * parent)
+{
+    const nn_tokens_t * t = nn_ui_tokens();
+    lv_obj_t * screen = lv_obj_get_screen(parent);
+    lv_group_t * old_default = lv_group_get_default();
+    lv_group_t * base = lv_group_create();
+    lv_group_set_default(base);
+    lv_indev_t * keypad = lv_indev_create();
+    lv_indev_set_type(keypad, LV_INDEV_TYPE_KEYPAD);
+    lv_indev_set_read_cb(keypad, read_keypad);
+    lv_indev_set_group(keypad, base);
+    lv_obj_t * opener = nn_button_create(parent);
+    nn_button_set_text(opener, "Open dialog");
+    lv_obj_align(opener, LV_ALIGN_BOTTOM_LEFT, t->space_lg, -t->space_lg);
+    lv_obj_add_event_cb(opener, on_click, LV_EVENT_CLICKED, NULL);
+    lv_group_focus_obj(opener);
+    unsigned results[] = { 0, 0 };
+    nn_dialog_config_t config = {
+        .status = NN_DIALOG_STATUS_WARNING, .icon = LV_SYMBOL_WARNING, .title = "Warning: delete the schedule?",
+        .body = "This removes the next start and stop times.", .dismiss = "Cancel", .confirm = "Delete",
+        .destructive = true, .on_done = dialog_done, .context = results,
+    };
+    lv_obj_t * dialog = nn_dialog_create(screen, opener, &config);
+    wait_ms(t->motion_duration_enter + 20);
+    lv_obj_t * panel = lv_obj_get_child(dialog, 0);
+    lv_obj_t * actions = lv_obj_get_child(panel, -1);
+    lv_obj_t * cancel = lv_obj_get_child(actions, 0);
+    lv_obj_t * confirm = lv_obj_get_child(actions, 1);
+    check(lv_obj_get_parent(dialog) == lv_layer_top() && lv_obj_get_style_bg_opa(dialog, LV_PART_MAIN) == t->dialog_scrim_opacity &&
+          lv_obj_get_style_opa_layered(dialog, LV_PART_MAIN) == LV_OPA_COVER && audit_area(lv_layer_top()) == 0,
+          "dialog: modal scrim and panel fit the top layer without a layered fade");
+    check(lv_indev_get_group(keypad) != base && lv_group_get_focused(lv_indev_get_group(keypad)) == cancel &&
+          nn_button_get_variant(confirm) == NN_BUTTON_VARIANT_DANGER, "dialog: destructive confirmation focuses the safe action first");
+    lv_group_t * modal = lv_indev_get_group(keypad);
+    lv_group_focus_next(modal);
+    const bool reaches_confirm = lv_group_get_focused(modal) == confirm;
+    lv_group_focus_next(modal);
+    check(reaches_confirm && lv_group_get_focused(modal) == cancel,
+          "dialog: focus navigation stays inside the modal and wraps to Cancel");
+    check(nn_dialog_create(screen, opener, &config) == NULL, "dialog: a second modal cannot open over the first");
+    clicks = 0;
+    tap(opener);
+    check(clicks == 0 && nn_dialog_is_open() && results[NN_DIALOG_RESULT_CONFIRMED] == 0,
+          "dialog: a scrim tap neither dismisses nor reaches the underlying control");
+    send_key(confirm, LV_KEY_ESC);
+    check(!nn_dialog_is_open() && results[NN_DIALOG_RESULT_DISMISSED] == 1 && !results[NN_DIALOG_RESULT_CONFIRMED] &&
+          lv_indev_get_group(keypad) == base && lv_group_get_focused(base) == opener,
+          "dialog: Escape chooses Cancel and returns focus to the opener");
+
+    dialog = nn_dialog_create(screen, opener, &config);
+    wait_ms(t->motion_duration_enter + 20);
+    actions = lv_obj_get_child(lv_obj_get_child(dialog, 0), -1);
+    tap(lv_obj_get_child(actions, 1));
+    check(!nn_dialog_is_open() && results[NN_DIALOG_RESULT_CONFIRMED] == 1 &&
+          lv_group_get_focused(base) == opener, "dialog: only an explicit destructive action confirms");
+
+    config.dismiss = NULL;
+    check(nn_dialog_create(screen, opener, &config) == NULL, "dialog: destructive confirmation needs a safe alternative");
+    config.destructive = false;
+    config.status = NN_DIALOG_STATUS_CRITICAL;
+    config.title = "Critical: high temperature";
+    config.confirm = "Acknowledge";
+    dialog = nn_dialog_create(screen, opener, &config);
+    wait_ms(t->motion_duration_enter + 20);
+    lv_obj_t * acknowledge = lv_group_get_focused(lv_indev_get_group(keypad));
+    send_key(acknowledge, LV_KEY_ESC);
+    check(nn_dialog_is_open() && results[NN_DIALOG_RESULT_DISMISSED] == 1,
+          "dialog: a critical acknowledgment stays open on Escape");
+    tap(acknowledge);
+    check(!nn_dialog_is_open() && results[NN_DIALOG_RESULT_CONFIRMED] == 2,
+          "dialog: a critical alarm closes on acknowledgment");
+
+    config.title = u8"Nghi\u00EAm tr\u1ECDng: Nhi\u1EC7t \u0111\u1ED9 qu\u00E1 cao";
+    config.body = u8"Ki\u1EC3m tra thi\u1EBFt b\u1ECB trong ph\u00F2ng h\u1ECDp v\u00E0 x\u00E1c nh\u1EADn c\u1EA3nh b\u00E1o.";
+    config.confirm = u8"X\u00E1c nh\u1EADn";
+    dialog = nn_dialog_create(screen, opener, &config);
+    wait_ms(t->motion_duration_enter + 20);
+    check(audit_area(lv_layer_top()) == 0, "dialog: Vietnamese title, body and action fit inside the modal");
+    lv_obj_delete(opener);
+    lv_obj_t * other = lv_obj_create(NULL);
+    lv_screen_load(other);
+    check(!nn_dialog_is_open() && results[NN_DIALOG_RESULT_CONFIRMED] == 2 && lv_indev_get_group(keypad) == base,
+          "dialog: unloading the owner cancels the modal even after the opener was deleted");
+    lv_screen_load(screen);
+    lv_obj_delete(other);
+    lv_indev_delete(keypad);
+    lv_group_set_default(old_default);
+    lv_group_delete(base);
+}
+
 int main(void)
 {
     lv_init();
@@ -1284,11 +1487,17 @@ int main(void)
     lv_obj_set_size(parent, lv_pct(100), lv_pct(100));
     test_badge_dot(parent);
     test_status_navigation(parent);
+    test_banner(parent);
+    test_toast(parent);
+    test_dialog(parent);
     lv_display_set_resolution(display, 800, 480);
     nn_ui_set_tokens(&nn_tokens_light_4in3);
     lv_obj_update_layout(parent);
     test_badge_dot(parent);
     test_status_navigation(parent);
+    test_banner(parent);
+    test_toast(parent);
+    test_dialog(parent);
 
     printf("%s %d checks, %d failed\n", failures ? "FAIL" : "ok  ", checks, failures);
     return failures ? 1 : 0;

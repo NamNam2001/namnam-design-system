@@ -414,8 +414,8 @@ Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted;
 Modules / Patterns:
 - [~] AppShell (status bar: time, Wi-Fi, alarms; navigation): StatusBar widget (RFC 004) and the AppShell module (RFC 005) as web specimens with a scenario test, 2026-12-15; Gate 2 pending. Navigation: NavRail widget (RFC 010, 2026-12-15, Gate 2), run by the AppShell module (`nav` option: alarm badge in step with the status bar, `navigate(id)`)
 - [~] StatusBar / NavRail: LVGL widgets, behaviour tests, and native 7" and 4.3" simulator specimens with parity. LVGL AppShell integration follows in P4.
-- [~] Dialog: web specimen (RFC 001, 2026-12-14); Gate 2 pending, LVGL after it. Sheet: web specimen (RFC 018, 2026-12-15); Gate 2 pending, LVGL when the firmware needs it
-- [~] Banner + Toast: web specimens (RFC 002, 2026-12-14); Gate 2 pending, LVGL after it. AlarmDialog = Dialog with status critical (RFC 001)
+- [~] Dialog: web and LVGL specimens at 7" and 4.3" (RFC 001, Gate 2 pending). Sheet: web specimen (RFC 018, 2026-12-15); Gate 2 pending, LVGL when the firmware needs it
+- [~] Banner + Toast: web and LVGL specimens at 7" and 4.3" (RFC 002, Gate 2 pending). AlarmDialog = Dialog with status critical (RFC 001)
 - [~] AlarmCenter (alarm pattern: levels, latching, queue, priority, history): web module + specimen + scenario test (RFC 003, 2026-12-15); Gate 2 pending, LVGL after it
 - [~] ConnectionState (online / lost / reconnecting / offline): web module + scenario test (RFC 005, 2026-12-15); Gate 2 pending. OTA is a feature (§16.14), not started
 - [~] IdleFace widget and Idle Display module (day clock, scheduled night clock, optional screen-off): web specimens at 7" and 4.3" + scenario test (RFC 022, 2026-12-15); Gate 2 pending
@@ -1171,6 +1171,7 @@ General principles when assigning work:
 | 2026-12-16 | **Production baseline (P0)**: record the 7" LVGL baseline and open 4.3" coverage in `docs/PRODUCTION.md`. Write the configured LVGL source path for the QR reference check. | Preserve repeatable evidence for the remaining ports and match the QR reference to either simulator dependency setup | codex-nn, pending coord review |
 | 2026-12-16 | **Panel data contract (P1)**: device and area reports, availability, command results and alarm events share a JSON Schema and generated C model. The panel consumes them through a mock transport. | Preserve existing screen fields and command feedback while defining the firmware boundary | codex-nn, pending Gate 1 review |
 | 2026-12-16 | **LVGL status widgets (P2)**: Badge, StatusDot, StatusBar and NavRail share the web tokens and run at both native simulator sizes. StatusBar preserves focus by item ID and can shorten long labels. NavRail reports selection and reselection and composes Badge. | Provide the navigation and status widgets that the LVGL AppShell will compose | codex-nn, pending coord and board review |
+| 2026-12-16 | **LVGL feedback widgets (P3)**: Banner stays in flow. Toast and Dialog use `lv_layer_top()`. Toast passes input through and replaces the previous timed message. Dialog blocks underlying input, focuses Cancel when present and restores focus to the opener. | Match the RFC behaviour with token-driven, flat surfaces at both simulator sizes | codex-nn, pending coord, Gate 2 and board review |
 
 ---
 

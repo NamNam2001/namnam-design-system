@@ -77,6 +77,10 @@ lv_color_t nn_color_over(uint32_t layer, uint32_t base, lv_opa_t opa);
 /** The LVGL animation path for a motion.easing.* token (custom curves fall back to ease-in-out). */
 lv_anim_path_cb_t nn_anim_path(const nn_easing_t * easing);
 
+/** Fades without allocating an opacity layer. The completed callback's user data is the object. */
+void nn_ui_fade(lv_obj_t * obj, lv_opa_t from, lv_opa_t to, uint32_t duration,
+                const nn_easing_t * easing, lv_anim_completed_cb_t completed);
+
 /**
  * The width in px that looks as wide as `height` px is tall on the panel of `tokens`. Panel pixels may not be
  * square (display.pixel-aspect = pixel width / height), so square and round shapes take their width from this.

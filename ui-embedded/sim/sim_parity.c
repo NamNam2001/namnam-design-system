@@ -12,6 +12,9 @@
 #include "nn_setpoint.h"
 #include "nn_slider.h"
 #include "nn_badge.h"
+#include "nn_banner.h"
+#include "nn_toast.h"
+#include "nn_dialog.h"
 #include "nn_status_dot.h"
 #include "nn_status_bar.h"
 #include "nn_nav_rail.h"
@@ -879,6 +882,170 @@ typedef struct {
     bool compact;
 } widget_t;
 
+static uint32_t surface_sample(writer_t * w, lv_obj_t * root)
+{
+    lv_area_t area;
+    lv_obj_get_coords(root, &area);
+    const int32_t middle = (area.x1 + area.x2) / 2;
+    const int32_t border = nn_ui_tokens()->stroke_border;
+    sample(w, "border", true, middle, area.y1);
+    return sample(w, "surface", true, middle, area.y1 + border);
+}
+
+static void json_parts(writer_t * w)
+{
+    fprintf(w->f, " }, \"parts\": { ");
+    w->first = true;
+}
+
+static uint32_t feedback_samples(writer_t * w, lv_obj_t * root)
+{
+    fprintf(w->f, " }, \"samples\": { ");
+    w->first = true;
+    uint32_t surface = surface_sample(w, root);
+    fprintf(w->f, " }, \"inks\": { ");
+    w->first = true;
+    return surface;
+}
+
+static size_t banner_cases(case_t * cases)
+{
+    const char * titles[] = { "Info: service scheduled", "Warning: check the filter", "Critical: high temperature" };
+    for(size_t i = 0; i < 3; i++) {
+        cases[i] = (case_t){ .value = (int32_t)i, .title = titles[i], .meta = i ? "14:30" : NULL, .normal = i != 0 };
+    }
+    cases[3] = (case_t){ .value = NN_BANNER_STATUS_WARNING, .title = "Warning: service due" };
+    return 4;
+}
+
+static lv_obj_t * banner_create(lv_obj_t * parent, const case_t * c)
+{
+    const nn_banner_config_t config = {
+        .status = (nn_banner_status_t)c->value, .title = c->title, .meta = c->meta, .action = c->normal ? "View" : NULL,
+    };
+    lv_obj_t * banner = nn_banner_create(parent, &config);
+    lv_obj_set_width(banner, 660);
+    return banner;
+}
+
+static void banner_write(writer_t * w, const case_t * c)
+{
+    const char * statuses[] = { "info", "warning", "critical" };
+    lv_obj_t * content = lv_obj_get_child(c->obj, 0);
+    lv_obj_t * icon = lv_obj_get_child(content, 0);
+    lv_obj_t * title = lv_obj_get_child(content, 1);
+    lv_obj_t * meta = c->meta ? lv_obj_get_child(content, 2) : NULL;
+    lv_obj_t * action = c->normal ? lv_obj_get_child(content, -1) : NULL;
+    fprintf(w->f, "\"props\": { ");
+    w->first = true;
+    json_text(w, "status", statuses[c->value]);
+    json_text(w, "title", c->title);
+    json_text(w, "meta", c->meta);
+    json_flag(w, "action", c->normal);
+    json_parts(w);
+    part(w, "root", c->obj, true);
+    part(w, "icon", icon, true);
+    part(w, "title", title, false);
+    if(meta) part_measure(w, "meta", meta, MEASURE_Y);
+    if(action) part_measure(w, "action", action, MEASURE_Y | MEASURE_RING);
+    const uint32_t surface = feedback_samples(w, c->obj);
+    ink(w, "icon", "surface", icon, surface);
+    ink(w, "title", "surface", title, surface);
+    if(meta) ink(w, "meta", "surface", meta, surface);
+    fprintf(w->f, " }");
+}
+
+static size_t toast_cases(case_t * cases)
+{
+    cases[0] = (case_t){ .title = "Info: changes saved" };
+    cases[1] = (case_t){ .title = "Info: service scheduled", .normal = true };
+    cases[2] = (case_t){ .value = NN_TOAST_STATUS_ERROR, .title = "Error: command failed", .normal = true };
+    cases[3] = (case_t){ .value = NN_TOAST_STATUS_ERROR, .title = "Error: device unavailable" };
+    return 4;
+}
+
+static lv_obj_t * toast_create(lv_obj_t * parent, const case_t * c)
+{
+    const nn_toast_config_t config = { .status = (nn_toast_status_t)c->value, .text = c->title,
+        .icon = c->normal ? (c->value == NN_TOAST_STATUS_ERROR ? LV_SYMBOL_WARNING : LV_SYMBOL_BELL) : NULL };
+    return nn_toast_create_inline(parent, &config);
+}
+
+static void toast_write(writer_t * w, const case_t * c)
+{
+    lv_obj_t * icon = lv_obj_get_child(c->obj, 0);
+    lv_obj_t * text = lv_obj_get_child(c->obj, 1);
+    fprintf(w->f, "\"props\": { ");
+    w->first = true;
+    json_text(w, "status", c->value == NN_TOAST_STATUS_ERROR ? "error" : "info");
+    json_text(w, "text", c->title);
+    json_flag(w, "icon", c->normal);
+    json_parts(w);
+    part(w, "root", c->obj, false);
+    if(c->normal) part(w, "icon", icon, true);
+    part(w, "text", text, false);
+    const uint32_t surface = feedback_samples(w, c->obj);
+    if(c->normal) ink(w, "icon", "surface", icon, surface);
+    ink(w, "text", "surface", text, surface);
+    fprintf(w->f, " }");
+}
+
+static size_t dialog_cases(case_t * cases)
+{
+    cases[0] = (case_t){ .value = NN_DIALOG_STATUS_CRITICAL, .title = "Critical: heat", .meta = "14:30", .reading = "Check the equipment." };
+    cases[1] = (case_t){ .value = NN_DIALOG_STATUS_WARNING, .title = "Warning: delete timer?", .normal = true, .reading = "The timer will be removed." };
+    cases[2] = (case_t){ .value = NN_DIALOG_STATUS_INFO, .title = "Info: service due" };
+    cases[3] = (case_t){ .value = NN_DIALOG_STATUS_NEUTRAL, .title = "Changes saved" };
+    return 4;
+}
+
+static lv_obj_t * dialog_create(lv_obj_t * parent, const case_t * c)
+{
+    const char * icons[] = { NULL, LV_SYMBOL_BELL, LV_SYMBOL_WARNING, LV_SYMBOL_CLOSE };
+    const nn_dialog_config_t config = {
+        .status = (nn_dialog_status_t)c->value, .icon = icons[c->value], .title = c->title, .body = c->reading,
+        .meta = c->meta, .dismiss = c->normal ? "Cancel" : NULL, .confirm = c->normal ? "Delete" : "OK",
+        .destructive = c->normal,
+    };
+    lv_obj_t * dialog = nn_dialog_create_inline(parent, &config);
+    lv_obj_set_width(dialog, 350);
+    return dialog;
+}
+
+static void dialog_write(writer_t * w, const case_t * c)
+{
+    const char * statuses[] = { NULL, "info", "warning", "critical" };
+    lv_obj_t * header = lv_obj_get_child(c->obj, 0);
+    lv_obj_t * icon = lv_obj_get_child(header, 0);
+    lv_obj_t * title = lv_obj_get_child(header, 1);
+    lv_obj_t * body = lv_obj_get_child(c->obj, 1);
+    lv_obj_t * meta = lv_obj_get_child(c->obj, 2);
+    lv_obj_t * actions = lv_obj_get_child(c->obj, -1);
+    fprintf(w->f, "\"props\": { ");
+    w->first = true;
+    json_text(w, "status", statuses[c->value]);
+    json_text(w, "title", c->title);
+    json_text(w, "body", c->reading);
+    json_text(w, "meta", c->meta);
+    json_flag(w, "destructive", c->normal);
+    json_parts(w);
+    part(w, "root", c->obj, true);
+    part(w, "header", header, true);
+    if(c->value) part(w, "icon", icon, true);
+    part(w, "title", title, false);
+    if(c->reading) part(w, "body", body, true);
+    if(c->meta) part(w, "meta", meta, true);
+    part(w, "actions", actions, true);
+    if(c->normal) part_measure(w, "dismiss", lv_obj_get_child(actions, 0), MEASURE_Y | MEASURE_RING);
+    part_measure(w, "confirm", lv_obj_get_child(actions, -1), MEASURE_Y | MEASURE_RING);
+    const uint32_t surface = feedback_samples(w, c->obj);
+    if(c->value) ink(w, "icon", "surface", icon, surface);
+    ink(w, "title", "surface", title, surface);
+    if(c->reading) ink(w, "body", "surface", body, surface);
+    if(c->meta) ink(w, "meta", "surface", meta, surface);
+    fprintf(w->f, " }");
+}
+
 static const widget_t widgets[] = {
     { "button", button_cases, button_create, button_write, 200, 110, 5, false },
     { "toggle", toggle_cases, toggle_create, toggle_write, 200, 110, 5, false },
@@ -890,6 +1057,9 @@ static const widget_t widgets[] = {
     { "status-dot", dot_cases, dot_create, dot_write, 250, 60, 3, true },
     { "status-bar", bar_cases, status_bar_create, status_bar_write, 700, 76, 1, true },
     { "nav-rail", status_control_cases, nav_create, nav_write, 155, 300, 4, true },
+    { "banner", banner_cases, banner_create, banner_write, 700, 96, 1, true },
+    { "toast", toast_cases, toast_create, toast_write, 350, 96, 2, true },
+    { "dialog", dialog_cases, dialog_create, dialog_write, 380, 270, 2, true },
 };
 
 /* ---------------------------------------------------------------- run */

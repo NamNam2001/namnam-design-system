@@ -53,11 +53,18 @@ static const page_t pages[] = {
     { "device-card-live", nn_specimen_device_card_live },
 };
 
-static const page_t status_pages[] = {
+static const page_t compact_pages[] = {
     { "badge", nn_specimen_badge },
     { "status-dot", nn_specimen_status_dot },
     { "status-bar", nn_specimen_status_bar },
     { "nav-rail", nn_specimen_nav_rail },
+    { "banner", nn_specimen_banner },
+    { "toast", nn_specimen_toast },
+    { "dialog", nn_specimen_dialog },
+    { "dialog-neutral", nn_specimen_dialog_neutral },
+    { "dialog-info", nn_specimen_dialog_info },
+    { "dialog-warning", nn_specimen_dialog_warning },
+    { "dialog-critical", nn_specimen_dialog_critical },
 };
 
 static const nn_specimen_config_t config = { &nn_tokens_dark_7in, &nn_tokens_light_7in, PANEL_NAME };
@@ -195,20 +202,22 @@ static int run_headless(const char * out_dir, bool compact)
 
     int failures = 0;
     const size_t legacy_count = compact ? 0 : sizeof(pages) / sizeof(pages[0]);
-    for(size_t p = 0; p < legacy_count + sizeof(status_pages) / sizeof(status_pages[0]); p++) {
-        const page_t * page = p < legacy_count ? &pages[p] : &status_pages[p - legacy_count];
+    for(size_t p = 0; p < legacy_count + sizeof(compact_pages) / sizeof(compact_pages[0]); p++) {
+        const page_t * page = p < legacy_count ? &pages[p] : &compact_pages[p - legacy_count];
         for(size_t t = 0; t < 2; t++) {
             nn_ui_set_tokens(themes[t]);
             lv_obj_t * previous = lv_screen_active();
             lv_obj_t * screen = lv_obj_create(NULL);
-            page->build(screen, layout);
             lv_screen_load(screen);
             if(previous != NULL) lv_obj_delete(previous);
+            page->build(screen, layout);
             render();
 
             char where[64];
             snprintf(where, sizeof(where), "%s-%s%s", page->name, theme_names[t], compact ? "-4in3" : "");
-            if(nn_audit(screen, print_problem, where) == 0) printf("ok   audit %s: hit-area, overlap, containment, overflow\n", where);
+            uint32_t problems = nn_audit(screen, print_problem, where);
+            if(lv_obj_get_child_count(lv_layer_top())) problems += nn_audit(lv_layer_top(), print_problem, where);
+            if(problems == 0) printf("ok   audit %s: hit-area, overlap, containment, overflow\n", where);
             else failures++;
 
             char path[512];

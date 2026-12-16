@@ -23,6 +23,9 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/widgets/status-dot/nn_status_dot.c
     ${NN_UI_ROOT}/widgets/status-bar/nn_status_bar.c
     ${NN_UI_ROOT}/widgets/nav-rail/nn_nav_rail.c
+    ${NN_UI_ROOT}/widgets/banner/nn_banner.c
+    ${NN_UI_ROOT}/widgets/toast/nn_toast.c
+    ${NN_UI_ROOT}/widgets/dialog/nn_dialog.c
     ${NN_UI_ROOT}/specimen/nn_specimen_kit.c
     ${NN_UI_ROOT}/specimen/nn_specimen_button.c
     ${NN_UI_ROOT}/specimen/nn_specimen_toggle.c
@@ -34,6 +37,9 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/specimen/nn_specimen_status_dot.c
     ${NN_UI_ROOT}/specimen/nn_specimen_status_bar.c
     ${NN_UI_ROOT}/specimen/nn_specimen_nav_rail.c
+    ${NN_UI_ROOT}/specimen/nn_specimen_banner.c
+    ${NN_UI_ROOT}/specimen/nn_specimen_toast.c
+    ${NN_UI_ROOT}/specimen/nn_specimen_dialog.c
     ${NN_TOKEN_TABLES})
 
 set(NN_UI_INCLUDES
@@ -48,6 +54,9 @@ set(NN_UI_INCLUDES
     ${NN_UI_ROOT}/widgets/status-dot
     ${NN_UI_ROOT}/widgets/status-bar
     ${NN_UI_ROOT}/widgets/nav-rail
+    ${NN_UI_ROOT}/widgets/banner
+    ${NN_UI_ROOT}/widgets/toast
+    ${NN_UI_ROOT}/widgets/dialog
     ${NN_UI_ROOT}/specimen
     ${NN_TOKENS_DIR})
 

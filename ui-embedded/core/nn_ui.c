@@ -120,6 +120,26 @@ void nn_ui_set_tokens(const nn_tokens_t * tokens)
     lv_obj_report_style_change(NULL);
 }
 
+static void fade_opa(void * obj, int32_t opacity)
+{
+    lv_obj_set_style_opa(obj, (lv_opa_t)opacity, LV_PART_MAIN);
+}
+
+void nn_ui_fade(lv_obj_t * obj, lv_opa_t from, lv_opa_t to, uint32_t duration,
+                const nn_easing_t * easing, lv_anim_completed_cb_t completed)
+{
+    lv_anim_t animation;
+    lv_anim_init(&animation);
+    lv_anim_set_var(&animation, obj);
+    lv_anim_set_user_data(&animation, obj);
+    lv_anim_set_values(&animation, from, to);
+    lv_anim_set_duration(&animation, duration);
+    lv_anim_set_path_cb(&animation, nn_anim_path(easing));
+    lv_anim_set_exec_cb(&animation, fade_opa);
+    lv_anim_set_completed_cb(&animation, completed);
+    lv_anim_start(&animation);
+}
+
 const nn_tokens_t * nn_ui_tokens(void)
 {
     LV_ASSERT_MSG(active_tokens != NULL, "call nn_ui_init() before creating NamNam widgets");

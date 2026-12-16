@@ -40,6 +40,13 @@ void nn_specimen_badge(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_status_dot(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_status_bar(lv_obj_t * screen, const nn_specimen_config_t * config);
 void nn_specimen_nav_rail(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_banner(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_toast(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_dialog(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_dialog_neutral(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_dialog_info(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_dialog_warning(lv_obj_t * screen, const nn_specimen_config_t * config);
+void nn_specimen_dialog_critical(lv_obj_t * screen, const nn_specimen_config_t * config);
 
 #ifdef __cplusplus
 }
