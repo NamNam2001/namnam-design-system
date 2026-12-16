@@ -96,7 +96,7 @@ ui-embedded/                 LVGL 9 code, an ESP-IDF component (CMakeLists.txt +
 
 ## Widgets so far
 
-The [production checklist](docs/PRODUCTION.md) records the simulator and parity baseline for the LVGL entries below.
+The [production checklist](docs/PRODUCTION.md) records the simulator and parity baseline for the LVGL entries below. To build panel firmware on the `ui-embedded` component, with or without an AI agent, see the [firmware guide](docs/FIRMWARE-GUIDE.md).
 The panel composes these widgets over the [data contract](design/contracts/panel-data.spec.md).
 
 | Widget | Block(s) | Specimen | LVGL | Notes |
