@@ -1549,9 +1549,16 @@ static void test_chat_parts(lv_obj_t *parent)
     nn_segmented_select(group, 0, false);
     check(lv_obj_has_state(one, LV_STATE_CHECKED) && lv_obj_is_hidden(lv_obj_get_child(two, 0)),
           "Segmented rollback clears spinner");
-    lv_obj_t *o = nn_bubble_create(parent, "You", "A");
+    lv_obj_t *o = nn_bubble_create(parent, "You", NULL);
+    lv_obj_t *body = lv_obj_get_child(o, 1);
+    check(lv_obj_is_hidden(body) && !*lv_label_get_text(body), "Bubble hides a NULL body on creation");
+    nn_bubble_set_message(o, "You", "A");
+    check(!lv_obj_is_hidden(body), "Bubble reveals the first partial after a NULL body");
     nn_bubble_set_message(o, "You", "Final");
     check(lv_obj_get_child_count(o)==2 && !strcmp(lv_label_get_text(lv_obj_get_child(o,1)), "Final"), "Bubble replaces partial");
+    nn_bubble_set_message(o, NULL, NULL);
+    check(lv_obj_is_hidden(body) && !*lv_label_get_text(body) && !*lv_label_get_text(lv_obj_get_child(o, 0)),
+          "Bubble clears previous speaker and body on NULL update");
     o = nn_progress_create(parent, "Save", -1, NULL, false);
     nn_progress_set(o, 150, "Error", true);
     lv_obj_t *bar = lv_obj_get_child(o,1);

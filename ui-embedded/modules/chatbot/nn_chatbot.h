@@ -1,4 +1,5 @@
-/* T4/T6/T7 display model. No LVGL, controller transport or server protocol.
+/* Display model for clock/weather, voice and provisioning. No LVGL dependency.
+ * Call nn_chat_app_event and nn_chat_app_poll only from the LVGL/UI task.
  * All non-message strings are immutable, valid for the session. See README.md. */
 #pragma once
 #include <stdbool.h>
@@ -157,7 +158,7 @@ typedef struct {
     } data;
 } nn_chat_event_t;
 
-/* dst holds NN_CHAT_BYTES + 1 bytes. */
+/* dst holds NN_CHAT_BYTES + 1 bytes. NULL text is treated as an empty string. */
 void nn_chat_text(char *dst, const char *text);
 void nn_chat_init(nn_chatbot_t *s, bool vi, uint32_t idle_ms, uint32_t request_ms);
 bool nn_chat_active(const nn_chatbot_t *s);

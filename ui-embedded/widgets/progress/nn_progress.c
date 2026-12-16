@@ -2,6 +2,14 @@
 #include "nn_parts.h"
 
 enum { ROOT, LABEL, VALUE, ERROR_TEXT, TRACK, FILL, ERROR_FILL, COUNT };
+/* Three units per percent keep the indeterminate segment exactly one third of the track.
+ * Its leading edge travels one extra segment so the trailing edge exits the track. */
+enum {
+    UNITS_PER_PERCENT = 3,
+    TRACK_UNITS = 100 * UNITS_PER_PERCENT,
+    SEGMENT_UNITS = TRACK_UNITS / 3,
+    SWEEP_END = TRACK_UNITS + SEGMENT_UNITS
+};
 static lv_style_t st[COUNT];
 static bool ready;
 static void styles(const nn_tokens_t *t)
@@ -22,8 +30,8 @@ static void styles(const nn_tokens_t *t)
 }
 static void sweep(void *bar, int32_t end)
 {
-    lv_bar_set_start_value(bar, LV_MAX(0, end - 100), LV_ANIM_OFF);
-    lv_bar_set_value(bar, LV_MIN(300, end), LV_ANIM_OFF);
+    lv_bar_set_start_value(bar, LV_MAX(0, end - SEGMENT_UNITS), LV_ANIM_OFF);
+    lv_bar_set_value(bar, LV_MIN(TRACK_UNITS, end), LV_ANIM_OFF);
 }
 void nn_progress_set(lv_obj_t *o, int value, const char *words, bool error)
 {
@@ -37,13 +45,13 @@ void nn_progress_set(lv_obj_t *o, int value, const char *words, bool error)
         lv_label_set_text_fmt(label, "%d%%", LV_MIN(100, value));
     lv_anim_delete(bar, sweep);
     lv_bar_set_start_value(bar, 0, LV_ANIM_OFF);
-    lv_bar_set_value(bar, value < 0 ? 100 : 3 * LV_MIN(value, 100), LV_ANIM_OFF);
+    lv_bar_set_value(bar, value < 0 ? SEGMENT_UNITS : UNITS_PER_PERCENT * LV_MIN(value, 100), LV_ANIM_OFF);
     if (value < 0 && !error) {
         lv_anim_t a;
         lv_anim_init(&a);
         lv_anim_set_var(&a, bar);
         lv_anim_set_exec_cb(&a, sweep);
-        lv_anim_set_values(&a, 0, 400);
+        lv_anim_set_values(&a, 0, SWEEP_END);
         lv_anim_set_duration(&a, 2 * nn_ui_tokens()->motion_duration_spin);
         lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
         lv_anim_start(&a);
@@ -69,7 +77,7 @@ lv_obj_t *nn_progress_create(lv_obj_t *parent, const char *label, int value, con
     lv_obj_add_style(bar, st + FILL, LV_PART_INDICATOR);
     lv_obj_add_style(bar, st + ERROR_FILL, (lv_style_selector_t)LV_PART_INDICATOR | LV_STATE_USER_1);
     lv_bar_set_mode(bar, LV_BAR_MODE_RANGE);
-    lv_bar_set_range(bar, 0, 300);
+    lv_bar_set_range(bar, 0, TRACK_UNITS);
     nn_progress_set(o, value, words, error);
     return o;
 }

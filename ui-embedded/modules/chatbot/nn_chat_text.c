@@ -63,7 +63,7 @@ static unsigned decode(const unsigned char **p)
 }
 void nn_chat_text(char *dst, const char *text)
 {
-    const unsigned char *p = (const unsigned char *)text;
+    const unsigned char *p = (const unsigned char *)(text ? text : "");
     unsigned used = 0;
     while (*p) {
         unsigned cp = decode(&p);

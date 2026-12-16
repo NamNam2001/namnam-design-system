@@ -14,6 +14,7 @@ typedef struct {
 
 /* Host owns the screen, HAL and session text. Deleting the screen releases the app. */
 nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const nn_chat_config_t *config);
+/* Call nn_chat_app_event and nn_chat_app_poll only from the LVGL/UI task. */
 void nn_chat_app_event(nn_chat_app_t *app, const nn_chat_event_t *event, uint32_t now);
 void nn_chat_app_poll(nn_chat_app_t *app, uint32_t now);
 const nn_chatbot_t *nn_chat_app_state(const nn_chat_app_t *app);

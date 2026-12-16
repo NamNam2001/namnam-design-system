@@ -14,6 +14,9 @@
 int main(void)
 {
     int checks = 0;
+    char text[NN_CHAT_BYTES + 1] = "previous";
+    nn_chat_text(text, NULL);
+    CHECK(text[0] == 0);
     nn_chatbot_t s;
     uint32_t now = UINT32_MAX - 20;
     nn_chat_init(&s, false, 100, 10);
