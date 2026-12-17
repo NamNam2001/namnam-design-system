@@ -1063,6 +1063,21 @@ static void test_audit(lv_obj_t * screen)
     lv_obj_delete(right);
     nn_ui_set_tokens(t);
 
+    /* A scrolled list can extend behind its fixed footer. Only the visible portion can be tapped. */
+    lv_obj_t * viewport = plain_box(area, lv_pct(100), t->button_height_md);
+    lv_obj_set_scrollable(viewport, true);
+    lv_obj_t * row = nn_button_create(viewport);
+    lv_obj_set_y(row, t->space_md);
+    lv_obj_t * footer = nn_button_create(area);
+    lv_obj_set_y(footer, t->button_height_md);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_OVERLAP] == 0, "audit: clipped row cannot take a footer tap");
+    lv_obj_set_y(footer, t->button_height_md - t->space_sm);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_OVERLAP] == 1, "audit: visible row and footer still collide");
+    lv_obj_delete(viewport);
+    lv_obj_delete(footer);
+
     /* A part pushed into the button's padding. */
     lv_obj_t * holder = nn_button_create(area);
     nn_button_set_text(holder, "Settings");

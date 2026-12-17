@@ -265,6 +265,16 @@ static void check_parts(audit_t * audit, const lv_obj_t * control, const lv_obj_
         if(lv_obj_is_hidden(part)) continue;
         lv_area_t box;
         lv_obj_get_coords(part, &box);
+#if LV_USE_TEXTAREA
+        /* A one-line textarea scrolls its internal label horizontally. Its viewport
+         * clips the label, while the vertical line box must still fit in full. */
+        if(lv_obj_has_class(control, &lv_textarea_class) && lv_textarea_get_one_line(control) &&
+           part == lv_textarea_get_label(control) && lv_obj_is_scrollable(control) &&
+           !lv_obj_is_overflow_visible(control) && width_of(&box) > width_of(content)) {
+            box.x1 = LV_MAX(box.x1, content->x1);
+            box.x2 = LV_MIN(box.x2, content->x2);
+        }
+#endif
         int32_t over = overshoot(&box, content);
         if(width_of(&box) > 0 && height_of(&box) > 0 && over > 0) {
             char who[96];
@@ -296,6 +306,24 @@ static lv_obj_tree_walk_res_t visit(lv_obj_t * obj, void * user_data)
     return LV_OBJ_TREE_WALK_SKIP_CHILDREN; /* a control's parts are covered by containment */
 }
 
+/* A row cannot receive a tap outside a clipping scrollport. Keep full target
+ * dimensions for the minimum-size rule and clip only for overlap comparisons. */
+static bool reachable_area(lv_obj_t * obj, lv_area_t * touch)
+{
+    lv_obj_get_click_area(obj, touch);
+    for(lv_obj_t * p = lv_obj_get_parent(obj); p != NULL; p = lv_obj_get_parent(p)) {
+        if(!lv_obj_is_scrollable(p) || lv_obj_is_overflow_visible(p)) continue;
+        lv_area_t viewport;
+        lv_obj_get_coords(p, &viewport);
+        if(!intersects(touch, &viewport)) return false;
+        touch->x1 = LV_MAX(touch->x1, viewport.x1);
+        touch->x2 = LV_MIN(touch->x2, viewport.x2);
+        touch->y1 = LV_MAX(touch->y1, viewport.y1);
+        touch->y2 = LV_MIN(touch->y2, viewport.y2);
+    }
+    return true;
+}
+
 static void check_overlaps(audit_t * audit)
 {
     for(uint32_t i = 0; i < audit->control_count; i++) {
@@ -305,8 +333,7 @@ static void check_overlaps(audit_t * audit)
             if(is_ancestor(a, b) || is_ancestor(b, a)) continue;
             lv_area_t touch_a;
             lv_area_t touch_b;
-            lv_obj_get_click_area(a, &touch_a);
-            lv_obj_get_click_area(b, &touch_b);
+            if(!reachable_area(a, &touch_a) || !reachable_area(b, &touch_b)) continue;
             if(!intersects(&touch_a, &touch_b)) continue;
             char first[96];
             char second[96];
