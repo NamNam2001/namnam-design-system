@@ -4,6 +4,9 @@
 enum { BASE, SPEAKER, BODY, COUNT };
 static lv_style_t st[COUNT];
 static bool ready;
+LV_FONT_DECLARE(nn_font_chat_20);
+LV_FONT_DECLARE(nn_font_chat_22);
+static lv_font_t message_font;
 static void styles(const nn_tokens_t *t)
 {
     nn_styles(st, COUNT, &ready);
@@ -12,7 +15,16 @@ static void styles(const nn_tokens_t *t)
     lv_style_set_pad_row(st + BASE, t->bubble_gap);
     nn_type(st + SPEAKER, t->type_caption_size, t->font_weight_semibold, t->type_caption_line_height,
             t->bubble_speaker);
-    nn_type(st + BODY, t->type_body_size, t->font_weight_regular, t->type_body_line_height, t->bubble_fg);
+    /* Only message bodies need the full Vietnamese repertoire. Retain host symbols. */
+    message_font = t->type_body_size >= 22 ? nn_font_chat_22 : nn_font_chat_20;
+    message_font.fallback = nn_ui_font(NN_FONT_TEXT, t->type_body_size, t->font_weight_regular);
+    int32_t top, bottom;
+    nn_line_box(&message_font, t->type_body_line_height, &top, &bottom);
+    lv_style_set_text_font(st + BODY, &message_font);
+    lv_style_set_text_color(st + BODY, nn_color(t->bubble_fg));
+    lv_style_set_pad_top(st + BODY, top);
+    lv_style_set_pad_bottom(st + BODY, bottom);
+    lv_style_set_text_line_space(st + BODY, top + bottom);
 }
 void nn_bubble_set_message(lv_obj_t *o, const char *speaker, const char *text)
 {

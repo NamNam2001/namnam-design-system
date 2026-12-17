@@ -16,8 +16,8 @@ ISA-101 level: 3 detail · Platform: embedded-4in3
 
 | Field | Source | Presentation |
 |---|---|---|
-| xiaozhi phase and reachability | Firmware assistant and service status (T6) | Firmware is authoritative for microphone and audio state. |
-| Request sent / reply pending | Firmware turn boundary (T6) | Drives “Thinking” between accepted input and the first reported playback. Thinking is a UI phase derived from an event, not an extra xiaozhi state. |
+| Nube phase and reachability | Firmware assistant and service status (T6) | Firmware is authoritative for microphone and audio state. |
+| Request sent / reply pending | Firmware turn boundary (T6) | Drives “Thinking” between accepted input and the first reported playback. Thinking is a UI phase derived from an event, not an extra Nube state. |
 | Session, turn and message identity, role, text update and terminal outcome | Firmware display adapter from voice/STT and reply events (T6) | Update the matching bubble in place. Firmware lead confirms incremental availability for both roles and event ordering. Render a final-only message if that is the source's only event. |
 | Interrupt intent and matching result or state report | Firmware audio/session control | Pending renders the requested stop. Firmware acknowledgment or a matching terminal report settles it. |
 | Idle deadline and transcript bounds | Product policy, confirmed with T6 | Session-only display buffer. Agree the timeout and memory bounds before composition. |
@@ -27,10 +27,10 @@ ISA-101 level: 3 detail · Platform: embedded-4in3
 | UI | Source and behavior |
 |---|---|
 | Ready / empty | Idle with the service available. Show “Say Hi ESP” and “No messages yet” if the session has no transcript. |
-| Connecting | xiaozhi Connecting. Show “Connecting…”. Keep previous bubbles available to read. |
-| Listening | xiaozhi Listening with active capture. Show “Listening…” and update the current user bubble as recognized text arrives. |
+| Connecting | Nube Connecting. Show “Connecting…”. Keep previous bubbles available to read. |
+| Listening | Nube Listening with active capture. Show “Listening…” and update the current user bubble as recognized text arrives. |
 | Thinking | Input has been accepted and firmware reports a reply pending. Show “Thinking…” and retain the final or last partial user text. |
-| Speaking | xiaozhi Speaking. Show “Speaking…” and update the assistant bubble as reply text arrives. The Interrupt Button stays visible. |
+| Speaking | Nube Speaking. Show “Speaking…” and update the assistant bubble as reply text arrives. The Interrupt Button stays visible. |
 | Interrupt in flight | Show “Stopping…”. Disable repeat requests and keep the reported activity visible until the stop settles. |
 | Error | On a recoverable turn error, show “Try saying Hi ESP again” once firmware permits retry. On FatalError show “Assistant unavailable”. Preserve final bubbles and label interrupted partials “Incomplete”. |
 | Offline | When Wi-Fi or the assistant service is unavailable, show “Assistant offline” and keep the transcript readable. New turns require service recovery. Wi-Fi details remain in StatusBar. |

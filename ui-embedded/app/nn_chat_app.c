@@ -312,7 +312,7 @@ static void transcript(app_t *a, bool tail, int32_t y)
         const nn_chat_line_t *l = &s->lines[i];
         if (a->ids[i] == l->id && a->revs[i] == l->rev) continue;
         char role[100];
-        snprintf(role, sizeof role, "%s%s%s", tr(a, l->assistant ? BOT_ASSISTANT : BOT_YOU), l->final ? "" : "  ",
+        snprintf(role, sizeof role, "%s%s%s", l->assistant ? "Nube" : tr(a, BOT_YOU), l->final ? "" : "  ",
                  l->final        ? ""
                  : l->incomplete ? tr(a, BOT_INCOMPLETE)
                                  : "...");

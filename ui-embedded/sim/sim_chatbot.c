@@ -8,6 +8,27 @@
 #include <stdio.h>
 #include <string.h>
 
+LV_FONT_DECLARE(nn_font_chat_20);
+LV_FONT_DECLARE(nn_font_chat_22);
+static int check_chat_font(const lv_font_t *font)
+{
+    static const uint16_t ranges[][2] = {
+        {32, 126}, {192, 195}, {200, 202}, {204, 205}, {210, 213}, {217, 218}, {221, 221},
+        {224, 227}, {232, 234}, {236, 237}, {242, 245}, {249, 250}, {253, 253},
+        {0x102, 0x103}, {0x110, 0x111}, {0x128, 0x129}, {0x168, 0x169},
+        {0x1a0, 0x1a1}, {0x1af, 0x1b0}, {0x1ea0, 0x1ef9}
+    };
+    for (unsigned i = 0; i < sizeof ranges / sizeof *ranges; i++)
+        for (unsigned cp = ranges[i][0]; cp <= ranges[i][1]; cp++) {
+            lv_font_glyph_dsc_t glyph;
+            if (!lv_font_get_glyph_dsc(font, &glyph, cp, 0) || glyph.is_placeholder) {
+                fprintf(stderr, "FAIL chat font U+%04X\n", cp);
+                return 1;
+            }
+        }
+    return 0;
+}
+
 static bool accept(void *context, const nn_chat_request_t *r)
 {
     *(nn_chat_request_t *)context = *r;
@@ -44,7 +65,7 @@ static int frame(const sim_parity_target_t *t, const char *dir, const char *them
 #define FRAME(name) failures += frame(t, dir, theme, vi, name, app, now)
 int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme)
 {
-    int failures = 0;
+    int failures = check_chat_font(&nn_font_chat_20) + check_chat_font(&nn_font_chat_22);
     for (unsigned locale = 0; locale < 2; locale++) {
         bool vi = locale != 0;
         uint32_t now = 100;
@@ -104,6 +125,9 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
                 vi ? u8"C\u00f3 m\u00e2y r\u1ea3i r\u00e1c, nhi\u1ec7t \u0111\u1ed9 cao nh\u1ea5t 26 \u0111\u1ed9."
                    : "Partly cloudy with a high of 26 degrees."});
         FRAME("chat");
+        EVENT(NN_CHAT_MESSAGE, .data.message = {1, 1, 2, 2, true, true,
+                                                u8"Xin ch\u00e0o, h\u00f4m nay tr\u1eddi \u0111\u1eb9p qu\u00e1!"});
+        FRAME("chat-vietnamese");
         lv_obj_send_event(lv_obj_get_child(lv_obj_get_child(page(screen), -1), -1), LV_EVENT_CLICKED, NULL);
         CHECK(sent.kind == NN_CHAT_STOP && sent.id);
         FRAME("chat-stopping");

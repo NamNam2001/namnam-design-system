@@ -24,6 +24,8 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/app/nn_home.c
     ${NN_UI_ROOT}/app/nn_panel_app.c
     ${NN_UI_ROOT}/widgets/bubble/nn_bubble.c
+    ${NN_UI_ROOT}/widgets/bubble/nn_font_chat_20.c
+    ${NN_UI_ROOT}/widgets/bubble/nn_font_chat_22.c
     ${NN_UI_ROOT}/widgets/spinner/nn_spinner.c
     ${NN_UI_ROOT}/widgets/empty-state/nn_empty_state.c
     ${NN_UI_ROOT}/widgets/segmented/nn_segmented.c
