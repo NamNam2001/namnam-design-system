@@ -46,7 +46,7 @@ static void problem(nn_audit_rule_t rule, const char *message, void *user)
             failures++;                                                                                           \
         }                                                                                                         \
     } while (0)
-static lv_obj_t *page(lv_obj_t *screen) { return lv_obj_get_child(lv_obj_get_child(screen, 1), 1); }
+static lv_obj_t *page(lv_obj_t *screen) { return lv_obj_get_child(screen, 1); }
 static bool press_key(lv_obj_t *screen, const char *key)
 {
     lv_obj_t *board = lv_obj_get_child(lv_obj_get_child(screen, 0), -1);

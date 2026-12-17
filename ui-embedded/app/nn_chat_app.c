@@ -1,12 +1,10 @@
 /* Native chatbot shell. Dispatch on the UI task and apply coalesced updates between LVGL callbacks. */
-#include "nn_chat_app.h"
+#include "nn_chat_internal.h"
 #include "nn_bubble.h"
 #include "nn_button.h"
-#include "nn_chat_copy.h"
 #include "nn_dialog.h"
 #include "nn_empty_state.h"
 #include "nn_list.h"
-#include "nn_nav_rail.h"
 #include "nn_parts.h"
 #include "nn_progress.h"
 #include "nn_chat_keyboard.h"
@@ -19,26 +17,13 @@
 #include <string.h>
 #include <time.h>
 
-struct nn_chat_app {
-    nn_chatbot_t model;
-    const nn_hal_t *hal;
-    nn_chat_config_t config;
-    char assistant_name[NN_CHAT_ASSISTANT_NAME_BYTES + 1];
-    lv_obj_t *screen, *bar, *page, *dialog, *log, *preferences, *preview, *time, *field;
-    lv_obj_t *controls[NN_CHAT_TICK + 1];
-    uint32_t now, day, session;
-    int16_t offset;
-    char hm[8];
-    bool dirty, messages;
-    uint32_t ids[NN_CHAT_LINES], revs[NN_CHAT_LINES];
-};
-typedef nn_chat_app_t app_t;
-enum { CANVAS, BODY, CAPTION, LUNAR_VI, TITLE, CLOCK, TEMP, WEATHER_ICON, NETWORK_ICON, DIVIDER, STYLES };
+enum { CANVAS, BODY, CAPTION, LUNAR_VI, TITLE, CLOCK, TEMP, WEATHER_ICON, NETWORK_ICON, DIVIDER, HORIZONTAL, TODAY, FIRST, STYLES };
 static lv_style_t st[STYLES];
 static bool styled;
 
 LV_FONT_DECLARE(nn_font_network_28);
 LV_FONT_DECLARE(nn_font_lunar_vi_16);
+LV_FONT_DECLARE(nn_font_chat_20);
 LV_FONT_DECLARE(nn_font_weather_24);
 LV_FONT_DECLARE(nn_font_weather_28);
 
@@ -65,8 +50,15 @@ static void styles(const nn_tokens_t *t)
     lv_style_set_border_color(st + DIVIDER, nn_color(t->border_default));
     lv_style_set_border_side(st + DIVIDER, LV_BORDER_SIDE_LEFT);
     lv_style_set_pad_left(st + DIVIDER, t->space_lg);
+    lv_style_set_border_width(st + HORIZONTAL, t->stroke_border);
+    lv_style_set_border_color(st + HORIZONTAL, nn_color(t->border_default));
+    lv_style_set_border_side(st + HORIZONTAL, LV_BORDER_SIDE_TOP);
+    lv_style_set_border_width(st + TODAY, t->stroke_focus);
+    lv_style_set_border_color(st + TODAY, nn_color(t->accent_text));
+    lv_style_set_radius(st + TODAY, t->radius_sm);
+    lv_style_set_text_color(st + FIRST, nn_color(t->text_primary));
+    lv_style_set_text_decor(st + FIRST, LV_TEXT_DECOR_UNDERLINE);
 }
-static const char *tr(const app_t *a, bot_key_t k) { return bot_copy[k][a->model.vi]; }
 static lv_obj_t *column(lv_obj_t *p)
 {
     lv_obj_t *o = nn_stack(p, LV_FLEX_FLOW_COLUMN);
@@ -112,7 +104,7 @@ static bot_key_t op_key(const app_t *a)
 {
     return a->model.operation == NN_CHAT_ACTIVATING ? BOT_ACTIVATION : BOT_UPGRADE;
 }
-static void assistant(app_t *a)
+void nn_chat_voice_dot(app_t *a, lv_obj_t *parent)
 {
     const nn_chatbot_t *s = &a->model;
     static const bot_key_t keys[] = {BOT_IDLE,     BOT_CONNECTING, BOT_LISTENING, BOT_THINKING,
@@ -121,7 +113,7 @@ static void assistant(app_t *a)
                     : s->voice == NN_CHAT_FATAL ? BOT_FATAL
                     : !nn_chat_available(s)     ? BOT_UNREACHABLE
                                                 : keys[s->voice];
-    dot(a->page,
+    dot(parent,
         key == BOT_FATAL         ? NN_STATUS_DOT_STATUS_CRITICAL
         : key == BOT_UNREACHABLE ? NN_STATUS_DOT_STATUS_OFFLINE
         : key == BOT_RETRYVOICE  ? NN_STATUS_DOT_STATUS_WARNING
@@ -155,13 +147,6 @@ static lv_obj_t *button(app_t *a, lv_obj_t *p, bot_key_t key, const char *icon, 
     nn_button_set_text(b, tr(a, key));
     if (icon) nn_button_set_icon(b, icon);
     return bind_action(a, b, kind);
-}
-static void navigate(lv_obj_t *rail, uint32_t id, bool reselected, void *ctx)
-{
-    (void)rail;
-    (void)reselected;
-    app_t *a = ctx;
-    nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_NAV, .data.route = (nn_chat_route_t)id}, a->now);
 }
 static void done(nn_dialog_result_t result, void *ctx)
 {
@@ -201,40 +186,155 @@ static void temperature(char *dst, size_t n, int v)
 
 static void lunar_date(const app_t *a, char *dst, size_t size)
 {
-    const nn_chat_lunar_t *date = &a->model.lunar;
+    const nn_chat_lunar_t *date = &a->today;
     char day[4], month[4], year[8], leap[40] = "";
     nn_format_number(day, sizeof day, date->day, 0);
     nn_format_number(month, sizeof month, date->month, 0);
     nn_format_number(year, sizeof year, date->year, 0);
     if (date->leap) snprintf(leap, sizeof leap, " (%s)", tr(a, BOT_LEAP));
     if (a->model.vi)
-        snprintf(dst, size, u8"%s: Ng\u00e0y %s th\u00e1ng %s%s, n\u0103m %s", tr(a, BOT_LUNAR), day, month, leap, year);
+        snprintf(dst, size, u8"%s: Ng\u00e0y %s th\u00e1ng %s%s, n\u0103m %s", tr(a, DESK_LUNAR), day, month, leap, year);
     else
-        snprintf(dst, size, "%s: Month %s%s, day %s, %s", tr(a, BOT_LUNAR), month, leap, day, year);
+        snprintf(dst, size, "%s: Month %s%s, day %s, %s", tr(a, DESK_LUNAR), month, leap, day, year);
 }
 
-static void weather_condition(app_t *a, lv_obj_t *parent, nn_chat_sky_t sky)
+static const struct {
+    bot_key_t label;
+    const char *icon;
+} conditions[] = {
+    [NN_CHAT_CLEAR] = {BOT_CLEAR, u8"\uf157"},
+    [NN_CHAT_CLEAR_NIGHT] = {BOT_CLEAR, u8"\uf159"},
+    [NN_CHAT_PARTLY] = {BOT_PARTLY, u8"\uf172"},
+    [NN_CHAT_CLOUD] = {BOT_CLOUDY, u8"\uf15c"},
+    [NN_CHAT_FOG] = {BOT_FOG, u8"\ue818"},
+    [NN_CHAT_RAIN] = {BOT_RAIN, u8"\uf176"},
+    [NN_CHAT_HEAVY_RAIN] = {BOT_HEAVY_RAIN, u8"\uf61f"},
+    [NN_CHAT_STORM] = {BOT_STORM, u8"\uebdb"},
+    [NN_CHAT_SNOW] = {BOT_SNOW, u8"\ue2cd"},
+    [NN_CHAT_UNKNOWN] = {BOT_UNKNOWN, NULL},
+};
+
+static const char *const month_names[] = {
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+};
+
+static const char *weekday_short(const app_t *a, unsigned monday_index)
 {
-    static const struct {
-        bot_key_t label;
-        const char *icon;
-    } conditions[] = {
-        [NN_CHAT_CLEAR] = {BOT_CLEAR, u8"\uf157"},
-        [NN_CHAT_CLEAR_NIGHT] = {BOT_CLEAR, u8"\uf159"},
-        [NN_CHAT_PARTLY] = {BOT_PARTLY, u8"\uf172"},
-        [NN_CHAT_CLOUD] = {BOT_CLOUDY, u8"\uf15c"},
-        [NN_CHAT_FOG] = {BOT_FOG, u8"\ue818"},
-        [NN_CHAT_RAIN] = {BOT_RAIN, u8"\uf176"},
-        [NN_CHAT_HEAVY_RAIN] = {BOT_HEAVY_RAIN, u8"\uf61f"},
-        [NN_CHAT_STORM] = {BOT_STORM, u8"\uebdb"},
-        [NN_CHAT_SNOW] = {BOT_SNOW, u8"\ue2cd"},
-        [NN_CHAT_UNKNOWN] = {BOT_UNKNOWN, NULL},
+    static const char *const names[][7] = {
+        {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"},
+        {"T2", "T3", "T4", "T5", "T6", "T7", "CN"}
     };
-    unsigned index = (unsigned)sky;
-    if (index >= sizeof conditions / sizeof conditions[0]) index = NN_CHAT_UNKNOWN;
-    lv_obj_t *condition = row(parent);
-    if (conditions[index].icon) short_text(condition, conditions[index].icon, WEATHER_ICON);
-    lv_obj_set_flex_grow(nn_words(condition, tr(a, conditions[index].label), st + BODY), 1);
+    return names[a->model.vi][monday_index % 7];
+}
+
+static void degrees(char *dst, size_t size, int value)
+{
+    if (value == INT_MIN) {
+        snprintf(dst, size, "-");
+        return;
+    }
+    char number[24];
+    nn_format_number(number, sizeof number, value % 10 ? value : value / 10, value % 10 ? 1 : 0);
+    snprintf(dst, size, "%s%s", number, u8"\u00b0");
+}
+
+static void forecast(app_t *a, const struct tm *date)
+{
+    const nn_tokens_t *t = nn_ui_tokens();
+    const nn_chat_forecast_t *f = &a->model.forecast;
+    lv_obj_t *strip = row(a->page);
+    lv_obj_add_style(strip, st + HORIZONTAL, 0);
+    lv_obj_set_style_pad_top(strip, t->space_sm, 0);
+    lv_obj_set_style_pad_column(strip, 0, 0);
+    uint32_t next = a->day;
+    for (unsigned i = 0; i < NN_CHAT_FORECAST_DAYS; i++) {
+        next = nn_chat_next_day(next);
+        const nn_chat_forecast_day_t *d = NULL;
+        for (unsigned j = 0; j < f->count; j++) if (next && next == f->days[j].date) d = f->days + j;
+        lv_obj_t *cell = column(strip);
+        lv_obj_set_flex_grow(cell, 1);
+        lv_obj_set_style_pad_row(cell, t->space_2xs, 0);
+        lv_obj_set_flex_align(cell, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        if (i) {
+            lv_obj_add_style(cell, st + DIVIDER, 0);
+            lv_obj_set_style_pad_left(cell, 0, 0);
+        }
+        lv_obj_t *heading = row(cell);
+        lv_obj_set_flex_align(heading, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        if (d && conditions[d->sky].icon) short_text(heading, conditions[d->sky].icon, WEATHER_ICON);
+        const char *name = d && d->label[0] ? d->label : next ? weekday_short(a, (unsigned)date->tm_wday + i) : "-";
+        lv_obj_t *label = short_text(heading, name, CAPTION);
+        if (d && d->label[0]) lv_obj_set_style_text_font(label, &nn_font_chat_20, 0);
+        lv_obj_set_style_max_width(label, lv_pct(65), 0);
+        lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_DOTS);
+        char range[72] = "-";
+        if (d) {
+            char low[28], high[28];
+            degrees(low, sizeof low, d->min);
+            degrees(high, sizeof high, d->max);
+            snprintf(range, sizeof range, "%s - %s", low, high);
+        }
+        short_text(cell, range, BODY);
+    }
+}
+
+static void calendar(app_t *a)
+{
+    const nn_tokens_t *t = nn_ui_tokens();
+    uint32_t ym = !a->day ? 0 : a->model.month ? a->model.month : a->day / 100;
+    if (ym != a->dates_key) {
+        a->dates_key = nn_chat_month(ym, &a->dates) ? ym : 0;
+    }
+    if (!a->dates_key) {
+        nn_chat_month_header(a, 0, tr(a, DESK_CALENDAR));
+        lv_obj_t *empty = column(a->screen);
+        lv_obj_set_flex_grow(empty, 1);
+        nn_empty_state_create(empty, NN_EMPTY_STATE_EMPTY, LV_SYMBOL_LIST,
+                              tr(a, a->day ? BOT_NOLUNAR : BOT_NOTIME), NULL, NULL, NULL, NULL);
+        return;
+    }
+    char title[64];
+    if (a->model.vi) snprintf(title, sizeof title, "%s %u / %u", tr(a, BOT_MONTH), ym % 100, ym / 100);
+    else snprintf(title, sizeof title, "%s %u", month_names[ym % 100 - 1], ym / 100);
+    nn_chat_month_header(a, ym, title);
+    lv_obj_t *table = a->month_grid = column(a->screen);
+    lv_obj_set_flex_grow(table, 1);
+    lv_obj_set_clickable(table, true);
+    lv_obj_set_press_lock(table, true);
+    lv_obj_set_style_pad_hor(table, t->space_md, 0);
+    lv_obj_set_style_pad_ver(table, t->space_xs, 0);
+    lv_obj_set_style_pad_row(table, 0, 0);
+    lv_obj_t *labels = row(table);
+    lv_obj_set_style_pad_column(labels, 0, 0);
+    for (unsigned i = 0; i < 7; i++) {
+        lv_obj_t *label = nn_words(labels, weekday_short(a, i), st + CAPTION);
+        lv_obj_set_flex_grow(label, 1);
+        lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
+    }
+    unsigned end = a->dates.first_weekday + a->dates.count;
+    for (unsigned week = 0; week < end; week += 7) {
+        lv_obj_t *r = row(table);
+        lv_obj_set_flex_grow(r, 1);
+        lv_obj_add_style(r, st + HORIZONTAL, 0);
+        lv_obj_set_style_pad_column(r, 0, 0);
+        for (unsigned i = week; i < week + 7; i++) {
+            lv_obj_t *cell = row(r);
+            lv_obj_set_flex_grow(cell, 1);
+            lv_obj_set_flex_align(cell, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+            lv_obj_set_style_pad_column(cell, t->space_xs, 0);
+            if (i < a->dates.first_weekday || i >= end) continue;
+            const nn_chat_lunar_t *l = &a->dates.days[i - a->dates.first_weekday];
+            if (l->date == a->day) lv_obj_add_style(cell, st + TODAY, 0);
+            char solar[8], lunar[20];
+            nn_format_number(solar, sizeof solar, (int)(l->date % 100), 0);
+            if (l->day == 1) snprintf(lunar, sizeof lunar, "1/%u%s", l->month, l->leap ? "*" : "");
+            else nn_format_number(lunar, sizeof lunar, (int)l->day, 0);
+            short_text(cell, solar, TITLE);
+            lv_obj_t *small = short_text(cell, lunar, CAPTION);
+            if (l->day == 1) lv_obj_add_style(small, st + FIRST, 0);
+        }
+    }
 }
 
 static void home(app_t *a, const struct tm *date)
@@ -242,10 +342,14 @@ static void home(app_t *a, const struct tm *date)
     const nn_chatbot_t *s = &a->model;
     const nn_chat_lunar_t *l = &s->lunar;
     const nn_chat_weather_t *w = &s->weather;
+    const nn_tokens_t *t = nn_ui_tokens();
+    lv_obj_set_style_pad_hor(a->page, t->space_xl, 0);
+    lv_obj_set_style_pad_top(a->page, t->space_xs, 0);
     lv_obj_t *main = row(a->page);
     lv_obj_set_flex_grow(main, 1);
     lv_obj_t *left = column(main);
     lv_obj_set_flex_grow(left, 1);
+    lv_obj_set_style_pad_row(left, t->space_none, 0);
     char buf[180];
     if (a->day) {
         a->time = nn_words(left, a->hm, st + CLOCK);
@@ -254,15 +358,13 @@ static void home(app_t *a, const struct tm *date)
             snprintf(buf, sizeof buf, "%s, %d %s %d, %d", weekday, date->tm_mday, tr(a, BOT_MONTH),
                      date->tm_mon + 1, date->tm_year + 1900);
         else {
-            static const char *months[] = {"January", "February", "March",     "April",   "May",      "June",
-                                           "July",    "August",   "September", "October", "November", "December"};
-            snprintf(buf, sizeof buf, "%s, %s %d, %d", weekday, months[date->tm_mon], date->tm_mday,
+            snprintf(buf, sizeof buf, "%s, %s %d, %d", weekday, month_names[date->tm_mon], date->tm_mday,
                      date->tm_year + 1900);
         }
         nn_words(left, buf, st + BODY);
     } else
         nn_words(left, tr(a, l->state == NN_CHAT_LOADING ? BOT_SYNCING : BOT_NOTIME), st + TITLE);
-    if (a->day && l->date == a->day)
+    if (a->day && a->today.date == a->day)
         lunar_date(a, buf, sizeof buf);
     else
         snprintf(buf, sizeof buf, "%s", tr(a, BOT_NOLUNAR));
@@ -271,27 +373,32 @@ static void home(app_t *a, const struct tm *date)
     lv_obj_t *right = column(main);
     lv_obj_set_width(right, lv_pct(45));
     lv_obj_add_style(right, st + DIVIDER, 0);
+    lv_obj_set_style_pad_row(right, t->space_2xs, 0);
+    lv_obj_set_flex_align(right, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     if (w->state < NN_CHAT_FRESH)
-        nn_words(right, tr(a, w->state == NN_CHAT_LOADING ? BOT_LOADINGWEATHER : BOT_NOWEATHER), st + BODY);
+        short_text(right, tr(a, w->state == NN_CHAT_LOADING ? BOT_LOADINGWEATHER : BOT_NOWEATHER), BODY);
     else {
-        weather_condition(a, right, w->sky);
+        unsigned sky = (unsigned)w->sky <= NN_CHAT_HEAVY_RAIN ? (unsigned)w->sky : NN_CHAT_UNKNOWN;
+        lv_obj_t *current = row(right);
+        lv_obj_set_flex_align(current, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        if (conditions[sky].icon) short_text(current, conditions[sky].icon, WEATHER_ICON);
         temperature(buf, sizeof buf, w->current);
-        nn_words(right, buf, st + TEMP);
-        for (int i = 0; i < 2; i++) {
-            lv_obj_t *r = row(right);
-            short_text(r, tr(a, i ? BOT_HIGH : BOT_LOW), CAPTION);
-            temperature(buf, sizeof buf, a->day && w->date == a->day ? (i ? w->high : w->low) : INT_MIN);
-            short_text(r, buf, BODY);
-        }
-        if (w->state == NN_CHAT_STALE) {
-            dot(right, NN_STATUS_DOT_STATUS_WARNING, tr(a, BOT_STALE));
-            char updated[8];
-            local_time(updated, sizeof updated, w->updated_ms, a->offset);
-            snprintf(buf, sizeof buf, "%s %s", tr(a, BOT_UPDATED), updated);
-            nn_words(right, buf, st + CAPTION);
-        }
+        short_text(current, buf, TEMP);
+        short_text(right, tr(a, conditions[sky].label), BODY);
+        char low[28], high[28];
+        bool matches = a->day && a->day == w->date;
+        degrees(low, sizeof low, matches ? w->low : INT_MIN);
+        degrees(high, sizeof high, matches ? w->high : INT_MIN);
+        snprintf(buf, sizeof buf, "%s %s  /  %s %s", tr(a, BOT_LOW), low, tr(a, BOT_HIGH), high);
+        short_text(right, buf, CAPTION);
     }
-    assistant(a);
+    if (w->state == NN_CHAT_STALE || s->forecast.state == NN_CHAT_STALE) {
+        char updated[8];
+        local_time(updated, sizeof updated, w->state == NN_CHAT_STALE ? w->updated_ms : s->forecast.updated_ms, a->offset);
+        snprintf(buf, sizeof buf, "%s  %s", tr(a, BOT_STALE), updated);
+        dot(right, NN_STATUS_DOT_STATUS_WARNING, buf);
+    }
+    forecast(a, date);
 }
 static void activity(lv_event_t *e)
 {
@@ -335,7 +442,7 @@ static void transcript(app_t *a, bool tail, int32_t y)
 static void chat(app_t *a, bool tail, int32_t y)
 {
     const nn_chatbot_t *s = &a->model;
-    assistant(a);
+    nn_chat_voice_dot(a, a->page);
     a->log = scroll(a->page);
     lv_obj_add_event_cb(a->log, activity, LV_EVENT_SCROLL, a);
     lv_obj_add_event_cb(a->log, activity, LV_EVENT_PRESSED, a);
@@ -400,7 +507,7 @@ static void settings(app_t *a, int32_t y)
     short_text(r, tr(a, BOT_VOLUME), BODY);
     if (v->id) short_text(r, tr(a, BOT_SAVING), CAPTION);
     a->preview = short_text(r, tr(a, BOT_LOADING), BODY);
-    if (s->volume_ready) lv_label_set_text_fmt(a->preview, "%d%%", s->volume);
+    if (s->volume_ready) lv_label_set_text_fmt(a->preview, "%d%%", v->id ? v->desired : s->volume);
     lv_obj_t *slider = nn_slider_create(p);
     nn_slider_set_range(slider, s->min, s->max);
     nn_slider_set_step(slider, s->step);
@@ -498,7 +605,7 @@ static void networks(app_t *a)
     lv_obj_t *header = row(a->page);
     short_text(header, tr(a, BOT_NETWORKS), TITLE);
     button(a, header, BOT_REFRESH, LV_SYMBOL_REFRESH, NN_CHAT_REFRESH);
-    lv_obj_t *area = scroll(a->page);
+    lv_obj_t *area = a->network_list = scroll(a->page);
     if (!q->count) nn_words(area, tr(a, BOT_NONE), st + BODY);
     else {
         lv_obj_t *list = nn_list_create(area);
@@ -551,12 +658,41 @@ static void setup(app_t *a)
     }
 }
 
+static void confirmation(app_t *a)
+{
+    if (a->model.confirm) {
+        const nn_dialog_config_t cfg = {.status = NN_DIALOG_STATUS_WARNING,
+                                        .icon = LV_SYMBOL_WARNING,
+                                        .title = tr(a, BOT_CONFIRM),
+                                        .body = tr(a, BOT_WARNING),
+                                        .dismiss = tr(a, BOT_CANCEL),
+                                        .confirm = tr(a, BOT_SETUP),
+                                        .on_done = done,
+                                        .context = a};
+        a->dialog = nn_dialog_create(a->screen, a->controls[NN_CHAT_ASK], &cfg);
+    }
+}
+
 static void compose(app_t *a, const struct tm *date)
 {
     const nn_chatbot_t *s = &a->model;
     bool tail = !a->log || s->session != a->session || lv_obj_get_scroll_bottom(a->log) <= 1;
     int32_t y = a->log ? lv_obj_get_scroll_y(a->log) : 0;
     int32_t prefs = a->preferences ? lv_obj_get_scroll_y(a->preferences) : 0;
+    int32_t nets = a->network_list ? lv_obj_get_scroll_y(a->network_list) : 0;
+    if (a->showing_apps) {
+        tail = a->saved_tail;
+        y = a->saved_log;
+        prefs = a->saved_prefs;
+    }
+    a->showing_apps = s->launcher;
+    a->saved_tail = tail;
+    a->saved_log = y;
+    a->saved_prefs = prefs;
+    nn_chat_panel_close(a);
+    nn_chat_gesture_cancel(&a->gesture);
+    a->action_count = 0;
+    a->network_list = a->month_grid = NULL;
     if (a->dialog) {
         nn_dialog_close(a->dialog);
         a->dialog = NULL;
@@ -572,9 +708,31 @@ static void compose(app_t *a, const struct tm *date)
         editor(a);
         return;
     }
-    a->bar = nn_status_bar_create(a->screen);
+    if (s->launcher) {
+        nn_chat_launcher(a);
+        if (s->panel) nn_chat_panel(a);
+        return;
+    }
+    if (s->calendar && s->route == NN_CHAT_HOME) {
+        calendar(a);
+        nn_chat_footer(a);
+        confirmation(a);
+        if (s->panel) nn_chat_panel(a);
+        return;
+    }
+    const nn_tokens_t *t = nn_ui_tokens();
+    lv_obj_t *head = row(a->screen);
+    lv_obj_set_style_border_width(head, t->stroke_border, 0);
+    lv_obj_set_style_border_side(head, LV_BORDER_SIDE_BOTTOM, 0);
+    lv_obj_set_style_border_color(head, nn_color(t->border_default), 0);
+    if (s->route == NN_CHAT_HOME) {
+        lv_obj_set_style_pad_left(head, t->space_md, 0);
+        nn_chat_voice_dot(a, head);
+    }
+    a->bar = nn_status_bar_create(head);
+    lv_obj_set_flex_grow(a->bar, 1);
     nn_status_bar_set_time(a->bar, s->route == NN_CHAT_HOME ? "" : a->hm);
-    nn_status_bar_item_t items[2];
+    nn_status_bar_item_t items[3];
     size_t n = 0;
     if (s->route == NN_CHAT_SETUP || s->operation)
         items[n++] = (nn_status_bar_item_t){.id = 1,
@@ -587,21 +745,13 @@ static void compose(app_t *a, const struct tm *date)
                                                                                   : LV_SYMBOL_WARNING,
                                         .status = s->wifi == NN_CHAT_CONNECTED ? NN_STATUS_BAR_STATUS_NEUTRAL
                                                                                : NN_STATUS_BAR_STATUS_WARNING};
+    items[n++] = (nn_status_bar_item_t){.id = 3, .icon = LV_SYMBOL_DOWN, .on_tap = nn_chat_controls_tap,
+                                        .context = a};
     nn_status_bar_set_items(a->bar, items, n);
-    lv_obj_t *body = nn_stack(a->screen, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_grow(body, 1);
-    lv_obj_t *rail = nn_nav_rail_create(body, navigate, a);
-    lv_obj_set_height(rail, lv_pct(100));
-    static const char *icons[] = {LV_SYMBOL_HOME, LV_SYMBOL_ENVELOPE, LV_SYMBOL_SETTINGS};
-    for (unsigned i = 0; i < 3; i++) {
-        nn_nav_rail_add(rail, i, icons[i], tr(a, (bot_key_t)(BOT_HOME + i)));
-        nn_nav_rail_set_disabled(rail, i, nn_chat_locked(s) && !(i == NN_CHAT_SETTINGS && nn_chat_can_cancel(s)));
-    }
-    nn_nav_rail_set_current(rail, s->route == NN_CHAT_SETUP ? NN_CHAT_SETTINGS : s->route);
-    lv_obj_t *p = a->page = column(body);
-    lv_obj_set_height(p, lv_pct(100));
+    lv_obj_t *p = a->page = column(a->screen);
     lv_obj_set_flex_grow(p, 1);
-    lv_obj_set_style_pad_all(p, nn_ui_tokens()->space_md, 0);
+    lv_obj_set_style_pad_all(p, t->space_md, 0);
+    if (s->route != NN_CHAT_SETUP) nn_chat_footer(a);
     switch (s->route) {
     case NN_CHAT_HOME:
         home(a, date);
@@ -614,31 +764,45 @@ static void compose(app_t *a, const struct tm *date)
         break;
     case NN_CHAT_SETUP:
         setup(a);
+        if (a->network_list && nets) {
+            lv_obj_update_layout(a->network_list);
+            lv_obj_scroll_to_y(a->network_list, nets, LV_ANIM_OFF);
+        }
         break;
     }
-    if (s->confirm) {
-        const nn_dialog_config_t cfg = {.status = NN_DIALOG_STATUS_WARNING,
-                                        .icon = LV_SYMBOL_WARNING,
-                                        .title = tr(a, BOT_CONFIRM),
-                                        .body = tr(a, BOT_WARNING),
-                                        .dismiss = tr(a, BOT_CANCEL),
-                                        .confirm = tr(a, BOT_SETUP),
-                                        .on_done = done,
-                                        .context = a};
-        a->dialog = nn_dialog_create(a->screen, a->controls[NN_CHAT_ASK], &cfg);
-    }
+    if (s->panel) nn_chat_panel(a);
+    confirmation(a);
 }
-static void release(lv_event_t *e) { lv_free(lv_event_get_user_data(e)); }
+static void release(lv_event_t *e)
+{
+    app_t *a = lv_event_get_user_data(e);
+    nn_chat_detach_pointer(a);
+    if (lv_event_get_code(e) == LV_EVENT_DELETE) lv_free(a);
+    else a->dirty = true;
+}
 nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const nn_chat_config_t *config)
 {
     if (!screen || !hal || !hal->wall_clock || !config) return NULL;
     if (config->server_url && strlen(config->server_url) > NN_CHAT_URL_BYTES) return NULL;
     if (config->assistant_name && strlen(config->assistant_name) > NN_CHAT_ASSISTANT_NAME_BYTES) return NULL;
+    static const nn_chat_app_id_t defaults[] = {
+        NN_CHAT_APP_CHAT, NN_CHAT_APP_SETTINGS, NN_CHAT_APP_WIFI, NN_CHAT_APP_CALENDAR
+    };
+    unsigned count = config->apps ? config->app_count : sizeof defaults / sizeof *defaults;
+    const nn_chat_app_id_t *registry = config->apps ? config->apps : defaults;
+    if (count > NN_CHAT_APP_COUNT) return NULL;
+    for (unsigned i = 0; i < count; i++) {
+        if ((unsigned)registry[i] >= NN_CHAT_APP_COUNT) return NULL;
+        for (unsigned j = 0; j < i; j++) if (registry[i] == registry[j]) return NULL;
+    }
     app_t *a = lv_malloc_zeroed(sizeof *a);
     if (!a) return NULL;
     a->screen = screen;
     a->hal = hal;
     a->config = *config;
+    memcpy(a->apps, registry, count * sizeof *registry);
+    a->config.apps = a->apps;
+    a->config.app_count = count;
     snprintf(a->assistant_name, sizeof a->assistant_name, "%s", config->assistant_name && config->assistant_name[0] ? config->assistant_name : "Assistant");
     a->dirty = true;
     nn_chat_init(&a->model, config->vi, config->idle_ms, config->request_ms);
@@ -651,6 +815,9 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
     lv_obj_remove_style_all(screen);
     lv_obj_add_style(screen, st + CANVAS, 0);
     lv_obj_set_scrollable(screen, false);
+    lv_obj_set_clickable(screen, true);
+    lv_obj_set_press_lock(screen, true);
+    lv_obj_add_event_cb(screen, release, LV_EVENT_SCREEN_UNLOAD_START, a);
     lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
     lv_obj_add_event_cb(screen, release, LV_EVENT_DELETE, a);
     if (config->no_saved_wifi) nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_FIRST}, 0);
@@ -664,21 +831,17 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
     if ((event->kind == NN_CHAT_REPORT || event->kind == NN_CHAT_SAVE) &&
         event->data.preference.key == NN_CHAT_LANGUAGE) return;
 #endif
+    if (event->kind == NN_CHAT_APP_PAGE && event->data.index > (a->config.app_count ? (a->config.app_count - 1) / 8 : 0)) return;
     nn_chat_editor_t editing = a->model.setup.editor;
-    nn_chat_lunar_t previous = a->model.lunar;
+    nn_chat_source_t previous = a->model.lunar.state;
     nn_chat_request_t r = nn_chat_reduce(&a->model, event, now);
     if (event->kind == NN_CHAT_ACTIVITY) return;
     /* Keep the active LVGL field and cursor across unrelated reports. */
     if (a->field && !a->model.operation && editing == a->model.setup.editor && !r.id) return;
     /* The HAL clock advances in poll. Sync timestamps alone must not interrupt a drag or modal. */
-    if (event->kind == NN_CHAT_CLOCK) {
-        const nn_chat_lunar_t *l = &a->model.lunar;
-        if (a->model.route != NN_CHAT_HOME ||
-            (previous.state == l->state && previous.date == l->date && previous.day == l->day &&
-             previous.month == l->month && previous.year == l->year && previous.leap == l->leap))
-            return;
-    }
-    if (event->kind == NN_CHAT_WEATHER && a->model.route != NN_CHAT_HOME) return;
+    if (event->kind == NN_CHAT_CLOCK && (a->model.route != NN_CHAT_HOME || previous == a->model.lunar.state))
+        return;
+    if ((event->kind == NN_CHAT_WEATHER || event->kind == NN_CHAT_FORECAST) && a->model.route != NN_CHAT_HOME) return;
     if (event->kind == NN_CHAT_ABOUT && a->model.route != NN_CHAT_SETTINGS) return;
     if (event->kind == NN_CHAT_MESSAGE)
         a->messages = true;
@@ -691,7 +854,7 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
         for (size_t i = 0; i < sizeof r.data.connect.password; i++) password[i] = 0;
     }
     if (sent) return;
-    if (r.kind >= NN_CHAT_SCAN) {
+    if (r.kind >= NN_CHAT_SCAN && r.kind <= NN_CHAT_CANCEL) {
         nn_chat_event_t failure = {.kind = NN_CHAT_PROVISION,
                                    .data.setup = {.id = r.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_FAILED}};
         nn_chat_reduce(&a->model, &failure, now);
@@ -703,10 +866,14 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
 {
     a->now = now;
     nn_chatbot_t *s = &a->model;
+    if (lv_display_get_screen_active(lv_obj_get_display(a->screen)) != a->screen) return;
+    nn_chat_attach_pointer(a);
     uint32_t pending[] = {s->pending[0].id, s->pending[1].id, s->pending[2].id};
+    uint32_t brightness = s->brightness_pending.id, mute = s->mute_pending.id;
     nn_chat_route_t route = s->route;
     nn_chat_reduce(s, &(nn_chat_event_t){.kind = NN_CHAT_TICK}, now);
-    if (route != s->route) a->dirty = true;
+    if (route != s->route || (!a->field && (brightness != s->brightness_pending.id || mute != s->mute_pending.id)))
+        a->dirty = true;
     for (unsigned i = 0; i < 3; i++)
         if (!a->field && pending[i] != s->pending[i].id) a->dirty = true;
     nn_hal_wall_time_t wall = a->hal->wall_clock(a->hal->context);
@@ -715,17 +882,22 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     char hm[8] = "";
     if (day) local_time(hm, sizeof hm, wall.at, wall.utc_offset_minutes);
     if (s->route == NN_CHAT_HOME && (a->day != day || a->offset != wall.utc_offset_minutes)) a->dirty = true;
+    if (day != a->day) {
+        if (!nn_chat_lunar(day, &a->today)) a->today = (nn_chat_lunar_t){0};
+    }
     a->day = day;
     a->offset = wall.utc_offset_minutes;
     if (strcmp(hm, a->hm)) {
         memcpy(a->hm, hm, sizeof hm);
-        if (!a->dirty) {
+        if (!a->dirty && !a->field) {
+            if (a->panel_time) lv_label_set_text(a->panel_time, *hm ? hm : "--:--");
             if (a->time)
                 lv_label_set_text(a->time, hm);
             else if (a->bar)
                 nn_status_bar_set_time(a->bar, hm);
         }
     }
+    if (a->dragging && !s->operation) return;
     if (a->dirty)
         compose(a, &date);
     else if (a->messages && a->log && s->count)

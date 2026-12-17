@@ -4,6 +4,12 @@
 #include "nn_ui.h"
 
 typedef struct nn_chat_app nn_chat_app_t;
+/* Optional ordered registry of visible built-in destinations. No reserved slots. */
+typedef enum {
+    NN_CHAT_APP_CHAT, NN_CHAT_APP_SETTINGS, NN_CHAT_APP_WIFI, NN_CHAT_APP_CALENDAR,
+    NN_CHAT_APP_CLOCK, NN_CHAT_APP_CONTROLS, NN_CHAT_APP_VOLUME, NN_CHAT_APP_BRIGHTNESS,
+    NN_CHAT_APP_MUTE, NN_CHAT_APP_COUNT
+} nn_chat_app_id_t;
 typedef struct {
     bool vi; /* Simulator locale. ESP builds always use English chrome. */
     uint32_t idle_ms, request_ms;
@@ -13,6 +19,9 @@ typedef struct {
     bool no_saved_wifi; /* true at boot starts a scan during create, before the first poll */
     const char *server_url; /* copied at create, use the saved or factory endpoint */
     const char *assistant_name; /* UTF-8, at most NN_CHAT_ASSISTANT_NAME_BYTES bytes; default Assistant */
+    /* NULL selects Chat, Settings, Wi-Fi and Calendar. Otherwise copy 0..9 unique IDs at create. */
+    const nn_chat_app_id_t *apps;
+    unsigned app_count;
 } nn_chat_config_t;
 
 /* Host owns the screen, HAL and session text. Deleting the screen releases the app. */
