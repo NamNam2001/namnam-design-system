@@ -1082,7 +1082,7 @@ static lv_obj_t *chat_part(lv_obj_t *screen,const case_t *c)
     }else if(!strcmp(c->title,"spinner"))
         return nn_spinner_create_sized(screen,(nn_spinner_size_t)i);
     else {
-        o=nn_qr_code_create(screen,"WIFI:T:nopass;S:NamNam;;","Scan",NULL,(nn_qr_code_state_t)i,NULL,NULL,NULL);
+        o=nn_qr_code_create(screen,"https://example.com/help","Scan",NULL,(nn_qr_code_state_t)i,NULL,NULL,NULL);
         lv_obj_set_width(o,nn_square_width(nn_ui_tokens(),nn_ui_tokens()->qr_code_size));
         return o;
     }

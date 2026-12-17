@@ -147,7 +147,7 @@ const WIDGETS = {
   },
   'qr-code': {
     page: 'qr-code.html', stretch: true,
-    create: ({ index }) => NN.qrCode({ data: 'WIFI:T:nopass;S:NamNam;;', caption: 'Scan', state: ['ready', 'loading', 'expired'][index] }),
+    create: ({ index }) => NN.qrCode({ data: 'https://example.com/help', caption: 'Scan', state: ['ready', 'loading', 'expired'][index] }),
     parts: { root: '.nn-qr-code__plate' },
   },
   button: {

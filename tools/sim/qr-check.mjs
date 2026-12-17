@@ -3,7 +3,7 @@
  * Checks the web QR encoder (NN.qrEncode in design/specimen/components/widgets.js) against Project Nayuki's qrcodegen,
  * the encoder inside LVGL's lv_qrcode, so the panel and the web draw the same code (RFC 021).
  * Builds tools/sim/qr_check.c with the LVGL source's qrcodegen.c (MSVC on Windows, cc elsewhere), encodes ~200 strings
- * (every error correction level, versions 1..40, UTF-8 Vietnamese, Wi-Fi join strings) on both sides and compares
+ * (every error correction level, versions 1..40, UTF-8 Vietnamese, support links) on both sides and compares
  * version and every module.
  *
  *   node tools/sim/qr-check.mjs [--lvgl <lvgl dir>]   (default: source configured by the simulator)
@@ -55,7 +55,7 @@ for (const ecc of ['L', 'M', 'Q', 'H']) {
     cases.push([ecc, text(n, n)]);
   }
 }
-cases.push(['M', 'WIFI:T:WPA;S:Home-1234;P:correct horse battery;;']);
+cases.push(['M', 'https://example.com/help?model=panel&version=1']);
 cases.push(['Q', 'https://example.com/pair?code=4821-0937']);
 cases.push(['M', '\u0110i\u1ec1u ho\u00e0 ph\u00f2ng kh\u00e1ch \u00b7 Ch\u1ebf \u0111\u1ed9 v\u1eafng nh\u00e0']);
 cases.push(['H', 'M\u1eadt kh\u1ea9u: \u0103\u00e2\u0111\u00ea\u00f4\u01a1\u01b0 \u00c0\u00c1\u1ea0\u1ea2\u00c3']);
