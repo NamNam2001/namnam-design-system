@@ -19,6 +19,8 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/app/nn_hal_lvgl.c
     ${NN_UI_ROOT}/app/nn_chat_app.c
     ${NN_UI_ROOT}/app/nn_font_lunar_vi_16.c
+    ${NN_UI_ROOT}/app/nn_font_network_28.c
+    ${NN_UI_ROOT}/app/nn_chat_keyboard.c
     ${NN_UI_ROOT}/app/nn_font_weather_24.c
     ${NN_UI_ROOT}/app/nn_font_weather_28.c
     ${NN_UI_ROOT}/app/nn_home.c
