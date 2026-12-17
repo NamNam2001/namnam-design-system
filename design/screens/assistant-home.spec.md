@@ -1,8 +1,8 @@
 # Assistant Home pages
 
-Gate 1 draft · ISA-101 level 1 · embedded-4in3 · [Contract, flow and gestures](../features/assistant-navigation.spec.md)
+Gate 1 approved with unified navigation · ISA-101 level 1 · embedded-4in3 · [Contract, flow and gestures](../features/assistant-navigation.spec.md)
 
-Retain [Home-clock](home-clock.spec.md) data, boot, idle return, wake and offline behavior. Use full width on Home, moving direct Chat and Settings actions to a shared footer with a two-position page indicator, a labeled switch to the other page and Apps. The active mark changes shape. Other routes keep the rail. The top status area opens controls. No vertical scrolling or selectable dates.
+Retain [Home-clock](home-clock.spec.md) data, boot, idle return, wake and offline behavior. Use full width on Home, moving direct Chat and Settings actions to a shared footer with a two-position page indicator, a labeled switch to the other page and Apps. The active mark changes shape. Chat and Settings use the same bottom bar and full-width content. The current destination gives its slot to Home, and the two page marks belong to Home only. During a voice turn, keep the bar disabled and Interrupt available. Setup owns its actions while navigation is locked. The top status area opens controls. No vertical scrolling or selectable dates.
 
 ## [Page 1 · Clock](assistant-nav.html?scene=Home)
 

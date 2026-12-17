@@ -1,8 +1,8 @@
 # Assistant launcher
 
-Gate 1 draft · ISA-101 level 1 · embedded-4in3 · [Contract, flow and gestures](../features/assistant-navigation.spec.md) · [Preview](assistant-nav.html?scene=Apps)
+Gate 1 approved · ISA-101 level 1 · embedded-4in3 · [Contract, flow and gestures](../features/assistant-navigation.spec.md) · [Preview](assistant-nav.html?scene=Apps)
 
-Find installed apps from either Home page. Open by bottom-edge swipe up or Apps. Back, Escape or an interior swipe down restores the source page and month. Top-edge down opens quick controls above the grid. The launcher itself issues no preference or radio commands.
+Find installed apps from either Home page, Chat or Settings. Tap Apps in the shared bottom bar or swipe up from the bottom edge. Back, Escape or an interior swipe down restores the source page, scroll position and month. Top-edge down opens quick controls above the grid. The launcher itself issues no preference or radio commands.
 
 Use a Back Button, Apps heading and time/status line. Lay out two rows of four large icon-and-label Buttons at 800×480. Center a single occupied row vertically. Filter hidden and unavailable registrations before paginating in registration order. Use stable route IDs. No blank button or coming-soon slot. With more than eight, swipe horizontally or use page arrows. Show the page position and stop at the ends. When the set shrinks, clamp the page. An empty registry shows EmptyState and Back. The initial local registry is synchronous and has no remote loading state.
 

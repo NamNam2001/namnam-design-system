@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Assistant navigation · Gate 1</title>
+  <title>Assistant navigation · Gate 2</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
   <link rel="stylesheet" href="../../build/web/tokens.css">
@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="../specimen/components/button.css">
   <link rel="stylesheet" href="../specimen/components/badge.css">
   <link rel="stylesheet" href="../specimen/components/status-bar.css">
-  <link rel="stylesheet" href="../specimen/components/nav-rail.css">
   <link rel="stylesheet" href="../specimen/components/bubble.css">
   <link rel="stylesheet" href="../specimen/components/progress.css">
   <link rel="stylesheet" href="../specimen/components/empty-state.css">
@@ -28,57 +27,7 @@
   <script src="../specimen/modules/chatbot.js"></script>
   <link rel="stylesheet" href="chatbot.css">
   <link rel="stylesheet" href="../specimen/components/toggle.css">
-  <style>
-    .nn-desk {
-      position:relative; isolation:isolate; overflow:hidden; user-select:none;
-      width:var(--ds-screen-w); height:var(--ds-screen-h); font-variant-numeric:tabular-nums;
-      font-size:var(--nn-type-body-size); line-height:var(--nn-type-body-line-height);
-      background:var(--nn-bg-canvas); color:var(--nn-text-primary);
-      --_rule:var(--nn-stroke-border) solid var(--nn-border-default);
-    }
-    .nn-desk__page, .nn-desk__layer { position:absolute; inset:0; }
-    .nn-desk__home, .nn-desk__apps {
-      height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto;
-      background:var(--nn-bg-canvas); touch-action:none;
-    }
-    .nn-desk__row, .nn-desk__bar, .nn-desk__footer, .nn-desk__marks {
-      display:flex; align-items:center; gap:var(--nn-space-sm);
-    }
-    .nn-desk__bar {padding-inline:var(--nn-space-md); gap:var(--nn-space-xs); border-bottom:var(--_rule); touch-action:none}
-    .nn-desk__grow {flex:1; min-width:0}
-    .nn-desk__status, .nn-desk__page > header, .nn-desk__layer {touch-action:none}
-    .nn-desk__bar > .bot-title, .nn-desk__bar > button {flex:none;white-space:nowrap}
-    .nn-desk__footer {justify-content:space-between; padding:var(--nn-space-xs) var(--nn-space-md); border-top:var(--_rule)}
-    .nn-desk__marks {position:absolute; left:50%; transform:translateX(-50%); gap:var(--nn-space-xs)}
-    .nn-desk__mark {height:var(--nn-space-xs); width:var(--nn-space-xs); border-radius:var(--nn-radius-pill); background:var(--nn-border-strong)}
-    .nn-desk__mark[aria-current] {width:var(--nn-space-lg); background:var(--nn-text-primary)}
-    .nn-desk__clock {display:grid; grid-template-rows:1fr auto; padding:0 var(--nn-space-xl) var(--nn-space-lg)}
-    .nn-desk__now {display:grid; grid-template-columns:55% 45%; align-items:center}
-    .nn-desk__weather {display:grid; justify-items:center; gap:var(--nn-space-2xs); border-left:var(--_rule)}
-    .nn-desk__sky {font-size:var(--nn-control-height-sm)}
-    .nn-desk__temp {font-size:var(--nn-type-hero-size); line-height:var(--nn-type-hero-line-height); font-weight:var(--nn-font-weight-semibold)}
-    .nn-desk__forecast, .nn-desk__grid {display:grid; grid-template-columns:repeat(4,minmax(0,1fr))}
-    .nn-desk__forecast {border-top:var(--_rule); padding-top:var(--nn-space-md)}
-    .nn-desk__day {display:grid; justify-items:center; gap:var(--nn-space-2xs)}
-    .nn-desk__day + .nn-desk__day {border-left:var(--_rule)}
-    .nn-desk__symbol {font-size:var(--nn-icon-size-lg)}
-    .nn-desk__days {width:100%; height:100%; table-layout:fixed; border-spacing:0; padding:var(--nn-space-xs) var(--nn-space-md)}
-    .nn-desk__days th {height:var(--nn-type-body-line-height); font-weight:var(--nn-font-weight-medium)}
-    .nn-desk__days td {text-align:center; border-top:var(--nn-stroke-border) solid var(--nn-border-subtle); padding:0}
-    .nn-desk__date {display:flex; align-items:baseline; justify-content:center; gap:var(--nn-space-xs); font-size:var(--nn-type-title-size); line-height:var(--nn-type-title-line-height);font-weight:var(--nn-font-weight-medium)}
-    .nn-desk__date[aria-current] {outline:var(--nn-stroke-focus) solid var(--nn-accent-text); outline-offset:calc(-1 * var(--nn-stroke-focus)); border-radius:var(--nn-radius-sm)}
-    .nn-desk__date small {line-height:1; font-weight:var(--nn-font-weight-regular)}
-    .nn-desk__date small[data-first] {font-weight:var(--nn-font-weight-semibold); text-decoration:underline; color:var(--nn-text-primary)}
-    .nn-desk__grid {padding:var(--nn-space-lg); gap:var(--nn-space-md); grid-auto-rows:calc(var(--nn-control-height-sm) * 2); align-content:center}
-    .nn-desk__grid > button {height:100%; flex-direction:column; gap:var(--nn-space-md)}
-    .nn-desk__pager {justify-content:center; padding-bottom:var(--nn-space-xs)}
-    .nn-desk__shade {position:absolute; inset:0; background:var(--nn-bg-scrim); opacity:var(--nn-opacity-scrim)}
-    .nn-desk__panel {position:relative; background:var(--nn-bg-surface-1); border-bottom:var(--_rule); touch-action:none; padding-bottom:var(--nn-space-md)}
-    .nn-desk__controls {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--nn-space-lg); padding:var(--nn-space-lg) var(--nn-space-lg) 0}
-    .nn-desk__tiles {display:grid; grid-template-columns:1fr 1.42fr 1fr; gap:var(--nn-space-xs); padding:0 var(--nn-space-md)}
-    .nn-desk__handle {margin:var(--nn-space-md) auto 0; width:var(--nn-control-height-lg); height:var(--nn-space-2xs); background:var(--nn-border-strong); border-radius:var(--nn-radius-pill)}
-    .nn-desk__center {display:grid; place-content:center}
-  </style>
+  <link rel="stylesheet" href="assistant-nav.css">
 </head>
 <body>
   <header class="ds-header">
@@ -87,7 +36,7 @@
   </header>
   <main class="ds-main">
     <section class="ds-section">
-      <h2>Gate 1 · 4.3-inch panel · 800×480</h2>
+      <h2>Gate 2 · 4.3-inch panel · 800×480</h2>
       <div class="ds-frame-wrap" data-platform="embedded-4in3">
         <div class="nn-desk" id="panel">
           <div class="nn-desk__page" id="route"></div>
@@ -95,7 +44,7 @@
           <div class="nn-desk__layer" id="controls" hidden></div>
         </div>
       </div>
-      <p>Pull down from the top for controls. Swipe up from the bottom of Home for apps.
+      <p>Pull down from the top for controls. Swipe up from the bottom bar for apps.
         Swipe the calendar to change months or its footer to return to the clock. Escape goes back.</p>
       <h2>Review a screen</h2>
       <div class="bot-scenarios" id="scenes"></div>

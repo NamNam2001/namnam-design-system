@@ -1,7 +1,6 @@
-.bot { display:grid; grid-template-rows:auto minmax(0,1fr); width:var(--ds-screen-w);height:var(--ds-screen-h);
+.bot { display:grid; grid-template-rows:auto minmax(0,1fr) auto; width:var(--ds-screen-w);height:var(--ds-screen-h);
   background:var(--nn-bg-canvas); color:var(--nn-text-primary); font-size:var(--nn-type-body-size);
   line-height:var(--nn-type-body-line-height); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
-.bot-layout {display:grid; grid-template-columns:auto minmax(0,1fr); min-height:0}
 .bot-page,.bot-stack,.bot-scroll {display:flex;flex-direction:column;min-height:0;min-width:0;gap:var(--nn-space-sm)}
 .bot-page {padding:var(--nn-space-md);justify-content:center}
 .bot-scroll {overflow-y:auto;flex:1;scrollbar-width:thin}

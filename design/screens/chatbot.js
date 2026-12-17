@@ -22,56 +22,6 @@
       label: t(k),
     });
   }
-  const temperature = (n) => (n == null ? '—' : NN.num(n, 1) + ' °C');
-  function home(s) {
-    const c = M.home(s),
-      w = s.weather,
-      l = c.lunar;
-    const lunar = l
-      ? [
-          t('lunar'),
-          NN.t('bot.lunar_format', {
-            day: NN.num(l.day, 0),
-            month: NN.num(l.month, 0),
-            year: new Intl.NumberFormat(s.locale, { useGrouping: false }).format(l.year),
-          }),
-          l.leap ? t('leap') : '',
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : t('noLunar');
-    const left = box(
-      'bot-stack bot-leading',
-      c.time ? text(c.time, 'bot-time') : title(t(s.clock.state)),
-      c.date && text(c.date),
-      caption(lunar),
-    );
-    const icons = {
-      clear: 'sunny',
-      partly: 'partly_cloudy_day',
-      cloudy: 'cloud',
-      rain: 'rainy',
-      storm: 'thunderstorm',
-      fog: 'foggy',
-      snow: 'weather_snowy',
-      unknown: 'help',
-    };
-    const right = box('bot-stack bot-forecast');
-    if (w.state === 'fresh' || w.state === 'stale') {
-      right.append(
-        box('bot-row', NN.icon(icons[w.sky], 'bot-weather'), text(t(w.sky))),
-        text(temperature(w.current), 'bot-weather'),
-      );
-      for (const key of ['low', 'high'])
-        right.append(box('bot-row bot-between', caption(t(key)), text(temperature(c[key]))));
-      if (w.state === 'stale')
-        right.append(
-          NN.statusDot({ status: 'warning', label: t('stale') }),
-          caption(t('updated') + ' ' + w.updated),
-        );
-    } else right.append(text(t(w.state)));
-    return box('bot-page', box('bot-row bot-leading', left, right), indicator(s));
-  }
   function chat(s, dispatch, history) {
     const stream = history || box('bot-scroll');
     stream.id = 'history';
@@ -288,22 +238,12 @@
         icon: s.operation ? 'sync' : 'settings',
         label: t(s.route === 'setup' ? 'setup' : s.operation),
       });
+    items.push({ id: 'controls', icon: 'expand_more', name: NN.t('desk.controls'), onClick: () => dispatch('controls') });
     const bar = NN.statusBar({ time: s.route === 'home' ? '' : M.home(s).time, items });
-    const nav = (route) => dispatch('nav', { route });
-    const rail = NN.navRail({
-      items: ['home', 'chat', 'settings'].map((id) => ({
-        id,
-        label: t(id),
-        icon: id,
-        disabled: M.locked(s) && !(id === 'settings' && M.canCancel(s)),
-      })),
-      current: s.route === 'setup' ? 'settings' : s.route,
-      onSelect: nav,
-      onReselect: nav,
-    });
-    const view = { home, chat, settings, setup }[s.route](s, dispatch, prev);
+    const view = { chat, settings, setup }[s.route](s, dispatch, prev);
     view.dataset.screen = s.route;
-    root.replaceChildren(bar, box('bot-layout', rail, view));
+    root.replaceChildren(bar, view);
+    if (s.route !== 'setup') root.append(renderNavigation.footer(s, dispatch));
     const history = root.querySelector('#history');
     if (history) {
       history.scrollTop = tail ? history.scrollHeight : y;

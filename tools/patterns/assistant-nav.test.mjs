@@ -11,7 +11,7 @@ if (capture) mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.NN_BROWSER_CHANNEL || 'chrome' });
 const errors = [];
 const shots = ['Home', 'Calendar', 'Controls', 'Apps', 'Chat controls', 'Muted', 'Offline', 'Vietnamese content',
-  'Six weeks', 'Nine apps'];
+  'Six weeks', 'Nine apps', 'Chat', 'Settings'];
 async function review(locale) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, hasTouch: true });
   page.setDefaultTimeout(5000);
@@ -115,6 +115,14 @@ async function interactions(page, panel, scene) {
   await scene('Apps');
   await button('Chat').click();
   assert(await panel.getByRole('log').isVisible());
+  await button('Apps').click();
+  await button('Back').click();
+  assert(await panel.getByRole('log').isVisible());
+  await button('Settings').click();
+  await swipe(400, 475, 0, -120);
+  assert(await apps.isVisible());
+  await button('Calendar').click();
+  assert(await table.isVisible());
   await scene('Chat');
   const log = panel.getByRole('log');
   await log.evaluate(el => { el.scrollTop = 35; });

@@ -1,6 +1,6 @@
 # Quick controls
 
-Gate 1 draft · ISA-101 level 2 · embedded-4in3 · [Contract, flow and gestures](../features/assistant-navigation.spec.md) · [Preview](assistant-nav.html?scene=Controls)
+Gate 1 approved · ISA-101 level 2 · embedded-4in3 · [Contract, flow and gestures](../features/assistant-navigation.spec.md) · [Preview](assistant-nav.html?scene=Controls)
 
 Adjust speaker and display without leaving the current task. The top panel covers part of the route with an inert, dimmed remainder large enough to dismiss. The header shows local time, assistant status and a close Button. No battery indicator. Two labeled Sliders show percent. A Toggle shows output mute independently. Wi-Fi and Screen off are ListItems. Screen off stays marked unavailable and sends nothing.
 

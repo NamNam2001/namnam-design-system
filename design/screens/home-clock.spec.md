@@ -8,9 +8,9 @@ ISA-101 level: 1 overview · Platform: embedded-4in3
 
 **Purpose.** Show the local time, solar and Vietnamese lunar dates, current weather and today's range, and whether the assistant is ready.
 
-**Structure.** Chatbot shell › StatusBar (Wi-Fi) › NavRail (Home) › clock and dates in the main column, current weather in a side column, and one assistant status line below. The clock uses the `type.idle-clock` role with tabular digits. Weather shows a condition icon and its name, current temperature, and a labeled low/high for the local day. The status line uses StatusDot and text. Keep the healthy clock and weather neutral in both themes.
+**Structure.** Chatbot shell › StatusBar (Wi-Fi) › shared bottom bar and Apps › clock and dates in the main column, current weather in a side column, and one assistant status line below. The clock uses the `type.idle-clock` role with tabular digits. Weather shows a condition icon and its name, current temperature, and a labeled low/high for the local day. The status line uses StatusDot and text. Keep the healthy clock and weather neutral in both themes.
 
-**Navigation.** Open at boot when setup is unnecessary, from Home in the rail, after successful first-run setup, or when Chat times out in Idle. Chat and Settings stay reachable from the rail. Accepted wake word or PLAY enters Chat through the firmware. SET follows the shared provisioning entry.
+**Navigation.** Open at boot when setup is unnecessary, from Home in the bottom bar, after successful first-run setup, or when Chat times out in Idle. Chat and Settings stay reachable from the bottom bar. Accepted wake word or PLAY enters Chat through the firmware. SET follows the shared provisioning entry.
 
 **Data.**
 
@@ -34,9 +34,9 @@ ISA-101 level: 1 overview · Platform: embedded-4in3
 
 **Long-flow statechart.** Sources update independently. Clock: waiting for valid time → valid local time → update time and both dates on the next relevant clock or timezone change. Weather: waiting → fresh or unavailable, fresh → stale on expiration/failure, stale or unavailable → fresh on a successful refresh. Keep valid time and cached observations through link loss.
 
-**Safety rules.** Home is read-only. Show the wake hint only when a voice start is available. The rail reports navigation intent. Brightness and screen-off controls are absent on this board.
+**Safety rules.** Home is read-only. Show the wake hint only when a voice start is available. The bottom bar reports navigation intent. See [T16](assistant-home.spec.md) for the forecast, second page and capability-dependent quick controls.
 
-**Widgets used.** StatusBar, NavRail and StatusDot (have). Clock and weather are read-only composition using existing type roles. The Home data projection and embedded weather glyphs are follow-ups in the brief.
+**Widgets used.** StatusBar, Button and StatusDot (have). Clock and weather are read-only composition using existing type roles. The Home data projection and embedded weather glyphs are follow-ups in the brief.
 
 **Content.**
 

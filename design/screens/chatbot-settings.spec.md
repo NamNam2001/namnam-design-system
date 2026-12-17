@@ -10,14 +10,14 @@ ISA-101 level: 3 detail · Platform: embedded-4in3
 
 **Purpose.** Let the owner inspect and re-provision Wi-Fi, adjust speaker volume, change the panel language and find the firmware version.
 
-**Structure.** Chatbot shell › StatusBar › NavRail (Settings) › “Settings” › one vertically scrolling column:
+**Structure.** Chatbot shell › StatusBar › full-width Settings view › shared bottom bar with Chat, Home, Calendar and Apps. The top edge opens quick controls with the same reported volume and pending request as Settings. The middle column scrolls independently.
 
 1. **Wi-Fi.** One interactive ListItem with network name, connection state and “Set up Wi-Fi” action label. The row is the target and opens the confirmation Dialog. The name identifies the current network while associated. If disconnected, label the last configured network explicitly.
 2. **Volume.** Slider with the reported percentage beside its label. Keep the containing row passive so the slider is the only target.
 3. **Language.** SegmentedControl with autonyms “English” and “Tiếng Việt”. It changes panel copy and formatting. Confirm any effect on speech locale with the product owner.
 4. **About.** Read-only model and firmware version rows. Permit wrapping of long version identifiers.
 
-**Navigation.** Open from the rail. Home and Chat are sibling destinations. Confirm “Set up Wi-Fi” to open [Wi-Fi setup](wifi-setup.spec.md). Cancel keeps the current screen. The SET key can reach the same confirmation from the other unlocked screens. Wi-Fi setup returns to Settings after successful re-provisioning.
+**Navigation.** Open from the bottom bar or Apps. Home and Chat are sibling destinations. Confirm “Set up Wi-Fi” to open [Wi-Fi setup](wifi-setup.spec.md). Cancel keeps the current screen. The SET key can reach the same confirmation from the other unlocked screens. Wi-Fi setup returns to Settings after successful re-provisioning.
 
 **Data.**
 
@@ -41,7 +41,7 @@ ISA-101 level: 3 detail · Platform: embedded-4in3
 
 **Safety rules.** Confirm re-provisioning with a Dialog because the active connection can drop. Default focus where applicable goes to Cancel. Accept one completed slider change when a drag ends, with interim values shown as preview. Apply a range and step supplied by firmware. Recovery after a failed setting uses the latest reported value. About provides version information only.
 
-**Widgets used.** List/ListItem, Slider, Dialog, Toast and the shared StatusBar and NavRail (have with ports). SegmentedControl has a web specimen and a pending P6 port. The preferences binding is a follow-up in the brief.
+**Widgets used.** List/ListItem, Slider, Dialog, Toast and the shared StatusBar and bottom bar (have with ports). SegmentedControl has a web specimen and a pending P6 port. The preferences binding is a follow-up in the brief.
 
 **Content.**
 
@@ -56,6 +56,6 @@ ISA-101 level: 3 detail · Platform: embedded-4in3
 
 Use locale-aware percentage formatting. Preserve SSID and version spelling and render them as plain text. Wrap them without disrupting neighboring targets. Test “Kết nối hiện tại có thể bị gián đoạn.” in the dialog and long saved network and build names in the list. EN and VI share the same language autonyms.
 
-**Platform notes.** Keep StatusBar and NavRail in place, with room for labeled controls beneath them. The lower About section can scroll into view. Plan for no brightness setting on the Korvo board. The language selector depends on converted Vietnamese faces.
+**Platform notes.** Keep StatusBar and bottom bar in place, with room for labeled controls beneath them. The lower About section can scroll into view. Plan for no brightness setting on the Korvo board. The language selector depends on converted Vietnamese faces.
 
 **Done criteria.** Gate 1 reviews the settings groups, Wi-Fi confirmation, local availability and desired/reported behavior. Later verify persisted locale across reboot, volume changes from touch and keys, pending timeout and rollback, offline access, and fit with long identifiers in both languages at 800×480.

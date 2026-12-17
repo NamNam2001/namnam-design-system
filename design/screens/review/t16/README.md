@@ -1,4 +1,4 @@
-# Assistant navigation · Gate 1
+# Assistant navigation · Gate 2
 
 [Open the interactive preview](../../assistant-nav.html) · [Feature and proposed v3 contract](../../../features/assistant-navigation.spec.md) · [Quick controls](../../quick-controls.spec.md) · [Home](../../assistant-home.spec.md) · [Launcher](../../assistant-launcher.spec.md)
 
@@ -29,6 +29,13 @@ Pull down from the top to open controls and swipe up to dismiss. On Home, swipe 
 | Dark | Light |
 |---|---|
 | [![Apps, dark](apps-dark-en.png)](apps-dark-en.png) | [![Apps, light](apps-light-en.png)](apps-light-en.png) |
+
+### Full-width Chat and Settings
+
+| Screen | Dark | Light |
+|---|---|---|
+| Chat | [Dark](chat-dark-en.png) | [Light](chat-light-en.png) |
+| Settings | [Dark](settings-dark-en.png) | [Light](settings-light-en.png) |
 
 ### Controls over Chat
 

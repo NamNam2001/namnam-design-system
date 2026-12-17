@@ -45,6 +45,7 @@
     return items.map(([id, icon, label]) => ({ id, icon, label }));
   }
 
+  const legacy = document.body.dataset.study === 'chatbot';
   let s, now;
   const event = (type, data = {}) => { s = M.reduce(s, { type, ...data }, now); };
   const report = (phase, data) => event('setup', { id: s.setup.id, phase, ...data });
@@ -119,20 +120,23 @@
   }
 
   function open(id) {
-    if (s.operation || (id === 'wifi' && M.locked(s))) return;
+    if (M.locked(s)) return;
+    if (id === 'home') s.calendar = false;
     s.appsOpen = s.panel = false;
     if (id === 'wifi') event('ask');
-    else if (id === 'chat' || id === 'settings') event('nav', { route: id });
+    else if (id === 'chat' || id === 'settings' || id === 'home') event('nav', { route: id });
     else if (id === 'calendar' || id === 'clock') {
+      event('nav', { route: 'home' });
       s.calendar = id === 'calendar';
       s.month = 1;
     } else s.panel = true;
   }
   function send(type, data) {
+    if (legacy) now = performance.now();
     switch (type) {
       case 'controls': s.panel = true; break;
       case 'apps':
-        if (s.operation || s.route !== 'home') return;
+        if (M.locked(s)) return;
         s.appsOpen = true;
         s.appPage = 0;
         break;
@@ -151,14 +155,28 @@
         break;
       case 'adjust': adjust(data); break;
       case 'open': open(data); break;
-      case 'interact': return;
+      case 'interact': event(type); return;
       default:
         event(type, data);
-        if (type === 'nav' && s.route === 'home') s.calendar = false;
+        if (s.route !== 'home') s.calendar = false;
     }
     render();
   }
   const render = () => renderNavigation(s, send);
+  if (legacy) window.chatStudy = {
+    get state() { return s; },
+    init() {
+      s = { ...M.init(DS.locale()), months: months(), month: 1, calendar: false, appsOpen: false,
+        panel: false, apps: registry(), forecast, bars: 4, brightness: 70, muted: false };
+    },
+    event(type, data, at) {
+      now = at;
+      event(type, data);
+      if (type === 'turn' && M.active(s)) s.panel = s.appsOpen = false;
+      if (s.route !== 'home') s.calendar = false;
+    },
+    render, send,
+  };
 
   // One pointer owner for the whole study. Native scrollers and control drags stay local.
   let start, suppress = false;
@@ -171,7 +189,7 @@
     const bounds = root.getBoundingClientRect();
     const edge = length('space-lg');
     const owner = s.panel ? (e.target.closest('[role=dialog]') ? 'panel' : 'shade') : e.clientY - bounds.top <= edge ? 'top' :
-      s.appsOpen ? 'apps' : s.route !== 'home' ? null : bounds.bottom - e.clientY <= edge ? 'bottom' :
+      s.appsOpen ? 'apps' : bounds.bottom - e.clientY <= edge ? 'bottom' : s.route !== 'home' ? null :
       e.target.closest('table') ? 'month' : 'home';
     if (owner) start = { id: e.pointerId, owner, x: e.clientX, y: e.clientY,
       travel: length('hit-area-min'), cross: length('space-xl') };
@@ -204,6 +222,7 @@
   }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !s.confirm) send('back'); });
 
+  if (legacy) return;
   const events = {
     Accept: () => respond(true), Refuse: () => respond(false),
     Expire: () => { now += s.requestMs; event('tick'); },

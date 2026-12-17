@@ -32,7 +32,7 @@ try {
           };
           check(root.clientWidth === 800 && root.clientHeight === 480, 'native dimensions');
           for (const node of root.querySelectorAll(
-            '.bot-page,.bot-layout,.bot-row,.bot-stack,.bot-scroll,.nn-nav-rail__label,.nn-status-bar__label',
+            '.bot-page,.bot-row,.bot-stack,.bot-scroll,.nn-status-bar__label',
           )) {
             if (
               node.scrollWidth > node.clientWidth + 1 ||
@@ -51,13 +51,11 @@ try {
               );
           }
           check(!!root.querySelector('[data-screen="' + s.route + '"]'), 'route');
-          const rail = [...root.querySelectorAll('.nn-nav-rail__item')];
           const editing = ['name', 'secret', 'server'].includes(s.setup.phase) && !s.operation;
-          check(
-            rail.length === (editing ? 0 : 3) &&
-              rail.every((n, i) => n.disabled === (Chatbot.locked(s) && !(i === 2 && Chatbot.canCancel(s)))),
-            'rail lock',
-          );
+          const actions = [...root.querySelectorAll('.nn-desk__footer button')];
+          check(!root.querySelector('.nn-nav-rail'), 'no assistant rail');
+          check(actions.length === (s.route === 'setup' ? 0 : 4) &&
+            actions.every(n => n.disabled === Chatbot.locked(s)), 'bottom navigation lock');
           check(!root.querySelector('.nn-qr-code'), 'standalone setup');
           check(!/namnam/i.test(root.textContent), 'product branding');
           check(!!root.querySelector('.nn-keyboard') === editing, 'keyboard lifecycle');

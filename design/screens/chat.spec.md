@@ -8,9 +8,9 @@ ISA-101 level: 3 detail · Platform: embedded-4in3
 
 **Purpose.** Make it clear when the assistant is listening, preparing a reply or speaking, show the current conversation, and allow the user to stop a turn.
 
-**Structure.** Chatbot shell › StatusBar › NavRail (Chat) › fixed assistant status row › one scrolling transcript › fixed action row with an Interrupt Button during an active turn. Transcript bubbles are read-only, in chronological order, with “You” or “Assistant” visible and associated with their text. Use neutral surfaces and role labels. Keep enough space for the status and action when a long message wraps.
+**Structure.** Chatbot shell › StatusBar › full-width assistant status and scrolling transcript › fixed Interrupt row during a turn › shared bottom bar. The bar offers Home, Settings, Calendar and Apps. The top edge opens quick controls. Transcript bubbles are read-only, in chronological order, with “You” or “Assistant” visible and associated with their text. Use neutral surfaces and role labels. Keep enough space for the status and action when a long message wraps.
 
-**Navigation.** Enter from the rail, or when the firmware accepts “Hi ESP” or PLAY and starts a session. The rail opens Chat in the current reported phase. In Idle, return to Home-clock after the configured inactivity interval, measured with a monotonic clock. Arm it on entry to Idle and refresh it on local interaction in Chat, including scrolling. Suspend it during active turns, interrupt pending, activation, upgrade, and while an error/offline result needs attention. Restart it when a new Idle phase is reported. Home and Settings are available after the turn settles, or after interruption. Coming back from a rail visit within the same session retains the available transcript.
+**Navigation.** Enter from a bottom bar or Apps, or when the firmware accepts “Hi ESP” or PLAY and starts a session. The launcher opens Chat in the current reported phase. In Idle, return to Home-clock after the configured inactivity interval, measured with a monotonic clock. Arm it on entry to Idle and refresh it on local interaction in Chat, including scrolling. Suspend it during active turns, interrupt pending, activation, upgrade, and while an error/offline result needs attention. Restart it when a new Idle phase is reported. Home and Settings are available after the turn settles, or after interruption. Coming back from a visit to another page within the same session retains the available transcript.
 
 **Data.**
 
@@ -48,9 +48,9 @@ Idle + inactivity deadline → Home-clock
 
 Stop requests apply only to the active turn. If a stop fails and audio continues, keep the Interrupt Button available for retry. Close partial messages on termination and ignore late updates for closed turns. Append or replace text in the matching role's bubble as defined by the adapter. Follow the latest bubble only while the view is at the tail. Preserve the scroll position when the reader scrolls up.
 
-**Safety rules.** Selecting Chat in the rail opens the current view. The microphone indication follows firmware capture state. Guard navigation during active or pending turn transitions and keep Interrupt reachable during listening, thinking and speaking. A dropped link leaves the transcript readable and local navigation available once the affected turn has terminated. Render received text as plain text, normalize to NFC and use a readable replacement for unsupported glyphs under the agreed font policy.
+**Safety rules.** Selecting Chat opens the current view. The microphone indication follows firmware capture state. Guard navigation during active or pending turn transitions and keep Interrupt reachable during listening, thinking and speaking. A dropped link leaves the transcript readable and local navigation available once the affected turn has terminated. Render received text as plain text, normalize to NFC and use a readable replacement for unsupported glyphs under the agreed font policy.
 
-**Widgets used.** StatusBar, NavRail, StatusDot, Button, Banner and scrollable List behavior (have). Transcript bubbles (new E), Chat session model (new F), and embedded voice/action icons (C) are listed in the brief.
+**Widgets used.** StatusBar, bottom navigation Buttons, StatusDot, Button, Banner and scrollable List behavior (have). Transcript bubbles (new E), Chat session model (new F), and embedded voice/action icons (C) are listed in the brief.
 
 **Content.**
 

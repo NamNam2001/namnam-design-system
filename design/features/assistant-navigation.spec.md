@@ -1,6 +1,6 @@
 # T16 · Assistant navigation
 
-Gate 1 proposal · [Brief and impact](../requests/2026-12-17-assistant-navigation.md) · [HTML review](../screens/assistant-nav.html)
+Gate 1 approved with unified bottom navigation · [Brief and impact](../requests/2026-12-17-assistant-navigation.md) · [HTML review](../screens/assistant-nav.html)
 
 Keep the current task visible while changing a setting. Keep both dates and the forecast within a single swipe of Home. Show only apps that can open.
 
@@ -30,11 +30,11 @@ Background → retained route (Home, Chat, Settings or setup) → optional launc
 |---|---|
 | Any route or launcher, top edge down | [Quick controls](../screens/quick-controls.spec.md). The keyboard owns every contact while editing. A modal confirmation stays foremost. |
 | Panel up, outside tap, Back or close | Pop only the panel. Preserve launcher page, month, scroll offset and pending requests. |
-| Either Home page, bottom edge up or Apps | [Launcher](../screens/assistant-launcher.spec.md). Interior down or Back returns to the same Home page. Top edge down still opens controls. |
+| Home, Chat or Settings, bottom edge up or Apps | [Launcher](../screens/assistant-launcher.spec.md). Interior down or Back returns to the origin. Top edge down still opens controls. |
 | Clock left, Calendar footer right, or opposite page button | [Home pages](../screens/assistant-home.spec.md). Stop at page boundaries. |
 | Month table left/right or next/previous arrow | Next/previous month only. Today resets the month. |
 
-One detector for the 800×480 GT1151 coordinate space. Proposed gesture.edge = space.lg (24), gesture.travel = hit-area.min (64), gesture.cross = space.xl (32). Read tokens at contact start. The origin assigns one owner. An editor, scrollable list, transcript, slider or switch retains its contact. Reserve the top edge for the system, then the open overlay, then Home's bottom edge, month table or page. Require travel on the intended axis and at most cross travel on the other. Commit once on release, suppress the associated click, discard canceled, multi-contact and ambiguous drags. A short tap still activates its button. Confirm thresholds and bezel reach on glass later.
+One detector for the 800×480 GT1151 coordinate space. Proposed gesture.edge = space.lg (24), gesture.travel = hit-area.min (64), gesture.cross = space.xl (32). Read tokens at contact start. The origin assigns one owner. An editor, scrollable list, transcript, slider or switch retains its contact. Reserve the top edge for the system, then the open overlay, then the bottom edge, month table or page. Require travel on the intended axis and at most cross travel on the other. Commit once on release, suppress the associated click, discard canceled, multi-contact and ambiguous drags. A short tap still activates its button. Confirm thresholds and bezel reach on glass later.
 
 Preference statechart per key: unknown → reported → local preview → pending on release or toggle → matching report or successful result → reported. Refusal, dispatch failure or expiry restores the latest report with a message. Dismissing controls never cancels a request. During activation or upgrade the panel is informational. Keep provisioning and active-turn route guards on Wi-Fi. Link loss alone does not prevent local audio changes.
 

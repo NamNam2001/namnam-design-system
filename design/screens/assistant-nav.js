@@ -111,18 +111,28 @@
     const [bar, main] = s.calendar && c.date ? calendar(s, send, c) :
       [box('bar', voice(s), box('grow'), status(s, send)),
         s.calendar ? box('center', title(bot(s.clock.state))) : clock(s, c)];
-    const marks = box('marks', ...[false, true].map(second => el('span', {
+    const view = box('home', bar, main, footer(s, send));
+    view.dataset.screen = 'home';
+    return view;
+  }
+
+  function footer(s, send) {
+    const lock = Chatbot.locked(s);
+    const home = s.route === 'home';
+    const first = s.route === 'chat' ? 'home' : 'chat';
+    const second = s.route === 'settings' ? 'home' : 'settings';
+    const clock = home && s.calendar;
+    const marks = home && box('marks', ...[false, true].map(second => el('span', {
       class: 'nn-desk__mark', 'aria-current': s.calendar === second ? 'page' : null,
       'aria-label': t(second ? 'calendar' : 'clock'),
     })));
-    const footer = box('footer',
-      box('row', btn('chat', bot('chat'), () => send('open', 'chat'), !!s.operation),
-        action('settings', bot('settings'), () => send('open', 'settings'), !!s.operation)),
+    return box('footer',
+      box('row', btn(first, bot(first), () => send('open', first), lock),
+        action(second, bot(second), () => send('open', second), lock)),
       marks,
-      box('row', btn(s.calendar ? 'schedule' : 'calendar_month', t(s.calendar ? 'clock' : 'calendar'),
-        () => send('page', !s.calendar), !!s.operation),
-        btn('apps', t('apps'), () => send('apps'), !!s.operation, 'secondary')));
-    return box('home', bar, main, footer);
+      box('row', btn(clock ? 'schedule' : 'calendar_month', t(clock ? 'clock' : 'calendar'),
+        () => send('open', clock ? 'clock' : 'calendar'), lock),
+        btn('apps', t('apps'), () => send('apps'), lock, 'secondary')));
   }
 
   function launcher(s, send) {
@@ -193,4 +203,5 @@
     panel.hidden = !s.panel;
     panel.replaceChildren(...(s.panel ? controls(s, send) : []));
   };
+  renderNavigation.footer = footer;
 })();

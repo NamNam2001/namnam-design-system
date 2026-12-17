@@ -60,36 +60,29 @@
     'Activation',
     'Upgrade',
   ];
-  let s,
-    now = 0;
-  const send = (type, data = {}) => {
-    s = M.reduce(s, { type, ...data }, now);
-  };
-  const render = () => renderChatbot(root, s, dispatch);
-  function dispatch(type, data) {
-    now = performance.now();
-    send(type, data);
-    if (type !== 'interact') render();
-  }
+  const study = window.chatStudy;
+  let now = 0;
+  const send = (type, data = {}) => study.event(type, data, now);
+  const { render, send: dispatch } = study;
   function report(phase, extra = {}) {
-    send('setup', { id: s.setup.id, phase, ...extra });
+    send('setup', { id: study.state.setup.id, phase, ...extra });
   }
   function ready(results = networks) {
-    report('networks', { networks: results, serverUrl: s.serverUrl || 'wss://server.example/ws' });
+    report('networks', { networks: results, serverUrl: study.state.serverUrl || 'wss://server.example/ws' });
   }
   function response(ok) {
-    if (s.stop) send('stopResult', { id: s.stop.id, ok });
-    for (const [key, p] of Object.entries(s.pending)) send('saved', { key, id: p.id, ok });
+    if (study.state.stop) send('stopResult', { id: study.state.stop.id, ok });
+    for (const [key, p] of Object.entries(study.state.pending)) send('saved', { key, id: p.id, ok });
   }
   const turn = (phase) =>
-    send('turn', { session: s.session || 1, turn: M.active(s) ? s.turn : s.turn + 1, phase });
-  const end = (phase) => send('terminal', { session: s.session, turn: s.turn, phase });
+    send('turn', { session: study.state.session || 1, turn: M.active(study.state) ? study.state.turn : study.state.turn + 1, phase });
+  const end = (phase) => send('terminal', { session: study.state.session, turn: study.state.turn, phase });
   function message(id, role, text, final = false) {
     send('message', {
-      session: s.session,
-      turn: s.turn,
+      session: study.state.session,
+      turn: study.state.turn,
       id,
-      rev: (s.lines.find((l) => l.id === id)?.rev || 0) + 1,
+      rev: (study.state.lines.find((l) => l.id === id)?.rev || 0) + 1,
       role,
       text,
       final,
@@ -97,7 +90,7 @@
   }
   function scene(name) {
     now = performance.now();
-    s = M.init(locale);
+    study.init();
     document.documentElement.lang = locale;
     send('network', network);
     if (name !== 'Syncing') {
@@ -220,24 +213,24 @@
     Listen: () => turn('listening'),
     Think: () => turn('thinking'),
     Speak: () => turn('speaking'),
-    Partial: () => message(s.lastMessage + 1, 'you', 'Hi'),
-    Final: () => message(s.lastMessage || 1, 'you', 'Hi ESP', true),
+    Partial: () => message(study.state.lastMessage + 1, 'you', 'Hi'),
+    Final: () => message(study.state.lastMessage || 1, 'you', 'Hi ESP', true),
     Idle: () => end('idle'),
     'Turn failed': () => end('retryVoice'),
     SET: () => send('ask'),
-    'VOL +': () => send('report', { key: 'volume', value: Math.min(s.max, s.volume + s.step) }),
+    'VOL +': () => send('report', { key: 'volume', value: Math.min(study.state.max, study.state.volume + study.state.step) }),
     Accept: () => response(true),
     Refuse: () => response(false),
     'Expire request': () => {
-      now += s.requestMs;
+      now += study.state.requestMs;
       send('tick');
     },
     'Scan results': () => ready(),
-    'Server saved': () => report('urlSaved', { serverUrl: s.setup.desiredUrl }),
+    'Server saved': () => report('urlSaved', { serverUrl: study.state.setup.desiredUrl }),
     'Wrong password': () => report('failed', { reason: 'password' }),
     Joining: () => report('joining'),
     Saving: () => report('writing'),
-    Joined: () => report('success', { joined: true, saved: true, ssid: s.setup.ssid }),
+    Joined: () => report('success', { joined: true, saved: true, ssid: study.state.setup.ssid }),
     'Setup timeout': () => report('failed', { reason: 'timeout' }),
     Canceled: () => report('canceled'),
     'Link lost': () => send('network', { wifi: 'offline', online: false, saved: 'Studio' }),
@@ -246,7 +239,7 @@
     Done: () => send('operation', { value: null }),
     'Fresh weather': () => send('weather', { data: weather }),
     'Idle deadline': () => {
-      now += s.idleMs;
+      now += study.state.idleMs;
       send('tick');
     },
   };
@@ -268,7 +261,7 @@
     scene,
     dispatch,
     get state() {
-      return s;
+      return study.state;
     },
   };
   DS.onChange(render);
@@ -276,8 +269,8 @@
   scene(scenes.includes(requested) ? requested : 'Home');
   setInterval(() => {
     now = performance.now();
-    const old = s;
+    const old = study.state;
     send('tick');
-    if (old.route !== s.route || old.stop !== s.stop || old.pending !== s.pending) render();
+    if (old.route !== study.state.route || old.stop !== study.state.stop || old.pending !== study.state.pending) render();
   }, 250);
 })();
