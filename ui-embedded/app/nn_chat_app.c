@@ -9,7 +9,7 @@
 #include "nn_nav_rail.h"
 #include "nn_parts.h"
 #include "nn_progress.h"
-#include "nn_qr_code.h"
+#include "nn_chat_keyboard.h"
 #include "nn_segmented.h"
 #include "nn_slider.h"
 #include "nn_status_bar.h"
@@ -23,7 +23,7 @@ struct nn_chat_app {
     nn_chatbot_t model;
     const nn_hal_t *hal;
     nn_chat_config_t config;
-    lv_obj_t *screen, *bar, *page, *dialog, *log, *preferences, *preview, *time;
+    lv_obj_t *screen, *bar, *page, *dialog, *log, *preferences, *preview, *time, *field;
     lv_obj_t *controls[NN_CHAT_TICK + 1];
     uint32_t now, day, session;
     int16_t offset;
@@ -32,10 +32,11 @@ struct nn_chat_app {
     uint32_t ids[NN_CHAT_LINES], revs[NN_CHAT_LINES];
 };
 typedef nn_chat_app_t app_t;
-enum { CANVAS, BODY, CAPTION, LUNAR_VI, TITLE, CLOCK, TEMP, WEATHER_ICON, DIVIDER, STYLES };
+enum { CANVAS, BODY, CAPTION, LUNAR_VI, TITLE, CLOCK, TEMP, WEATHER_ICON, NETWORK_ICON, DIVIDER, STYLES };
 static lv_style_t st[STYLES];
 static bool styled;
 
+LV_FONT_DECLARE(nn_font_network_28);
 LV_FONT_DECLARE(nn_font_lunar_vi_16);
 LV_FONT_DECLARE(nn_font_weather_24);
 LV_FONT_DECLARE(nn_font_weather_28);
@@ -57,6 +58,8 @@ static void styles(const nn_tokens_t *t)
     const lv_font_t *weather_font = t->icon_size_md >= 28 ? &nn_font_weather_28 : &nn_font_weather_24;
     lv_style_set_text_font(st + WEATHER_ICON, weather_font);
     lv_style_set_text_color(st + WEATHER_ICON, nn_color(t->text_primary));
+    lv_style_set_text_font(st + NETWORK_ICON, &nn_font_network_28);
+    lv_style_set_text_color(st + NETWORK_ICON, nn_color(t->text_secondary));
     lv_style_set_border_width(st + DIVIDER, t->stroke_border);
     lv_style_set_border_color(st + DIVIDER, nn_color(t->border_default));
     lv_style_set_border_side(st + DIVIDER, LV_BORDER_SIDE_LEFT);
@@ -129,7 +132,9 @@ static void click(lv_event_t *e)
     app_t *a = lv_event_get_user_data(e);
     for (int i = 0; i <= NN_CHAT_TICK; i++)
         if (lv_event_get_target_obj(e) == a->controls[i]) {
-            nn_chat_app_event(a, &(nn_chat_event_t){.kind = (nn_chat_event_kind_t)i}, a->now);
+            nn_chat_event_t event = {.kind = (nn_chat_event_kind_t)i};
+            if (i == NN_CHAT_SUBMIT && a->field) event.data.text = lv_textarea_get_text(a->field);
+            nn_chat_app_event(a, &event, a->now);
             return;
         }
 }
@@ -142,7 +147,7 @@ static lv_obj_t *bind_action(app_t *a, lv_obj_t *b, nn_chat_event_kind_t kind)
 static lv_obj_t *button(app_t *a, lv_obj_t *p, bot_key_t key, const char *icon, nn_chat_event_kind_t kind)
 {
     lv_obj_t *b = nn_button_create(p);
-    nn_button_set_variant(b, kind == NN_CHAT_CONTINUE || kind == NN_CHAT_AGAIN ? NN_BUTTON_VARIANT_PRIMARY
+    nn_button_set_variant(b, kind == NN_CHAT_CONTINUE || kind == NN_CHAT_AGAIN || kind == NN_CHAT_SUBMIT ? NN_BUTTON_VARIANT_PRIMARY
                              : kind == NN_CHAT_BACK                            ? NN_BUTTON_VARIANT_GHOST
                                                                                : NN_BUTTON_VARIANT_SECONDARY);
     nn_button_set_size(b, NN_BUTTON_SIZE_SM);
@@ -356,6 +361,7 @@ static void volume_change(lv_event_t *e)
         nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_SAVE, .data.preference = {NN_CHAT_VOLUME, value}},
                           a->now);
 }
+#ifndef ESP_PLATFORM
 static void language_change(lv_event_t *e)
 {
     app_t *a = lv_event_get_user_data(e);
@@ -363,10 +369,11 @@ static void language_change(lv_event_t *e)
     nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_SAVE, .data.preference = {NN_CHAT_LANGUAGE, value}},
                       a->now);
 }
+#endif
 static void settings(app_t *a, int32_t y)
 {
     const nn_chatbot_t *s = &a->model;
-    const nn_chat_pending_t *v = &s->pending[NN_CHAT_VOLUME], *lang = &s->pending[NN_CHAT_LANGUAGE];
+    const nn_chat_pending_t *v = &s->pending[NN_CHAT_VOLUME];
     lv_obj_set_style_pad_ver(a->page, nn_ui_tokens()->space_xs, 0);
     lv_obj_t *heading = row(a->page);
     short_text(heading, tr(a, BOT_SETTINGS), TITLE);
@@ -400,16 +407,22 @@ static void settings(app_t *a, int32_t y)
     lv_obj_set_state(slider, LV_STATE_DISABLED, !s->volume_ready || s->operation || v->id);
     lv_obj_add_event_cb(slider, volume_change, LV_EVENT_VALUE_CHANGED, a);
     lv_obj_add_event_cb(slider, volume_change, LV_EVENT_READY, a);
-    r = row(p);
-    short_text(r, tr(a, BOT_LANGUAGE), BODY);
-    if (lang->id || !s->language_ready) short_text(r, tr(a, lang->id ? BOT_SAVING : BOT_LOADING), CAPTION);
-    lv_obj_t *group = nn_segmented_create(p, NN_SEGMENTED_WIDTH_FILL);
-    for (int i = 0; i < 2; i++) {
-        lv_obj_t *b = nn_segmented_add(group, tr(a, i ? BOT_VIETNAMESE : BOT_ENGLISH), NULL);
-        lv_obj_set_state(b, LV_STATE_DISABLED, !s->language_ready || s->operation || lang->id);
-        lv_obj_add_event_cb(b, language_change, LV_EVENT_CLICKED, a);
+#ifndef ESP_PLATFORM
+    /* Only a design host that reports a locale offers language changes. */
+    if (s->language_ready) {
+        const nn_chat_pending_t *lang = &s->pending[NN_CHAT_LANGUAGE];
+        r = row(p);
+        short_text(r, tr(a, BOT_LANGUAGE), BODY);
+        if (lang->id) short_text(r, tr(a, BOT_SAVING), CAPTION);
+        lv_obj_t *group = nn_segmented_create(p, NN_SEGMENTED_WIDTH_FILL);
+        for (int i = 0; i < 2; i++) {
+            lv_obj_t *b = nn_segmented_add(group, tr(a, i ? BOT_VIETNAMESE : BOT_ENGLISH), NULL);
+            lv_obj_set_state(b, LV_STATE_DISABLED, s->operation || lang->id);
+            lv_obj_add_event_cb(b, language_change, LV_EVENT_CLICKED, a);
+        }
+        nn_segmented_select(group, lang->id ? lang->desired : s->vi, lang->id != 0);
     }
-    nn_segmented_select(group, lang->id ? lang->desired : s->vi, lang->id != 0);
+#endif
     nn_words(p, tr(a, BOT_ABOUT), st + TITLE);
     nn_words(p, !s->metadata ? tr(a, BOT_LOADING) : s->model ? s->model : "-", st + BODY);
     nn_words(p, tr(a, BOT_VERSION), st + CAPTION);
@@ -417,73 +430,123 @@ static void settings(app_t *a, int32_t y)
     lv_obj_update_layout(p);
     lv_obj_scroll_to_y(p, y, LV_ANIM_OFF);
 }
-static void method(app_t *a, lv_obj_t *p)
+static void pick(lv_event_t *event)
 {
-    if (a->model.setup.switchable)
-        button(a, p, a->model.setup.bluetooth ? BOT_USEQR : BOT_USEBLE, NULL, NN_CHAT_METHOD);
+    app_t *a = lv_event_get_user_data(event);
+    unsigned index = (unsigned)lv_obj_get_index(lv_event_get_target_obj(event));
+    nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_PICK, .data.index = index}, a->now);
 }
-static void back(app_t *a, lv_obj_t *p)
+
+static void reveal(lv_event_t *event)
 {
-    if (nn_chat_can_cancel(&a->model)) button(a, p, BOT_BACK, LV_SYMBOL_LEFT, NN_CHAT_BACK);
+    app_t *a = lv_event_get_user_data(event);
+    bool masked = lv_textarea_get_password_mode(a->field);
+    lv_textarea_set_password_mode(a->field, !masked);
+    nn_button_set_text(lv_event_get_target_obj(event), tr(a, masked ? BOT_HIDE : BOT_SHOW));
 }
+
+static void validate(app_t *a)
+{
+    const nn_chat_provisioning_t *q = &a->model.setup;
+    bool required = q->editor != NN_CHAT_SECRET || q->secured;
+    lv_obj_set_state(a->controls[NN_CHAT_SUBMIT], LV_STATE_DISABLED,
+                     required && !*lv_textarea_get_text(a->field));
+}
+static void changed(lv_event_t *event) { validate(lv_event_get_user_data(event)); }
+
+/* A modal replaces the locked shell so that each key retains its minimum target. */
+static void editor(app_t *a)
+{
+    const nn_chat_provisioning_t *q = &a->model.setup;
+    const nn_tokens_t *t = nn_ui_tokens();
+    bool secret = q->editor == NN_CHAT_SECRET, server = q->editor == NN_CHAT_SERVER;
+    lv_obj_t *p = column(a->screen);
+    lv_obj_set_height(p, lv_pct(100));
+    lv_obj_set_style_pad_all(p, t->space_md, 0);
+    lv_obj_set_flex_align(p, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+    lv_obj_t *header = row(p);
+    button(a, header, BOT_CANCEL, NULL, NN_CHAT_DISCARD);
+    lv_obj_t *title = column(header);
+    lv_obj_set_flex_grow(title, 1);
+    lv_obj_set_style_pad_row(title, 0, 0);
+    bot_key_t label = server ? BOT_SERVER : !secret ? BOT_NAME : q->secured ? BOT_SECRET : BOT_OPTIONAL;
+    nn_words(title, tr(a, label), st + BODY);
+    if (secret) nn_words(title, q->selected, st + CAPTION);
+    button(a, header, server ? BOT_APPLY : secret ? BOT_CONNECT : BOT_NEXT, NULL, NN_CHAT_SUBMIT);
+    lv_obj_t *line = row(p);
+    unsigned limit = server ? NN_CHAT_URL_BYTES : secret ? NN_CHAT_PASSWORD_BYTES : NN_CHAT_SSID_BYTES;
+    a->field = nn_chat_keyboard_field(line, server ? a->model.server_url : "", limit, secret);
+    lv_obj_add_event_cb(a->field, changed, LV_EVENT_VALUE_CHANGED, a);
+    if (secret) {
+        lv_obj_t *b = nn_button_create(line);
+        nn_button_set_size(b, NN_BUTTON_SIZE_SM);
+        nn_button_set_variant(b, NN_BUTTON_VARIANT_SECONDARY);
+        nn_button_set_text(b, tr(a, BOT_SHOW));
+        lv_obj_add_event_cb(b, reveal, LV_EVENT_CLICKED, a);
+    }
+    validate(a);
+    nn_chat_keyboard_create(p, a->field, tr(a, BOT_SPACE));
+}
+
+static void networks(app_t *a)
+{
+    const nn_chat_provisioning_t *q = &a->model.setup;
+    static const char *const bars[] = {u8"\uebe4", u8"\uebd6", u8"\uebe1", u8"\ue1ba"};
+    lv_obj_set_style_pad_ver(a->page, nn_ui_tokens()->space_xs, 0);
+    lv_obj_set_style_pad_row(a->page, nn_ui_tokens()->space_xs, 0);
+    lv_obj_t *header = row(a->page);
+    short_text(header, tr(a, BOT_NETWORKS), TITLE);
+    button(a, header, BOT_REFRESH, LV_SYMBOL_REFRESH, NN_CHAT_REFRESH);
+    lv_obj_t *area = scroll(a->page);
+    if (!q->count) nn_words(area, tr(a, BOT_NONE), st + BODY);
+    else {
+        lv_obj_t *list = nn_list_create(area);
+        for (unsigned i = 0; i < q->count; i++) {
+            const nn_chat_network_t *n = q->networks + i;
+            lv_obj_t *item = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_INTERACTIVE);
+            nn_list_item_set_title(item, n->ssid);
+            nn_list_item_set_value(item, tr(a, n->secured ? BOT_SECURED : BOT_OPEN));
+            nn_list_item_set_chevron(item, false);
+            lv_obj_t *icons = nn_list_item_get_trailing(item);
+            if (n->secured) short_text(icons, u8"\ue899", NETWORK_ICON);
+            short_text(icons, bars[n->bars - 1], NETWORK_ICON);
+            lv_obj_add_event_cb(item, pick, LV_EVENT_CLICKED, a);
+        }
+    }
+    lv_obj_t *actions = row(a->page);
+    if (nn_chat_can_cancel(&a->model)) button(a, actions, BOT_CANCEL, NULL, NN_CHAT_BACK);
+    button(a, actions, BOT_OTHER, LV_SYMBOL_PLUS, NN_CHAT_OTHER);
+    button(a, actions, BOT_ADVANCED, NULL, NN_CHAT_ADVANCED);
+}
+
 static void setup(app_t *a)
 {
     const nn_chatbot_t *s = &a->model;
-    const nn_chat_setup_t *q = &s->setup;
+    const nn_chat_provisioning_t *q = &s->setup;
     lv_obj_t *p = a->page;
     if (s->operation) {
         nn_progress_create(p, tr(a, op_key(a)), -1, NULL, false);
-        return;
-    }
-    if (q->phase == NN_CHAT_WAIT) {
-        /* Two caption lines plus the Back target must fit without shrinking the plate. */
-        lv_obj_set_style_pad_ver(p, nn_ui_tokens()->space_2xs, 0);
-        lv_obj_set_style_pad_row(p, nn_ui_tokens()->space_xs, 0);
-        lv_obj_t *content = row(p);
-        lv_obj_set_flex_grow(content, 1);
-        if (!q->bluetooth) {
-            lv_obj_t *code =
-                nn_qr_code_create(content, q->payload, tr(a, BOT_SCAN), NULL, NN_QR_CODE_READY, NULL, NULL, NULL);
-            if (code) lv_obj_set_width(code, nn_ui_tokens()->qr_code_size + nn_ui_tokens()->space_lg);
-        }
-        lv_obj_t *area = column(content);
-        lv_obj_set_flex_grow(area, 1);
-        lv_obj_set_height(area, lv_pct(100));
-        lv_obj_t *info = scroll(area);
-        if (q->bluetooth) {
-            nn_words(info, tr(a, BOT_ENABLE), st + BODY);
-            nn_words(info, q->app, st + TITLE);
-            nn_words(info, tr(a, BOT_SELECT), st + BODY);
-            nn_words(info, q->device, st + TITLE);
-            nn_words(info, tr(a, BOT_SEND), st + BODY);
-        } else {
-            nn_words(info, tr(a, BOT_NETWORK), st + CAPTION);
-            nn_words(info, q->ssid, st + TITLE);
-            nn_words(info, tr(a, BOT_VISIT), st + BODY);
-            nn_words(info, q->url, st + BODY);
-        }
-        method(a, area);
-        lv_obj_t *footer = row(p);
-        dot(footer, NN_STATUS_DOT_STATUS_INFO, tr(a, BOT_WAITING));
-        back(a, footer);
+    } else if (q->phase == NN_CHAT_NETWORKS) {
+        networks(a);
     } else if (q->phase == NN_CHAT_SUCCESS || q->phase == NN_CHAT_FAILURE) {
         bool ok = q->phase == NN_CHAT_SUCCESS;
         const bot_key_t reasons[] = {BOT_FAILURE, BOT_PASSWORD, BOT_TIMEOUT, BOT_SAVEFAULT};
         lv_obj_set_flex_align(p, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
         nn_empty_state_create(p, ok ? NN_EMPTY_STATE_EMPTY : NN_EMPTY_STATE_ERROR,
                               ok ? LV_SYMBOL_OK : LV_SYMBOL_WARNING, tr(a, ok ? BOT_SUCCESS : reasons[q->reason]),
-                              ok ? s->ssid : NULL, NULL, NULL, NULL);
+                              q->pending == NN_CHAT_CONNECT ? q->selected : NULL, NULL, NULL, NULL);
         lv_obj_t *r = row(p);
         lv_obj_set_flex_align(r, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        back(a, r);
-        if (!ok) method(a, r);
+        if (nn_chat_can_cancel(s)) button(a, r, BOT_CANCEL, NULL, NN_CHAT_BACK);
+        if (!ok) button(a, r, BOT_BACK, NULL, NN_CHAT_DISCARD);
         button(a, r, ok ? BOT_CONTINUE : BOT_RETRY, NULL, ok ? NN_CHAT_CONTINUE : NN_CHAT_AGAIN);
     } else {
-        bot_key_t label = q->phase == NN_CHAT_JOIN       ? BOT_JOINING
-                          : q->phase == NN_CHAT_WRITE    ? BOT_WRITING
-                          : q->phase == NN_CHAT_TEARDOWN ? BOT_TEARDOWN
-                                                         : BOT_START;
+        bot_key_t label = q->phase == NN_CHAT_JOIN ? BOT_JOINING
+                        : q->phase == NN_CHAT_WRITE ? BOT_WRITING
+                        : q->phase == NN_CHAT_TEARDOWN ? BOT_TEARDOWN
+                        : q->phase == NN_CHAT_URL_PENDING ? BOT_SAVING : BOT_SCANNING;
         nn_progress_create(p, tr(a, label), q->percent, NULL, false);
+        if (q->pending == NN_CHAT_CONNECT) nn_words(p, q->selected, st + BODY);
     }
 }
 
@@ -503,6 +566,11 @@ static void compose(app_t *a, const struct tm *date)
     memset(a->controls, 0, sizeof a->controls);
     memset(a->ids, 0, sizeof a->ids);
     nn_ui_set_decimal_mark(s->vi ? ',' : '.');
+    a->bar = a->field = NULL;
+    if (s->route == NN_CHAT_SETUP && !s->operation && s->setup.editor != NN_CHAT_LIST) {
+        editor(a);
+        return;
+    }
     a->bar = nn_status_bar_create(a->screen);
     nn_status_bar_set_time(a->bar, s->route == NN_CHAT_HOME ? "" : a->hm);
     nn_status_bar_item_t items[2];
@@ -563,6 +631,7 @@ static void release(lv_event_t *e) { lv_free(lv_event_get_user_data(e)); }
 nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const nn_chat_config_t *config)
 {
     if (!screen || !hal || !hal->wall_clock || !config) return NULL;
+    if (config->server_url && strlen(config->server_url) > NN_CHAT_URL_BYTES) return NULL;
     app_t *a = lv_malloc_zeroed(sizeof *a);
     if (!a) return NULL;
     a->screen = screen;
@@ -570,21 +639,34 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
     a->config = *config;
     a->dirty = true;
     nn_chat_init(&a->model, config->vi, config->idle_ms, config->request_ms);
+#ifdef ESP_PLATFORM
+    a->model.vi = false;
+#endif
+    if (config->server_url)
+        memcpy(a->model.server_url, config->server_url, strlen(config->server_url) + 1);
     nn_ui_register_styles(styles);
     lv_obj_remove_style_all(screen);
     lv_obj_add_style(screen, st + CANVAS, 0);
     lv_obj_set_scrollable(screen, false);
     lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
     lv_obj_add_event_cb(screen, release, LV_EVENT_DELETE, a);
+    if (config->no_saved_wifi) nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_FIRST}, 0);
     return a;
 }
 const nn_chatbot_t *nn_chat_app_state(const app_t *a) { return &a->model; }
 void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
 {
     a->now = now;
+#ifdef ESP_PLATFORM
+    if ((event->kind == NN_CHAT_REPORT || event->kind == NN_CHAT_SAVE) &&
+        event->data.preference.key == NN_CHAT_LANGUAGE) return;
+#endif
+    nn_chat_editor_t editing = a->model.setup.editor;
     nn_chat_lunar_t previous = a->model.lunar;
     nn_chat_request_t r = nn_chat_reduce(&a->model, event, now);
     if (event->kind == NN_CHAT_ACTIVITY) return;
+    /* Keep the active LVGL field and cursor across unrelated reports. */
+    if (a->field && !a->model.operation && editing == a->model.setup.editor && !r.id) return;
     /* The HAL clock advances in poll. Sync timestamps alone must not interrupt a drag or modal. */
     if (event->kind == NN_CHAT_CLOCK) {
         const nn_chat_lunar_t *l = &a->model.lunar;
@@ -599,14 +681,16 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
         a->messages = true;
     else
         a->dirty = true;
-    if (!r.id || (a->config.send && a->config.send(a->config.context, &r))) return;
-    if (r.kind == NN_CHAT_BEGIN || r.kind == NN_CHAT_CANCEL) {
+    if (!r.id) return;
+    bool sent = a->config.send && a->config.send(a->config.context, &r);
+    if (r.kind == NN_CHAT_CONNECT) {
+        volatile char *password = r.data.connect.password;
+        for (size_t i = 0; i < sizeof r.data.connect.password; i++) password[i] = 0;
+    }
+    if (sent) return;
+    if (r.kind >= NN_CHAT_SCAN) {
         nn_chat_event_t failure = {.kind = NN_CHAT_PROVISION,
-                                   .data.setup = {.id = r.id,
-                                                  .phase = NN_CHAT_FAILURE,
-                                                  .reason = NN_CHAT_FAILED,
-                                                  .cancelable = true,
-                                                  .switchable = true}};
+                                   .data.setup = {.id = r.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_FAILED}};
         nn_chat_reduce(&a->model, &failure, now);
     } else
         nn_chat_reduce(&a->model, &(nn_chat_event_t){.kind = NN_CHAT_RESULT, .data.result = {r.id, false, 0}},
@@ -621,7 +705,7 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     nn_chat_reduce(s, &(nn_chat_event_t){.kind = NN_CHAT_TICK}, now);
     if (route != s->route) a->dirty = true;
     for (unsigned i = 0; i < 3; i++)
-        if (pending[i] != s->pending[i].id) a->dirty = true;
+        if (!a->field && pending[i] != s->pending[i].id) a->dirty = true;
     nn_hal_wall_time_t wall = a->hal->wall_clock(a->hal->context);
     struct tm date = {0};
     uint32_t day = s->lunar.state == NN_CHAT_FRESH ? local_date(wall, &date) : 0;
@@ -635,7 +719,7 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
         if (!a->dirty) {
             if (a->time)
                 lv_label_set_text(a->time, hm);
-            else
+            else if (a->bar)
                 nn_status_bar_set_time(a->bar, hm);
         }
     }

@@ -5,11 +5,13 @@
 
 typedef struct nn_chat_app nn_chat_app_t;
 typedef struct {
-    bool vi;
+    bool vi; /* Simulator locale. ESP builds always use English chrome. */
     uint32_t idle_ms, request_ms;
     void *context;
     /* Copy requests into the product queue. A false return means immediate refusal. */
     bool (*send)(void *context, const nn_chat_request_t *request);
+    bool no_saved_wifi; /* true at boot starts a scan during create, before the first poll */
+    const char *server_url; /* copied at create, use the saved or factory endpoint */
 } nn_chat_config_t;
 
 /* Host owns the screen, HAL and session text. Deleting the screen releases the app. */

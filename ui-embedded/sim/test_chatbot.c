@@ -132,45 +132,64 @@ int main(void)
     CHECK(s.route == NN_CHAT_SETTINGS);
     SEND(NN_CHAT_ASK);
     r = SEND(NN_CHAT_CONFIRM);
-    CHECK(r.id && s.route == NN_CHAT_SETUP);
-    SEND(NN_CHAT_PROVISION, .data.setup = {.id = r.id, .phase = NN_CHAT_WAIT});
-    CHECK(s.setup.phase == NN_CHAT_START);
-    SEND(NN_CHAT_PROVISION, .data.setup = {.id = r.id,
-                                           .phase = NN_CHAT_WAIT,
-                                           .ssid = "Lab",
-                                           .url = "u",
-                                           .payload = "data",
-                                           .switchable = true,
-                                           .cancelable = true});
-    newer = SEND(NN_CHAT_METHOD);
-    CHECK(newer.id != r.id && newer.value && !s.setup.payload);
+    CHECK(r.id && r.kind == NN_CHAT_SCAN && s.route == NN_CHAT_SETUP);
+    nn_chat_network_t nets[] = {{"Lab", 4, true}, {"Guest", 2, false}};
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = r.id, .phase = NN_CHAT_NETWORKS, .count = 1});
+    CHECK(s.setup.phase == NN_CHAT_SCANNING && !SEND(NN_CHAT_REFRESH).id);
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = r.id, .phase = NN_CHAT_NETWORKS, .networks = nets, .count = 2});
+    nets[0].ssid[0] = 'X';
+    CHECK(!strcmp(s.setup.networks[0].ssid, "Lab"));
+    CHECK(!SEND(NN_CHAT_PICK, .data.index = 2).id && s.setup.editor == NN_CHAT_LIST);
+    SEND(NN_CHAT_ADVANCED);
+    newer = SEND(NN_CHAT_SUBMIT, .data.text = "wss://example.org/api");
+    CHECK(newer.kind == NN_CHAT_SET_SERVER_URL && !strcmp(newer.data.server_url, "wss://example.org/api"));
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = r.id, .phase = NN_CHAT_URL_SAVED, .server_url = "late"});
+    CHECK(!*s.server_url && s.setup.phase == NN_CHAT_URL_PENDING);
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = newer.id, .phase = NN_CHAT_URL_SAVED, .server_url = newer.data.server_url});
+    CHECK(!strcmp(s.server_url, newer.data.server_url));
+    newer = SEND(NN_CHAT_PICK, .data.index = 1);
+    CHECK(newer.kind == NN_CHAT_CONNECT && !*newer.data.connect.password && !strcmp(newer.data.connect.ssid, "Guest"));
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = newer.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_TIMEOUT});
+    r = SEND(NN_CHAT_AGAIN);
+    CHECK(r.id != newer.id && r.kind == NN_CHAT_CONNECT && !*r.data.connect.password);
     SEND(NN_CHAT_PROVISION, .data.setup = {.id = r.id, .phase = NN_CHAT_FAILURE});
-    CHECK(s.setup.phase == NN_CHAT_START);
-    SEND(NN_CHAT_PROVISION,
-         .data.setup = {.id = newer.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_TIMEOUT, .cancelable = true});
-    CHECK(SEND(NN_CHAT_NAV, .data.route = NN_CHAT_SETTINGS).kind == NN_CHAT_CANCEL &&
-          s.setup.phase == NN_CHAT_TEARDOWN);
+    newer = SEND(NN_CHAT_NAV, .data.route = NN_CHAT_SETTINGS);
+    CHECK(newer.kind == NN_CHAT_CANCEL && newer.id != r.id && s.setup.phase == NN_CHAT_TEARDOWN);
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = r.id, .phase = NN_CHAT_CANCELED});
+    CHECK(s.route == NN_CHAT_SETUP);
     SEND(NN_CHAT_PROVISION, .data.setup = {.id = newer.id, .phase = NN_CHAT_CANCELED});
     CHECK(s.route == NN_CHAT_SETTINGS);
+
     r = SEND(NN_CHAT_FIRST);
-    SEND(NN_CHAT_PROVISION,
-         .data.setup = {.id = r.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_PASSWORD, .cancelable = true});
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = r.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_TIMEOUT});
     CHECK(!SEND(NN_CHAT_BACK).id);
     newer = SEND(NN_CHAT_AGAIN);
-    CHECK(newer.id > r.id);
-    SEND(NN_CHAT_PROVISION,
-         .data.setup = {
-             .id = newer.id, .phase = NN_CHAT_WAIT, .bluetooth = true, .app = "App", .device = "Device"});
-    SEND(NN_CHAT_PROVISION, .data.setup = {.id = newer.id, .phase = NN_CHAT_JOIN});
-    CHECK(!SEND(NN_CHAT_METHOD).id && !s.setup.app);
+    CHECK(newer.id > r.id && newer.kind == NN_CHAT_SCAN);
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = newer.id, .phase = NN_CHAT_NETWORKS});
+    SEND(NN_CHAT_OTHER);
+    CHECK(!SEND(NN_CHAT_SUBMIT, .data.text = "123456789012345678901234567890123").id);
+    CHECK(s.setup.editor == NN_CHAT_HIDDEN);
+    SEND(NN_CHAT_SUBMIT, .data.text = "Lab");
+    CHECK(s.setup.editor == NN_CHAT_SECRET);
+    r = SEND(NN_CHAT_SUBMIT, .data.text = "example1");
+    CHECK(r.kind == NN_CHAT_CONNECT && !strcmp(r.data.connect.ssid, "Lab") && !strcmp(r.data.connect.password, "example1"));
+    CHECK(!SEND(NN_CHAT_BACK).id && !SEND(NN_CHAT_SUBMIT, .data.text = "duplicate").id);
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = r.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_PASSWORD});
+    SEND(NN_CHAT_AGAIN);
+    CHECK(s.setup.editor == NN_CHAT_SECRET && !SEND(NN_CHAT_SUBMIT, .data.text = "").id);
+    newer = SEND(NN_CHAT_SUBMIT, .data.text = "example2");
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = r.id, .phase = NN_CHAT_FAILURE});
+    CHECK(s.setup.phase == NN_CHAT_JOIN);
     SEND(NN_CHAT_PROVISION, .data.setup = {.id = newer.id, .phase = NN_CHAT_WRITE});
-    SEND(NN_CHAT_PROVISION,
-         .data.setup = {.id = newer.id, .phase = NN_CHAT_SUCCESS, .joined = true, .ssid = "Lab"});
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = newer.id, .phase = NN_CHAT_JOIN});
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = newer.id, .phase = NN_CHAT_SUCCESS, .joined = true, .ssid = "Lab"});
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = newer.id, .phase = NN_CHAT_SUCCESS, .joined = true,
+                                           .saved = true, .ssid = "Guest"});
     CHECK(s.setup.phase == NN_CHAT_WRITE);
-    SEND(NN_CHAT_PROVISION,
-         .data.setup = {.id = newer.id, .phase = NN_CHAT_SUCCESS, .joined = true, .saved = true, .ssid = "Lab"});
+    SEND(NN_CHAT_PROVISION, .data.setup = {.id = newer.id, .phase = NN_CHAT_SUCCESS, .joined = true,
+                                           .saved = true, .ssid = "Lab"});
     SEND(NN_CHAT_CONTINUE);
-    CHECK(s.route == NN_CHAT_HOME && s.wifi == NN_CHAT_CONNECTED);
+    CHECK(s.route == NN_CHAT_HOME && s.wifi == NN_CHAT_CONNECTED && !s.online);
     printf("ok   chatbot: %d checks\n", checks);
     return 0;
 }

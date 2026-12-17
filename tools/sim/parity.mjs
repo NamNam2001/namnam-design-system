@@ -433,7 +433,7 @@ try {
     });
   }
   const chatCount = await compareChatbot(browser, ROOT, differences, decodePng);
-  console.log('     Chatbot: ' + chatCount + ' screen cases at 800x480 including QR modules');
+  console.log('     Chatbot: ' + chatCount + ' screen cases at 800x480 including provisioning and individual keyboard targets');
   homeCount = await compareHome(browser, runs, ROOT, differences, decodePng);
 } finally {
   await browser.close();

@@ -21,8 +21,8 @@ bool nn_chat_locked(const nn_chatbot_t *s)
 }
 bool nn_chat_can_cancel(const nn_chatbot_t *s)
 {
-    return s->route == NN_CHAT_SETUP && !s->operation && !s->first && s->setup.cancelable &&
-           (s->setup.phase == NN_CHAT_WAIT || s->setup.phase == NN_CHAT_FAILURE);
+    return s->route == NN_CHAT_SETUP && !s->operation && !s->first && s->setup.editor == NN_CHAT_LIST &&
+           (s->setup.phase == NN_CHAT_NETWORKS || s->setup.phase == NN_CHAT_FAILURE);
 }
 static bool idle(const nn_chatbot_t *s)
 {
@@ -42,43 +42,113 @@ static uint32_t next_id(nn_chatbot_t *s)
     if (!++s->seq) ++s->seq;
     return s->seq;
 }
-static nn_chat_request_t begin(nn_chatbot_t *s, bool bluetooth)
+static void request(nn_chatbot_t *s, nn_chat_request_t *out, nn_chat_intent_t kind)
 {
+    nn_chat_provisioning_t *q = &s->setup;
     s->route = NN_CHAT_SETUP;
-    s->setup = (nn_chat_setup_t){.id = next_id(s), .bluetooth = bluetooth, .percent = -1};
-    return (nn_chat_request_t){.id = s->setup.id, .kind = NN_CHAT_BEGIN, .value = bluetooth};
+    q->editor = NN_CHAT_LIST;
+    q->id = out->id = next_id(s);
+    q->pending = out->kind = kind;
+    q->percent = -1;
+    q->phase = kind == NN_CHAT_SCAN ? NN_CHAT_SCANNING
+             : kind == NN_CHAT_CONNECT ? NN_CHAT_JOIN
+             : kind == NN_CHAT_SET_SERVER_URL ? NN_CHAT_URL_PENDING : NN_CHAT_TEARDOWN;
 }
-static bool present(const char *s) { return s && *s; }
+
 static void provision(nn_chatbot_t *s, const nn_chat_setup_t *p)
 {
-    nn_chat_phase_t old = s->setup.phase;
-    if (s->route != NN_CHAT_SETUP || s->setup.id != p->id || old == NN_CHAT_SUCCESS || old == NN_CHAT_FAILURE)
-        return;
-    if (old == NN_CHAT_TEARDOWN && p->phase == NN_CHAT_CANCELED) {
+    nn_chat_provisioning_t *q = &s->setup;
+    if (s->route != NN_CHAT_SETUP || !q->id || p->id != q->id) return;
+    if (p->phase == NN_CHAT_FAILURE) {
+        q->reason = (unsigned)p->reason <= NN_CHAT_STORAGE ? p->reason : NN_CHAT_FAILED;
+        q->phase = NN_CHAT_FAILURE;
+    } else if (q->phase == NN_CHAT_TEARDOWN && p->phase == NN_CHAT_CANCELED) {
         s->route = s->origin;
-        s->setup = (nn_chat_setup_t){0};
-        return;
-    }
-    if (p->phase != NN_CHAT_FAILURE && (old == NN_CHAT_TEARDOWN || p->phase < old || p->phase > old + 1)) return;
-    if (p->phase == NN_CHAT_WAIT) {
-        if (p->bluetooth ? !present(p->app) || !present(p->device)
-                         : !present(p->payload) || !present(p->ssid) || !present(p->url))
+        memset(q, 0, sizeof *q);
+    } else if (q->phase == NN_CHAT_SCANNING && p->phase == NN_CHAT_NETWORKS) {
+        if (p->count > NN_CHAT_MAX_NETWORKS || (p->count && !p->networks)) return;
+        for (unsigned i = 0; i < p->count; i++) {
+            const nn_chat_network_t *n = p->networks + i;
+            if (!*n->ssid || !memchr(n->ssid, 0, sizeof n->ssid) || n->bars < 1 || n->bars > 4) return;
+        }
+        if (p->count) memcpy(q->networks, p->networks, p->count * sizeof *p->networks);
+        q->count = p->count;
+        q->phase = NN_CHAT_NETWORKS;
+        if (p->server_url && *p->server_url && strlen(p->server_url) <= NN_CHAT_URL_BYTES)
+            memmove(s->server_url, p->server_url, strlen(p->server_url) + 1);
+    } else if (q->phase == NN_CHAT_URL_PENDING && p->phase == NN_CHAT_URL_SAVED) {
+        if (!p->server_url || !*p->server_url || strlen(p->server_url) > NN_CHAT_URL_BYTES) return;
+        memmove(s->server_url, p->server_url, strlen(p->server_url) + 1);
+        q->phase = NN_CHAT_NETWORKS;
+    } else if (q->phase == NN_CHAT_JOIN || q->phase == NN_CHAT_WRITE) {
+        if (p->phase == NN_CHAT_WRITE || (q->phase == NN_CHAT_JOIN && p->phase == NN_CHAT_JOIN)) {
+            q->phase = p->phase;
+            q->percent = p->percent;
             return;
-        s->setup = *p;
+        }
+        if (p->phase != NN_CHAT_SUCCESS || !p->joined || !p->saved || !p->ssid ||
+            strcmp(q->selected, p->ssid)) return;
+        q->phase = NN_CHAT_SUCCESS;
+        s->wifi = NN_CHAT_CONNECTED;
+        s->online = false; /* Assistant reachability needs a fresh report. */
+        s->saved = s->ssid = p->ssid;
+    } else return;
+    q->id = 0; /* Terminal result. Ignore all later reports for this command. */
+}
+
+static void setup_input(nn_chatbot_t *s, const nn_chat_event_t *e, nn_chat_request_t *out)
+{
+    nn_chat_provisioning_t *q = &s->setup;
+    if (s->route != NN_CHAT_SETUP || s->operation || q->id) return;
+    if (q->phase == NN_CHAT_FAILURE) {
+        if (e->kind == NN_CHAT_DISCARD) q->phase = NN_CHAT_NETWORKS;
+        if (e->kind != NN_CHAT_AGAIN) return;
+        if (q->pending == NN_CHAT_CONNECT && (q->secured || q->reason == NN_CHAT_PASSWORD)) {
+            q->phase = NN_CHAT_NETWORKS;
+            q->editor = NN_CHAT_SECRET;
+        } else if (q->pending == NN_CHAT_SET_SERVER_URL) {
+            q->phase = NN_CHAT_NETWORKS;
+            q->editor = NN_CHAT_SERVER;
+        } else {
+            request(s, out, q->pending);
+            if (q->pending == NN_CHAT_CONNECT) memmove(out->data.connect.ssid, q->selected, strlen(q->selected) + 1);
+        }
         return;
     }
-    if (p->phase == NN_CHAT_SUCCESS) {
-        if (!p->joined || !p->saved || !present(p->ssid)) return;
-        s->wifi = NN_CHAT_CONNECTED;
-        s->saved = s->ssid = p->ssid;
+    if (q->phase != NN_CHAT_NETWORKS) return;
+    if (e->kind == NN_CHAT_DISCARD) {
+        q->editor = NN_CHAT_LIST;
+    } else if (q->editor == NN_CHAT_LIST) {
+        if (e->kind == NN_CHAT_REFRESH) request(s, out, NN_CHAT_SCAN);
+        if (e->kind == NN_CHAT_ADVANCED) q->editor = NN_CHAT_SERVER;
+        if (e->kind == NN_CHAT_OTHER) q->editor = NN_CHAT_HIDDEN;
+        if (e->kind == NN_CHAT_PICK && e->data.index < q->count) {
+            const nn_chat_network_t *n = &q->networks[e->data.index];
+            memmove(q->selected, n->ssid, strlen(n->ssid) + 1);
+            q->secured = n->secured;
+            if (n->secured) q->editor = NN_CHAT_SECRET;
+            else {
+                request(s, out, NN_CHAT_CONNECT);
+                memmove(out->data.connect.ssid, q->selected, strlen(q->selected) + 1);
+            }
+        }
+    } else if (e->kind == NN_CHAT_SUBMIT && e->data.text) {
+        const char *text = e->data.text;
+        size_t len = strlen(text);
+        if (q->editor == NN_CHAT_HIDDEN && len && len <= NN_CHAT_SSID_BYTES) {
+            memmove(q->selected, text, len + 1);
+            q->secured = false; /* Unknown security, allow an empty password. */
+            q->editor = NN_CHAT_SECRET;
+        } else if (q->editor == NN_CHAT_SECRET && (len || !q->secured) && len <= NN_CHAT_PASSWORD_BYTES) {
+            q->secured = len != 0;
+            request(s, out, NN_CHAT_CONNECT);
+            memmove(out->data.connect.ssid, q->selected, strlen(q->selected) + 1);
+            memmove(out->data.connect.password, text, len + 1);
+        } else if (q->editor == NN_CHAT_SERVER && len && len <= NN_CHAT_URL_BYTES) {
+            request(s, out, NN_CHAT_SET_SERVER_URL);
+            memmove(out->data.server_url, text, len + 1);
+        }
     }
-    s->setup = (nn_chat_setup_t){.id = p->id,
-                                 .phase = p->phase,
-                                 .bluetooth = s->setup.bluetooth,
-                                 .percent = p->percent,
-                                 .reason = p->reason,
-                                 .cancelable = p->cancelable,
-                                 .switchable = p->switchable};
 }
 
 static void message(nn_chatbot_t *s, const nn_chat_event_t *e)
@@ -280,7 +350,7 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
             s->confirm = false;
             s->first = false;
             s->origin = s->route;
-            out = begin(s, false);
+            request(s, &out, NN_CHAT_SCAN);
         }
         break;
     case NN_CHAT_FIRST:
@@ -288,25 +358,21 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
             finish(s, NN_CHAT_IDLE);
             s->confirm = false;
             s->first = true;
-            out = begin(s, false);
+            request(s, &out, NN_CHAT_SCAN);
         }
         break;
-    case NN_CHAT_METHOD:
-        if (s->route == NN_CHAT_SETUP && !s->operation && s->setup.switchable &&
-            (s->setup.phase == NN_CHAT_WAIT || s->setup.phase == NN_CHAT_FAILURE))
-            out = begin(s, !s->setup.bluetooth);
-        break;
+    case NN_CHAT_REFRESH:
+    case NN_CHAT_PICK:
+    case NN_CHAT_OTHER:
+    case NN_CHAT_ADVANCED:
+    case NN_CHAT_SUBMIT:
+    case NN_CHAT_DISCARD:
     case NN_CHAT_AGAIN:
-        if (s->route == NN_CHAT_SETUP && !s->operation && s->setup.phase == NN_CHAT_FAILURE)
-            out = begin(s, s->setup.bluetooth);
+        setup_input(s, e, &out);
         break;
     case NN_CHAT_BACK:
     cancel:
-        if (nn_chat_can_cancel(s)) {
-            out = (nn_chat_request_t){.kind = NN_CHAT_CANCEL, .id = s->setup.id};
-            s->setup = (nn_chat_setup_t){
-                .phase = NN_CHAT_TEARDOWN, .id = out.id, .bluetooth = s->setup.bluetooth, .percent = -1};
-        }
+        if (nn_chat_can_cancel(s)) request(s, &out, NN_CHAT_CANCEL);
         break;
     case NN_CHAT_PROVISION:
         provision(s, &e->data.setup);
@@ -314,7 +380,7 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
     case NN_CHAT_CONTINUE:
         if (!s->operation && s->route == NN_CHAT_SETUP && s->setup.phase == NN_CHAT_SUCCESS) {
             s->route = s->first ? NN_CHAT_HOME : NN_CHAT_SETTINGS;
-            s->setup = (nn_chat_setup_t){0};
+            memset(&s->setup, 0, sizeof s->setup);
         }
         break;
     case NN_CHAT_TICK:

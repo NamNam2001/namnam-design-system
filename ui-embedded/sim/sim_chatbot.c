@@ -47,6 +47,26 @@ static void problem(nn_audit_rule_t rule, const char *message, void *user)
         }                                                                                                         \
     } while (0)
 static lv_obj_t *page(lv_obj_t *screen) { return lv_obj_get_child(lv_obj_get_child(screen, 1), 1); }
+static bool press_key(lv_obj_t *screen, const char *key)
+{
+    lv_obj_t *board = lv_obj_get_child(lv_obj_get_child(screen, 0), -1);
+    if (!lv_obj_has_class(board, &lv_buttonmatrix_class)) return false;
+    for (uint32_t i = 0; i < 40; i++) {
+        const char *text = lv_buttonmatrix_get_button_text(board, i);
+        if (!text) break;
+        if (!strcmp(key, text)) {
+            lv_buttonmatrix_set_selected_button(board, i);
+            lv_obj_send_event(board, LV_EVENT_VALUE_CHANGED, NULL);
+            return true;
+        }
+    }
+    return false;
+}
+#define CLICK(obj) lv_obj_send_event((obj), LV_EVENT_CLICKED, NULL)
+#define CHILD(parent, i) lv_obj_get_child((parent), (i))
+#define FIELD CHILD(CHILD(CHILD(CHILD(screen, 0), 1), 0), 0)
+#define SUBMIT CLICK(CHILD(CHILD(CHILD(screen, 0), 0), -1))
+#define KEY(label) CHECK(press_key(screen, label))
 static int frame(const sim_parity_target_t *t, const char *dir, const char *theme, bool vi, const char *scene,
                  nn_chat_app_t *app, uint32_t now)
 {
@@ -77,7 +97,7 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         nn_mock_hal_init(&mock, NULL, t->width, t->height);
         mock.now = (nn_hal_wall_time_t){UINT64_C(1798598460000), 420};
         nn_chat_request_t sent = {0};
-        nn_chat_config_t cfg = {.vi = vi, .idle_ms = 60000, .request_ms = 5000, .send = accept, .context = &sent};
+        nn_chat_config_t cfg = {.vi = vi, .server_url = "wss://nube.example/ws", .idle_ms = 60000, .request_ms = 5000, .send = accept, .context = &sent};
         nn_chat_app_t *app = nn_chat_app_create(screen, &mock.hal, &cfg);
         if (!app) return 1;
         const nn_chatbot_t *s = nn_chat_app_state(app);
@@ -101,7 +121,6 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         mock.now.utc_offset_minutes = 420;
         EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_CONNECTED, true, "Studio", "Studio"});
         EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_VOLUME, 45, 0, 100, 5});
-        EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_LANGUAGE, vi});
         EVENT(NN_CHAT_ABOUT, .data.about = {"ESP32-S31-Korvo-1", "1.0.0"});
         EVENT(NN_CHAT_NAV, .data.route = NN_CHAT_CHAT);
         FRAME("chat-empty");
@@ -152,6 +171,109 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         EVENT(NN_CHAT_NAV, .data.route = NN_CHAT_SETTINGS);
         FRAME("chatbot-settings");
         lv_obj_t *prefs = lv_obj_get_child(page(screen), 1);
+        lv_obj_send_event(lv_obj_get_child(lv_obj_get_child(prefs, 0), 0), LV_EVENT_CLICKED, NULL);
+        FRAME("chatbot-confirm");
+        CHECK(nn_dialog_is_open());
+        if (!nn_dialog_is_open()) return failures;
+        lv_obj_t *actions = lv_obj_get_child(lv_obj_get_child(nn_dialog_active(), 0), -1);
+        lv_obj_send_event(lv_obj_get_child(actions, -1), LV_EVENT_CLICKED, NULL);
+        CHECK(!nn_dialog_is_open());
+        CHECK(sent.kind == NN_CHAT_SCAN);
+        FRAME("wifi-scanning");
+        nn_chat_network_t nets[] = {{"Studio", 4, true}, {"Guest", 3, false}, {"Nube Lab", 2, true},
+                                    {"Long-network-name-on-floor-00001", 1, true}};
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_NETWORKS, .networks = nets, .count = 4});
+        FRAME("wifi-setup");
+        CLICK(CHILD(CHILD(page(screen), -1), -1));
+        FRAME("wifi-advanced");
+        CHECK(!strcmp(lv_textarea_get_text(FIELD), cfg.server_url));
+        KEY("s");
+        SUBMIT;
+        CHECK(sent.kind == NN_CHAT_SET_SERVER_URL && !strcmp(sent.data.server_url, "wss://nube.example/wss"));
+        FRAME("wifi-server-saving");
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_URL_SAVED, .server_url = sent.data.server_url});
+        nn_chat_app_poll(app, ++now);
+        CLICK(CHILD(CHILD(page(screen), 0), -1));
+        CHECK(sent.kind == NN_CHAT_SCAN);
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_NETWORKS});
+        FRAME("wifi-empty");
+        CLICK(CHILD(CHILD(page(screen), -1), 1));
+        FRAME("wifi-other");
+        KEY(LV_SYMBOL_UP);
+        KEY("L");
+        FRAME("wifi-uppercase");
+        KEY(LV_SYMBOL_DOWN);
+        KEY("a");
+        KEY("b");
+        KEY("c");
+        KEY(LV_SYMBOL_BACKSPACE);
+        SUBMIT;
+        FRAME("wifi-hidden-password");
+        CHECK(!strcmp(s->setup.selected, "Lab"));
+        CLICK(CHILD(CHILD(CHILD(screen, 0), 0), 0));
+        nn_chat_app_poll(app, ++now);
+        CLICK(CHILD(CHILD(page(screen), 0), -1));
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_NETWORKS, .networks = nets, .count = 4});
+        nn_chat_app_poll(app, ++now);
+        CLICK(CHILD(CHILD(CHILD(page(screen), 1), 0), 0));
+        FRAME("wifi-password");
+        CHECK(lv_textarea_get_password_mode(FIELD));
+        KEY("n");
+        KEY("u");
+        KEY("b");
+        KEY("e");
+        KEY("123");
+        KEY("2");
+        KEY("0");
+        KEY("2");
+        KEY("6");
+        FRAME("wifi-numbers");
+        KEY("#+=");
+        FRAME("wifi-symbols");
+        KEY("abc");
+        EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_OFFLINE, false, NULL, "Studio"});
+        FRAME("wifi-masked");
+        CLICK(CHILD(CHILD(CHILD(screen, 0), 1), -1));
+        CHECK(!lv_textarea_get_password_mode(FIELD));
+        FRAME("wifi-visible");
+        CLICK(CHILD(CHILD(CHILD(screen, 0), 1), -1));
+        SUBMIT;
+        CHECK(sent.kind == NN_CHAT_CONNECT && !strcmp(sent.data.connect.password, "nube2026"));
+        FRAME("wifi-joining");
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_PASSWORD});
+        FRAME("wifi-password-error");
+        CLICK(CHILD(CHILD(page(screen), -1), -1));
+        nn_chat_app_poll(app, ++now);
+        CHECK(!*lv_textarea_get_text(FIELD));
+        lv_textarea_set_text(FIELD, "sample-only");
+        SUBMIT;
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_TIMEOUT});
+        FRAME("wifi-timeout");
+        EVENT(NN_CHAT_AGAIN);
+        EVENT(NN_CHAT_SUBMIT, .data.text = "sample-only");
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_WRITE, .percent = 70});
+        FRAME("wifi-saving");
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_STORAGE});
+        FRAME("wifi-storage-error");
+        EVENT(NN_CHAT_AGAIN);
+        EVENT(NN_CHAT_SUBMIT, .data.text = "sample-only");
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_SUCCESS,
+                                                .joined = true, .saved = true, .ssid = "Studio"});
+        FRAME("wifi-success");
+        EVENT(NN_CHAT_CONTINUE);
+        CHECK(s->route == NN_CHAT_SETTINGS);
+        EVENT(NN_CHAT_ASK);
+        EVENT(NN_CHAT_CONFIRM);
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_FAILURE});
+        FRAME("wifi-failed");
+        EVENT(NN_CHAT_BACK);
+        CHECK(sent.kind == NN_CHAT_CANCEL);
+        FRAME("wifi-canceling");
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_CANCELED});
+        CHECK(s->route == NN_CHAT_SETTINGS);
+        EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_LANGUAGE, vi});
+        nn_chat_app_poll(app, ++now);
+        prefs = lv_obj_get_child(page(screen), 1);
         lv_obj_t *slider = lv_obj_get_child(prefs, 2);
         nn_slider_set_value(slider, 55);
         lv_obj_send_event(slider, LV_EVENT_VALUE_CHANGED, NULL);
@@ -166,58 +288,49 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         now += 5001;
         FRAME("chatbot-settings-error");
         CHECK(s->volume == 50 && s->vi == vi && s->save_error);
-        prefs = lv_obj_get_child(page(screen), 1);
-        lv_obj_send_event(lv_obj_get_child(lv_obj_get_child(prefs, 0), 0), LV_EVENT_CLICKED, NULL);
-        FRAME("chatbot-confirm");
-        CHECK(nn_dialog_is_open());
-        if (!nn_dialog_is_open()) return failures;
-        lv_obj_t *actions = lv_obj_get_child(lv_obj_get_child(nn_dialog_active(), 0), -1);
-        lv_obj_send_event(lv_obj_get_child(actions, -1), LV_EVENT_CLICKED, NULL);
-        CHECK(!nn_dialog_is_open());
-        CHECK(sent.kind == NN_CHAT_BEGIN);
-        FRAME("wifi-start");
-        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id,
-                                                .phase = NN_CHAT_WAIT,
-                                                .switchable = true,
-                                                .cancelable = true,
-                                                .ssid = "NamNam-Setup",
-                                                .url = "http://192.168.4.1/",
-                                                .payload = "WIFI:T:nopass;S:NamNam-Setup;;"});
-        FRAME("wifi-setup");
-        EVENT(NN_CHAT_METHOD);
-        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id,
-                                                .phase = NN_CHAT_WAIT,
-                                                .bluetooth = true,
-                                                .switchable = true,
-                                                .cancelable = true,
-                                                .app = "BluFi",
-                                                .device = "NamNam-Setup"});
-        FRAME("wifi-bluetooth");
-        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_JOIN, .percent = -1});
-        FRAME("wifi-joining");
-        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id,
-                                                .phase = NN_CHAT_FAILURE,
-                                                .reason = NN_CHAT_PASSWORD,
-                                                .switchable = true,
-                                                .cancelable = true});
-        FRAME("wifi-error");
-        EVENT(NN_CHAT_AGAIN);
-        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id,
-                                                .phase = NN_CHAT_WAIT,
-                                                .bluetooth = true,
-                                                .app = "BluFi",
-                                                .device = "NamNam-Setup"});
-        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_JOIN, .percent = -1});
-        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_WRITE, .percent = 70});
-        FRAME("wifi-saving");
-        EVENT(NN_CHAT_PROVISION,
-              .data.setup = {
-                  .id = sent.id, .phase = NN_CHAT_SUCCESS, .joined = true, .saved = true, .ssid = "Studio"});
-        FRAME("wifi-success");
-        EVENT(NN_CHAT_CONTINUE);
-        CHECK(s->route == NN_CHAT_SETTINGS);
         EVENT(NN_CHAT_OPERATION, .data.operation = NN_CHAT_UPGRADING);
         FRAME("chatbot-upgrade");
+        previous = screen;
+        screen = lv_obj_create(NULL);
+        lv_screen_load(screen);
+        lv_obj_delete(previous);
+        cfg.no_saved_wifi = true;
+        app = nn_chat_app_create(screen, &mock.hal, &cfg);
+        CHECK(app && sent.kind == NN_CHAT_SCAN && nn_chat_app_state(app)->first);
+        FRAME("wifi-first-boot");
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_NETWORKS, .networks = nets, .count = 4});
+        FRAME("wifi-first-list");
+        lv_obj_t *area = CHILD(page(screen), 1);
+        lv_obj_scroll_to_y(area, lv_obj_get_scroll_bottom(area), LV_ANIM_OFF);
+        FRAME("wifi-scrolled");
+        CLICK(CHILD(CHILD(area, 0), 3));
+        CHECK(nn_chat_app_state(app)->setup.editor == NN_CHAT_SECRET);
+        FRAME("wifi-long-name");
+        EVENT(NN_CHAT_DISCARD);
+        EVENT(NN_CHAT_ADVANCED);
+        nn_chat_app_poll(app, ++now);
+        char long_url[NN_CHAT_URL_BYTES + 1] = "wss://nube.example/";
+        size_t prefix = strlen(long_url);
+        memset(long_url + prefix, 'a', NN_CHAT_URL_BYTES - prefix);
+        long_url[NN_CHAT_URL_BYTES] = 0;
+        lv_textarea_set_text(FIELD, long_url);
+        KEY("x");
+        CHECK(!strcmp(lv_textarea_get_text(FIELD), long_url));
+        FRAME("wifi-long-url");
+        SUBMIT;
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_FAILURE});
+        FRAME("wifi-server-error");
+        EVENT(NN_CHAT_AGAIN);
+        nn_chat_app_poll(app, ++now);
+        CHECK(!strcmp(lv_textarea_get_text(FIELD), cfg.server_url));
+        EVENT(NN_CHAT_DISCARD);
+        EVENT(NN_CHAT_PICK, .data.index = 1);
+        CHECK(sent.kind == NN_CHAT_CONNECT && !*sent.data.connect.password);
+        FRAME("wifi-open");
+        EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_SUCCESS,
+                                                .joined = true, .saved = true, .ssid = "Guest"});
+        EVENT(NN_CHAT_CONTINUE);
+        CHECK(nn_chat_app_state(app)->route == NN_CHAT_HOME);
     }
     nn_ui_set_decimal_mark('.');
     return failures;
