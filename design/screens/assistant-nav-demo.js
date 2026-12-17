@@ -120,6 +120,7 @@
   }
 
   function open(id) {
+    if (id === 'wifi' && s.panel) return event('ask');
     if (M.locked(s)) return;
     if (id === 'home') s.calendar = false;
     s.appsOpen = s.panel = false;

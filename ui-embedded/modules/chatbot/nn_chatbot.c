@@ -431,7 +431,11 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         }
         break;
     case NN_CHAT_ASK:
-        if (!nn_chat_locked(s)) {
+        /* Quick controls can ask during a turn. Reuse an open setup without restarting it. */
+        if (s->operation || s->confirm) break;
+        if (s->panel && s->route == NN_CHAT_SETUP) {
+            s->panel = false;
+        } else if (s->panel || !nn_chat_locked(s)) {
             s->panel = s->launcher = false;
             s->confirm = true;
         }

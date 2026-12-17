@@ -208,6 +208,8 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         TOUCH(650, 185, 350, 185);
         CHECK(s->calendar);
         FRAME("home-calendar");
+        CHECK(!strcmp(lv_label_get_text(CHILD(CHILD(screen, 0), 1)),
+                      vi ? u8"Th\u00e1ng 12 / 2026" : "December 2026"));
         TOUCH(250, 180, 420, 180);
         CHECK(s->month == 202611);
         FRAME("home-calendar-six-weeks");
@@ -313,7 +315,9 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         TOUCH(400, 8, 400, 145);
         CHECK(s->panel && s->route == NN_CHAT_CHAT);
         FRAME("controls-chat");
-        EVENT(NN_CHAT_BACK);
+        TOUCH(340, 235, 340, 235);
+        CHECK(!s->panel && s->confirm && nn_dialog_is_open() && s->voice == NN_CHAT_SPEAKING);
+        EVENT(NN_CHAT_DECLINE);
         nn_chat_app_poll(app, ++now);
         lv_obj_send_event(lv_obj_get_child(lv_obj_get_child(page(screen), -1), -1), LV_EVENT_CLICKED, NULL);
         CHECK(sent.kind == NN_CHAT_STOP && sent.id);
@@ -376,7 +380,8 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         TOUCH(400, 8, 400, 145);
         CHECK(s->panel);
         FRAME("controls-wifi-setup");
-        EVENT(NN_CHAT_BACK);
+        TOUCH(340, 235, 340, 235);
+        CHECK(!s->panel && !s->confirm && s->route == NN_CHAT_SETUP && s->setup.phase == NN_CHAT_NETWORKS);
         nn_chat_app_poll(app, ++now);
         CLICK(CHILD(CHILD(page(screen), -1), -1));
         FRAME("wifi-advanced");
@@ -491,6 +496,8 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         FRAME("chatbot-upgrade");
         EVENT(NN_CHAT_CONTROLS);
         FRAME("controls-locked");
+        TOUCH(340, 235, 340, 235);
+        CHECK(s->panel && !s->confirm);
         previous = screen;
         screen = lv_obj_create(NULL);
         lv_screen_load(screen);

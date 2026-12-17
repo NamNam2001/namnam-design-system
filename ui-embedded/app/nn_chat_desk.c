@@ -340,7 +340,7 @@ void nn_chat_panel(app_t *a)
         nn_list_item_set_icon(wifi, bars[s->bars - 1]);
         lv_obj_set_style_text_font(lv_obj_get_child(wifi, 0), &nn_font_network_28, 0);
     } else nn_list_item_set_icon(wifi, online ? LV_SYMBOL_WIFI : LV_SYMBOL_WARNING);
-    lv_obj_set_state(wifi, LV_STATE_DISABLED, nn_chat_locked(s));
+    lv_obj_set_state(wifi, LV_STATE_DISABLED, s->operation != NN_CHAT_NORMAL);
     bind(a, wifi, NN_CHAT_ASK, 0);
     lv_obj_t *night = tile(r, tr(a, DESK_SCREEN), tr(a, DESK_UNAVAILABLE), false, 10);
     lv_obj_set_style_pad_hor(night, t->space_sm, 0);

@@ -36,7 +36,7 @@ Background → retained route (Home, Chat, Settings or setup) → optional launc
 
 One detector for the 800×480 GT1151 coordinate space. Set gesture.edge = space.lg (24), gesture.travel = hit-area.min (64), gesture.cross = space.xl (32). Read tokens at contact start. The origin assigns one owner. An editor, scrollable list, transcript, slider or switch retains its contact. Reserve the top edge for the system, then the open overlay, then the bottom edge, month table or page. Require travel on the intended axis and at most cross travel on the other. Commit once on release, suppress the associated click, discard canceled and ambiguous drags. The input driver must report one active contact. A short tap still activates its button. Confirm thresholds and bezel reach on glass later.
 
-Preference statechart per key: unknown → reported → local preview → pending on release or toggle → matching report or successful result → reported. Refusal, dispatch failure or expiry restores the latest report with a message. Dismissing controls never cancels a request. During activation or upgrade the panel is informational. Keep provisioning and active-turn route guards on Wi-Fi. Link loss alone does not prevent local audio changes.
+Preference statechart per key: unknown → reported → local preview → pending on release or toggle → matching report or successful result → reported. Refusal, dispatch failure or expiry restores the latest report with a message. Dismissing controls never cancels a request. During activation or upgrade the panel is informational. The Wi-Fi tile can open confirmation during a voice turn and returns to an existing setup flow without restarting it. Link loss alone does not prevent local audio changes.
 
 ## Acceptance scenarios
 

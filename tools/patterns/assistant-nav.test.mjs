@@ -46,6 +46,9 @@ async function review(locale) {
         return issues;
       });
       if (failures.length) errors.push([name, locale, theme, failures]);
+      if (name === 'Calendar')
+        assert.equal(await panel.locator('.nn-desk__bar > .bot-title').textContent(),
+          locale === 'vi' ? 'Tháng 12 / 2026' : 'December 2026');
       if (capture && (locale === 'en' ? shots.includes(name) : ['Home', 'Calendar'].includes(name))) {
         assert(await page.evaluate(() => ['Inter', 'Material Symbols Rounded'].every(family =>
           [...document.fonts].some(font => font.family === family && font.status === 'loaded'))));
@@ -153,6 +156,15 @@ async function interactions(page, panel, scene) {
   await back();
   await report('Accept');
   assert.equal(await volume.getAttribute('aria-valuenow'), '100');
+  await scene('Chat');
+  await report('Wake / PLAY');
+  await pull();
+  await controls.getByRole('button', { name: /Wi-Fi/ }).click();
+  await panel.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click();
+  await panel.getByRole('alertdialog').waitFor({ state: 'hidden' });
+  assert(await button('Interrupt').isEnabled());
+  await scene('Upgrade');
+  assert(await controls.getByRole('button', { name: /Wi-Fi/ }).isDisabled());
   await scene('Controls');
   await controls.getByRole('button', { name: /Wi-Fi/ }).click();
   await panel.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click();
@@ -166,7 +178,8 @@ async function interactions(page, panel, scene) {
   assert(!await controls.count());
   await pull();
   assert(await controls.isVisible());
-  await back();
+  await controls.getByRole('button', { name: /Wi-Fi/ }).click();
+  assert(!await controls.count());
   await panel.getByRole('button', { name: /Studio/ }).click();
   await pull();
   assert(!await controls.count());

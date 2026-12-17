@@ -424,7 +424,7 @@ Modules / Patterns:
 - [~] IdleFace widget and Idle Display module (day clock, scheduled night clock, optional screen-off): web specimens at 7" and 4.3" + scenario test (RFC 022, 2026-12-15); Gate 2 pending
 - [~] EmptyState / ErrorState: one widget, kinds empty / error / loading (RFC 008, 2026-12-15); Gate 2 approved 2026-12-17, including LVGL port
 - [~] QrCode (support cases and product guides): web specimen (RFC 021, 2026-12-15), Gate 2 approved 2026-12-17, including LVGL port; encoder checked against lv_qrcode (`npm run test:qr`)
-- [ ] QuickSettings / ControlCenter · [T16 assistant navigation](../design/features/assistant-navigation.spec.md), Gate 2 pending
+- [~] QuickSettings / ControlCenter · [T16 assistant navigation](../design/features/assistant-navigation.spec.md), Gate 2 approved
 - [ ] Domain modules: <HvacPanel, RelayGroup, ...>
 
 ---
@@ -1187,8 +1187,9 @@ General principles when assigning work:
 | 2026-12-17 | **T5d round 1 (J/F)**. Assistant provisioning is standalone. Both renderers use the on-panel keyboard and network list. The browser preview uses local fixtures only. | Remove superseded routes and strings. Limit the generic QR examples to support and documentation. | Owner decision, coordinator Gate 3 pending |
 | 2026-12-17 | **T16 proposal (H/G/F)**. [Assistant navigation](../design/features/assistant-navigation.spec.md) uses a top overlay, a full-width two-page Home and a filtered launcher. Reserve the month table for month swipes and the footer for page swipes. Reuse T5d Wi-Fi confirmation and propose v3 local reports. | Keep conversations in place, avoid competing gestures and fit six weeks with full-size controls. No firmware change at this gate. | Gate 1 approved with unified bottom navigation |
 | 2026-12-17 | **T16 navigation decision**. Full-width Home, Calendar, Chat and Settings share the bottom bar and Apps. Setup keeps its own guarded actions. | Keep one navigation model throughout the assistant. | Owner, Gate 1 approved |
-| 2026-12-17 | **T16 contract v3**. Alias gesture edge, travel and cross to space.lg, hit-area.min and space.xl. Use the project’s T4 lunar computation locally, with UTC+7 civil boundaries. Append preferences and four dated readings to chatbot only. | Share touch thresholds across renderers and avoid a second calendar provider. | Gate 2 pending |
-| 2026-12-17 | **T16 native assistant**. Use one bottom bar, an ordered built-in launcher registry and a quick controls overlay on the display top layer. Share v3 report and pending IDs with Settings. Gate 2 uses [native frames](../design/screens/review/t16/lvgl.md) and simulated pointer contacts. | Keep Chat and Settings full width, preserve scroll position and keep the keyboard and sliders in control of local gestures. | Gate 2 pending |
+| 2026-12-17 | **T16 contract v3**. Alias gesture edge, travel and cross to space.lg, hit-area.min and space.xl. Use the project’s T4 lunar computation locally, with UTC+7 civil boundaries. Append preferences and four dated readings to chatbot only. | Share touch thresholds across renderers and avoid a second calendar provider. | Gate 2 approved |
+| 2026-12-17 | **T16 native assistant**. Use one bottom bar, an ordered built-in launcher registry and a quick controls overlay on the display top layer. Share v3 report and pending IDs with Settings. Gate 2 uses [native frames](../design/screens/review/t16/lvgl.md) and simulated pointer contacts. | Keep Chat and Settings full width, preserve scroll position and keep the keyboard and sliders in control of local gestures. | Gate 2 approved |
+| 2026-12-17 | **T16 review**. Keep Wi-Fi available from quick controls during a voice turn and reuse an open setup. Capitalize the calendar heading in both languages. | Give the Wi-Fi tile its normal navigation appearance and preserve lowercase Vietnamese month names within dates. | Owner, Gate 2 approved |
 
 ---
 

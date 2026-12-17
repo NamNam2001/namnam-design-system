@@ -68,7 +68,7 @@
   function calendar(s, send, c) {
     const { start, days, source } = s.months[s.month];
     const name = s.locale === 'vi'
-      ? dateLabel(start, { month: 'long' }) + ' · ' + new Intl.NumberFormat(s.locale, { useGrouping: false }).format(start.getUTCFullYear())
+      ? t('month') + ' ' + NN.num(start.getUTCMonth() + 1) + ' / ' + new Intl.NumberFormat(s.locale, { useGrouping: false }).format(start.getUTCFullYear())
       : dateLabel(start, { month: 'long', year: 'numeric' });
     const bar = box('bar',
       action('chevron_left', NN.t('calendar.prev'), () => send('month', -1), !s.month),
@@ -177,7 +177,7 @@
           t('unavailable') : t(s.muted ? 'on' : 'off'), trailing: mute }),
         tile({ icon: signal(s), title: bot(s.wifi), subtitle: s.ssid || bot('setup'),
           status: s.wifi !== 'connected' ? 'warning' : null, interactive: true,
-          disabled: Chatbot.locked(s), onClick: () => send('open', 'wifi') }),
+          disabled: !!s.operation, onClick: () => send('open', 'wifi') }),
         tile({ title: t('screen'), icon: 'bedtime', subtitle: t('unavailable'), disabled: true })),
       box('handle'));
     panel.setAttribute('role', 'dialog');

@@ -229,7 +229,13 @@
         break;
       }
       case 'ask':
-        if (!locked(s)) s.confirm = true;
+        if (s.operation || s.confirm) break;
+        if (s.panel) {
+          s.panel = false;
+          if (s.route === 'setup') break;
+          s.appsOpen = false;
+          s.confirm = true;
+        } else if (!locked(s)) s.confirm = true;
         break;
       case 'decline':
         s.confirm = false;

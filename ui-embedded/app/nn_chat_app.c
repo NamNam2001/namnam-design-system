@@ -295,7 +295,7 @@ static void calendar(app_t *a)
         return;
     }
     char title[64];
-    if (a->model.vi) snprintf(title, sizeof title, "%s %u / %u", tr(a, BOT_MONTH), ym % 100, ym / 100);
+    if (a->model.vi) snprintf(title, sizeof title, "%s %u / %u", tr(a, DESK_MONTH), ym % 100, ym / 100);
     else snprintf(title, sizeof title, "%s %u", month_names[ym % 100 - 1], ym / 100);
     nn_chat_month_header(a, ym, title);
     lv_obj_t *table = a->month_grid = column(a->screen);
