@@ -1058,7 +1058,7 @@ General principles when assigning work:
 2. ~~Is there a rotary encoder / physical keys? (decides the focus state)~~ **Answered 2026-12-15:** touch only for now. The 4.3" board's keys are not used by the UI; no encoder (§13, §19).
 3. Device installation environment → dark or light as default?
 4. Specific device domain for the PoC (HVAC, relay, BMS...)?
-5. Which font (full Vietnamese diacritics coverage for the vi locale, commercial license)? **Deferred 2026-12-15; reaffirmed 2026-12-17:** keep LVGL's built-in Montserrat for now. The chatbot firmware renders English only. Vietnamese glyphs are missing from LVGL renders, a known gap to resolve before Vietnamese ships on the panel. Choose one product font later for all products.
+5. Which font (full Vietnamese diacritics coverage for the vi locale, commercial license)? **Deferred 2026-12-15; reaffirmed 2026-12-17:** keep LVGL's built-in Montserrat for now. Nube firmware keeps English chrome and adds Vietnamese message bodies with scoped Montserrat subsets. Full Vietnamese chrome remains open. Choose one product font later for all products.
 6. Which framework for the web app (to choose the token output: CSS vars / Tailwind)?
 7. When to upgrade to paid Figma (move the token source to Figma)?
 8. Who is the official design lead?

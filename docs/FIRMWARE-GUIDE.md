@@ -106,7 +106,7 @@ CONFIG_SPIRAM=y
 CONFIG_SPIRAM_USE_MALLOC=y
 ```
 
-Enable `CONFIG_LV_USE_QRCODE=y` for chatbot provisioning. If unavailable, the screen keeps its manual network and portal instructions.
+Enable LV_USE_TEXTAREA and LV_USE_BUTTONMATRIX for on-device chatbot provisioning. The standalone QR widget still uses LV_USE_QRCODE.
 
 ## 4. Boot sequence
 
@@ -207,6 +207,8 @@ Use this separate composition on the 800×480 display. Initialize LVGL, bind the
 
 const nn_chat_config_t config = {
     .vi = false,
+    .no_saved_wifi = !has_saved_wifi,
+    .server_url = saved_url ? saved_url : factory_url,
     .idle_ms = 60000,
     .request_ms = 5000,
     .send = queue_chat_request,
@@ -226,7 +228,9 @@ for (;;) {
 
 The queue callbacks and clock are host functions. Keep the screen and HAL alive through the last poll. Review defaults are a 60-second idle interval and a 5-second preference or stop deadline. T7 owns setup deadlines. The [adapter contract](../ui-embedded/modules/chatbot/README.md) defines session IDs, UTF-8 lifetimes, handling of hardware keys and confirmation. Confirm those bounds with the firmware lead before deployment.
 
-Open [the web specimen](../design/screens/chatbot.html) and compare the four native renders in `ui-embedded/sim/out/4in3/` named `home-clock`, `chat`, `chatbot-settings` and `wifi-setup` followed by locale and theme. Both locales are exercised. Built-in Montserrat substitutes the largest enabled face for the clock. Vietnamese glyph coverage, final Material icons and glass scans remain review items.
+The Nube device profile uses English chrome with Vietnamese transcript bodies. Set the boot flag and server address before creation. An unconfigured boot sends SCAN immediately. Copy the v2 command including its payload in the callback. See the adapter contract for ownership and acknowledgement rules.
+
+Native review frames are under ui-embedded/sim/out/4in3 with locale and theme suffixes. Compare home-clock, chat-vietnamese, chatbot-settings and wifi-setup. The original web setup prototype predates T5d. Use the native wifi-* frames for keyboard, connection and retry review.
 
 ## 6. Run it on the PC first
 

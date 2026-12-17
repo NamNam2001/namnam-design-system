@@ -1,9 +1,7 @@
 # RFC 027 · Wi-Fi setup
 
-Status: Approved (2026-12-17) Type: F; additive
+Type F. Original Gate 2 approved 2026-12-17. T5d revises native provisioning under the owner's on-device entry decision, pending coordinator Gate 3.
 
-First boot and confirmed re-provisioning share [setup](../screens/wifi-setup.spec.md). A QR widget alone cannot determine whether an access point is still live.
+The [screen statechart](../screens/wifi-setup.spec.md) replaces phone methods with scan, selection, hidden SSID entry and an Advanced endpoint editor. Reuse List, Button, Progress and EmptyState with a token-styled LVGL text field and keyboard. Keep the first-run lock and re-provisioning confirmation. Each command has an independent ID. Only matching firmware outcomes can commit the network or endpoint. The [v2 contract](../../ui-embedded/modules/chatbot/README.md) is breaking for T7. P1 is unaffected.
 
-Start → reported QR or BluFi ready → joining → saving → confirmed saved join → Continue. Switch or retry starts a fresh attempt. Discard obsolete outcomes and retire access details when leaving ready. Failed switch → reported surviving method or failure. T7 reports timeout and phase-specific errors. Only a permitted re-provision wait or failure allows cancellation → teardown confirmed → origin. First-run success returns Home, replacement success returns Settings. Internet loss alone has no effect. Operation locks outrank all setup actions.
-
-Use the same light QR plate in both themes with visible manual SSID and portal URL. Bluetooth uses text instructions and device name. Label progress, failures and next actions. Allow long instructions to scroll independently. No new tokens. T7 must confirm payload bounds, protected network fallback, companion identity and teardown behavior. Review on both renderers, then scan on glass at Gate 3.
+The original web prototype documents T3. Native simulator actions and screenshots cover the replacement, with cross-renderer checks for shared shell and feedback states.
