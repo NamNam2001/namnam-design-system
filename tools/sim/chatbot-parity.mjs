@@ -28,7 +28,9 @@ function checkKeys(pixel, id, sizes, rows, differences) {
 // Compare the native frame with the actual web composition. Text widths are font-dependent.
 export async function compareChatbot(browser, root, differences, decodePng) {
   const cases = {
-    'home-clock': 'Home', chat: 'Speaking', 'chatbot-settings': 'Settings',
+    'home-clock': 'Home', 'home-calendar': 'Calendar', launcher: 'Apps',
+    'controls-home': 'Controls', 'controls-chat': 'Chat controls',
+    chat: 'Speaking', 'chatbot-settings': 'Settings',
     'wifi-setup': 'Networks', 'wifi-joining': 'Joining', 'wifi-saving': 'Saving network',
     'wifi-password-error': 'Password', 'wifi-timeout': 'Timeout', 'wifi-success': 'Success',
   };
@@ -59,7 +61,12 @@ export async function compareChatbot(browser, root, differences, decodePng) {
         const id = name + '-' + locale + '-' + theme;
         const pixel = decodePng(readFileSync(join(root, 'ui-embedded/sim/out/4in3', id + '.png')));
         const data = await page.evaluate(async (scene) => {
-          chatDemo.scene(scene);
+          if (scene === 'Chat controls') chatDemo.scene('Speaking');
+          else if (['Calendar', 'Apps', 'Controls'].includes(scene)) chatDemo.scene('Home');
+          else chatDemo.scene(scene);
+          if (scene === 'Calendar') chatStudy.send('page', true);
+          if (scene === 'Apps') chatStudy.send('apps');
+          if (scene === 'Controls' || scene === 'Chat controls') chatStudy.send('controls');
           await document.fonts.ready;
           await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
           const root = document.querySelector('#panel'),
@@ -73,19 +80,36 @@ export async function compareChatbot(browser, root, differences, decodePng) {
               h: Math.round(b.height),
             };
           }
-          const main = bounds('.bot-page');
-          const points = [
-            [main.x - 1, main.y + 1],
-            [main.x, main.y + 1],
-            [main.x - 2, main.y + 1],
-            [main.x + 2, main.y - 1],
-          ];
-          for (const item of root.querySelectorAll('.nn-nav-rail__indicator')) {
-            const b = item.getBoundingClientRect();
-            points.push([
-              Math.round(b.left - frame.left + b.width / 5),
-              Math.round(b.top - frame.top + b.height / 2),
-            ]);
+          const points = [];
+          if (scene === 'Apps') {
+            for (const tile of root.querySelectorAll('.nn-desk__grid > button')) {
+              const b = tile.getBoundingClientRect();
+              const x = Math.round(b.left - frame.left), y = Math.round(b.top - frame.top + b.height / 2);
+              points.push([x - 2, y], [x + 4, y], [x + b.width - 4, y]);
+            }
+          } else if (scene === 'Controls' || scene === 'Chat controls') {
+            const panel = bounds('.nn-desk__panel');
+            const slider = bounds('.nn-desk__range .nn-slider');
+            points.push([2, 2], [panel.w - 2, panel.h - 12], [2, panel.h + 12],
+              [slider.x + 2, slider.y + 2], [slider.x + slider.w - 2, slider.y + 2]);
+          } else {
+            const main = bounds(scene === 'Home' ? '.nn-desk__clock' :
+              scene === 'Calendar' ? '.nn-desk__days' : '.bot-page');
+            // The route spans both edges. Sample where the former rail and separator would be.
+            for (const x of [1, main.w - 2]) points.push([x, main.y + 1], [x, main.y + (main.h >> 1)]);
+            points.push([main.x + 2, main.y - 1]);
+            if (root.querySelector('.nn-desk__footer')) {
+              const f = bounds('.nn-desk__footer');
+              points.push([2, f.y], [f.w - 2, f.y], [2, f.y + 2]);
+              const apps = bounds('.nn-desk__footer .nn-button--secondary');
+              points.push([apps.x + apps.w - 6, apps.y + (apps.h >> 1)]);
+            }
+            if (scene === 'Home' || scene === 'Calendar') {
+              for (const mark of root.querySelectorAll('.nn-desk__mark')) {
+                const b = mark.getBoundingClientRect();
+                points.push([Math.round(b.left - frame.left + b.width / 2), Math.round(b.top - frame.top + b.height / 2)]);
+              }
+            }
           }
           if (scene === 'Speaking') {
             const b = bounds('.nn-bubble');

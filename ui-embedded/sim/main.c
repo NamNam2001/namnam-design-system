@@ -103,6 +103,26 @@ typedef struct {
 static face_t faces[64];
 static size_t face_count;
 
+/* The optional Vietnamese preview needs letters outside LVGL's Latin UI fonts.
+ * Preserve the original symbol coverage and use the bundled message face for missing glyphs. */
+LV_FONT_DECLARE(nn_font_chat_20);
+static const lv_font_t * preview_resolver(nn_font_role_t role, int32_t size_px, uint16_t weight)
+{
+    static const lv_font_t * original[32];
+    static lv_font_t fonts[32];
+    const lv_font_t * base = nn_ui_builtin_font(role, size_px, weight);
+    for(unsigned i = 0; i < sizeof fonts / sizeof *fonts; i++) {
+        if(original[i] == base) return &fonts[i];
+        if(!original[i]) {
+            original[i] = base;
+            fonts[i] = *base;
+            fonts[i].fallback = &nn_font_chat_20;
+            return &fonts[i];
+        }
+    }
+    return base;
+}
+
 static const lv_font_t * recording_resolver(nn_font_role_t role, int32_t size_px, uint16_t weight)
 {
     size_t i = 0;
@@ -272,7 +292,11 @@ static int run_headless(const char * out_dir, bool compact)
     const sim_parity_target_t target = { display, frame, width, height, render };
     for(size_t t = 0; t < 2; t++) {
         nn_ui_set_tokens(themes[t]);
-        if(compact) failures += sim_chatbot(&target, out_dir, theme_names[t]);
+        if(compact) {
+            nn_ui_set_font_resolver(preview_resolver);
+            failures += sim_chatbot(&target, out_dir, theme_names[t]);
+            nn_ui_set_font_resolver(recording_resolver);
+        }
         failures += sim_parity_run(&target, out_dir, theme_names[t], compact);
     }
 

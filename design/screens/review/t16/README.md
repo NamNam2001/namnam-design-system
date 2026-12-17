@@ -1,10 +1,10 @@
 # Assistant navigation · Gate 2
 
-[Open the interactive preview](../../assistant-nav.html) · [Feature and proposed v3 contract](../../../features/assistant-navigation.spec.md) · [Quick controls](../../quick-controls.spec.md) · [Home](../../assistant-home.spec.md) · [Launcher](../../assistant-launcher.spec.md)
+[Open the interactive preview](../../assistant-nav.html) · [Feature and v3 contract](../../../features/assistant-navigation.spec.md) · [Quick controls](../../quick-controls.spec.md) · [Home](../../assistant-home.spec.md) · [Launcher](../../assistant-launcher.spec.md)
 
 Each image opens at 800×480. These are browser captures of local fixtures with the 4.3-inch tokens. Use the first four pairs to review the main layouts. The remaining pairs exercise retained context, connection and mute status, density and translation. The device uses English controls. The last two pairs stress the alternative design locale.
 
-Pull down from the top to open controls and swipe up to dismiss. On Home, swipe up from the bottom to open Apps. Swipe left on the clock to open the calendar. Swipe the table to browse months or swipe right on the footer to return to the clock. The preview covers three illustrative months, November 2026 through January 2027. Confirm the lunar data source, brightness capability and swipe thresholds before the port.
+Pull down from the top to open controls and swipe up to dismiss. On Home, swipe up from the bottom to open Apps. Swipe left on the clock to open the calendar. Swipe the table to browse months or swipe right on the footer to return to the clock. The preview covers three illustrative months, November 2026 through January 2027. The [native LVGL gallery](lvgl.md) uses locally computed lunar dates. Brightness availability and touch thresholds still need review on the device.
 
 ### Home 1 · Clock and forecast
 

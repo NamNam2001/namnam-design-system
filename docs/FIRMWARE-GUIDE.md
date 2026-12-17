@@ -228,9 +228,9 @@ for (;;) {
 
 The queue callbacks and clock are host functions. Keep the screen and HAL alive through the last poll. Review defaults are a 60-second idle interval and a 5-second preference or stop deadline. T7 owns setup deadlines. The [adapter contract](../ui-embedded/modules/chatbot/README.md) defines session IDs, UTF-8 lifetimes, handling of hardware keys and confirmation. Confirm those bounds with the firmware lead before deployment.
 
-The Assistant device profile uses English chrome with Vietnamese transcript bodies. Set the boot flag and server address before creation. An unconfigured boot sends SCAN immediately. Copy the v2 command including its payload in the callback. See the adapter contract for ownership and acknowledgement rules.
+The Assistant device profile uses English chrome with Vietnamese transcript bodies. Set the boot flag and server address before creation. An unconfigured boot sends SCAN immediately. Copy the complete v3 command in the callback. Resize queued reports and commands to their current C types and rebuild both sides. Supply clock validity and HAL time for local lunar computation. Send volume, brightness and mute reports for supported controls. Register the primary touch pointer on this display before polling. See the adapter contract for ownership and acknowledgement rules.
 
-Native review frames are under ui-embedded/sim/out/4in3 with locale and theme suffixes. Compare home-clock, chat-vietnamese, chatbot-settings and wifi-setup. The browser preview simulates touch input with local data. Use the native wifi-* frames for keyboard, connection and retry review.
+Native review frames are under ui-embedded/sim/out/4in3 with locale and theme suffixes. Use the [Gate 2 frame index](../design/screens/review/t16/lvgl.md) to compare the two Home pages, controls, Apps, Chat, Settings and setup. The browser preview simulates touch input with local data. Use the native wifi-* frames for keyboard, connection and retry review.
 
 ## 6. Run it on the PC first
 

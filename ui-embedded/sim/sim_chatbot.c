@@ -82,10 +82,38 @@ static int frame(const sim_parity_target_t *t, const char *dir, const char *them
     if (!failures) printf("ok   chatbot audit %s\n", name);
     return failures;
 }
+static lv_point_t point;
+static lv_indev_state_t contact;
+static void read_touch(lv_indev_t *indev, lv_indev_data_t *data)
+{
+    (void)indev;
+    data->point = point;
+    data->state = contact;
+}
+static void touch(lv_indev_t *device, int x, int y, int end_x, int end_y)
+{
+    point = (lv_point_t){x, y};
+    contact = LV_INDEV_STATE_PRESSED;
+    lv_indev_read(device);
+    point = (lv_point_t){end_x, end_y};
+    lv_indev_read(device);
+    contact = LV_INDEV_STATE_RELEASED;
+    lv_indev_read(device);
+}
+#define TOUCH(...) do {                         \
+    lv_obj_update_layout(screen);                \
+    lv_obj_update_layout(lv_layer_top());        \
+    touch(device, __VA_ARGS__);                  \
+    nn_chat_app_poll(app, ++now);                \
+} while (0)
 #define FRAME(name) failures += frame(t, dir, theme, vi, name, app, now)
 int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme)
 {
     int failures = check_chat_font(&nn_font_chat_20) + check_chat_font(&nn_font_chat_22);
+    lv_indev_t *device = lv_indev_create();
+    lv_indev_set_type(device, LV_INDEV_TYPE_POINTER);
+    lv_indev_set_read_cb(device, read_touch);
+    lv_indev_set_mode(device, LV_INDEV_MODE_EVENT);
     for (unsigned locale = 0; locale < 2; locale++) {
         bool vi = locale != 0;
         uint32_t now = 100;
@@ -102,16 +130,127 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         if (!app) return 1;
         const nn_chatbot_t *s = nn_chat_app_state(app);
         FRAME("home-clock-loading");
-        EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_CONNECTED, true, "Studio", "Studio"});
-        EVENT(NN_CHAT_CLOCK, .data.lunar = {NN_CHAT_FRESH, 20261230, 22, 11, 2026, false, 0});
+        EVENT(NN_CHAT_CLOCK, .data.lunar = {.state = NN_CHAT_UNAVAILABLE});
+        EVENT(NN_CHAT_WEATHER, .data.weather = {.state = NN_CHAT_UNAVAILABLE});
+        FRAME("home-clock-unavailable");
+        EVENT(NN_CHAT_CALENDAR);
+        FRAME("home-calendar-unavailable");
+        EVENT(NN_CHAT_BACK);
+        nn_chat_app_poll(app, ++now);
+        TOUCH(400, 8, 400, 145);
+        CHECK(s->panel);
+        FRAME("controls-unavailable");
+        TOUCH(400, 420, 400, 420);
+        CHECK(!s->panel);
+        EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_CONNECTED, true, "Studio", "Studio", 4});
+        EVENT(NN_CHAT_CLOCK, .data.lunar = {.state = NN_CHAT_FRESH});
+        nn_chat_forecast_t forecast = {.state = NN_CHAT_FRESH, .base = 20261230, .count = 4,
+            .days = {{20261231, "", NN_CHAT_CLEAR, 190, 270}, {20270101, "", NN_CHAT_PARTLY, 200, 260},
+                     {20270102, "", NN_CHAT_RAIN, 180, 230}, {20270103, "", NN_CHAT_CLOUD, 170, 240}}};
+        if (vi) {
+            strcpy(forecast.days[0].label, u8"Th\u1ee9 N\u0103m");
+            strcpy(forecast.days[1].label, u8"Th\u1ee9 S\u00e1u");
+            strcpy(forecast.days[2].label, u8"Th\u1ee9 B\u1ea3y");
+            strcpy(forecast.days[3].label, u8"Ch\u1ee7 Nh\u1eadt");
+        }
+        EVENT(NN_CHAT_FORECAST, .data.forecast = forecast);
+        EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_VOLUME, 45, 0, 100, 5});
+        EVENT(NN_CHAT_CONTROLS);
+        FRAME("controls-fixed-backlight");
+        EVENT(NN_CHAT_BACK);
+        EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_SET_BRIGHTNESS, 70});
+        EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_SET_MUTE, 0});
         EVENT(NN_CHAT_WEATHER, .data.weather = {NN_CHAT_FRESH, NN_CHAT_PARTLY, 20261230, 215, 180, 260, 0});
         FRAME("home-clock");
         lv_obj_t *root = page(screen);
         mock.now.at += 60000;
-        EVENT(NN_CHAT_CLOCK, .data.lunar = {NN_CHAT_FRESH, 20261230, 22, 11, 2026, false, mock.now.at});
+        EVENT(NN_CHAT_CLOCK, .data.lunar = {.state = NN_CHAT_FRESH, .last_sync_ms = mock.now.at});
         nn_chat_app_poll(app, ++now);
         CHECK(root == page(screen));
         mock.now.at -= 60000;
+        TOUCH(400, 8, 400, 145);
+        CHECK(s->panel);
+        FRAME("controls-home");
+        TOUCH(645, 155, 685, 155);
+        CHECK(s->panel && s->brightness_pending.id);
+        CHECK(sent.kind == NN_CHAT_SET_BRIGHTNESS && s->brightness == 70);
+        FRAME("controls-saving");
+        EVENT(NN_CHAT_RESULT, .data.result = {sent.id, false, 0});
+        CHECK(s->save_error && s->brightness == 70);
+        FRAME("controls-error");
+        TOUCH(175, 235, 175, 235);
+        CHECK(sent.kind == NN_CHAT_SET_MUTE && !s->muted);
+        FRAME("controls-mute-pending");
+        EVENT(NN_CHAT_RESULT, .data.result = {sent.id, true, 1});
+        CHECK(s->muted);
+        FRAME("controls-muted");
+        TOUCH(190, 155, 275, 155);
+        CHECK(sent.kind == NN_CHAT_VOLUME && s->pending[NN_CHAT_VOLUME].id && s->volume == 45);
+        FRAME("controls-volume-pending");
+        TOUCH(400, 420, 400, 420);
+        CHECK(!s->panel && s->pending[NN_CHAT_VOLUME].id);
+        now += cfg.request_ms;
+        EVENT(NN_CHAT_CONTROLS);
+        FRAME("controls-timeout");
+        CHECK(s->save_error && !s->pending[NN_CHAT_VOLUME].id && s->volume == 45);
+        EVENT(NN_CHAT_SAVE, .data.preference = {NN_CHAT_SET_MUTE, 0});
+        EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_SET_MUTE, 0});
+        EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_CONNECTED, true, "Long-network-name-on-floor-00001", NULL, 1});
+        FRAME("controls-long-ssid");
+        EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_OFFLINE});
+        FRAME("controls-disconnected");
+        EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_RECONNECTING, false, NULL, "Studio"});
+        FRAME("controls-reconnecting");
+        TOUCH(400, 325, 400, 190);
+        CHECK(!s->panel);
+        EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_CONNECTED, true, "Studio", "Studio", 4});
+        nn_chat_app_poll(app, ++now);
+        TOUCH(650, 185, 350, 185);
+        CHECK(s->calendar);
+        FRAME("home-calendar");
+        TOUCH(250, 180, 420, 180);
+        CHECK(s->month == 202611);
+        FRAME("home-calendar-six-weeks");
+        TOUCH(420, 180, 250, 180);
+        CHECK(s->month == 202612);
+        EVENT(NN_CHAT_MONTH, .data.index = 202806);
+        FRAME("home-calendar-leap");
+        EVENT(NN_CHAT_MONTH, .data.index = 202612);
+        nn_chat_app_poll(app, ++now);
+        TOUCH(440, 185, 260, 185);
+        CHECK(s->month == 202701);
+        FRAME("home-calendar-next-year");
+        TOUCH(46, 32, 46, 32);
+        CHECK(s->month == 202612);
+        EVENT(NN_CHAT_MONTH, .data.index = NN_CHAT_FIRST_MONTH);
+        FRAME("home-calendar-first");
+        EVENT(NN_CHAT_MONTH, .data.index = NN_CHAT_LAST_MONTH);
+        FRAME("home-calendar-last");
+        EVENT(NN_CHAT_MONTH, .data.index = 0);
+        EVENT(NN_CHAT_CONTROLS);
+        FRAME("controls-calendar");
+        TOUCH(340, 235, 340, 235);
+        CHECK(!s->panel && s->confirm && nn_dialog_is_open());
+        FRAME("controls-confirm");
+        EVENT(NN_CHAT_DECLINE);
+        nn_chat_app_poll(app, ++now);
+        TOUCH(275, 432, 460, 432);
+        CHECK(!s->calendar);
+        TOUCH(400, 475, 400, 340);
+        CHECK(s->launcher);
+        FRAME("launcher");
+        TOUCH(400, 8, 400, 145);
+        CHECK(s->panel && s->launcher);
+        FRAME("controls-launcher");
+        EVENT(NN_CHAT_BACK);
+        nn_chat_app_poll(app, ++now);
+        TOUCH(400, 125, 400, 250);
+        CHECK(!s->launcher && !s->panel && s->route == NN_CHAT_HOME);
+        EVENT(NN_CHAT_APPS);
+        nn_chat_app_poll(app, ++now);
+        TOUCH(680, 250, 680, 250);
+        CHECK(!s->launcher && s->calendar);
+        EVENT(NN_CHAT_NAV, .data.route = NN_CHAT_HOME);
         EVENT(NN_CHAT_WEATHER,
               .data.weather = {NN_CHAT_STALE, NN_CHAT_PARTLY, 20261230, 215, 180, 260, mock.now.at - 2760000});
         EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_RECONNECTING, false, NULL, "Studio"});
@@ -119,11 +258,35 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         mock.now.utc_offset_minutes = -360;
         FRAME("home-clock-previous-day");
         mock.now.utc_offset_minutes = 420;
+        uint64_t morning = mock.now.at;
+        mock.now.at += (24 * 60 - 9 * 60 - 41) * 60000;
+        FRAME("home-clock-midnight");
+        mock.now.at = UINT64_C(1845340860000);
+        EVENT(NN_CHAT_WEATHER, .data.weather = {.state = NN_CHAT_UNAVAILABLE});
+        FRAME("home-clock-leap");
+        mock.now.at = morning;
         EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_CONNECTED, true, "Studio", "Studio"});
         EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_VOLUME, 45, 0, 100, 5});
         EVENT(NN_CHAT_ABOUT, .data.about = {"ESP32-S31-Korvo-1", "1.0.0"});
         EVENT(NN_CHAT_NAV, .data.route = NN_CHAT_CHAT);
         FRAME("chat-empty");
+        TOUCH(400, 475, 400, 340);
+        CHECK(s->launcher);
+        TOUCH(280, 255, 280, 255);
+        CHECK(!s->launcher && s->route == NN_CHAT_SETTINGS);
+        TOUCH(725, 435, 725, 435);
+        TOUCH(480, 255, 480, 255);
+        CHECK(s->confirm && nn_dialog_is_open());
+        FRAME("launcher-wifi-confirm");
+        EVENT(NN_CHAT_DECLINE);
+        EVENT(NN_CHAT_APPS);
+        nn_chat_app_poll(app, ++now);
+        TOUCH(100, 255, 100, 255);
+        CHECK(s->route == NN_CHAT_CHAT && !s->launcher);
+        TOUCH(725, 435, 725, 435);
+        CHECK(s->launcher);
+        FRAME("launcher-chat");
+        EVENT(NN_CHAT_BACK);
         EVENT(NN_CHAT_PHASE, .data.phase = {1, 1, NN_CHAT_LISTENING});
         EVENT(NN_CHAT_MESSAGE, .data.message = {1, 1, 1, 1, false, false, "What"});
         FRAME("chat-listening");
@@ -147,6 +310,11 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         EVENT(NN_CHAT_MESSAGE, .data.message = {1, 1, 2, 2, true, true,
                                                 u8"Xin ch\u00e0o, h\u00f4m nay tr\u1eddi \u0111\u1eb9p qu\u00e1!"});
         FRAME("chat-vietnamese");
+        TOUCH(400, 8, 400, 145);
+        CHECK(s->panel && s->route == NN_CHAT_CHAT);
+        FRAME("controls-chat");
+        EVENT(NN_CHAT_BACK);
+        nn_chat_app_poll(app, ++now);
         lv_obj_send_event(lv_obj_get_child(lv_obj_get_child(page(screen), -1), -1), LV_EVENT_CLICKED, NULL);
         CHECK(sent.kind == NN_CHAT_STOP && sent.id);
         FRAME("chat-stopping");
@@ -163,13 +331,34 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         EVENT(NN_CHAT_MESSAGE, .data.message = {1, 1, 10, 2, true, true, "Final"});
         nn_chat_app_poll(app, ++now);
         CHECK(lv_obj_get_scroll_y(log) == 32);
+        TOUCH(400, 8, 400, 145);
+        FRAME("controls-chat-scrolled");
+        TOUCH(400, 410, 400, 410);
+        CHECK(!s->panel && lv_obj_get_scroll_y(CHILD(page(screen), 1)) == 32);
         EVENT(NN_CHAT_PHASE, .data.phase = {1, 1, NN_CHAT_RETRY});
         FRAME("chat-interrupted");
+        TOUCH(400, 8, 400, 145);
+        FRAME("controls-chat-history");
+        TOUCH(400, 420, 400, 420);
+        TOUCH(400, 475, 400, 340);
+        CHECK(s->launcher);
+        TOUCH(400, 125, 400, 250);
+        CHECK(!s->launcher && lv_obj_get_scroll_y(CHILD(page(screen), 1)) == 32);
         EVENT(NN_CHAT_PHASE, .data.phase = {1, 1, NN_CHAT_IDLE});
         nn_chat_app_poll(app, now += 60001);
         CHECK(s->route == NN_CHAT_HOME);
         EVENT(NN_CHAT_NAV, .data.route = NN_CHAT_SETTINGS);
         FRAME("chatbot-settings");
+        TOUCH(400, 8, 400, 145);
+        CHECK(s->panel);
+        FRAME("controls-settings");
+        EVENT(NN_CHAT_BACK);
+        nn_chat_app_poll(app, ++now);
+        TOUCH(400, 475, 400, 340);
+        CHECK(s->launcher && s->route == NN_CHAT_SETTINGS);
+        FRAME("launcher-settings");
+        EVENT(NN_CHAT_BACK);
+        nn_chat_app_poll(app, ++now);
         lv_obj_t *prefs = lv_obj_get_child(page(screen), 1);
         lv_obj_send_event(lv_obj_get_child(lv_obj_get_child(prefs, 0), 0), LV_EVENT_CLICKED, NULL);
         FRAME("chatbot-confirm");
@@ -184,8 +373,15 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
                                     {"Long-network-name-on-floor-00001", 1, true}};
         EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_NETWORKS, .networks = nets, .count = 4});
         FRAME("wifi-setup");
+        TOUCH(400, 8, 400, 145);
+        CHECK(s->panel);
+        FRAME("controls-wifi-setup");
+        EVENT(NN_CHAT_BACK);
+        nn_chat_app_poll(app, ++now);
         CLICK(CHILD(CHILD(page(screen), -1), -1));
         FRAME("wifi-advanced");
+        TOUCH(400, 8, 400, 145);
+        CHECK(!s->panel);
         CHECK(!strcmp(lv_textarea_get_text(FIELD), cfg.server_url));
         KEY("s");
         SUBMIT;
@@ -288,8 +484,13 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         now += 5001;
         FRAME("chatbot-settings-error");
         CHECK(s->volume == 50 && s->vi == vi && s->save_error);
+        EVENT(NN_CHAT_SAVE, .data.preference = {NN_CHAT_VOLUME, 45});
+        EVENT(NN_CHAT_RESULT, .data.result = {sent.id, true, 45});
+        CHECK(!s->save_error && s->volume == 45);
         EVENT(NN_CHAT_OPERATION, .data.operation = NN_CHAT_UPGRADING);
         FRAME("chatbot-upgrade");
+        EVENT(NN_CHAT_CONTROLS);
+        FRAME("controls-locked");
         previous = screen;
         screen = lv_obj_create(NULL);
         lv_screen_load(screen);
@@ -331,7 +532,40 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
                                                 .joined = true, .saved = true, .ssid = "Guest"});
         EVENT(NN_CHAT_CONTINUE);
         CHECK(nn_chat_app_state(app)->route == NN_CHAT_HOME);
+        nn_chat_app_id_t apps[NN_CHAT_APP_COUNT];
+        for (unsigned i = 0; i < NN_CHAT_APP_COUNT; i++) apps[i] = (nn_chat_app_id_t)i;
+        cfg.apps = apps;
+        cfg.no_saved_wifi = false;
+        for (unsigned full = 0; full < 2; full++) {
+            previous = screen;
+            screen = lv_obj_create(NULL);
+            lv_screen_load(screen);
+            lv_obj_delete(previous);
+            cfg.app_count = full ? NN_CHAT_APP_COUNT : 0;
+            app = nn_chat_app_create(screen, &mock.hal, &cfg);
+            if (!app) return 1;
+            s = nn_chat_app_state(app);
+            EVENT(NN_CHAT_APPS);
+            if (!full) {
+                FRAME("launcher-empty");
+                continue;
+            }
+            FRAME("launcher-page-1");
+            lv_obj_t *grid = CHILD(screen, 1);
+            for (int col = 0; col < 4; col++) {
+                lv_obj_t *top = CHILD(CHILD(grid, 0), col);
+                lv_obj_t *bottom = CHILD(CHILD(grid, 1), col);
+                CHECK(lv_obj_get_x(top) == lv_obj_get_x(bottom));
+                CHECK(lv_obj_get_width(top) == lv_obj_get_width(bottom));
+            }
+            TOUCH(650, 180, 350, 180);
+            CHECK(s->app_page == 1 && s->launcher && !s->calendar);
+            FRAME("launcher-page-2");
+            TOUCH(200, 180, 390, 180);
+            CHECK(s->app_page == 0 && s->launcher && !s->panel);
+        }
     }
+    lv_indev_delete(device);
     nn_ui_set_decimal_mark('.');
     return failures;
 }

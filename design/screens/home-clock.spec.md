@@ -8,7 +8,7 @@ ISA-101 level: 1 overview · Platform: embedded-4in3
 
 **Purpose.** Show the local time, solar and Vietnamese lunar dates, current weather and today's range, and whether the assistant is ready.
 
-**Structure.** Chatbot shell › StatusBar (Wi-Fi) › shared bottom bar and Apps › clock and dates in the main column, current weather in a side column, and one assistant status line below. The clock uses the `type.idle-clock` role with tabular digits. Weather shows a condition icon and its name, current temperature, and a labeled low/high for the local day. The status line uses StatusDot and text. Keep the healthy clock and weather neutral in both themes.
+**Structure.** Chatbot shell › StatusBar (Wi-Fi) › shared bottom bar and Apps › clock and dates in the main column, current weather in a side column, and the four-day forecast below. The assistant status shares the top row with Wi-Fi. The clock uses the `type.idle-clock` role with tabular digits. Weather shows a condition icon and its name, current temperature, and a labeled low/high for the local day. The status line uses StatusDot and text. Keep the healthy clock and weather neutral in both themes.
 
 **Navigation.** Open at boot when setup is unnecessary, from Home in the bottom bar, after successful first-run setup, or when Chat times out in Idle. Chat and Settings stay reachable from the bottom bar. Accepted wake word or PLAY enters Chat through the firmware. SET follows the shared provisioning entry.
 
@@ -17,7 +17,7 @@ ISA-101 level: 1 overview · Platform: embedded-4in3
 | Field | Source | Presentation |
 |---|---|---|
 | Valid wall time and local timezone, last successful sync | T4 `time_svc`, SNTP plus the firmware's local time policy | Display hours and minutes and the localized Gregorian weekday/date. Continue showing valid local time if the link drops. |
-| Lunar day, month, year and leap-month flag | T4 `lunar`, computed for the local Gregorian date | Label as Vietnamese lunar date in either locale. Update with the solar date on local midnight or a timezone correction. |
+| Lunar day, month, year and leap-month flag | Local T4 calculation in `nn_chat_lunar` for the Gregorian date | Label as Vietnamese lunar date in either locale. Update with the solar date on local midnight or a timezone correction. |
 | Condition, current temperature, today's min/max, local forecast date, last update and freshness | T4 `weather_svc` (PLAN F6 specifies refresh within 30 minutes) | Format Celsius and low/high in labeled order. Give each unavailable field its own fallback. Keep the source local date attached to the forecast. |
 | Wi-Fi phase, assistant phase and service reachability | Firmware link and assistant facts | StatusBar reports Wi-Fi. The assistant line displays readiness, unavailability or the reported operation. |
 
