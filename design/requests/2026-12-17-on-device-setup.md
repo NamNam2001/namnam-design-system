@@ -1,4 +1,4 @@
-# Nube on-device setup and Vietnamese transcript
+# Assistant on-device setup and Vietnamese transcript
 
 Requested by the owner on 2026-12-17, T5d. Type H/F/D, size M. The owner chose local touch entry after T5 Gate 2. The coordinator reviews Gate 3.
 
@@ -10,6 +10,6 @@ Given an unconfigured device, boot opens the network list automatically. Given S
 4. Impact covers native Settings, Wi-Fi setup and Chat on 800x480 and message typography on both panel sizes. The web prototype simulates this panel with local fixtures.
 5. Confirm replacement, block competing actions and discard password drafts. No radio, credential persistence or backend implementation here.
 
-Round 1 (J/F, owner decision) removes alternate setup paths across renderers, specimens and copy before Gate 3. Nube is the only product brand on the panel.
+Round 1 (J/F, owner decision) removes alternate setup paths across renderers, specimens and copy before Gate 3. Assistant is the only product brand on the panel.
 
 Accept after simulator interactions, light and dark frames, Vietnamese glyph checks, verify and parity. Check actual touch and firmware persistence at Gate 3.

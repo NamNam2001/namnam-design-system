@@ -8,7 +8,7 @@ Design philosophy: **Calm Control** (ISA-101 backbone + Apple HIG refinement).
 - Full rules and workflows: [`docs/PLAYBOOK.md`](docs/PLAYBOOK.md)
 - Working with an AI agent (Claude Code, Codex, Cursor, Copilot...): it reads [`AGENTS.md`](AGENTS.md) first.
 
-Nube firmware uses [on-device Wi-Fi setup](design/screens/wifi-setup.spec.md) with a touch keyboard, English chrome and Vietnamese transcripts. The [chatbot specimen](design/screens/chatbot.html) covers Home-clock, Chat, Settings and a local simulation of standalone Wi-Fi setup at 800×480. See [firmware integration](docs/FIRMWARE-GUIDE.md#52-esp32-s31-chatbot-review-target) and the [display model](ui-embedded/modules/chatbot/README.md). After editing bot.* messages, run `node tools/patterns/chatbot-copy.mjs --write`.
+Assistant firmware uses [on-device Wi-Fi setup](design/screens/wifi-setup.spec.md) with a touch keyboard, English chrome and Vietnamese transcripts. The [chatbot specimen](design/screens/chatbot.html) covers Home-clock, Chat, Settings and a local simulation of standalone Wi-Fi setup at 800×480. See [firmware integration](docs/FIRMWARE-GUIDE.md#52-esp32-s31-chatbot-review-target) and the [display model](ui-embedded/modules/chatbot/README.md). After editing bot.* messages, run `node tools/patterns/chatbot-copy.mjs --write`.
 
 ## Quick start
 

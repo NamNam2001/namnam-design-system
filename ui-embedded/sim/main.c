@@ -299,7 +299,7 @@ static int run_window(const char *name)
 {
     lv_tick_set_cb(windows_tick);
     lv_display_t * display =
-        lv_windows_create_display(L"Nube simulator - " PANEL_NAME, PANEL_WIDTH, PANEL_HEIGHT, 100, false, true);
+        lv_windows_create_display(L"UI simulator - " PANEL_NAME, PANEL_WIDTH, PANEL_HEIGHT, 100, false, true);
     if(display == NULL) {
         fprintf(stderr, "FAIL could not open the window\n");
         return 1;

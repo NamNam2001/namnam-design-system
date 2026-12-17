@@ -6,7 +6,7 @@ Brief: [T3 chatbot screens and shared navigation](../requests/2026-12-16-chatbot
 
 ISA-101 level: 3 detail · Platform: embedded-4in3
 
-**T5d device profile.** Nube ships English chrome and Vietnamese message support. The language selector remains in design previews only. Confirming the Wi-Fi row starts an on-device network scan. Advanced in that list opens the server URL editor.
+**T5d device profile.** Assistant ships English chrome and Vietnamese message support. The language selector remains in design previews only. Confirming the Wi-Fi row starts an on-device network scan. Advanced in that list opens the server URL editor.
 
 **Purpose.** Let the owner inspect and re-provision Wi-Fi, adjust speaker volume, change the panel language and find the firmware version.
 

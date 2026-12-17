@@ -97,7 +97,7 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         nn_mock_hal_init(&mock, NULL, t->width, t->height);
         mock.now = (nn_hal_wall_time_t){UINT64_C(1798598460000), 420};
         nn_chat_request_t sent = {0};
-        nn_chat_config_t cfg = {.vi = vi, .server_url = "wss://nube.example/ws", .idle_ms = 60000, .request_ms = 5000, .send = accept, .context = &sent};
+        nn_chat_config_t cfg = {.vi = vi, .server_url = "wss://server.example/ws", .idle_ms = 60000, .request_ms = 5000, .send = accept, .context = &sent};
         nn_chat_app_t *app = nn_chat_app_create(screen, &mock.hal, &cfg);
         if (!app) return 1;
         const nn_chatbot_t *s = nn_chat_app_state(app);
@@ -180,7 +180,7 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         CHECK(!nn_dialog_is_open());
         CHECK(sent.kind == NN_CHAT_SCAN);
         FRAME("wifi-scanning");
-        nn_chat_network_t nets[] = {{"Studio", 4, true}, {"Guest", 3, false}, {"Nube Lab", 2, true},
+        nn_chat_network_t nets[] = {{"Studio", 4, true}, {"Guest", 3, false}, {"Demo Lab", 2, true},
                                     {"Long-network-name-on-floor-00001", 1, true}};
         EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_NETWORKS, .networks = nets, .count = 4});
         FRAME("wifi-setup");
@@ -189,7 +189,7 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         CHECK(!strcmp(lv_textarea_get_text(FIELD), cfg.server_url));
         KEY("s");
         SUBMIT;
-        CHECK(sent.kind == NN_CHAT_SET_SERVER_URL && !strcmp(sent.data.server_url, "wss://nube.example/wss"));
+        CHECK(sent.kind == NN_CHAT_SET_SERVER_URL && !strcmp(sent.data.server_url, "wss://server.example/wss"));
         FRAME("wifi-server-saving");
         EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_URL_SAVED, .server_url = sent.data.server_url});
         nn_chat_app_poll(app, ++now);
@@ -238,7 +238,7 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         FRAME("wifi-visible");
         CLICK(CHILD(CHILD(CHILD(screen, 0), 1), -1));
         SUBMIT;
-        CHECK(sent.kind == NN_CHAT_CONNECT && !strcmp(sent.data.connect.password, "nube2026"));
+        CHECK(sent.kind == NN_CHAT_CONNECT && !strcmp(sent.data.connect.password, "demo2026"));
         FRAME("wifi-joining");
         EVENT(NN_CHAT_PROVISION, .data.setup = {.id = sent.id, .phase = NN_CHAT_FAILURE, .reason = NN_CHAT_PASSWORD});
         FRAME("wifi-password-error");
@@ -309,7 +309,7 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         EVENT(NN_CHAT_DISCARD);
         EVENT(NN_CHAT_ADVANCED);
         nn_chat_app_poll(app, ++now);
-        char long_url[NN_CHAT_URL_BYTES + 1] = "wss://nube.example/";
+        char long_url[NN_CHAT_URL_BYTES + 1] = "wss://server.example/";
         size_t prefix = strlen(long_url);
         memset(long_url + prefix, 'a', NN_CHAT_URL_BYTES - prefix);
         long_url[NN_CHAT_URL_BYTES] = 0;

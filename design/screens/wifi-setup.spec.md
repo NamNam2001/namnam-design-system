@@ -1,4 +1,4 @@
-# Screen · Nube Wi-Fi setup
+# Screen · Assistant Wi-Fi setup
 
 T5d owner decision, 2026-12-17. Standalone embedded-4in3 flow with a local browser simulation. See [brief](../requests/2026-12-17-on-device-setup.md), [RFC 027](../rfcs/027-wifi-setup.md) and [contract v2](../../ui-embedded/modules/chatbot/nn_chatbot.h).
 

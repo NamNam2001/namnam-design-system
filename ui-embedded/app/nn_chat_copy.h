@@ -133,7 +133,7 @@ static const char *const bot_copy[][2] = {
     {u8"Syncing time...", u8"\u0110ang \u0111\u1ed3ng b\u1ed9 gi\u1edd..."},
     {u8"Time unavailable", u8"Ch\u01b0a c\u00f3 gi\u1edd ch\u00ednh x\u00e1c"},
     {u8"You", u8"B\u1ea1n"},
-    {u8"Nube", u8"Nube"},
+    {u8"Assistant", u8"Assistant"},
     {u8"No messages yet", u8"Ch\u01b0a c\u00f3 tin nh\u1eafn"},
     {u8"Connecting...", u8"\u0110ang k\u1ebft n\u1ed1i..."},
     {u8"Listening...", u8"\u0110ang nghe..."},

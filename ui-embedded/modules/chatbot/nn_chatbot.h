@@ -10,6 +10,8 @@
 #define NN_CHAT_SSID_BYTES 32
 #define NN_CHAT_PASSWORD_BYTES 64
 #define NN_CHAT_URL_BYTES 255
+/* Additive v2 config field. Maximum UTF-8 bytes excluding NUL. */
+#define NN_CHAT_ASSISTANT_NAME_BYTES 32
 #define NN_CHAT_MAX_NETWORKS 16
 #define NN_CHAT_LINES 12
 #define NN_CHAT_BYTES 384

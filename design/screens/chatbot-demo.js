@@ -22,7 +22,7 @@
   const networks = [
     { ssid: 'Studio', bars: 4, secured: true },
     { ssid: 'Guest', bars: 3, secured: false },
-    { ssid: 'Nube Lab', bars: 2, secured: true },
+    { ssid: 'Demo Lab', bars: 2, secured: true },
     { ssid: 'Long-network-name-on-floor-00001', bars: 1, secured: true },
   ];
   const setupScenes = [
@@ -75,7 +75,7 @@
     send('setup', { id: s.setup.id, phase, ...extra });
   }
   function ready(results = networks) {
-    report('networks', { networks: results, serverUrl: s.serverUrl || 'wss://nube.example/ws' });
+    report('networks', { networks: results, serverUrl: s.serverUrl || 'wss://server.example/ws' });
   }
   function response(ok) {
     if (s.stop) send('stopResult', { id: s.stop.id, ok });
@@ -176,7 +176,7 @@
       if (name === 'Saving' || name === 'Refused') send('save', { key: 'volume', value: 75 });
       if (name === 'Refused') response(false);
       if (name === 'Long values') {
-        send('network', { wifi: 'offline', online: false, saved: 'Nube-Conference-Room-Floor-005' });
+        send('network', { wifi: 'offline', online: false, saved: 'Demo-Conference-Room-Floor-005' });
         send('metadata', { model: 'Korvo', version: 'development-build-'.repeat(8) });
       }
       if (name === 'Confirmation') send('ask');
@@ -198,7 +198,7 @@
       }
       if (['Advanced', 'Save server', 'Server error'].includes(name)) {
         send('advanced');
-        if (name !== 'Advanced') send('submit', { value: 'wss://nube.example/chat' });
+        if (name !== 'Advanced') send('submit', { value: 'wss://server.example/chat' });
         if (name === 'Server error') report('failed');
       }
       if (['Password entry', 'Joining', 'Saving network', 'Password', 'Timeout', 'Storage error', 'Success'].includes(name)) {

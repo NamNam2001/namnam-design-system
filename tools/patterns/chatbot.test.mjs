@@ -62,7 +62,7 @@ try {
           check(!/namnam/i.test(root.textContent), 'product branding');
           check(!!root.querySelector('.nn-keyboard') === editing, 'keyboard lifecycle');
           if (name === 'Networks') check(root.querySelectorAll('.nn-list-item').length === 4, 'scan results');
-          if (name === 'Speaking') check(root.textContent.includes('Nube'), 'assistant brand');
+          if (name === 'Speaking') check(root.textContent.includes('Assistant'), 'assistant brand');
           check(root.querySelectorAll('.nn-bubble').length === s.lines.length, 'message count');
           if (s.route === 'chat' || s.route === 'home')
             check(root.textContent.includes(NN.t('bot.' + Chatbot.voice(s))), 'assistant label');
@@ -112,11 +112,11 @@ try {
       await action(await label('refresh'));
       await click('Scan results');
       await action(await label('advanced'));
-      assert.equal(await input.inputValue(), 'wss://nube.example/ws');
+      assert.equal(await input.inputValue(), 'wss://server.example/ws');
       await key('s');
       await action(await label('apply'));
       await click('Server saved');
-      assert.equal(await page.evaluate(() => chatDemo.state.serverUrl), 'wss://nube.example/wss');
+      assert.equal(await page.evaluate(() => chatDemo.state.serverUrl), 'wss://server.example/wss');
       await action(await label('other'));
       await key('a');
       await action(await label('next'));

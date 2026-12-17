@@ -12,6 +12,7 @@ typedef struct {
     bool (*send)(void *context, const nn_chat_request_t *request);
     bool no_saved_wifi; /* true at boot starts a scan during create, before the first poll */
     const char *server_url; /* copied at create, use the saved or factory endpoint */
+    const char *assistant_name; /* UTF-8, at most NN_CHAT_ASSISTANT_NAME_BYTES bytes; default Assistant */
 } nn_chat_config_t;
 
 /* Host owns the screen, HAL and session text. Deleting the screen releases the app. */

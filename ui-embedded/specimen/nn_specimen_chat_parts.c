@@ -20,7 +20,7 @@ void nn_specimen_chat_parts(lv_obj_t *screen, const nn_specimen_config_t *config
     lv_obj_set_style_pad_row(column, t->space_sm, 0);
     lv_obj_set_flex_grow(column, 1);
     nn_bubble_create(column, "You", "Will it rain today?");
-    nn_bubble_create(column, "Nube", "Clear until the evening.");
+    nn_bubble_create(column, "Assistant", "Clear until the evening.");
     nn_progress_create(column, "Saving", 60, NULL, false);
     lv_obj_t *group = nn_segmented_create(column, NN_SEGMENTED_WIDTH_FILL);
     nn_segmented_add(group, "First", NULL);

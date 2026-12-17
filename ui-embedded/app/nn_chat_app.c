@@ -23,6 +23,7 @@ struct nn_chat_app {
     nn_chatbot_t model;
     const nn_hal_t *hal;
     nn_chat_config_t config;
+    char assistant_name[NN_CHAT_ASSISTANT_NAME_BYTES + 1];
     lv_obj_t *screen, *bar, *page, *dialog, *log, *preferences, *preview, *time, *field;
     lv_obj_t *controls[NN_CHAT_TICK + 1];
     uint32_t now, day, session;
@@ -317,7 +318,7 @@ static void transcript(app_t *a, bool tail, int32_t y)
         const nn_chat_line_t *l = &s->lines[i];
         if (a->ids[i] == l->id && a->revs[i] == l->rev) continue;
         char role[100];
-        snprintf(role, sizeof role, "%s%s%s", tr(a, l->assistant ? BOT_ASSISTANT : BOT_YOU), l->final ? "" : "  ",
+        snprintf(role, sizeof role, "%s%s%s", l->assistant ? a->assistant_name : tr(a, BOT_YOU), l->final ? "" : "  ",
                  l->final        ? ""
                  : l->incomplete ? tr(a, BOT_INCOMPLETE)
                                  : "...");
@@ -632,11 +633,13 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
 {
     if (!screen || !hal || !hal->wall_clock || !config) return NULL;
     if (config->server_url && strlen(config->server_url) > NN_CHAT_URL_BYTES) return NULL;
+    if (config->assistant_name && strlen(config->assistant_name) > NN_CHAT_ASSISTANT_NAME_BYTES) return NULL;
     app_t *a = lv_malloc_zeroed(sizeof *a);
     if (!a) return NULL;
     a->screen = screen;
     a->hal = hal;
     a->config = *config;
+    snprintf(a->assistant_name, sizeof a->assistant_name, "%s", config->assistant_name && config->assistant_name[0] ? config->assistant_name : "Assistant");
     a->dirty = true;
     nn_chat_init(&a->model, config->vi, config->idle_ms, config->request_ms);
 #ifdef ESP_PLATFORM
