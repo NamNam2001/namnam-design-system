@@ -424,7 +424,7 @@ Modules / Patterns:
 - [~] IdleFace widget and Idle Display module (day clock, scheduled night clock, optional screen-off): web specimens at 7" and 4.3" + scenario test (RFC 022, 2026-12-15); Gate 2 pending
 - [~] EmptyState / ErrorState: one widget, kinds empty / error / loading (RFC 008, 2026-12-15); Gate 2 approved 2026-12-17, including LVGL port
 - [~] QrCode (support cases and product guides): web specimen (RFC 021, 2026-12-15), Gate 2 approved 2026-12-17, including LVGL port; encoder checked against lv_qrcode (`npm run test:qr`)
-- [ ] QuickSettings / ControlCenter
+- [ ] QuickSettings / ControlCenter · [T16 assistant navigation study](../design/features/assistant-navigation.spec.md), Gate 1 pending
 - [ ] Domain modules: <HvacPanel, RelayGroup, ...>
 
 ---
@@ -1185,6 +1185,7 @@ General principles when assigning work:
 | 2026-12-17 | **Gate 2 approval (T5c)**: approve RFCs 023 TranscriptBubble, 024 chatbot shell and Home-clock, 025 chat session, 026 local preferences, and 027 Wi-Fi setup; approve the LVGL ports of Progress / Spinner / Skeleton (RFC 006), EmptyState (008), SegmentedControl (009), and QrCode (021); approve the four chatbot screens. Keep the built-in Montserrat for now; chatbot firmware renders English only. | Record the owner's review decisions and keep the known Vietnamese diacritic gap visible for the later product-wide font choice in PLAYBOOK section 18 Q5. | Nam |
 | 2026-12-17 | **T5d (H/F/D)**. Assistant uses on-device Wi-Fi selection and keyboard entry under chatbot contract v2. Use Montserrat 20 and 22 for Vietnamese transcript bodies. Device chrome stays English. | Owner chose touch entry and Vietnamese assistant replies. Keep P1 unchanged and retain both design locales. | Coordinator Gate 3 pending |
 | 2026-12-17 | **T5d round 1 (J/F)**. Assistant provisioning is standalone. Both renderers use the on-panel keyboard and network list. The browser preview uses local fixtures only. | Remove superseded routes and strings. Limit the generic QR examples to support and documentation. | Owner decision, coordinator Gate 3 pending |
+| 2026-12-17 | **T16 proposal (H/G/F)**. [Assistant navigation](../design/features/assistant-navigation.spec.md) uses a top overlay, a full-width two-page Home and a filtered launcher. Reserve the month table for month swipes and the footer for page swipes. Reuse T5d Wi-Fi confirmation and propose v3 local reports. | Keep conversations in place, avoid competing gestures and fit six weeks with full-size controls. No firmware change at this gate. | Gate 1 pending design and technical review |
 
 ---
 

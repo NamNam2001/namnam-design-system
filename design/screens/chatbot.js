@@ -81,7 +81,7 @@
     for (const l of s.lines) {
       const key = s.session + '-' + l.id;
       const props = {
-        speaker: t(l.role),
+        speaker: l.role === 'assistant' ? s.config?.assistant_name || t(l.role) : t(l.role),
         text: l.text,
         partial: !l.final && !l.incomplete,
         suffix: l.incomplete ? t('incomplete') : l.final ? '' : '…',
@@ -312,6 +312,9 @@
     }
     const prefs = root.querySelector('#preferences');
     if (prefs) prefs.scrollTop = sy;
+    confirmWifi(root, s, dispatch);
+  }
+  function confirmWifi(root, s, dispatch) {
     if (s.confirm) {
       const dialog = NN.dialog({
         status: 'warning',
@@ -330,5 +333,6 @@
       dialog.showModal();
     }
   }
+  render.confirmWifi = confirmWifi;
   window.renderChatbot = render;
 })();

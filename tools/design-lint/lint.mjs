@@ -45,9 +45,10 @@ const baseName = (p) => p.split(/[\\/]/).pop();
 
 const componentCss = listFiles(COMPONENTS, '.css');
 const specFiles = listFiles(COMPONENTS, '.spec.json');
+const screenCss = listFiles(SCREENS, '.css');
 
 // ---------------------------------------------------------------- raw-value
-for (const file of componentCss) {
+for (const file of [...componentCss, ...screenCss]) {
   const css = stripCssComments(read(file));
   for (const m of css.matchAll(/#[0-9a-fA-F]{3,8}\b/g)) report('raw-value', file, `hex color ${m[0]}: use a color token`, lineOf(css, m.index));
   // 1em is allowed as the unit multiplier in calc(token * 1em); percentages and unitless numbers are layout math.
@@ -64,7 +65,7 @@ if (!existsSync(tokensCssPath)) {
   report('token-ref', tokensCssPath, 'missing: run "npm run tokens" first');
 } else {
   definedTokens = new Set([...read(tokensCssPath).matchAll(/(--nn-[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
-  const sources = [...componentCss, ...listFiles(SPECIMEN, '.css'), ...listFiles(SPECIMEN, '.html'), ...listFiles(SPECIMEN, '.js'), ...listFiles(COMPONENTS, '.js'), ...listFiles(SCREENS, '.html'), ...listFiles(SCREENS, '.js')];
+  const sources = [...componentCss, ...screenCss, ...listFiles(SPECIMEN, '.css'), ...listFiles(SPECIMEN, '.html'), ...listFiles(SPECIMEN, '.js'), ...listFiles(COMPONENTS, '.js'), ...listFiles(SCREENS, '.html'), ...listFiles(SCREENS, '.js')];
   for (const file of sources) {
     const text = file.endsWith('.css') ? stripCssComments(read(file)) : read(file);
     for (const m of text.matchAll(/var\((--nn-[a-z0-9-]+)/g)) {
@@ -287,7 +288,7 @@ for (const file of componentCss) {
 const englishTargets = [
   join(ROOT, 'README.md'), join(ROOT, 'AGENTS.md'), join(ROOT, 'docs', 'PLAYBOOK.md'),
   ...listFiles(SPECIMEN, '.html'), ...listFiles(SPECIMEN, '.js'), ...listFiles(SPECIMEN, '.css'),
-  ...listFiles(SCREENS, '.html'), ...listFiles(SCREENS, '.js'),
+  ...screenCss, ...listFiles(SCREENS, '.html'), ...listFiles(SCREENS, '.js'),
   ...listFiles(join(ROOT, 'design', 'contracts'), '.js'), ...listFiles(join(ROOT, 'design', 'contracts'), '.md'),
   ...componentCss, ...listFiles(COMPONENTS, '.js'), ...listFiles(join(SPECIMEN, 'modules'), '.js'), ...specFiles,
   ...listFiles(join(ROOT, 'tokens'), '.json'), ...listFiles(componentDir, '.json'),

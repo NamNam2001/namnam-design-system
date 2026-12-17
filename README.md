@@ -10,6 +10,8 @@ Design philosophy: **Calm Control** (ISA-101 backbone + Apple HIG refinement).
 
 Assistant firmware uses [on-device Wi-Fi setup](design/screens/wifi-setup.spec.md) with a touch keyboard, English chrome and Vietnamese transcripts. The [chatbot specimen](design/screens/chatbot.html) covers Home-clock, Chat, Settings and a local simulation of standalone Wi-Fi setup at 800×480. See [firmware integration](docs/FIRMWARE-GUIDE.md#52-esp32-s31-chatbot-review-target) and the [display model](ui-embedded/modules/chatbot/README.md). After editing bot.* messages, run `node tools/patterns/chatbot-copy.mjs --write`.
 
+The [T16 Gate 1 preview](design/screens/assistant-nav.html) explores quick controls, Home clock and calendar, and the app launcher on the same panel. [Review the design and proposed v3 additions](design/features/assistant-navigation.spec.md) or [compare the screenshots](design/screens/review/t16/README.md). The firmware contract remains at v2.
+
 ## Quick start
 
 ```bash

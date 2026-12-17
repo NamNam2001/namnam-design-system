@@ -120,6 +120,7 @@
     ['segmented.html', 'Segmented'],
     ['nav-rail.html', 'Nav rail'],
     ['../screens/chatbot.html', 'Chatbot'],
+    ['../screens/assistant-nav.html', 'Assistant navigation'],
     ['../screens/panel.html', 'Panel (screens)'],
     ['dialog.html', 'Dialog'],
     ['sheet.html', 'Sheet'],

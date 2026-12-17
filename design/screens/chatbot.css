@@ -1,0 +1,27 @@
+.bot { display:grid; grid-template-rows:auto minmax(0,1fr); width:var(--ds-screen-w);height:var(--ds-screen-h);
+  background:var(--nn-bg-canvas); color:var(--nn-text-primary); font-size:var(--nn-type-body-size);
+  line-height:var(--nn-type-body-line-height); overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.bot-layout {display:grid; grid-template-columns:auto minmax(0,1fr); min-height:0}
+.bot-page,.bot-stack,.bot-scroll {display:flex;flex-direction:column;min-height:0;min-width:0;gap:var(--nn-space-sm)}
+.bot-page {padding:var(--nn-space-md);justify-content:center}
+.bot-scroll {overflow-y:auto;flex:1;scrollbar-width:thin}
+.bot-scroll > * {flex:none}
+.bot-row {display:flex;align-items:center;gap:var(--nn-space-sm);min-width:0}
+.bot-leading {flex:1}
+.bot-between {justify-content:space-between}
+.bot-center {align-items:center;justify-content:center}
+.bot-title {font-size:var(--nn-type-title-size);line-height:var(--nn-type-title-line-height);font-weight:var(--nn-font-weight-semibold)}
+.bot-caption {font-size:var(--nn-type-caption-size);line-height:var(--nn-type-caption-line-height);color:var(--nn-text-secondary)}
+.bot-time {font-size:var(--nn-type-idle-clock-size);line-height:var(--nn-type-idle-clock-line-height);font-weight:var(--nn-font-weight-semibold)}
+.bot-weather {font-size:var(--nn-type-display-size);line-height:var(--nn-type-display-line-height);font-weight:var(--nn-font-weight-semibold)}
+.bot-forecast {border-left:var(--nn-stroke-border) solid var(--nn-border-default);padding-left:var(--nn-space-lg);width:45%}
+.bot-page[data-screen="setup"] {padding-block:var(--nn-space-xs);gap:var(--nn-space-xs)}
+.bot-signal {min-height:var(--nn-icon-size-lg)}
+.bot-editor {grid-row:1 / -1;justify-content:space-between}
+.bot-editor .bot-stack {gap:var(--nn-space-none)}
+.bot-editor .bot-caption {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bot-page[data-screen="settings"] {padding-block:var(--nn-space-xs)}
+#preferences {gap:var(--nn-space-xs)}
+.bot-scenarios {display:flex;flex-wrap:wrap;gap:var(--nn-space-xs);margin-top:var(--nn-space-sm)}
+.bot-scenarios button {font:inherit;background:var(--nn-bg-surface-1);color:var(--nn-text-primary);
+  padding:var(--nn-space-xs);border:var(--nn-stroke-border) solid var(--nn-border-default);border-radius:var(--nn-radius-sm);cursor:pointer}
