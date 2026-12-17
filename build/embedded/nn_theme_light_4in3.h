@@ -19,6 +19,11 @@
 #define NN_TK_SPACE_2XL 48
 #define NN_TK_SPACE_3XL 64
 
+/* ---- gesture ---- */
+#define NN_TK_GESTURE_EDGE 24
+#define NN_TK_GESTURE_TRAVEL 64
+#define NN_TK_GESTURE_CROSS 32
+
 /* ---- radius ---- */
 #define NN_TK_RADIUS_SM 8
 #define NN_TK_RADIUS_MD 12

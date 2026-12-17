@@ -174,7 +174,7 @@
         range('brightness', 'brightness_6', t('brightness'))),
       box('tiles',
         tile({ title: t('mute'), subtitle: s.pending.muted ? bot('saving') : s.muted == null ?
-          t('unavailable') : s.muted ? DS.L({ en: 'On', vi: 'Bật' }) : NN.t('off'), trailing: mute }),
+          t('unavailable') : t(s.muted ? 'on' : 'off'), trailing: mute }),
         tile({ icon: signal(s), title: bot(s.wifi), subtitle: s.ssid || bot('setup'),
           status: s.wifi !== 'connected' ? 'warning' : null, interactive: true,
           disabled: Chatbot.locked(s), onClick: () => send('open', 'wifi') }),

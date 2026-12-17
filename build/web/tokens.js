@@ -84,6 +84,27 @@ window.DS_TOKENS = {
         "cssVar": "--nn-space-3xl",
         "c": "NN_TK_SPACE_3XL"
       },
+      "gesture.edge": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "24px",
+        "cssVar": "--nn-gesture-edge",
+        "c": "NN_TK_GESTURE_EDGE"
+      },
+      "gesture.travel": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "24px",
+        "cssVar": "--nn-gesture-travel",
+        "c": "NN_TK_GESTURE_TRAVEL"
+      },
+      "gesture.cross": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "32px",
+        "cssVar": "--nn-gesture-cross",
+        "c": "NN_TK_GESTURE_CROSS"
+      },
       "radius.sm": {
         "type": "dimension",
         "layer": "semantic",
@@ -4502,6 +4523,27 @@ window.DS_TOKENS = {
         "css": "64px",
         "cssVar": "--nn-space-3xl",
         "c": "NN_TK_SPACE_3XL"
+      },
+      "gesture.edge": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "24px",
+        "cssVar": "--nn-gesture-edge",
+        "c": "NN_TK_GESTURE_EDGE"
+      },
+      "gesture.travel": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "48px",
+        "cssVar": "--nn-gesture-travel",
+        "c": "NN_TK_GESTURE_TRAVEL"
+      },
+      "gesture.cross": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "32px",
+        "cssVar": "--nn-gesture-cross",
+        "c": "NN_TK_GESTURE_CROSS"
       },
       "radius.sm": {
         "type": "dimension",
@@ -8922,6 +8964,27 @@ window.DS_TOKENS = {
         "cssVar": "--nn-space-3xl",
         "c": "NN_TK_SPACE_3XL"
       },
+      "gesture.edge": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "24px",
+        "cssVar": "--nn-gesture-edge",
+        "c": "NN_TK_GESTURE_EDGE"
+      },
+      "gesture.travel": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "64px",
+        "cssVar": "--nn-gesture-travel",
+        "c": "NN_TK_GESTURE_TRAVEL"
+      },
+      "gesture.cross": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "32px",
+        "cssVar": "--nn-gesture-cross",
+        "c": "NN_TK_GESTURE_CROSS"
+      },
       "radius.sm": {
         "type": "dimension",
         "layer": "semantic",
@@ -13340,6 +13403,27 @@ window.DS_TOKENS = {
         "css": "64px",
         "cssVar": "--nn-space-3xl",
         "c": "NN_TK_SPACE_3XL"
+      },
+      "gesture.edge": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "24px",
+        "cssVar": "--nn-gesture-edge",
+        "c": "NN_TK_GESTURE_EDGE"
+      },
+      "gesture.travel": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "24px",
+        "cssVar": "--nn-gesture-travel",
+        "c": "NN_TK_GESTURE_TRAVEL"
+      },
+      "gesture.cross": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "32px",
+        "cssVar": "--nn-gesture-cross",
+        "c": "NN_TK_GESTURE_CROSS"
       },
       "radius.sm": {
         "type": "dimension",
@@ -17760,6 +17844,27 @@ window.DS_TOKENS = {
         "cssVar": "--nn-space-3xl",
         "c": "NN_TK_SPACE_3XL"
       },
+      "gesture.edge": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "24px",
+        "cssVar": "--nn-gesture-edge",
+        "c": "NN_TK_GESTURE_EDGE"
+      },
+      "gesture.travel": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "48px",
+        "cssVar": "--nn-gesture-travel",
+        "c": "NN_TK_GESTURE_TRAVEL"
+      },
+      "gesture.cross": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "32px",
+        "cssVar": "--nn-gesture-cross",
+        "c": "NN_TK_GESTURE_CROSS"
+      },
       "radius.sm": {
         "type": "dimension",
         "layer": "semantic",
@@ -22178,6 +22283,27 @@ window.DS_TOKENS = {
         "css": "64px",
         "cssVar": "--nn-space-3xl",
         "c": "NN_TK_SPACE_3XL"
+      },
+      "gesture.edge": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "24px",
+        "cssVar": "--nn-gesture-edge",
+        "c": "NN_TK_GESTURE_EDGE"
+      },
+      "gesture.travel": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "64px",
+        "cssVar": "--nn-gesture-travel",
+        "c": "NN_TK_GESTURE_TRAVEL"
+      },
+      "gesture.cross": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "32px",
+        "cssVar": "--nn-gesture-cross",
+        "c": "NN_TK_GESTURE_CROSS"
       },
       "radius.sm": {
         "type": "dimension",

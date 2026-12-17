@@ -5,8 +5,12 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* v2 uses on-device provisioning. All capacities are UTF-8 bytes excluding NUL. */
-#define NN_CHAT_CONTRACT_VERSION 2
+/* v3 retains v2 on-device provisioning. All capacities are UTF-8 bytes excluding NUL. */
+#define NN_CHAT_CONTRACT_VERSION 3
+#define NN_CHAT_FORECAST_DAYS 4
+#define NN_CHAT_DAY_LABEL_BYTES 12
+#define NN_CHAT_FIRST_MONTH 200601u
+#define NN_CHAT_LAST_MONTH 204912u
 #define NN_CHAT_SSID_BYTES 32
 #define NN_CHAT_PASSWORD_BYTES 64
 #define NN_CHAT_URL_BYTES 255
@@ -49,7 +53,8 @@ typedef enum {
 typedef enum { NN_CHAT_FAILED, NN_CHAT_PASSWORD, NN_CHAT_TIMEOUT, NN_CHAT_STORAGE } nn_chat_reason_t;
 typedef enum {
     NN_CHAT_VOLUME, NN_CHAT_LANGUAGE, NN_CHAT_STOP,
-    NN_CHAT_SCAN, NN_CHAT_CONNECT, NN_CHAT_SET_SERVER_URL, NN_CHAT_CANCEL
+    NN_CHAT_SCAN, NN_CHAT_CONNECT, NN_CHAT_SET_SERVER_URL, NN_CHAT_CANCEL,
+    NN_CHAT_SET_BRIGHTNESS, NN_CHAT_SET_MUTE
 } nn_chat_intent_t;
 
 /* Dispatch only nonzero IDs. Copy synchronously, never log, erase after use.
@@ -57,7 +62,7 @@ typedef enum {
 typedef struct {
     uint32_t id, session, turn;
     nn_chat_intent_t kind;
-    int value; /* volume percent or vi flag */
+    int value; /* Volume or brightness percent 0..100, language or mute 0..1. */
     union {
         struct {
             char ssid[NN_CHAT_SSID_BYTES + 1];
@@ -84,6 +89,30 @@ typedef struct {
     bool is_day;
     int16_t wmo_code;
 } nn_chat_weather_t;
+
+/* Local calendar, Monday index 0. Vietnamese lunar dates use UTC+7.
+ * No I/O. Unsupported Gregorian months return false without modifying out. */
+typedef struct {
+    unsigned count, first_weekday;
+    nn_chat_lunar_t days[31];
+} nn_chat_month_t;
+bool nn_chat_month(uint32_t yyyymm, nn_chat_month_t *out);
+bool nn_chat_lunar(uint32_t yyyymmdd, nn_chat_lunar_t *out);
+uint32_t nn_chat_next_day(uint32_t yyyymmdd);
+
+typedef struct {
+    uint32_t date; /* Local YYYYMMDD, unique, base + 1 through base + 4. */
+    char label[NN_CHAT_DAY_LABEL_BYTES + 1]; /* Short weekday, empty derives from date. */
+    nn_chat_sky_t sky;
+    int min, max; /* Tenths Celsius, INT_MIN for missing. */
+} nn_chat_forecast_day_t;
+typedef struct {
+    nn_chat_source_t state;
+    uint32_t base;
+    uint64_t updated_ms;
+    unsigned count;
+    nn_chat_forecast_day_t days[NN_CHAT_FORECAST_DAYS]; /* Copied on dispatch. */
+} nn_chat_forecast_t;
 typedef struct {
     char ssid[NN_CHAT_SSID_BYTES + 1]; /* nonempty, NUL-terminated */
     uint8_t bars; /* 1 (weak) through 4 (strong) */
@@ -145,6 +174,13 @@ typedef struct {
     nn_chat_voice_t voice;
     uint32_t session, turn, closed, last_message, count;
     nn_chat_line_t lines[NN_CHAT_LINES];
+    nn_chat_pending_t brightness_pending, mute_pending;
+    bool brightness_ready, mute_ready, muted, panel, launcher, calendar;
+    int brightness;
+    uint8_t bars;
+    nn_chat_forecast_t forecast;
+    uint32_t month; /* YYYYMM or zero to follow the clock. */
+    unsigned app_page;
 } nn_chatbot_t;
 
 typedef enum {
@@ -175,7 +211,10 @@ typedef enum {
     NN_CHAT_BACK,
     NN_CHAT_PROVISION,
     NN_CHAT_CONTINUE,
-    NN_CHAT_TICK
+    NN_CHAT_TICK,
+    NN_CHAT_FORECAST, /* data.forecast */
+    NN_CHAT_CONTROLS, NN_CHAT_APPS, NN_CHAT_CALENDAR, NN_CHAT_MONTH, /* data.index = YYYYMM, 0 today */
+    NN_CHAT_APP_PAGE /* data.index, zero based */
 } nn_chat_event_kind_t;
 typedef struct {
     nn_chat_event_kind_t kind;
@@ -184,10 +223,12 @@ typedef struct {
             nn_chat_link_t wifi;
             bool online;
             const char *ssid, *saved;
+            uint8_t bars; /* Connected 1..4, 0 unknown. */
         } network;
         nn_chat_operation_t operation;
         nn_chat_lunar_t lunar;
         nn_chat_weather_t weather;
+        nn_chat_forecast_t forecast;
         struct {
             const char *model, *version;
         } about;
@@ -202,6 +243,9 @@ typedef struct {
             const char *text;
         } message;
         struct {
+            /* NN_CHAT_REPORT sets the value. NN_CHAT_SAVE requests a change.
+             * Volume supports an optional range and step. Brightness uses 0..100
+             * with a safe firmware floor. Mute is 0 or 1 and preserves volume. */
             nn_chat_intent_t key;
             int value, min, max, step;
         } preference;

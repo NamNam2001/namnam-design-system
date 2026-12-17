@@ -12,6 +12,8 @@ file(GLOB NN_TOKEN_TABLES ${NN_TOKENS_DIR}/nn_tokens_*.c)
 
 set(NN_UI_SOURCES
     ${NN_UI_ROOT}/modules/chatbot/nn_chatbot.c
+    ${NN_UI_ROOT}/modules/chatbot/nn_chat_calendar.c
+    ${NN_UI_ROOT}/modules/chatbot/nn_chat_gesture.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chat_text.c
     ${NN_UI_ROOT}/core/nn_ui.c
     ${NN_UI_ROOT}/core/nn_font_clock_88.c
@@ -106,6 +108,9 @@ else()
     add_library(namnam_ui STATIC ${NN_UI_SOURCES})
     target_include_directories(namnam_ui PUBLIC ${NN_UI_INCLUDES})
     target_link_libraries(namnam_ui PUBLIC lvgl)
+    if(NOT MSVC)
+        target_link_libraries(namnam_ui PUBLIC m)
+    endif()
     if(MSVC)
         target_compile_options(namnam_ui PRIVATE /W4)
     else()

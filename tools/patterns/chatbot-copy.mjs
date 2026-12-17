@@ -8,11 +8,11 @@ vm.runInNewContext(readFileSync(new URL('../../design/specimen/components/widget
   window,
 });
 const { en, vi } = window.NN.MESSAGES;
-const keys = Object.keys(en).filter((k) => k.startsWith('bot.'));
+const keys = Object.keys(en).filter((k) => k.startsWith('bot.') || k.startsWith('desk.'));
 const literal = (text) =>
   'u8' +
   JSON.stringify(text.replaceAll('…', '...')).replace(/[^\x00-\x7f]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
-const name = (key) => 'BOT_' + key.slice(4).toUpperCase();
+const name = (key) => key.replace('.', '_').toUpperCase();
 const out = [
   '/* Generated from widgets.js by tools/patterns/chatbot-copy.mjs --write. */',
   '#pragma once',

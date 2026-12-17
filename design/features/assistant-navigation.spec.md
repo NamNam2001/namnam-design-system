@@ -4,9 +4,9 @@ Gate 1 approved with unified bottom navigation · [Brief and impact](../requests
 
 Keep the current task visible while changing a setting. Keep both dates and the forecast within a single swipe of Home. Show only apps that can open.
 
-## Additive chatbot contract proposal
+## Additive chatbot contract v3
 
-Tech lead owns the interface. Firmware confirms the hardware ranges and T4 data. This is a design for v3 of [nn_chatbot.h](../../ui-embedded/modules/chatbot/nn_chatbot.h). The checked-in header stays at v2 for review. Append enum values and fields, preserve old values and entry points, rebuild both sides together. No new transport, topics, credentials or network lookup.
+Tech lead owns the interface. Firmware confirms the hardware ranges and T4 data. See v3 of [nn_chatbot.h](../../ui-embedded/modules/chatbot/nn_chatbot.h). Existing enum values and entry points are preserved. Rebuild both sides together. No new transport, topics, credentials or network lookup.
 
 Use the v2 event entry point as the setter. Call event and poll on the UI task under the same LVGL lock as v2. Producers queue snapshots. Copy borrowed arrays and pointed-to text synchronously before returning unless the v2 field already requires session lifetime. Copy outbound requests synchronously. Keep secrets out of logs. Use config.assistant_name (up to 32 UTF-8 bytes excluding NUL, fallback Assistant). Device chrome stays English. Vietnamese content and localized design fixtures are independent.
 
@@ -18,9 +18,9 @@ Use the v2 event entry point as the setter. Call event and poll on the UI task u
 | Command outcomes | Extend the save guard to the open panel for these three keys. Reserve independent pending slots without indexing the existing three-slot array by new enum values. Nonzero unique request ID, monotonic start and request_ms deadline. NN_CHAT_RESULT returns ID, success and applied value. Ignore late or unmatched IDs. |
 | Wi-Fi | Append bars to NN_CHAT_NETWORK with existing link enum, session-lived SSID (up to 32 UTF-8 bytes), saved and independent online flag. 1–4 bars when known, 0 unknown. Omit current SSID when offline. Reuse NN_CHAT_ASK → DECLINE or CONFIRM → T5d setup. No second setup request. |
 | NN_CHAT_FORECAST | Source state, local YYYYMMDD base date, updated_ms, count 0–4 and copied forecast[4]. Each record has a distinct local date in base + 1…4 days, short day label (up to 12 UTF-8 bytes excluding NUL, derive from date if absent), nn_chat_sky_t icon code and integer min/max in tenths °C like v2. INT_MIN is missing. Reject reversed ranges. Match by date across midnight. |
-| NN_CHAT_LUNAR_MONTH | T4 computes locally. No conversion routine was found in NamNam. On entry or month change request NN_CHAT_GET_LUNAR_MONTH with nonzero ID and Gregorian YYYYMM in value. Reply with ID, YYYYMM, source state, count and up to 31 copied nn_chat_lunar_t records keyed by local solar date. Lunar day 1–30, month 1–12, year and leap flag. Require unique dates in that month. Missing entries stay blank. Ignore superseded IDs. On failure or request_ms timeout keep the solar grid. |
+| Local lunar month | nn_chat_month computes the month on-device with the tested T4 routine. See [contract limits](../../ui-embedded/modules/chatbot/README.md). No transport request. |
 
-Validate before applying. A missing report never implies zero or false. Keep v2 NN_CHAT_CLOCK and NN_CHAT_WEATHER independent. Invalidate wrong-day data after a time correction. The HTML uses illustrative month tables, local reports and review buttons in place of hardware.
+Validate before applying. A missing report never implies zero or false. Keep v2 NN_CHAT_CLOCK and NN_CHAT_WEATHER independent. Invalidate wrong-day data after a time correction. The HTML uses illustrative month tables and local reports. The LVGL calendar computes lunar records on-device.
 
 ## Flow and touch ownership
 

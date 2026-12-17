@@ -13,6 +13,10 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .space_xl = 32,
     .space_2xl = 48,
     .space_3xl = 64,
+    /* ---- gesture ---- */
+    .gesture_edge = 24,
+    .gesture_travel = 64,
+    .gesture_cross = 32,
     /* ---- radius ---- */
     .radius_sm = 8,
     .radius_md = 12,

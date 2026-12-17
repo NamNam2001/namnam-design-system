@@ -14,6 +14,9 @@
   --nn-space-xl: 32px;
   --nn-space-2xl: 48px;
   --nn-space-3xl: 64px;
+  --nn-gesture-edge: 24px;
+  --nn-gesture-travel: 24px;
+  --nn-gesture-cross: 32px;
   --nn-radius-sm: 8px;
   --nn-radius-md: 12px;
   --nn-radius-lg: 20px;
@@ -650,6 +653,9 @@
   --nn-space-xl: 32px;
   --nn-space-2xl: 48px;
   --nn-space-3xl: 64px;
+  --nn-gesture-edge: 24px;
+  --nn-gesture-travel: 48px;
+  --nn-gesture-cross: 32px;
   --nn-radius-sm: 8px;
   --nn-radius-md: 12px;
   --nn-radius-lg: 20px;
@@ -1286,6 +1292,9 @@
   --nn-space-xl: 32px;
   --nn-space-2xl: 48px;
   --nn-space-3xl: 64px;
+  --nn-gesture-edge: 24px;
+  --nn-gesture-travel: 64px;
+  --nn-gesture-cross: 32px;
   --nn-radius-sm: 8px;
   --nn-radius-md: 12px;
   --nn-radius-lg: 20px;
@@ -1922,6 +1931,9 @@
   --nn-space-xl: 32px;
   --nn-space-2xl: 48px;
   --nn-space-3xl: 64px;
+  --nn-gesture-edge: 24px;
+  --nn-gesture-travel: 24px;
+  --nn-gesture-cross: 32px;
   --nn-radius-sm: 8px;
   --nn-radius-md: 12px;
   --nn-radius-lg: 20px;
@@ -2557,6 +2569,9 @@
   --nn-space-xl: 32px;
   --nn-space-2xl: 48px;
   --nn-space-3xl: 64px;
+  --nn-gesture-edge: 24px;
+  --nn-gesture-travel: 48px;
+  --nn-gesture-cross: 32px;
   --nn-radius-sm: 8px;
   --nn-radius-md: 12px;
   --nn-radius-lg: 20px;
@@ -3192,6 +3207,9 @@
   --nn-space-xl: 32px;
   --nn-space-2xl: 48px;
   --nn-space-3xl: 64px;
+  --nn-gesture-edge: 24px;
+  --nn-gesture-travel: 64px;
+  --nn-gesture-cross: 32px;
   --nn-radius-sm: 8px;
   --nn-radius-md: 12px;
   --nn-radius-lg: 20px;

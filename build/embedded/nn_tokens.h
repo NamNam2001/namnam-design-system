@@ -44,6 +44,10 @@ typedef struct {
     int32_t space_xl;
     int32_t space_2xl;
     int32_t space_3xl;
+    /* ---- gesture ---- */
+    int32_t gesture_edge;
+    int32_t gesture_travel;
+    int32_t gesture_cross;
     /* ---- radius ---- */
     int32_t radius_sm;
     int32_t radius_md;

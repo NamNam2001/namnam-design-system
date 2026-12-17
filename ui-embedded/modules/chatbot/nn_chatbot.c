@@ -1,5 +1,6 @@
 #include "nn_chatbot.h"
 #include <string.h>
+#include <limits.h>
 
 void nn_chat_init(nn_chatbot_t *s, bool vi, uint32_t idle_ms, uint32_t request_ms)
 {
@@ -26,7 +27,7 @@ bool nn_chat_can_cancel(const nn_chatbot_t *s)
 }
 static bool idle(const nn_chatbot_t *s)
 {
-    return s->route == NN_CHAT_CHAT && s->voice == NN_CHAT_IDLE && nn_chat_available(s) && !nn_chat_locked(s);
+    return !s->panel && !s->launcher && s->route == NN_CHAT_CHAT && s->voice == NN_CHAT_IDLE && nn_chat_available(s) && !nn_chat_locked(s);
 }
 static void finish(nn_chatbot_t *s, nn_chat_voice_t voice)
 {
@@ -176,17 +177,60 @@ static void message(nn_chatbot_t *s, const nn_chat_event_t *e)
     nn_chat_text(line->text, e->data.message.text);
 }
 
+static const nn_chat_intent_t keys[] = {
+    NN_CHAT_VOLUME, NN_CHAT_LANGUAGE, NN_CHAT_STOP, NN_CHAT_SET_BRIGHTNESS, NN_CHAT_SET_MUTE
+};
+static nn_chat_pending_t *slot(nn_chatbot_t *s, nn_chat_intent_t k)
+{
+    if (k == NN_CHAT_SET_BRIGHTNESS) return &s->brightness_pending;
+    if (k == NN_CHAT_SET_MUTE) return &s->mute_pending;
+    return (unsigned)k <= NN_CHAT_STOP ? &s->pending[k] : NULL;
+}
+
+static bool valid_value(const nn_chatbot_t *s, nn_chat_intent_t k, int v)
+{
+    if (k == NN_CHAT_VOLUME) return v >= s->min && v <= s->max;
+    if (k == NN_CHAT_SET_BRIGHTNESS) return v >= 0 && v <= 100;
+    return (k == NN_CHAT_SET_MUTE || k == NN_CHAT_LANGUAGE) && (v == 0 || v == 1);
+}
+
+static bool changed(const nn_chatbot_t *s, nn_chat_intent_t k, int v)
+{
+    if (!valid_value(s, k, v)) return false;
+    if (k == NN_CHAT_VOLUME) return s->volume_ready && v != s->volume && (v - s->min) % s->step == 0;
+    if (k == NN_CHAT_LANGUAGE) return s->language_ready && v != s->vi;
+    if (k == NN_CHAT_SET_BRIGHTNESS) return s->brightness_ready && v != s->brightness;
+    return s->mute_ready && v != s->muted;
+}
+
 static void preference(nn_chatbot_t *s, nn_chat_intent_t k, int v)
 {
-    if (k == NN_CHAT_VOLUME) {
-        s->volume = v;
-        s->volume_ready = true;
-    }
-    if (k == NN_CHAT_LANGUAGE) {
-        s->vi = v != 0;
-        s->language_ready = true;
+    switch (k) {
+    case NN_CHAT_VOLUME: s->volume = v; s->volume_ready = true; break;
+    case NN_CHAT_LANGUAGE: s->vi = v != 0; s->language_ready = true; break;
+    case NN_CHAT_SET_BRIGHTNESS: s->brightness = v; s->brightness_ready = true; break;
+    case NN_CHAT_SET_MUTE: s->muted = v != 0; s->mute_ready = true; break;
+    default: break;
     }
 }
+
+static bool valid_forecast(const nn_chat_forecast_t *f)
+{
+    if (f->count > NN_CHAT_FORECAST_DAYS || (unsigned)f->state > NN_CHAT_STALE) return false;
+    if (f->state < NN_CHAT_FRESH) return !f->count;
+    uint32_t last = f->base;
+    for (unsigned i = 0; i < NN_CHAT_FORECAST_DAYS; i++) last = nn_chat_next_day(last);
+    if (!last) return false;
+    for (unsigned i = 0; i < f->count; i++) {
+        const nn_chat_forecast_day_t *d = &f->days[i];
+        if (!memchr(d->label, 0, sizeof d->label) || (unsigned)d->sky > NN_CHAT_HEAVY_RAIN ||
+            !nn_chat_next_day(d->date) || d->date <= f->base || d->date > last ||
+            (d->max != INT_MIN && d->min > d->max)) return false;
+        for (unsigned j = 0; j < i; j++) if (d->date == f->days[j].date) return false;
+    }
+    return true;
+}
+
 /* Open-Meteo current weather_code and is_day. */
 static nn_chat_sky_t weather_sky(int16_t code, bool is_day)
 {
@@ -239,7 +283,10 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
     nn_chat_request_t out = {0};
     switch (e->kind) {
     case NN_CHAT_NETWORK:
+        if ((unsigned)e->data.network.wifi > NN_CHAT_CONNECTED || e->data.network.bars > 4 ||
+            (e->data.network.ssid && strlen(e->data.network.ssid) > NN_CHAT_SSID_BYTES)) break;
         s->wifi = e->data.network.wifi;
+        s->bars = s->wifi == NN_CHAT_CONNECTED ? e->data.network.bars : 0;
         s->online = e->data.network.online;
         s->ssid = e->data.network.ssid;
         s->saved = e->data.network.saved;
@@ -247,7 +294,7 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         break;
     case NN_CHAT_OPERATION:
         s->operation = e->data.operation;
-        if (s->operation) s->confirm = false;
+        if (s->operation) s->confirm = s->launcher = false;
         break;
     case NN_CHAT_CLOCK:
         s->lunar = e->data.lunar;
@@ -256,14 +303,47 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         s->weather = e->data.weather;
         if (s->weather.has_wmo) s->weather.sky = weather_sky(s->weather.wmo_code, s->weather.is_day);
         break;
+    case NN_CHAT_FORECAST:
+        if (valid_forecast(&e->data.forecast)) s->forecast = e->data.forecast;
+        break;
+    case NN_CHAT_CONTROLS:
+        if (!s->confirm && !(s->route == NN_CHAT_SETUP && s->setup.editor != NN_CHAT_LIST)) s->panel = true;
+        break;
+    case NN_CHAT_APPS:
+        if (!s->panel && !nn_chat_locked(s)) {
+            s->launcher = true;
+            s->app_page = 0;
+        }
+        break;
+    case NN_CHAT_APP_PAGE:
+        if (s->launcher && !s->panel) s->app_page = e->data.index;
+        break;
+    case NN_CHAT_CALENDAR:
+        if (!s->panel && !nn_chat_locked(s)) {
+            s->launcher = false;
+            s->calendar = true;
+            s->month = 0;
+            s->route = NN_CHAT_HOME;
+        }
+        break;
+    case NN_CHAT_MONTH: {
+        unsigned ym = e->data.index;
+        if (s->calendar && !s->panel && !s->launcher && !nn_chat_locked(s) &&
+            (!ym || (ym >= NN_CHAT_FIRST_MONTH && ym <= NN_CHAT_LAST_MONTH && ym % 100 >= 1 && ym % 100 <= 12)))
+            s->month = ym;
+        break;
+    }
     case NN_CHAT_ABOUT:
         s->metadata = true;
         s->model = e->data.about.model;
         s->version = e->data.about.version;
         break;
     case NN_CHAT_NAV:
-        if (!nn_chat_locked(s) && e->data.route <= NN_CHAT_SETTINGS)
+        if (s->panel) break;
+        if (!nn_chat_locked(s) && (unsigned)e->data.route <= NN_CHAT_SETTINGS) {
+            s->launcher = s->calendar = false;
             s->route = e->data.route;
+        }
         else if (e->data.route == NN_CHAT_SETTINGS && nn_chat_can_cancel(s))
             goto cancel;
         break;
@@ -285,8 +365,11 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         if (e->data.phase.turn <= s->closed || e->data.phase.turn < s->turn) break;
         if (e->data.phase.turn > s->turn) finish(s, NN_CHAT_IDLE);
         s->turn = e->data.phase.turn;
+        bool entering = !nn_chat_active(s);
         s->voice = v;
         s->confirm = false;
+        if (entering || s->route != NN_CHAT_CHAT) s->panel = false;
+        s->calendar = s->launcher = false;
         s->route = NN_CHAT_CHAT;
         break;
     }
@@ -295,25 +378,31 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         break;
     case NN_CHAT_REPORT: {
         nn_chat_intent_t k = e->data.preference.key;
-        if (k > NN_CHAT_LANGUAGE) break;
-        if (k == NN_CHAT_VOLUME && e->data.preference.step > 0 && e->data.preference.max > e->data.preference.min) {
-            s->min = e->data.preference.min;
-            s->max = e->data.preference.max;
-            s->step = e->data.preference.step;
+        nn_chat_pending_t *pending = slot(s, k);
+        int value = e->data.preference.value;
+        if (k == NN_CHAT_VOLUME && e->data.preference.step) {
+            int min = e->data.preference.min, max = e->data.preference.max, step = e->data.preference.step;
+            if (min < 0 || max > 100 || min >= max || step < 1 || step > max - min ||
+                value < min || value > max) break;
+            s->min = min;
+            s->max = max;
+            s->step = step;
         }
-        preference(s, k, e->data.preference.value);
-        if (s->pending[k].desired == e->data.preference.value) s->pending[k].id = 0;
+        if (!pending || !valid_value(s, k, value)) break;
+        preference(s, k, value);
+        if (pending->desired == value) pending->id = 0;
         break;
     }
     case NN_CHAT_SAVE: {
         nn_chat_intent_t k = e->data.preference.key;
         int value = e->data.preference.value;
-        if (k > NN_CHAT_LANGUAGE || s->route != NN_CHAT_SETTINGS || nn_chat_locked(s) || s->pending[k].id) break;
-        if (k == NN_CHAT_LANGUAGE ? (!s->language_ready || value == s->vi || value < 0 || value > 1)
-                                  : (!s->volume_ready || value == s->volume || value < s->min || value > s->max))
-            break;
+        nn_chat_pending_t *pending = slot(s, k);
+        bool allowed = s->panel ? !s->operation && !s->confirm && k != NN_CHAT_LANGUAGE
+                                : !s->launcher && s->route == NN_CHAT_SETTINGS && !nn_chat_locked(s) &&
+                                  (k == NN_CHAT_VOLUME || k == NN_CHAT_LANGUAGE);
+        if (!allowed || !pending || pending->id || !changed(s, k, value)) break;
         s->save_error = false;
-        s->pending[k] = (nn_chat_pending_t){next_id(s), now, value};
+        *pending = (nn_chat_pending_t){next_id(s), now, value};
         out = (nn_chat_request_t){.kind = k, .id = s->seq, .value = value};
         break;
     }
@@ -325,22 +414,27 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         out = (nn_chat_request_t){.kind = NN_CHAT_STOP, .id = s->seq, .session = s->session, .turn = s->turn};
         break;
     case NN_CHAT_RESULT:
-        for (int k = 0; k <= NN_CHAT_STOP; k++) {
-            if (!e->data.result.id || s->pending[k].id != e->data.result.id) continue;
-            s->pending[k].id = 0;
+        for (unsigned i = 0; i < sizeof keys / sizeof *keys; i++) {
+            nn_chat_intent_t k = keys[i];
+            nn_chat_pending_t *pending = slot(s, k);
+            if (!e->data.result.id || pending->id != e->data.result.id) continue;
+            pending->id = 0;
             if (k == NN_CHAT_STOP) {
                 if (e->data.result.ok)
                     finish(s, NN_CHAT_IDLE);
                 else
                     s->stop_error = true;
-            } else if (e->data.result.ok)
-                preference(s, (nn_chat_intent_t)k, e->data.result.value);
+            } else if (e->data.result.ok && valid_value(s, k, e->data.result.value))
+                preference(s, k, e->data.result.value);
             else
                 s->save_error = true;
         }
         break;
     case NN_CHAT_ASK:
-        if (!nn_chat_locked(s)) s->confirm = true;
+        if (!nn_chat_locked(s)) {
+            s->panel = s->launcher = false;
+            s->confirm = true;
+        }
         break;
     case NN_CHAT_DECLINE:
         s->confirm = false;
@@ -357,6 +451,7 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         if (s->route != NN_CHAT_SETUP && !s->operation) {
             finish(s, NN_CHAT_IDLE);
             s->confirm = false;
+            s->panel = s->launcher = s->calendar = false;
             s->first = true;
             request(s, &out, NN_CHAT_SCAN);
         }
@@ -371,6 +466,9 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         setup_input(s, e, &out);
         break;
     case NN_CHAT_BACK:
+        if (s->panel) { s->panel = false; break; }
+        if (s->launcher) { s->launcher = false; break; }
+        if (s->calendar && s->route == NN_CHAT_HOME && !nn_chat_locked(s)) { s->calendar = false; break; }
     cancel:
         if (nn_chat_can_cancel(s)) request(s, &out, NN_CHAT_CANCEL);
         break;
@@ -379,19 +477,23 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         break;
     case NN_CHAT_CONTINUE:
         if (!s->operation && s->route == NN_CHAT_SETUP && s->setup.phase == NN_CHAT_SUCCESS) {
+            s->calendar = false;
             s->route = s->first ? NN_CHAT_HOME : NN_CHAT_SETTINGS;
             memset(&s->setup, 0, sizeof s->setup);
         }
         break;
     case NN_CHAT_TICK:
-        for (int k = 0; k <= NN_CHAT_STOP; k++)
-            if (s->pending[k].id && now - s->pending[k].at >= s->request_ms) {
-                s->pending[k].id = 0;
+        for (unsigned i = 0; i < sizeof keys / sizeof *keys; i++) {
+            nn_chat_intent_t k = keys[i];
+            nn_chat_pending_t *pending = slot(s, k);
+            if (pending->id && now - pending->at >= s->request_ms) {
+                pending->id = 0;
                 if (k == NN_CHAT_STOP)
                     s->stop_error = true;
                 else
                     s->save_error = true;
             }
+        }
         if (idle(s) && s->idle_ms && now - s->last >= s->idle_ms) s->route = NN_CHAT_HOME;
         break;
     case NN_CHAT_ACTIVITY:

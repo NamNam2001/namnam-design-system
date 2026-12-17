@@ -218,10 +218,10 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         CLICK(CHILD(CHILD(CHILD(page(screen), 1), 0), 0));
         FRAME("wifi-password");
         CHECK(lv_textarea_get_password_mode(FIELD));
-        KEY("n");
-        KEY("u");
-        KEY("b");
+        KEY("d");
         KEY("e");
+        KEY("m");
+        KEY("o");
         KEY("123");
         KEY("2");
         KEY("0");

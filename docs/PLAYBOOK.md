@@ -1187,6 +1187,7 @@ General principles when assigning work:
 | 2026-12-17 | **T5d round 1 (J/F)**. Assistant provisioning is standalone. Both renderers use the on-panel keyboard and network list. The browser preview uses local fixtures only. | Remove superseded routes and strings. Limit the generic QR examples to support and documentation. | Owner decision, coordinator Gate 3 pending |
 | 2026-12-17 | **T16 proposal (H/G/F)**. [Assistant navigation](../design/features/assistant-navigation.spec.md) uses a top overlay, a full-width two-page Home and a filtered launcher. Reserve the month table for month swipes and the footer for page swipes. Reuse T5d Wi-Fi confirmation and propose v3 local reports. | Keep conversations in place, avoid competing gestures and fit six weeks with full-size controls. No firmware change at this gate. | Gate 1 approved with unified bottom navigation |
 | 2026-12-17 | **T16 navigation decision**. Full-width Home, Calendar, Chat and Settings share the bottom bar and Apps. Setup keeps its own guarded actions. | Keep one navigation model throughout the assistant. | Owner, Gate 1 approved |
+| 2026-12-17 | **T16 contract v3**. Alias gesture edge, travel and cross to space.lg, hit-area.min and space.xl. Use the project’s T4 lunar computation locally, with UTC+7 civil boundaries. Append preferences and four dated readings to chatbot only. | Share touch thresholds across renderers and avoid a second calendar provider. | Gate 2 pending |
 
 ---
 

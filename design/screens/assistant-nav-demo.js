@@ -187,12 +187,12 @@
         e.target.closest('[role=slider],[role=switch],.bot-scroll')) return;
     const length = name => parseFloat(getComputedStyle(root).getPropertyValue('--nn-' + name));
     const bounds = root.getBoundingClientRect();
-    const edge = length('space-lg');
+    const edge = length('gesture-edge');
     const owner = s.panel ? (e.target.closest('[role=dialog]') ? 'panel' : 'shade') : e.clientY - bounds.top <= edge ? 'top' :
       s.appsOpen ? 'apps' : bounds.bottom - e.clientY <= edge ? 'bottom' : s.route !== 'home' ? null :
       e.target.closest('table') ? 'month' : 'home';
     if (owner) start = { id: e.pointerId, owner, x: e.clientX, y: e.clientY,
-      travel: length('hit-area-min'), cross: length('space-xl') };
+      travel: length('gesture-travel'), cross: length('gesture-cross') };
   });
   root.addEventListener('pointercancel', () => { start = null; });
   root.addEventListener('pointerup', e => {
