@@ -25,7 +25,7 @@ The 7-inch dark and light renders showed complete state tables, aligned Setpoint
 | P3 | LVGL Banner, Toast and Dialog with behaviour tests, geometry audits, and parity at 7" and 4.3" | Ready for review |
 | P4 | LVGL AlarmCenter, ConnectionState and AppShell with pure C scenario coverage, web scenario drift check and audited dark/light specimens at both sizes | Ready for review |
 | P5 | Generic display, touch, backlight, wall-clock and P1 transport HAL with a simulator mock. LVGL Home, both-size web parity and single-precision model sync | Ready for review |
-| T5 | [Chatbot screens](../design/screens/chatbot.html), [adapter](../ui-embedded/modules/chatbot/README.md), TranscriptBubble, Progress, Spinner, EmptyState, SegmentedControl and QrCode | Gate 2 pending |
+| T5 | [Chatbot screens](../design/screens/chatbot.html), [adapter](../ui-embedded/modules/chatbot/README.md), TranscriptBubble, Progress, Spinner, EmptyState, SegmentedControl and standalone Wi-Fi setup | T5d pending Gate 3 |
 | P6 | Remaining LVGL Skeleton, Checkbox and Stepper | Open |
 | P7 | LVGL Input and Keyboard/Keypad | Open |
 | P8 | Remaining LVGL Sheet, Picker and Calendar | Open |

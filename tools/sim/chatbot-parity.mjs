@@ -59,22 +59,7 @@ export async function compareChatbot(browser, root, differences, decodePng) {
         const id = name + '-' + locale + '-' + theme;
         const pixel = decodePng(readFileSync(join(root, 'ui-embedded/sim/out/4in3', id + '.png')));
         const data = await page.evaluate(async (scene) => {
-          // The T3 demo has no native scan event. Compose the list with the same web widgets.
-          chatDemo.scene(scene === 'Networks' ? 'Timeout' : scene);
-          if (scene === 'Networks') {
-            const page = document.querySelector('#panel .bot-page');
-            page.className = 'bot-page';
-            page.style.paddingBlock = 'var(--nn-space-xs)';
-            const refresh = NN.button({ size: 'sm', variant: 'secondary', label: 'Refresh', icon: 'refresh' });
-            const items = ['Studio', 'Guest', 'Nube Lab', 'Long-network-name-on-floor-00001'].map(
-              (title, i) => NN.listItem({ title, trailing: i === 1 ? 'Open' : 'Secured', interactive: true }),
-            );
-            page.replaceChildren(
-              DS.el('div', { class: 'bot-row bot-between' }, DS.el('div', { text: 'Wi-Fi' }), refresh),
-              DS.el('div', { class: 'bot-scroll' }, NN.list({ items })),
-              DS.el('div', { class: 'bot-row' }, NN.button({ size: 'sm', label: 'Cancel', variant: 'ghost' })),
-            );
-          }
+          chatDemo.scene(scene);
           await document.fonts.ready;
           await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
           const root = document.querySelector('#panel'),

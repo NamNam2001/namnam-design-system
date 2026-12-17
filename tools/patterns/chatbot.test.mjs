@@ -52,16 +52,17 @@ try {
           }
           check(!!root.querySelector('[data-screen="' + s.route + '"]'), 'route');
           const rail = [...root.querySelectorAll('.nn-nav-rail__item')];
+          const editing = ['name', 'secret', 'server'].includes(s.setup.phase) && !s.operation;
           check(
-            rail.length === 3 &&
+            rail.length === (editing ? 0 : 3) &&
               rail.every((n, i) => n.disabled === (Chatbot.locked(s) && !(i === 2 && Chatbot.canCancel(s)))),
             'rail lock',
           );
-          check(
-            !!root.querySelector('.nn-qr-code') ===
-              (s.route === 'setup' && s.setup.phase === 'waiting' && s.setup.method === 'qr'),
-            'QR lifecycle',
-          );
+          check(!root.querySelector('.nn-qr-code'), 'standalone setup');
+          check(!/namnam/i.test(root.textContent), 'product branding');
+          check(!!root.querySelector('.nn-keyboard') === editing, 'keyboard lifecycle');
+          if (name === 'Networks') check(root.querySelectorAll('.nn-list-item').length === 4, 'scan results');
+          if (name === 'Speaking') check(root.textContent.includes('Nube'), 'assistant brand');
           check(root.querySelectorAll('.nn-bubble').length === s.lines.length, 'message count');
           if (s.route === 'chat' || s.route === 'home')
             check(root.textContent.includes(NN.t('bot.' + Chatbot.voice(s))), 'assistant label');
@@ -101,12 +102,39 @@ try {
       await page.locator('dialog button').last().click();
       await page.locator('[data-screen=setup]').waitFor();
       const click = (label) => page.locator('#events').getByText(label, { exact: true }).click();
-      await click('Ready');
-      await page.locator('.nn-qr-code').waitFor();
-      await page.locator('.bot-instructions button').click();
-      assert.equal(await page.locator('.nn-qr-code').count(), 0);
-      await click('Ready');
-      await click('Joining');
+      const action = (key) => page.locator('#panel').getByRole('button', {
+        name: new RegExp(key, 'i'),
+      }).click();
+      const label = (key) => page.evaluate((k) => NN.t('bot.' + k), key);
+      const input = page.locator('#panel input');
+      const key = (letter) => page.locator('.nn-keyboard').getByText(letter, { exact: true }).click();
+      await click('Scan results');
+      await action(await label('refresh'));
+      await click('Scan results');
+      await action(await label('advanced'));
+      assert.equal(await input.inputValue(), 'wss://nube.example/ws');
+      await key('s');
+      await action(await label('apply'));
+      await click('Server saved');
+      assert.equal(await page.evaluate(() => chatDemo.state.serverUrl), 'wss://nube.example/wss');
+      await action(await label('other'));
+      await key('a');
+      await action(await label('next'));
+      assert.equal(await input.getAttribute('type'), 'password');
+      await action(await label('cancel'));
+      await page.locator('#panel .nn-list-item').first().click();
+      assert.equal(await input.getAttribute('type'), 'password');
+      await key('x');
+      await page.locator('.nn-input__action').click();
+      assert.equal(await input.getAttribute('type'), 'text');
+      await click('Link lost');
+      assert.equal(await input.inputValue(), 'x');
+      await action(await label('connect'));
+      await click('Wrong password');
+      await action(await label('retry'));
+      assert.equal(await input.inputValue(), '');
+      await key('y');
+      await page.locator('.nn-keyboard__key--primary').click();
       await click('Saving');
       await click('Joined');
       await page.locator('.bot-page .nn-button').click();
@@ -121,5 +149,5 @@ try {
 }
 assert.deepEqual(errors, []);
 console.log(
-  'ok   chatbot: ' + checks + ' screen states, dialog, scrolling, method switch, join and language confirmation',
+  'ok   chatbot: ' + checks + ' screen states, dialog, scrolling, scan, touch entry, retry, join and language confirmation',
 );

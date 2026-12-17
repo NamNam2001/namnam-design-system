@@ -8,7 +8,7 @@ Use one serialized UI task. T4/T6/T7 call the reducer through the screen adapter
 
 ## Provisioning contract v2
 
-Use [nn_chatbot.h](nn_chatbot.h) and [nn_chat_app.h](../../app/nn_chat_app.h). This replaces BEGIN, METHOD and the access-point and Bluetooth fields. Firmware owns the radio, timeouts, credential storage and endpoint validation. The UI never starts a portal.
+Use [nn_chatbot.h](nn_chatbot.h) and [nn_chat_app.h](../../app/nn_chat_app.h). Firmware owns the radio, timeouts, credential storage and endpoint validation.
 
 Set **no_saved_wifi** from the boot credential check. True dispatches SCAN during creation, so initialize the queue first. If the check is asynchronous, leave it false and send FIRST once when required. SET maps to ASK. The Settings Wi-Fi row uses the same confirmation. Supply **server_url** from storage or the product factory default. The simulator uses a reserved example endpoint.
 

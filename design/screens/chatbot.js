@@ -182,26 +182,59 @@
       list,
     );
   }
+  function editor(s, dispatch) {
+    const a = s.setup;
+    const secret = a.phase === 'secret';
+    const server = a.phase === 'server';
+    const label = t(secret && !a.secured ? 'optional' : a.phase);
+    const limit = server ? 255 : secret ? 64 : 32;
+    const valid = (value) => (value.length > 0 || (secret && !a.secured)) &&
+      new TextEncoder().encode(value).length <= limit;
+    function submit(value) {
+      if (!valid(value)) return;
+      // The preview never transmits or stores credentials.
+      dispatch('submit', secret ? { hasPassword: !!value } : { value });
+    }
+    const field = NN.input({
+      type: secret ? 'password' : 'text',
+      maxLength: limit,
+      value: server ? s.serverUrl : '',
+      virtualKeyboard: true,
+      onSubmit: submit,
+      onInput: (value) => { action.disabled = !valid(value); },
+    });
+    field.control.setAttribute('aria-label', label);
+    const action = button(server ? 'apply' : secret ? 'connect' : 'next', () => submit(field.value), null, false, 'primary');
+    action.disabled = !valid(field.value);
+    const header = box('bot-row bot-between',
+      button('cancel', () => dispatch('discard')),
+      box('bot-stack bot-leading', text(label), secret && caption(a.ssid)),
+      action,
+    );
+    const view = box('bot-page bot-editor', header, field, NN.keyboard({ target: field }));
+    view.dataset.screen = 'setup';
+    return view;
+  }
+
   function setup(s, dispatch) {
-    const a = s.setup,
-      ble = a.method === 'ble',
-      phase = a.phase;
-    const method = a.switchable && button(ble ? 'useQr' : 'useBle', () => dispatch('method'));
-    const back = M.canCancel(s) && button('back', () => dispatch('cancel'), 'arrow_back', false, 'ghost');
+    const a = s.setup, phase = a.phase;
+    const cancel = M.canCancel(s) && button('cancel', () => dispatch('cancel'), null, false, 'ghost');
     if (s.operation) return box('bot-page', NN.progress({ label: t(s.operation) }));
-    if (phase === 'waiting') {
-      const qr = !ble && box('bot-qr', NN.qrCode({ data: a.data, caption: t('scan') }));
-      const instructions = ble
-        ? [text(t('enable') + ' ' + a.app + '. ' + t('select') + ' ' + a.device + '.'), text(t('send'))]
-        : [caption(t('network')), title(a.ssid), text(t('visit')), text(a.url)];
+    if (phase === 'networks') {
+      const items = a.networks.map((n, index) => NN.listItem({
+        title: n.ssid,
+        interactive: true,
+        chevron: false,
+        trailing: box('bot-row bot-signal', text(t(n.secured ? 'secured' : 'open')),
+          n.secured && NN.icon('lock', ''), NN.icon(n.bars === 4 ? 'network_wifi' : 'network_wifi_' + n.bars + '_bar', '')),
+        onClick: () => dispatch('pick', { index }),
+      }));
       return box(
         'bot-page',
-        box(
-          'bot-row bot-leading',
-          qr,
-          box('bot-stack bot-leading bot-instructions', box('bot-scroll', ...instructions), method),
-        ),
-        box('bot-row bot-between', NN.statusDot({ status: 'info', label: t('waiting') }), back),
+        box('bot-row bot-between', title(t('networks')), button('refresh', () => dispatch('refresh'), 'refresh')),
+        box('bot-scroll', items.length ? NN.list({ items }) : text(t('none'))),
+        box('bot-row bot-between', cancel, button('other', () => dispatch('other'), 'add'),
+          button('advanced', () => dispatch('advanced'))),
       );
     }
     if (phase === 'success' || phase === 'failed') {
@@ -215,13 +248,14 @@
         }),
         box(
           'bot-row',
-          back,
-          !ok && method,
+          cancel,
+          !ok && button('back', () => dispatch('discard')),
           button(ok ? 'continue' : 'retry', () => dispatch(ok ? 'continue' : 'retry'), null, false, 'primary'),
         ),
       );
     }
-    return box('bot-page', NN.progress({ label: t(phase), value: a.progress ?? null }));
+    return box('bot-page', NN.progress({ label: t(phase), value: a.progress ?? null }),
+      a.command === 'connect' && text(a.ssid));
   }
   function render(root, s, dispatch) {
     const prev = root.querySelector('#history');
@@ -229,6 +263,17 @@
     const y = prev?.scrollTop || 0,
       sy = root.querySelector('#preferences')?.scrollTop || 0;
     document.documentElement.lang = s.locale;
+    if (s.route === 'setup' && !s.operation && ['name', 'secret', 'server'].includes(s.setup.phase)) {
+      // Keep the draft in the mounted input during unrelated reports.
+      if (root.firstChild?.setup === s.setup) return;
+      const view = editor(s, dispatch);
+      view.setup = s.setup;
+      root.replaceChildren(view);
+      const control = view.querySelector('input');
+      control.focus({ preventScroll: true });
+      control.setSelectionRange(control.value.length, control.value.length);
+      return;
+    }
     const items = [
       {
         id: 'wifi',

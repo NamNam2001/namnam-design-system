@@ -8,7 +8,7 @@ Type: G (four new screens) · Size: M · Status: Gate 1 approved by the owner on
 
 **Problem and purpose.** Give the owner a glanceable clock, visible feedback during a voice conversation, and a way to set up and maintain the device from its panel.
 
-**Who uses it, where.** The owner first sets up Wi-Fi with a phone, then glances at the device from nearby and uses touch or voice for everyday interaction.
+**Who uses it, where.** The owner sets up Wi-Fi directly on the panel, then glances at the device from nearby and uses touch or voice for everyday interaction.
 
 **Scope.** [Home-clock](../screens/home-clock.spec.md), [Chat](../screens/chat.spec.md), [Chatbot Settings](../screens/chatbot-settings.spec.md), and [Wi-Fi setup](../screens/wifi-setup.spec.md), including their shared frame, data needs, and missing parts.
 
@@ -24,7 +24,7 @@ Type: G (four new screens) · Size: M · Status: Gate 1 approved by the owner on
 
 ## Classification (§16.6)
 
-1. **Tokens.** Existing mode, type, spacing, status and QR roles cover the proposed layouts. The bubble widget may need component aliases at its own review.
+1. **Tokens.** Existing mode, type, spacing, status and keyboard roles cover the proposed layouts. The bubble widget may need component aliases at its own review.
 2. **Missing parts.** Yes. The impact table records new widgets and modules (E/D/F), icon work (C), and existing widgets awaiting LVGL ports.
 3. **Data contract.** The building-control P1 contract stays out of this flow. The firmware lead reviews the chatbot data dependencies at Gate 1. Any new or changed firmware/server contract goes through H separately.
 4. **Impact.** Four screens, one platform. Shared concerns are routing, connection and assistant status, locale, and operation locks. Existing building-control screens keep their own frame.
@@ -45,7 +45,7 @@ Status labels (EN / VI) include “Wi-Fi connected” / “Đã kết nối Wi-F
 | Home-clock, Chat, Settings | Tap a rail destination while navigation is allowed | Open that destination. Opening Chat from the rail leaves the microphone in the firmware-reported state. |
 | Any unlocked screen | Accepted wake word or PLAY input | Chat when the firmware starts a session. Setup and upgrade have priority. |
 | Home-clock, Chat, Settings | SET provisioning gesture accepted by firmware | Open the same re-provision confirmation used by Settings. Decline returns to the initiating screen. |
-| Settings | Confirm Wi-Fi setup | Wi-Fi setup, with Settings selected. Back or Settings reselect returns to Settings when the attempt can be left. |
+| Settings | Confirm Wi-Fi setup | Wi-Fi setup, with Settings selected. Cancel or Settings reselect requests teardown when the attempt can be left. |
 | Chat | Inactivity deadline while Idle | Home-clock. During a turn or interrupt in flight the rail is locked. |
 | Wi-Fi setup | Continue after confirmed join | Home-clock on first run, Settings after re-provisioning. Cancel after firmware confirms teardown returns to the initiating screen for re-provisioning. |
 | Any screen | Firmware reports activation or upgrade | Keep current route and show the operation's status in the shell. Disable conflicting navigation, voice and setup intents until it settles. If setup is active, its local progress area carries the operation. |
@@ -61,8 +61,8 @@ Use the token-based minimum hit area and control heights, with one target per ro
 | Home time, date, lunar date and weather | `type.idle-clock`, title/body/caption roles, StatusDot and standard layout tokens. IdleFace (RFC 022) demonstrates clock typography. | F: Home data projection from T4. Compose read-only clock/weather text and icon rows with existing tokens. IdleFace's full-frame wake cover and backlight lifecycle are outside this composition. |
 | Chat transcript and turn status | List as a scroll reference, StatusDot, Button and Banner as shipped patterns with ports. Existing semantic surface, spacing, radius and body roles. | E: transcript bubble with role, wrapping and partial/interrupted presentation. F: Chat session and transcript model, including update ordering and inactivity. T5 ports the approved widget. |
 | Settings rows and controls | List/ListItem, Slider, Dialog and Toast have ports. SegmentedControl is available on web (RFC 009). | P6/T5: SegmentedControl port. F: preferences binding, desired/reported values and rollback, including physical volume changes. |
-| Wi-Fi setup | QrCode, Progress, Spinner and EmptyState have web specimens. Button and Dialog have ports. Existing `scan.*`, `control.qr-size` and feedback tokens. | P6/P8/T5: ports for feedback widgets and QrCode. F/T7: softAP/BluFi flow, method switching, cancellation and firmware-confirmed results. |
-| Icons | Material Symbols Rounded on web and embedded placeholders for system icons. | C: embedded chat, microphone and stop glyphs. Weather glyphs for clear, partly cloudy, cloudy, rain, storm, fog, snow and unknown conditions. Confirm the condition mapping with T4. Verify Home, Settings, back, Wi-Fi/reconnecting/offline and feedback glyphs for the chosen embedded icon export. Use text for BLE. |
+| Wi-Fi setup | List, Input, Keyboard, Button, Dialog, Progress and EmptyState. | T7 supplies scan results and confirms connection, storage, endpoint and cancellation requests. |
+| Icons | Material Symbols Rounded on web and embedded placeholders for system icons. | C: embedded chat, microphone and stop glyphs. Weather glyphs for clear, partly cloudy, cloudy, rain, storm, fog, snow and unknown conditions. Confirm the condition mapping with T4. Verify Home, Settings, back, Wi-Fi/reconnecting/offline and feedback glyphs for the chosen embedded icon export. |
 | Typography and tokens | Theme and `embedded-4in3` tables, EN/VI glyph inventory (§13.1) and token roles for all four layouts. | Vietnamese faces and the idle-clock face need conversion/measurement. Verify tabular digits and coverage for dynamic text. Evaluate component aliases in the transcript widget RFC. |
 
 Port and review status follows [PRODUCTION](../../docs/PRODUCTION.md). The specs are the Gate 1 deliverable. Composition and browser simulation of the four screens belong to §16.13 step 5.

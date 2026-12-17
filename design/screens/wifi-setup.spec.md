@@ -1,6 +1,6 @@
 # Screen · Nube Wi-Fi setup
 
-T5d owner decision, 2026-12-17. Native embedded-4in3 replacement for the T3 phone flow. See [brief](../requests/2026-12-17-on-device-setup.md), [RFC 027](../rfcs/027-wifi-setup.md) and [contract v2](../../ui-embedded/modules/chatbot/nn_chatbot.h).
+T5d owner decision, 2026-12-17. Standalone embedded-4in3 flow with a local browser simulation. See [brief](../requests/2026-12-17-on-device-setup.md), [RFC 027](../rfcs/027-wifi-setup.md) and [contract v2](../../ui-embedded/modules/chatbot/nn_chatbot.h).
 
 ## Navigation and statechart
 
@@ -14,7 +14,7 @@ T5d owner decision, 2026-12-17. Native embedded-4in3 replacement for the T3 phon
 
 ## Composition and data
 
-StatusBar, locked NavRail, ListItem with literal SSID, one to four Wi-Fi bars and lock for secured networks, Buttons, Progress and EmptyState. The full-panel editor temporarily replaces the shell to keep four keyboard rows at the platform minimum. Show the selected network, mask passwords immediately and offer Show / Hide. Use the Input and Keyboard tokens, lower and upper case, numbers, punctuation, space and backspace. Discard secrets after dispatch. No QR, local portal or radio logic.
+StatusBar, locked NavRail, ListItem with literal SSID, one to four Wi-Fi bars and lock for secured networks, Buttons, Progress and EmptyState. The full-panel editor temporarily replaces the shell to keep four keyboard rows at the platform minimum. Show the selected network, mask passwords immediately and offer Show / Hide. Use the Input and Keyboard tokens, lower and upper case, numbers, punctuation, space and backspace. Discard secrets after dispatch. Firmware owns the radio.
 
 T7 returns up to 16 visible, named networks per scan. Names occupy up to 32 bytes, passwords 64 and server URLs 255. Copy results on arrival. Firmware provides the default address at boot. Keep the reported network separate from the selected network and from assistant reachability.
 

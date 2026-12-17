@@ -6,8 +6,7 @@
   const canCancel = (s) =>
     s.route === 'setup' &&
     !s.first &&
-    s.setup.cancelable &&
-    ['waiting', 'failed'].includes(s.setup.phase) &&
+    ['networks', 'failed'].includes(s.setup.phase) &&
     !s.operation;
   const locked = (s) => !!(s.operation || s.confirm || active(s) || s.route === 'setup');
   const idle = (s) => s.route === 'chat' && s.phase === 'idle' && available(s) && !locked(s);
@@ -55,10 +54,69 @@
       first: false,
     };
   }
-  function begin(s, method) {
+  function request(s, command, data = s.setup) {
+    const phase = { scan: 'scanning', connect: 'joining', setServerUrl: 'saving', cancel: 'teardown' }[command];
+    s.setup = { ...data, command, phase, id: ++s.seq, progress: null };
+  }
+  function begin(s) {
     s.route = 'setup';
     s.confirm = false;
-    s.setup = { id: ++s.seq, phase: 'start', method };
+    request(s, 'scan', { networks: [] });
+  }
+  function setupReport(s, e) {
+    const a = s.setup;
+    if (s.route !== 'setup' || !a.id || a.id !== e.id) return;
+    if (e.phase === 'failed') {
+      s.setup = { ...a, id: 0, phase: 'failed', reason: e.reason || 'failure' };
+    } else if (a.phase === 'teardown' && e.phase === 'canceled') {
+      s.route = s.origin;
+      s.setup = {};
+    } else if (a.phase === 'scanning' && e.phase === 'networks') {
+      if (!Array.isArray(e.networks) || e.networks.length > 16 ||
+          e.networks.some(n => !n.ssid || utf8.encode(n.ssid).length > 32 || ![1, 2, 3, 4].includes(n.bars))) return;
+      s.setup = { phase: 'networks', networks: e.networks };
+      if (e.serverUrl && utf8.encode(e.serverUrl).length <= 255) s.serverUrl = e.serverUrl;
+    } else if (a.phase === 'saving' && e.phase === 'urlSaved' && e.serverUrl && utf8.encode(e.serverUrl).length <= 255) {
+      s.serverUrl = e.serverUrl;
+      s.setup = { phase: 'networks', networks: a.networks };
+    } else if (['joining', 'writing'].includes(a.phase)) {
+      if (e.phase === 'writing' || (a.phase === 'joining' && e.phase === 'joining'))
+        s.setup = { ...a, phase: e.phase, progress: e.progress };
+      if (e.phase === 'success' && e.joined && e.saved && e.ssid === a.ssid) {
+        s.setup = { phase: 'success' };
+        s.ssid = s.saved = e.ssid;
+        s.wifi = 'connected';
+        s.online = false;
+      }
+    }
+  }
+  function setupInput(s, e) {
+    if (s.route !== 'setup' || s.operation) return;
+    const a = s.setup;
+    if (a.phase === 'networks') {
+      if (e.type === 'refresh') request(s, 'scan');
+      if (e.type === 'other') s.setup = { ...a, phase: 'name' };
+      if (e.type === 'advanced') s.setup = { ...a, phase: 'server' };
+      if (e.type === 'pick' && a.networks[e.index]) {
+        const { ssid, secured } = a.networks[e.index];
+        s.setup = { ...a, phase: 'secret', ssid, secured };
+        if (!secured) request(s, 'connect');
+      }
+    } else if (e.type === 'discard' && ['name', 'secret', 'server', 'failed'].includes(a.phase)) {
+      s.setup = { phase: 'networks', networks: a.networks };
+    } else if (e.type === 'submit') {
+      if (a.phase === 'name' && e.value && utf8.encode(e.value).length <= 32)
+        s.setup = { ...a, phase: 'secret', ssid: e.value, secured: false };
+      if (a.phase === 'secret' && (e.hasPassword || !a.secured))
+        request(s, 'connect', { ...a, secured: !!e.hasPassword });
+      if (a.phase === 'server' && e.value && utf8.encode(e.value).length <= 255)
+        request(s, 'setServerUrl', { ...a, desiredUrl: e.value });
+    } else if (e.type === 'retry' && a.phase === 'failed') {
+      if (a.command === 'connect' && (a.secured || a.reason === 'password'))
+        s.setup = { ...a, phase: 'secret' };
+      else if (a.command === 'setServerUrl') s.setup = { phase: 'server', networks: a.networks };
+      else request(s, a.command);
+    }
   }
   function finish(s, phase) {
     s.closed = s.turn;
@@ -87,7 +145,7 @@
       case 'nav':
         if (!locked(s) && ['home', 'chat', 'settings'].includes(e.route)) s.route = e.route;
         else if (e.route === 'settings' && canCancel(s))
-          s.setup = { id: s.setup.id, phase: 'teardown', method: s.setup.method };
+          request(s, 'cancel');
         break;
       case 'turn':
         if (s.route === 'setup' || s.operation || !available(s) || e.session < s.session) break;
@@ -180,67 +238,31 @@
         if (s.confirm && !s.operation) {
           s.origin = s.route;
           s.first = false;
-          begin(s, 'qr');
+          begin(s);
         }
         break;
       case 'first':
         if (s.route !== 'setup' && !s.operation) {
           finish(s, 'idle');
           s.first = true;
-          begin(s, 'qr');
+          begin(s);
         }
         break;
-      case 'method':
-        if (
-          s.route === 'setup' &&
-          !s.operation &&
-          ['waiting', 'failed'].includes(s.setup.phase) &&
-          s.setup.switchable
-        )
-          begin(s, s.setup.method === 'qr' ? 'ble' : 'qr');
-        break;
+      case 'pick':
+      case 'other':
+      case 'advanced':
+      case 'submit':
+      case 'discard':
+      case 'refresh':
       case 'retry':
-        if (!s.operation && s.route === 'setup' && s.setup.phase === 'failed') begin(s, s.setup.method);
+        setupInput(s, e);
         break;
       case 'cancel':
-        if (canCancel(s)) s.setup = { id: s.setup.id, phase: 'teardown', method: s.setup.method };
+        if (canCancel(s)) request(s, 'cancel');
         break;
-      case 'setup': {
-        const a = s.setup;
-        if (s.route !== 'setup' || a.id !== e.id || ['success', 'failed'].includes(a.phase)) break;
-        if (a.phase === 'teardown' && e.phase === 'canceled') {
-          s.route = s.origin;
-          s.setup = {};
-          break;
-        }
-        const next = { start: ['waiting'], waiting: ['joining'], joining: ['writing'], writing: ['success'] };
-        if (
-          e.phase !== 'failed' &&
-          !next[a.phase]?.includes(e.phase) &&
-          !(a.phase === e.phase && a.phase !== 'teardown')
-        )
-          break;
-        if (e.phase === 'waiting' && !(e.method === 'qr' ? e.data && e.ssid && e.url : e.app && e.device)) break;
-        if (e.phase === 'success') {
-          if (!e.joined || !e.saved || !e.ssid) break;
-          s.ssid = e.ssid;
-          s.saved = e.ssid;
-          s.wifi = 'connected';
-        }
-        s.setup =
-          e.phase === 'waiting'
-            ? { ...e }
-            : {
-                id: a.id,
-                method: a.method,
-                phase: e.phase,
-                reason: e.reason,
-                progress: e.progress,
-                cancelable: e.cancelable,
-                switchable: e.switchable,
-              };
+      case 'setup':
+        setupReport(s, e);
         break;
-      }
       case 'continue':
         if (!s.operation && s.route === 'setup' && s.setup.phase === 'success') {
           s.route = s.first ? 'home' : 'settings';

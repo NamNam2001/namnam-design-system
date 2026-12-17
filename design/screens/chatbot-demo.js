@@ -19,8 +19,17 @@
     updated: '08:55',
   };
   const network = { wifi: 'connected', online: true, ssid: 'Studio', saved: 'Studio' };
-  const qr = { data: 'WIFI:T:nopass;S:NamNam-Setup;;', ssid: 'NamNam-Setup', url: 'http://192.168.4.1/' };
-  const ble = { app: 'BluFi', device: 'NamNam-Setup' };
+  const networks = [
+    { ssid: 'Studio', bars: 4, secured: true },
+    { ssid: 'Guest', bars: 3, secured: false },
+    { ssid: 'Nube Lab', bars: 2, secured: true },
+    { ssid: 'Long-network-name-on-floor-00001', bars: 1, secured: true },
+  ];
+  const setupScenes = [
+    'First setup', 'Scanning', 'Networks', 'Empty scan', 'Other network', 'Hidden password',
+    'Password entry', 'Advanced', 'Save server', 'Server error', 'Joining', 'Saving network',
+    'Password', 'Timeout', 'Storage error', 'Success', 'Canceling',
+  ];
   const scenes = [
     'Home',
     'Syncing',
@@ -47,15 +56,7 @@
     'Refused',
     'Long values',
     'Confirmation',
-    'First setup',
-    'QR',
-    'Bluetooth',
-    'Joining',
-    'Saving network',
-    'Password',
-    'Timeout',
-    'Storage error',
-    'Success',
+    ...setupScenes,
     'Activation',
     'Upgrade',
   ];
@@ -71,10 +72,10 @@
     if (type !== 'interact') render();
   }
   function report(phase, extra = {}) {
-    send('setup', { id: s.setup.id, phase, method: s.setup.method, ...extra });
+    send('setup', { id: s.setup.id, phase, ...extra });
   }
-  function ready(method = s.setup.method) {
-    report('waiting', { method, ...(method === 'ble' ? ble : qr), switchable: true, cancelable: true });
+  function ready(results = networks) {
+    report('networks', { networks: results, serverUrl: s.serverUrl || 'wss://nube.example/ws' });
   }
   function response(ok) {
     if (s.stop) send('stopResult', { id: s.stop.id, ok });
@@ -175,24 +176,12 @@
       if (name === 'Saving' || name === 'Refused') send('save', { key: 'volume', value: 75 });
       if (name === 'Refused') response(false);
       if (name === 'Long values') {
-        send('network', { wifi: 'offline', online: false, saved: 'NamNam-Conference-Room-Floor-005' });
+        send('network', { wifi: 'offline', online: false, saved: 'Nube-Conference-Room-Floor-005' });
         send('metadata', { model: 'Korvo', version: 'development-build-'.repeat(8) });
       }
       if (name === 'Confirmation') send('ask');
     }
-    if (
-      [
-        'First setup',
-        'QR',
-        'Bluetooth',
-        'Joining',
-        'Saving network',
-        'Password',
-        'Timeout',
-        'Storage error',
-        'Success',
-      ].includes(name)
-    ) {
+    if (setupScenes.includes(name)) {
       if (name === 'First setup') {
         send('network', { wifi: 'offline', online: false });
         send('first');
@@ -201,20 +190,28 @@
         send('ask');
         send('confirm');
       }
-      ready();
-      if (name === 'Bluetooth') {
-        send('method');
-        ready();
+      if (name !== 'Scanning') ready(name === 'Empty scan' ? [] : networks);
+      if (name === 'Canceling') send('cancel');
+      if (['Other network', 'Hidden password'].includes(name)) {
+        send('other');
+        if (name === 'Hidden password') send('submit', { value: 'Lab' });
       }
-      if (['Joining', 'Saving network', 'Success', 'Password', 'Storage error'].includes(name)) report('joining');
-      if (['Saving network', 'Success', 'Storage error'].includes(name)) report('writing', { progress: 0.7 });
-      if (name === 'Success') report('success', { ssid: 'Studio', saved: true, joined: true });
-      if (['Password', 'Timeout', 'Storage error'].includes(name))
-        report('failed', {
-          reason: name === 'Storage error' ? 'saveFault' : name.toLowerCase(),
-          cancelable: true,
-          switchable: true,
-        });
+      if (['Advanced', 'Save server', 'Server error'].includes(name)) {
+        send('advanced');
+        if (name !== 'Advanced') send('submit', { value: 'wss://nube.example/chat' });
+        if (name === 'Server error') report('failed');
+      }
+      if (['Password entry', 'Joining', 'Saving network', 'Password', 'Timeout', 'Storage error', 'Success'].includes(name)) {
+        send('pick', { index: 0 });
+        if (name !== 'Password entry') {
+          send('submit', { hasPassword: true });
+          send('network', { wifi: 'offline', online: false, saved: 'Studio' });
+        }
+        if (['Saving network', 'Success', 'Storage error'].includes(name)) report('writing', { progress: 0.7 });
+        if (name === 'Success') report('success', { ssid: 'Studio', saved: true, joined: true });
+        if (['Password', 'Timeout', 'Storage error'].includes(name))
+          report('failed', { reason: name === 'Storage error' ? 'saveFault' : name.toLowerCase() });
+      }
     }
     render();
   }
@@ -235,11 +232,13 @@
       now += s.requestMs;
       send('tick');
     },
-    Ready: () => ready(),
+    'Scan results': () => ready(),
+    'Server saved': () => report('urlSaved', { serverUrl: s.setup.desiredUrl }),
+    'Wrong password': () => report('failed', { reason: 'password' }),
     Joining: () => report('joining'),
     Saving: () => report('writing'),
-    Joined: () => report('success', { joined: true, saved: true, ssid: 'Studio' }),
-    'Setup timeout': () => report('failed', { reason: 'timeout', cancelable: true, switchable: true }),
+    Joined: () => report('success', { joined: true, saved: true, ssid: s.setup.ssid }),
+    'Setup timeout': () => report('failed', { reason: 'timeout' }),
     Canceled: () => report('canceled'),
     'Link lost': () => send('network', { wifi: 'offline', online: false, saved: 'Studio' }),
     Recover: () => send('network', network),

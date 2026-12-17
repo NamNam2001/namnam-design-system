@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* v2 replaces phone provisioning. All capacities are UTF-8 bytes excluding NUL. */
+/* v2 uses on-device provisioning. All capacities are UTF-8 bytes excluding NUL. */
 #define NN_CHAT_CONTRACT_VERSION 2
 #define NN_CHAT_SSID_BYTES 32
 #define NN_CHAT_PASSWORD_BYTES 64

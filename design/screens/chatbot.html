@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chatbot · NamNam</title>
+  <title>Chatbot · Nube</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
   <link rel="stylesheet" href="../../build/web/tokens.css">
@@ -19,7 +19,8 @@
   <link rel="stylesheet" href="../specimen/components/slider.css">
   <link rel="stylesheet" href="../specimen/components/segmented.css">
   <link rel="stylesheet" href="../specimen/components/list-item.css">
-  <link rel="stylesheet" href="../specimen/components/qr-code.css">
+  <link rel="stylesheet" href="../specimen/components/input.css">
+  <link rel="stylesheet" href="../specimen/components/keyboard.css">
   <link rel="stylesheet" href="../specimen/components/dialog.css">
   <script src="../../build/web/tokens.js"></script>
   <script src="../specimen/specimen.js"></script>
@@ -43,10 +44,11 @@
     .bot-time {font-size:var(--nn-type-idle-clock-size);line-height:var(--nn-type-idle-clock-line-height);font-weight:var(--nn-font-weight-semibold)}
     .bot-weather {font-size:var(--nn-type-display-size);line-height:var(--nn-type-display-line-height);font-weight:var(--nn-font-weight-semibold)}
     .bot-forecast {border-left:var(--nn-stroke-border) solid var(--nn-border-default);padding-left:var(--nn-space-lg);width:45%}
-    .bot-qr {width:calc(var(--nn-qr-code-size) + var(--nn-space-lg));flex:none}
-    .bot-instructions {align-self:stretch; align-items:flex-start;justify-content:center}
-    .bot-instructions .bot-scroll {flex:0 1 auto;width:100%}
-    .bot-page[data-screen="setup"] {padding-block:var(--nn-space-2xs);gap:var(--nn-space-xs)}
+    .bot-page[data-screen="setup"] {padding-block:var(--nn-space-xs);gap:var(--nn-space-xs)}
+    .bot-signal {min-height:var(--nn-icon-size-lg)}
+    .bot-editor {grid-row:1 / -1;justify-content:space-between}
+    .bot-editor .bot-stack {gap:var(--nn-space-none)}
+    .bot-editor .bot-caption {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
     .bot-page[data-screen="settings"] {padding-block:var(--nn-space-xs)}
     #preferences {gap:var(--nn-space-xs)}
     .bot-scenarios {display:flex;flex-wrap:wrap;gap:var(--nn-space-xs);margin-top:var(--nn-space-sm)}
@@ -56,12 +58,12 @@
 </head>
 <body>
   <header class="ds-header">
-    <h1 class="ds-header__title">NamNam <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <h1 class="ds-header__title">Nube <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
     <div id="ds-toolbar"></div>
   </header>
   <main class="ds-main">
     <section class="ds-section">
-      <h2>Chatbot · 4.3-inch panel</h2>
+      <h2>Nube · 4.3-inch panel simulation</h2>
       <div class="ds-frame-wrap" data-platform="embedded-4in3"><div class="bot" id="panel"></div></div>
       <h2>Simulate a screen state</h2>
       <div class="bot-scenarios" id="scenes"></div>

@@ -230,7 +230,7 @@ The queue callbacks and clock are host functions. Keep the screen and HAL alive 
 
 The Nube device profile uses English chrome with Vietnamese transcript bodies. Set the boot flag and server address before creation. An unconfigured boot sends SCAN immediately. Copy the v2 command including its payload in the callback. See the adapter contract for ownership and acknowledgement rules.
 
-Native review frames are under ui-embedded/sim/out/4in3 with locale and theme suffixes. Compare home-clock, chat-vietnamese, chatbot-settings and wifi-setup. The original web setup prototype predates T5d. Use the native wifi-* frames for keyboard, connection and retry review.
+Native review frames are under ui-embedded/sim/out/4in3 with locale and theme suffixes. Compare home-clock, chat-vietnamese, chatbot-settings and wifi-setup. The browser preview simulates touch input with local data. Use the native wifi-* frames for keyboard, connection and retry review.
 
 ## 6. Run it on the PC first
 
