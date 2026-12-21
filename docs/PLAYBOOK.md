@@ -1073,6 +1073,7 @@ General principles when assigning work:
 | Date | Decision | Rationale | Decided by |
 |---|---|---|---|
 | 2026-12-18 | F19 defaults to Dark and offers Light and local-time Auto in Settings and Quick controls. Auto is dark from 18:00 to 06:00. | Firmware persists and reports the mode and appearance. NamNam restyles live objects with the chosen panel tokens. | Nam |
+| 2026-12-21 | Chat floats Interrupt over the transcript and reserves scroll clearance only while the button is present. | The former action row reduced transcript height during active turns. | Nam |
 | 2026-11-15 | "Calm Control" philosophy: ISA-101 + Apple HIG + our own geometric identity | IoT control UI needs clear state and must be light on the MCU | Nam |
 | 2026-11-15 | Tokens – Widgets – Modules – Screens structure (keep the Atomic spirit, drop the names) | Boundaries by responsibility, matches LVGL | Nam |
 | 2026-11-15 | 3-tier tokens (Primitive/Semantic/Component) + modes for platform/theme | DTCG standard, avoids a separate "platform" tier | Nam |

@@ -293,7 +293,7 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         EVENT(NN_CHAT_PHASE, .data.phase = {1, 1, NN_CHAT_LISTENING});
         EVENT(NN_CHAT_MESSAGE, .data.message = {1, 1, 1, 1, false, false, "What"});
         FRAME("chat-listening");
-        lv_obj_t *log = lv_obj_get_child(page(screen), 1);
+        lv_obj_t *log = app->log;
         lv_obj_t *bubble = lv_obj_get_child(log, 0);
         EVENT(NN_CHAT_MESSAGE, .data.message = {1, 1, 1, 2, false, true,
                                                 vi ? u8"Th\u1eddi ti\u1ebft h\u00f4m nay th\u1ebf n\u00e0o?"
@@ -320,17 +320,30 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         CHECK(!s->panel && s->confirm && nn_dialog_is_open() && s->voice == NN_CHAT_SPEAKING);
         EVENT(NN_CHAT_DECLINE);
         nn_chat_app_poll(app, ++now);
-        lv_obj_send_event(lv_obj_get_child(lv_obj_get_child(page(screen), -1), -1), LV_EVENT_CLICKED, NULL);
+        CLICK(app->controls[NN_CHAT_INTERRUPT]);
         CHECK(sent.kind == NN_CHAT_STOP && sent.id);
         FRAME("chat-stopping");
         EVENT(NN_CHAT_RESULT, .data.result = {sent.id, false, 0});
         FRAME("chat-stop-error");
+        const char *long_message = vi
+            ? u8"Bu\u1ed5i s\u00e1ng \u1edf H\u00e0 N\u1ed9i c\u00f3 m\u00e2y r\u1ea3i r\u00e1c. Nhi\u1ec7t \u0111\u1ed9 s\u1ebd t\u0103ng d\u1ea7n \u0111\u1ebfn tr\u01b0a, "
+                u8"r\u1ed3i gi\u1ea3m nh\u1eb9 v\u00e0o chi\u1ec1u t\u1ed1i. N\u1ebfu b\u1ea1n \u0111i b\u1ed9 quanh h\u1ed3, h\u00e3y mang theo n\u01b0\u1edbc "
+                u8"v\u00e0 d\u00e0nh th\u00eam th\u1eddi gian \u0111\u1ec3 ngh\u1ec9 d\u01b0\u1edbi b\u00f3ng c\u00e2y. Tr\u1eddi c\u00f3 th\u1ec3 m\u01b0a nh\u1eb9 sau s\u00e1u gi\u1edd."
+            : "ThisIsAnUnbrokenWordThatWrapsInsideTheBubbleOnTheSmallPanelForScrollTesting";
         for (unsigned i = 3; i <= 10; i++)
             EVENT(NN_CHAT_MESSAGE,
-                  .data.message = {1, 1, i, 1, true, false,
-                                   "ThisIsAnUnbrokenWordThatWrapsInsideTheBubbleOnTheSmallPanelForScrollTesting"});
+                  .data.message = {1, 1, i, 1, true, false, long_message});
         FRAME("chat-long");
-        log = lv_obj_get_child(page(screen), 1);
+        log = app->log;
+        lv_obj_t *interrupt = app->controls[NN_CHAT_INTERRUPT];
+        lv_area_t transcript_area, button_area, bubble_area, chat_area;
+        lv_obj_get_coords(log, &transcript_area);
+        lv_obj_get_coords(interrupt, &button_area);
+        lv_obj_get_coords(CHILD(log, -1), &bubble_area);
+        lv_obj_get_coords(page(screen), &chat_area);
+        CHECK(transcript_area.y2 == chat_area.y2 && transcript_area.y2 > button_area.y2);
+        CHECK(lv_obj_get_style_pad_bottom(log, 0) == lv_obj_get_height(interrupt) + nn_ui_tokens()->space_sm);
+        CHECK(bubble_area.y2 < button_area.y1);
         CHECK(lv_obj_get_scroll_bottom(log) <= 1);
         lv_obj_scroll_to_y(log, 32, LV_ANIM_OFF);
         EVENT(NN_CHAT_MESSAGE, .data.message = {1, 1, 10, 2, true, true, "Final"});
@@ -339,16 +352,17 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         TOUCH(400, 8, 400, 145);
         FRAME("controls-chat-scrolled");
         TOUCH(400, 410, 400, 410);
-        CHECK(!s->panel && lv_obj_get_scroll_y(CHILD(page(screen), 1)) == 32);
+        CHECK(!s->panel && lv_obj_get_scroll_y(app->log) == 32);
         EVENT(NN_CHAT_PHASE, .data.phase = {1, 1, NN_CHAT_RETRY});
         FRAME("chat-interrupted");
+        CHECK(!app->controls[NN_CHAT_INTERRUPT] && lv_obj_get_style_pad_bottom(app->log, 0) == 0);
         TOUCH(400, 8, 400, 145);
         FRAME("controls-chat-history");
         TOUCH(400, 420, 400, 420);
         TOUCH(400, 475, 400, 340);
         CHECK(s->launcher);
         TOUCH(400, 125, 400, 250);
-        CHECK(!s->launcher && lv_obj_get_scroll_y(CHILD(page(screen), 1)) == 32);
+        CHECK(!s->launcher && lv_obj_get_scroll_y(app->log) == 32);
         EVENT(NN_CHAT_PHASE, .data.phase = {1, 1, NN_CHAT_IDLE});
         nn_chat_app_poll(app, now += 60001);
         CHECK(s->route == NN_CHAT_HOME);

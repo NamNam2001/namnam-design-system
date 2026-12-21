@@ -448,19 +448,27 @@ static void transcript(app_t *a, bool tail, int32_t y)
 static void chat(app_t *a, bool tail, int32_t y)
 {
     const nn_chatbot_t *s = &a->model;
-    nn_chat_voice_dot(a, a->page);
-    a->log = scroll(a->page);
+    const nn_tokens_t *t = nn_ui_tokens();
+    bool can_stop = nn_chat_active(s) && s->voice != NN_CHAT_CONNECTING && !s->operation;
+    lv_obj_set_style_pad_bottom(a->page, t->space_none, 0);
+    lv_obj_t *status = row(a->page);
+    nn_chat_voice_dot(a, status);
+    if (can_stop && s->stop_error)
+        dot(status, NN_STATUS_DOT_STATUS_CRITICAL, tr(a, BOT_STOPERROR));
+    lv_obj_t *viewport = column(a->page);
+    lv_obj_set_flex_grow(viewport, 1);
+    a->log = scroll(viewport);
     lv_obj_add_event_cb(a->log, activity, LV_EVENT_SCROLL, a);
     lv_obj_add_event_cb(a->log, activity, LV_EVENT_PRESSED, a);
-    if (nn_chat_active(s) && s->voice != NN_CHAT_CONNECTING && !s->operation) {
-        lv_obj_t *r = row(a->page);
-        if (s->stop_error)
-            dot(r, NN_STATUS_DOT_STATUS_CRITICAL, tr(a, BOT_STOPERROR));
-        else
-            short_text(r, "", CAPTION);
+    if (can_stop) {
         bool stopping = s->pending[NN_CHAT_STOP].id != 0;
-        lv_obj_t *b = button(a, r, stopping ? BOT_STOPPING : BOT_INTERRUPT, LV_SYMBOL_STOP, NN_CHAT_INTERRUPT);
+        lv_obj_t *b = button(a, viewport, stopping ? BOT_STOPPING : BOT_INTERRUPT, LV_SYMBOL_STOP,
+                             NN_CHAT_INTERRUPT);
+        lv_obj_set_floating(b, true);
+        lv_obj_align(b, LV_ALIGN_BOTTOM_RIGHT, -t->space_sm, -t->space_xs);
         lv_obj_set_state(b, LV_STATE_DISABLED, stopping);
+        lv_obj_update_layout(b);
+        lv_obj_set_style_pad_bottom(a->log, lv_obj_get_height(b) + t->space_sm, 0);
     }
     transcript(a, tail, y);
 }

@@ -64,8 +64,20 @@ try {
           check(root.querySelectorAll('.nn-bubble').length === s.lines.length, 'message count');
           if (s.route === 'chat' || s.route === 'home')
             check(root.textContent.includes(NN.t('bot.' + Chatbot.voice(s))), 'assistant label');
-          if (s.route === 'chat')
-            check(!!root.querySelector('.bot-page .nn-button') === Chatbot.canStop(s), 'interrupt availability');
+          if (s.route === 'chat') {
+            const log = root.querySelector('#history');
+            const stop = root.querySelector('.bot-interrupt');
+            check(!!stop === Chatbot.canStop(s), 'interrupt availability');
+            const padding = parseFloat(getComputedStyle(log).paddingBottom);
+            const gap = parseFloat(getComputedStyle(root).getPropertyValue('--nn-space-sm'));
+            check(Math.abs(padding - (stop ? stop.getBoundingClientRect().height + gap : 0)) <= 1,
+              'interrupt scroll padding');
+            if (stop && name === 'Long transcript') {
+              log.scrollTop = log.scrollHeight;
+              check(log.lastElementChild.getBoundingClientRect().bottom <= stop.getBoundingClientRect().top,
+                'newest bubble clears interrupt');
+            }
+          }
           if (s.route === 'settings')
             check(root.querySelectorAll('.nn-segmented__option').length === 2, 'language options');
           if (s.confirm) check(document.activeElement.textContent === NN.t('bot.cancel'), 'Cancel focus');

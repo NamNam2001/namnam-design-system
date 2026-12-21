@@ -5,6 +5,10 @@
 .bot-page {padding:var(--nn-space-md);justify-content:center}
 .bot-scroll {overflow-y:auto;flex:1;scrollbar-width:thin}
 .bot-scroll > * {flex:none}
+.bot-chat {padding-bottom:var(--nn-space-none)}
+.bot-transcript {position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.bot-scroll--with-interrupt {padding-bottom:calc(var(--nn-button-height-sm) + var(--nn-space-sm))}
+.bot-interrupt {position:absolute;inset-inline-end:var(--nn-space-sm);inset-block-end:var(--nn-space-xs)}
 .bot-row {display:flex;align-items:center;gap:var(--nn-space-sm);min-width:0}
 .bot-leading {flex:1}
 .bot-between {justify-content:space-between}
