@@ -1074,6 +1074,7 @@ General principles when assigning work:
 |---|---|---|---|
 | 2026-12-18 | F19 defaults to Dark and offers Light and local-time Auto in Settings and Quick controls. Auto is dark from 18:00 to 06:00. | Firmware persists and reports the mode and appearance. NamNam restyles live objects with the chosen panel tokens. | Nam |
 | 2026-12-21 | Chat preview places the standard small Interrupt Button in the voice status row and reports stop failures as an error Toast. | Align the status and control at standard size, and keep failures out of the row. The transcript still extends to navigation. | Nam, preview |
+| 2026-12-21 | Assistant network reports update visible controls in place, and page rebuilds retain open overlays. | Signal changes were replaying the confirmation dialog's enter animation. | T22a |
 | 2026-11-15 | "Calm Control" philosophy: ISA-101 + Apple HIG + our own geometric identity | IoT control UI needs clear state and must be light on the MCU | Nam |
 | 2026-11-15 | Tokens – Widgets – Modules – Screens structure (keep the Atomic spirit, drop the names) | Boundaries by responsibility, matches LVGL | Nam |
 | 2026-11-15 | 3-tier tokens (Primitive/Semantic/Component) + modes for platform/theme | DTCG standard, avoids a separate "platform" tier | Nam |

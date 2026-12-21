@@ -111,7 +111,7 @@ static bot_key_t op_key(const app_t *a)
 {
     return a->model.operation == NN_CHAT_ACTIVATING ? BOT_ACTIVATION : BOT_UPGRADE;
 }
-void nn_chat_voice_dot(app_t *a, lv_obj_t *parent)
+void nn_chat_update_voice_dot(app_t *a, lv_obj_t *indicator)
 {
     const nn_chatbot_t *s = &a->model;
     static const bot_key_t keys[] = {BOT_IDLE,     BOT_CONNECTING, BOT_LISTENING, BOT_THINKING,
@@ -120,12 +120,18 @@ void nn_chat_voice_dot(app_t *a, lv_obj_t *parent)
                     : s->voice == NN_CHAT_FATAL ? BOT_FATAL
                     : !nn_chat_available(s)     ? BOT_UNREACHABLE
                                                 : keys[s->voice];
-    dot(parent,
+    nn_status_dot_set_status(indicator,
         key == BOT_FATAL         ? NN_STATUS_DOT_STATUS_CRITICAL
         : key == BOT_UNREACHABLE ? NN_STATUS_DOT_STATUS_OFFLINE
         : key == BOT_RETRYVOICE  ? NN_STATUS_DOT_STATUS_WARNING
                                  : NN_STATUS_DOT_STATUS_OK,
         tr(a, key));
+}
+lv_obj_t *nn_chat_voice_dot(app_t *a, lv_obj_t *parent)
+{
+    lv_obj_t *indicator = nn_status_dot_create(parent, NN_STATUS_DOT_LAYOUT_INLINE);
+    nn_chat_update_voice_dot(a, indicator);
+    return indicator;
 }
 static void click(lv_event_t *e)
 {
@@ -454,7 +460,7 @@ static void chat(app_t *a, bool tail, int32_t y)
     bool can_stop = nn_chat_active(s) && s->voice != NN_CHAT_CONNECTING && !s->operation;
     lv_obj_set_style_pad_bottom(a->page, t->space_none, 0);
     lv_obj_t *status = row(a->page);
-    nn_chat_voice_dot(a, status);
+    a->voice_dot = nn_chat_voice_dot(a, status);
     if (can_stop) {
         lv_obj_set_style_pad_ver(status, t->space_2xs, 0);
         bool stopping = s->pending[NN_CHAT_STOP].id != 0;
@@ -542,6 +548,21 @@ static void language_change(lv_event_t *e)
                       a->now);
 }
 #endif
+static void settings_wifi(app_t *a)
+{
+    const nn_chatbot_t *s = &a->model;
+    lv_obj_t *item = a->wifi_row;
+    const char *id = s->wifi == NN_CHAT_CONNECTED ? s->ssid : s->saved;
+    bool have_id = id && *id;
+    bool inline_name = have_id && s->wifi == NN_CHAT_CONNECTED && strlen(id) <= 16;
+    nn_list_item_set_title(item, inline_name ? id : tr(a, BOT_SETUP));
+    nn_list_item_set_value(item, inline_name ? tr(a, BOT_SETUP) : NULL);
+    nn_list_item_set_subtitle(item, tr(a, link_key(a)));
+    lv_obj_set_hidden(a->wifi_saved, !have_id || s->wifi == NN_CHAT_CONNECTED);
+    lv_obj_set_hidden(a->wifi_note, inline_name);
+    lv_label_set_text(a->wifi_note, have_id ? id : tr(a, BOT_NONETWORK));
+}
+
 static void settings(app_t *a, int32_t y)
 {
     const nn_chatbot_t *s = &a->model;
@@ -553,20 +574,13 @@ static void settings(app_t *a, int32_t y)
     lv_obj_t *p = a->preferences = scroll(a->page);
     lv_obj_set_style_pad_row(p, nn_ui_tokens()->space_xs, 0);
     lv_obj_t *list = nn_list_create(p);
-    lv_obj_t *item = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_INTERACTIVE);
-    const char *id = s->wifi == NN_CHAT_CONNECTED ? s->ssid : s->saved;
-    bool inline_name = id && *id && s->wifi == NN_CHAT_CONNECTED && strlen(id) <= 16;
-    nn_list_item_set_title(item, inline_name ? id : tr(a, BOT_SETUP));
-    if (inline_name) nn_list_item_set_value(item, tr(a, BOT_SETUP));
+    lv_obj_t *item = a->wifi_row = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_INTERACTIVE);
     nn_list_item_set_icon(item, LV_SYMBOL_WIFI);
-    nn_list_item_set_subtitle(item, tr(a, link_key(a)));
     lv_obj_set_state(item, LV_STATE_DISABLED, s->operation != NN_CHAT_NORMAL);
     bind_action(a, item, NN_CHAT_ASK);
-    if (!inline_name && id && *id) {
-        if (s->wifi != NN_CHAT_CONNECTED) nn_words(p, tr(a, BOT_SAVED), st + CAPTION);
-        nn_words(p, id, st + CAPTION);
-    } else if (!inline_name)
-        nn_words(p, tr(a, BOT_NONETWORK), st + CAPTION);
+    a->wifi_saved = nn_words(p, tr(a, BOT_SAVED), st + CAPTION);
+    a->wifi_note = nn_words(p, "", st + CAPTION);
+    settings_wifi(a);
     lv_obj_t *r = row(p);
     short_text(r, tr(a, BOT_VOLUME), BODY);
     if (v->id) short_text(r, tr(a, BOT_SAVING), CAPTION);
@@ -733,7 +747,7 @@ static void setup(app_t *a)
 
 static void confirmation(app_t *a)
 {
-    if (a->model.confirm) {
+    if (a->model.confirm && !a->dialog) {
         const nn_dialog_config_t cfg = {.status = NN_DIALOG_STATUS_WARNING,
                                         .icon = LV_SYMBOL_WARNING,
                                         .title = tr(a, BOT_CONFIRM),
@@ -743,7 +757,37 @@ static void confirmation(app_t *a)
                                         .on_done = done,
                                         .context = a};
         a->dialog = nn_dialog_create(a->screen, a->controls[NN_CHAT_ASK], &cfg);
+        if (a->dialog) lv_obj_null_on_delete(&a->dialog);
     }
+}
+
+static void status_bar_items(app_t *a)
+{
+    const nn_chatbot_t *s = &a->model;
+    nn_status_bar_item_t items[3];
+    size_t n = 0;
+    if (s->route == NN_CHAT_SETUP || s->operation)
+        items[n++] = (nn_status_bar_item_t){.id = 1,
+                                            .label = tr(a, s->route == NN_CHAT_SETUP ? BOT_SETUP : op_key(a)),
+                                            .icon = s->operation ? LV_SYMBOL_REFRESH : LV_SYMBOL_SETTINGS};
+    items[n++] = (nn_status_bar_item_t){.id = 2,
+                                        .label = tr(a, link_key(a)),
+                                        .icon = s->wifi == NN_CHAT_CONNECTED      ? LV_SYMBOL_WIFI
+                                                : s->wifi == NN_CHAT_RECONNECTING ? LV_SYMBOL_REFRESH
+                                                                                  : LV_SYMBOL_WARNING,
+                                        .status = s->wifi == NN_CHAT_CONNECTED ? NN_STATUS_BAR_STATUS_NEUTRAL
+                                                                               : NN_STATUS_BAR_STATUS_WARNING};
+    items[n++] = (nn_status_bar_item_t){.id = 3, .icon = LV_SYMBOL_DOWN, .on_tap = nn_chat_controls_tap,
+                                        .context = a};
+    nn_status_bar_set_items(a->bar, items, n);
+}
+
+static void refresh_network(app_t *a)
+{
+    if (a->bar) status_bar_items(a);
+    if (a->voice_dot) nn_chat_update_voice_dot(a, a->voice_dot);
+    if (a->wifi_row) settings_wifi(a);
+    nn_chat_desk_refresh_network(a);
 }
 
 static void compose(app_t *a, const struct tm *date)
@@ -762,11 +806,13 @@ static void compose(app_t *a, const struct tm *date)
     a->saved_tail = tail;
     a->saved_log = y;
     a->saved_prefs = prefs;
-    nn_chat_panel_close(a);
-    nn_chat_gesture_cancel(&a->gesture);
+    /* Overlays live on the top layer. Keep input focus, widgets and the
+     * completed enter animation when the model still wants them open. */
+    if (!s->panel) nn_chat_panel_close(a);
+    if (!a->shade) nn_chat_gesture_cancel(&a->gesture);
     a->action_count = 0;
     a->network_list = a->month_grid = NULL;
-    if (a->dialog) {
+    if (!s->confirm && a->dialog) {
         nn_dialog_close(a->dialog);
         a->dialog = NULL;
     }
@@ -774,6 +820,7 @@ static void compose(app_t *a, const struct tm *date)
     a->footer = NULL;
     a->time = a->log = a->preferences = a->preview = NULL;
     a->theme_group = a->theme_detail = NULL;
+    a->wifi_row = a->wifi_note = a->wifi_saved = a->voice_dot = a->header_network = NULL;
     a->session = s->session;
     memset(a->controls, 0, sizeof a->controls);
     memset(a->ids, 0, sizeof a->ids);
@@ -800,27 +847,12 @@ static void compose(app_t *a, const struct tm *date)
     lv_obj_add_style(head, st + HEADER_RULE, 0);
     if (s->route == NN_CHAT_HOME) {
         lv_obj_set_style_pad_left(head, t->space_md, 0);
-        nn_chat_voice_dot(a, head);
+        a->voice_dot = nn_chat_voice_dot(a, head);
     }
     a->bar = nn_status_bar_create(head);
     lv_obj_set_flex_grow(a->bar, 1);
     nn_status_bar_set_time(a->bar, s->route == NN_CHAT_HOME ? "" : a->hm);
-    nn_status_bar_item_t items[3];
-    size_t n = 0;
-    if (s->route == NN_CHAT_SETUP || s->operation)
-        items[n++] = (nn_status_bar_item_t){.id = 1,
-                                            .label = tr(a, s->route == NN_CHAT_SETUP ? BOT_SETUP : op_key(a)),
-                                            .icon = s->operation ? LV_SYMBOL_REFRESH : LV_SYMBOL_SETTINGS};
-    items[n++] = (nn_status_bar_item_t){.id = 2,
-                                        .label = tr(a, link_key(a)),
-                                        .icon = s->wifi == NN_CHAT_CONNECTED      ? LV_SYMBOL_WIFI
-                                                : s->wifi == NN_CHAT_RECONNECTING ? LV_SYMBOL_REFRESH
-                                                                                  : LV_SYMBOL_WARNING,
-                                        .status = s->wifi == NN_CHAT_CONNECTED ? NN_STATUS_BAR_STATUS_NEUTRAL
-                                                                               : NN_STATUS_BAR_STATUS_WARNING};
-    items[n++] = (nn_status_bar_item_t){.id = 3, .icon = LV_SYMBOL_DOWN, .on_tap = nn_chat_controls_tap,
-                                        .context = a};
-    nn_status_bar_set_items(a->bar, items, n);
+    status_bar_items(a);
     lv_obj_t *p = a->page = column(a->screen);
     lv_obj_set_flex_grow(p, 1);
     lv_obj_set_style_pad_all(p, t->space_md, 0);
@@ -850,6 +882,7 @@ static void release(lv_event_t *e)
 {
     app_t *a = lv_event_get_user_data(e);
     nn_chat_detach_pointer(a);
+    if (a->dialog) nn_dialog_close(a->dialog);
     if (lv_event_get_code(e) == LV_EVENT_DELETE) {
         if (a->toast) lv_obj_delete(a->toast);
         lv_free(a);
@@ -913,7 +946,12 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
         (event->kind == NN_CHAT_SAVE && event->data.preference.key == NN_CHAT_SET_THEME) ||
         (event->kind == NN_CHAT_RESULT && event->data.result.id &&
          event->data.result.id == a->model.theme_pending.id);
+    nn_chat_voice_t voice = a->model.voice;
     nn_chat_request_t r = nn_chat_reduce(&a->model, event, now);
+    if (event->kind == NN_CHAT_NETWORK && voice == a->model.voice) {
+        a->network_dirty = true;
+        return;
+    }
     if (event->kind == NN_CHAT_ACTIVITY) return;
     /* Keep the active LVGL field and cursor across unrelated reports. */
     if (a->field && !a->model.operation && editing == a->model.setup.editor && !r.id) return;
@@ -984,8 +1022,11 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     if (a->dragging && !s->operation) return;
     if (a->dirty)
         compose(a, &date);
-    else if (a->messages && a->log && s->count)
-        transcript(a, lv_obj_get_scroll_bottom(a->log) <= 1, lv_obj_get_scroll_y(a->log));
+    else {
+        if (a->network_dirty) refresh_network(a);
+        if (a->messages && a->log && s->count)
+            transcript(a, lv_obj_get_scroll_bottom(a->log) <= 1, lv_obj_get_scroll_y(a->log));
+    }
     if (a->theme_dirty) nn_chat_refresh_theme(a);
     bool place_toast = a->dirty || a->theme_dirty;
     if (s->route == NN_CHAT_CHAT && s->stop_error && !a->stop_toast_shown) {
@@ -1000,5 +1041,5 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
         int32_t nav_height = a->footer ? lv_obj_get_height(a->footer) : 0;
         lv_obj_set_y(a->toast, -(nav_height + nn_ui_tokens()->toast_margin));
     }
-    a->messages = a->dirty = a->theme_dirty = false;
+    a->messages = a->dirty = a->theme_dirty = a->network_dirty = false;
 }

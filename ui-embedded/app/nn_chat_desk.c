@@ -71,8 +71,7 @@ static void bind(app_t *a, lv_obj_t *button, nn_chat_event_kind_t event, unsigne
 }
 
 /* Use the same leading icon slot as other Buttons, with the assistant glyph subset. */
-static lv_obj_t *action(app_t *a, lv_obj_t *p, const char *icon, const char *label,
-                        nn_chat_event_kind_t event, unsigned index, bool filled)
+static lv_obj_t *nav_button(lv_obj_t *p, const char *icon, const char *label, bool filled)
 {
     lv_obj_t *b = nn_button_create(p);
     nn_button_set_variant(b, filled ? NN_BUTTON_VARIANT_SECONDARY : NN_BUTTON_VARIANT_GHOST);
@@ -82,6 +81,13 @@ static lv_obj_t *action(app_t *a, lv_obj_t *p, const char *icon, const char *lab
         nn_button_set_icon(b, icon);
         lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &nn_font_desk_24, 0);
     }
+    return b;
+}
+
+static lv_obj_t *action(app_t *a, lv_obj_t *p, const char *icon, const char *label,
+                        nn_chat_event_kind_t event, unsigned index, bool filled)
+{
+    lv_obj_t *b = nav_button(p, icon, label, filled);
     bind(a, b, event, index);
     return b;
 }
@@ -101,17 +107,44 @@ static lv_obj_t *header(lv_obj_t *parent)
     return h;
 }
 
+void nn_chat_desk_refresh_network(app_t *a)
+{
+    const nn_chatbot_t *s = &a->model;
+    bool online = s->wifi == NN_CHAT_CONNECTED;
+    if (a->header_network) {
+        lv_obj_t *p = a->header_network;
+        lv_obj_clean(p);
+        if (online) {
+            words(p, u8"\ue63e", ICON);
+            if (s->launcher) words(p, tr(a, BOT_CONNECTED), DIM);
+        } else {
+            nn_status_dot_set_status(nn_status_dot_create(p, NN_STATUS_DOT_LAYOUT_INLINE),
+                                     NN_STATUS_DOT_STATUS_WARNING,
+                                     tr(a, s->wifi == NN_CHAT_OFFLINE ? BOT_OFFLINE : BOT_RECONNECTING));
+        }
+    }
+    if (a->panel_wifi) {
+        lv_obj_t *wifi = a->panel_wifi;
+        static const char *const bars[] = {u8"\uebe4", u8"\uebd6", u8"\uebe1", u8"\ue1ba"};
+        nn_list_item_set_title(wifi, tr(a, online ? BOT_CONNECTED :
+                                        s->wifi == NN_CHAT_RECONNECTING ? BOT_RECONNECTING : BOT_OFFLINE));
+        nn_list_item_set_subtitle(wifi, online && s->ssid ? s->ssid : tr(a, BOT_SETUP));
+        nn_list_item_set_icon(wifi, online && s->bars ? bars[s->bars - 1] :
+                                   online ? LV_SYMBOL_WIFI : LV_SYMBOL_WARNING);
+        lv_obj_t *icon = lv_obj_get_child(wifi, 0);
+        if (online && s->bars) lv_obj_set_style_text_font(icon, &nn_font_network_28, 0);
+        else lv_obj_remove_local_style_prop(icon, LV_STYLE_TEXT_FONT, 0);
+    }
+    if (a->panel_voice && !s->save_error) nn_chat_update_voice_dot(a, a->panel_voice);
+}
+
 static void header_clock(app_t *a, lv_obj_t *p)
 {
     lv_obj_set_flex_grow(words(p, "", DIM), 1);
     a->time = words(p, *a->hm ? a->hm : "--:--", DIM);
-    const nn_chatbot_t *s = &a->model;
-    if (s->wifi == NN_CHAT_CONNECTED) {
-        words(p, u8"\ue63e", ICON);
-        if (s->launcher) words(p, tr(a, BOT_CONNECTED), DIM);
-    }
-    else nn_status_dot_set_status(nn_status_dot_create(p, NN_STATUS_DOT_LAYOUT_INLINE),
-                                  NN_STATUS_DOT_STATUS_WARNING, tr(a, s->wifi == NN_CHAT_OFFLINE ? BOT_OFFLINE : BOT_RECONNECTING));
+    a->header_network = line(p);
+    lv_obj_set_width(a->header_network, LV_SIZE_CONTENT);
+    nn_chat_desk_refresh_network(a);
     action(a, p, u8"\ue429", NULL, NN_CHAT_CONTROLS, 0, false);
 }
 
@@ -253,25 +286,35 @@ static void panel_change(lv_event_t *e)
     nn_chat_app_event(a, &event, a->now);
 }
 
-static void panel_range(app_t *a, lv_obj_t *p, unsigned i)
+static void panel_range_refresh(app_t *a, unsigned i)
 {
     const nn_chatbot_t *s = &a->model;
     const nn_chat_pending_t *pending = i ? &s->brightness_pending : &s->pending[NN_CHAT_VOLUME];
     bool ready = i ? s->brightness_ready : s->volume_ready;
     int v = pending->id ? pending->desired : i ? s->brightness : s->volume;
-    lv_obj_t *group = nn_stack(p, LV_FLEX_FLOW_COLUMN);
-    lv_obj_set_flex_grow(group, 1);
-    lv_obj_t *r = line(group);
-    words(r, i ? u8"\ue3ab" : s->muted ? u8"\ue04f" : u8"\ue050", ICON);
-    lv_obj_set_flex_grow(words(r, tr(a, i ? DESK_BRIGHTNESS : BOT_VOLUME), TEXT), 1);
-    if (pending->id) words(r, tr(a, BOT_SAVING), DIM);
-    a->panel_readout[i] = words(r, tr(a, DESK_UNAVAILABLE), ready ? TEXT : DIM);
+    lv_obj_set_hidden(a->panel_saving[i], !pending->id);
+    lv_obj_remove_style(a->panel_readout[i], st + (ready ? DIM : TEXT), 0);
+    lv_obj_add_style(a->panel_readout[i], st + (ready ? TEXT : DIM), 0);
     if (ready) lv_label_set_text_fmt(a->panel_readout[i], "%d%%", v);
-    lv_obj_t *slider = a->panel_slider[i] = nn_slider_create(group);
+    else lv_label_set_text(a->panel_readout[i], tr(a, DESK_UNAVAILABLE));
+    lv_obj_t *slider = a->panel_slider[i];
     nn_slider_set_range(slider, i ? 0 : s->min, i ? 100 : s->max);
     nn_slider_set_step(slider, i ? 1 : s->step);
     nn_slider_set_value(slider, v);
     lv_obj_set_state(slider, LV_STATE_DISABLED, !ready || pending->id || s->operation);
+}
+
+static void panel_range(app_t *a, lv_obj_t *p, unsigned i)
+{
+    lv_obj_t *group = nn_stack(p, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_flex_grow(group, 1);
+    lv_obj_t *r = line(group);
+    lv_obj_t *icon = words(r, i ? u8"\ue3ab" : u8"\ue050", ICON);
+    if (!i) a->panel_volume_icon = icon;
+    lv_obj_set_flex_grow(words(r, tr(a, i ? DESK_BRIGHTNESS : BOT_VOLUME), TEXT), 1);
+    a->panel_saving[i] = words(r, tr(a, BOT_SAVING), DIM);
+    a->panel_readout[i] = words(r, "", DIM);
+    lv_obj_t *slider = a->panel_slider[i] = nn_slider_create(group);
     lv_obj_add_event_cb(slider, panel_change, LV_EVENT_VALUE_CHANGED, a);
     lv_obj_add_event_cb(slider, panel_change, LV_EVENT_READY, a);
 }
@@ -300,12 +343,38 @@ void nn_chat_panel_close(app_t *a)
     if (a->shade) lv_obj_delete(a->shade);
     a->shade = a->panel_time = NULL;
     a->theme_tile = NULL;
+    a->panel_wifi = a->panel_voice = NULL;
+}
+
+static void panel_back(lv_event_t *e) { post(lv_event_get_user_data(e), NN_CHAT_BACK, 0); }
+static void panel_wifi(lv_event_t *e) { post(lv_event_get_user_data(e), NN_CHAT_ASK, 0); }
+
+void nn_chat_panel_refresh(app_t *a)
+{
+    const nn_chatbot_t *s = &a->model;
+    lv_label_set_text(a->panel_time, *a->hm ? a->hm : "--:--");
+    lv_label_set_text(a->panel_volume_icon, s->muted ? u8"\ue04f" : u8"\ue050");
+    panel_range_refresh(a, 0);
+    panel_range_refresh(a, 1);
+    nn_list_item_set_subtitle(a->panel_mute, tr(a, s->mute_pending.id ? BOT_SAVING :
+        !s->mute_ready ? DESK_UNAVAILABLE : s->muted ? DESK_ON : DESK_OFF));
+    nn_toggle_set_checked(a->panel_toggle, s->mute_pending.id ? !!s->mute_pending.desired : s->muted);
+    nn_toggle_set_pending(a->panel_toggle, s->mute_pending.id != 0);
+    lv_obj_set_state(a->panel_toggle, LV_STATE_DISABLED, !s->mute_ready || s->operation);
+    lv_obj_set_state(a->panel_wifi, LV_STATE_DISABLED, s->operation != NN_CHAT_NORMAL);
+    if (s->save_error)
+        nn_status_dot_set_status(a->panel_voice, NN_STATUS_DOT_STATUS_CRITICAL, tr(a, BOT_SAVEERROR));
+    nn_chat_desk_refresh_network(a);
+    nn_chat_refresh_theme(a);
 }
 
 void nn_chat_panel(app_t *a)
 {
     const nn_tokens_t *t = nn_ui_tokens();
-    const nn_chatbot_t *s = &a->model;
+    if (a->shade) {
+        nn_chat_panel_refresh(a);
+        return;
+    }
     lv_obj_t *shade = a->shade = nn_stack(lv_display_get_layer_top(lv_obj_get_display(a->screen)), LV_FLEX_FLOW_COLUMN);
     lv_obj_set_height(shade, lv_pct(100));
     lv_obj_add_style(shade, st + SCRIM, 0);
@@ -320,11 +389,10 @@ void nn_chat_panel(app_t *a)
     lv_obj_t *h = header(panel);
     a->panel_time = words(h, *a->hm ? a->hm : "--:--", HEADING);
     lv_obj_set_flex_grow(words(h, tr(a, DESK_CONTROLS), TEXT), 1);
-    if (s->save_error)
-        nn_status_dot_set_status(nn_status_dot_create(h, NN_STATUS_DOT_LAYOUT_INLINE),
-                                 NN_STATUS_DOT_STATUS_CRITICAL, tr(a, BOT_SAVEERROR));
-    else nn_chat_voice_dot(a, h);
-    action(a, h, u8"\ue5cd", NULL, NN_CHAT_BACK, 0, false);
+    a->panel_voice = nn_chat_voice_dot(a, h);
+    lv_obj_t *close = nav_button(h, u8"\ue5cd", NULL, false);
+    lv_obj_set_press_lock(close, true);
+    lv_obj_add_event_cb(close, panel_back, LV_EVENT_CLICKED, a);
     lv_obj_t *r = line(panel);
     lv_obj_set_style_pad_hor(r, t->space_lg, 0);
     lv_obj_set_style_pad_top(r, t->space_lg, 0);
@@ -334,23 +402,12 @@ void nn_chat_panel(app_t *a)
 
     r = line(panel);
     lv_obj_set_style_pad_hor(r, t->space_sm, 0);
-    lv_obj_t *mute = tile(r, tr(a, DESK_MUTE), tr(a, s->mute_pending.id ? BOT_SAVING :
-                          !s->mute_ready ? DESK_UNAVAILABLE : s->muted ? DESK_ON : DESK_OFF), false, 11);
-    lv_obj_t *toggle = nn_toggle_create(nn_list_item_get_trailing(mute));
-    nn_toggle_set_checked(toggle, s->mute_pending.id ? !!s->mute_pending.desired : s->muted);
-    nn_toggle_set_pending(toggle, s->mute_pending.id != 0);
-    lv_obj_set_state(toggle, LV_STATE_DISABLED, !s->mute_ready || s->operation);
-    lv_obj_add_event_cb(toggle, panel_change, LV_EVENT_VALUE_CHANGED, a);
-    bool online = s->wifi == NN_CHAT_CONNECTED;
-    lv_obj_t *wifi = tile(r, tr(a, online ? BOT_CONNECTED : s->wifi == NN_CHAT_RECONNECTING ? BOT_RECONNECTING : BOT_OFFLINE),
-                          online && s->ssid ? s->ssid : tr(a, BOT_SETUP), true, 15);
-    static const char *const bars[] = {u8"\uebe4", u8"\uebd6", u8"\uebe1", u8"\ue1ba"};
-    if (online && s->bars) {
-        nn_list_item_set_icon(wifi, bars[s->bars - 1]);
-        lv_obj_set_style_text_font(lv_obj_get_child(wifi, 0), &nn_font_network_28, 0);
-    } else nn_list_item_set_icon(wifi, online ? LV_SYMBOL_WIFI : LV_SYMBOL_WARNING);
-    lv_obj_set_state(wifi, LV_STATE_DISABLED, s->operation != NN_CHAT_NORMAL);
-    bind(a, wifi, NN_CHAT_ASK, 0);
+    a->panel_mute = tile(r, tr(a, DESK_MUTE), "", false, 11);
+    a->panel_toggle = nn_toggle_create(nn_list_item_get_trailing(a->panel_mute));
+    lv_obj_add_event_cb(a->panel_toggle, panel_change, LV_EVENT_VALUE_CHANGED, a);
+    a->panel_wifi = tile(r, "", "", true, 15);
+    lv_obj_set_press_lock(a->panel_wifi, true);
+    lv_obj_add_event_cb(a->panel_wifi, panel_wifi, LV_EVENT_CLICKED, a);
     a->theme_tile = tile(r, "", "", true, 10);
     nn_list_item_set_chevron(a->theme_tile, false);
     lv_obj_set_style_pad_hor(a->theme_tile, t->space_sm, 0);
@@ -358,7 +415,7 @@ void nn_chat_panel(app_t *a)
     lv_obj_set_style_text_font(lv_obj_get_child(a->theme_tile, 0), &nn_font_desk_24, 0);
     lv_obj_set_press_lock(a->theme_tile, true);
     lv_obj_add_event_cb(a->theme_tile, next_theme, LV_EVENT_CLICKED, a);
-    nn_chat_refresh_theme(a);
+    nn_chat_panel_refresh(a);
     lv_obj_t *handle = line(panel);
     lv_obj_set_style_margin_top(handle, t->space_md, 0);
     lv_obj_set_size(handle, t->control_height_lg, t->space_2xs);

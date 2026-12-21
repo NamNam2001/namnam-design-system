@@ -174,6 +174,19 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         TOUCH(400, 8, 400, 145);
         CHECK(s->panel);
         FRAME("controls-home");
+        lv_obj_t *shade = app->shade, *wifi_tile = app->panel_wifi, *panel_slider = app->panel_slider[1];
+        lv_obj_t *before_panel = page(screen);
+        for (unsigned i = 0; i < 4; ++i) {
+            EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_CONNECTED, true, "Studio", "Studio", 3 + i % 2});
+            CHECK(!app->dirty);
+            nn_chat_app_poll(app, ++now);
+            CHECK(app->shade == shade && app->panel_wifi == wifi_tile && page(screen) == before_panel);
+            CHECK(!strcmp(lv_label_get_text(CHILD(wifi_tile, 0)), i % 2 ? u8"\ue1ba" : u8"\uebe1"));
+        }
+        EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_SET_BRIGHTNESS, 70});
+        CHECK(app->dirty);
+        nn_chat_app_poll(app, ++now);
+        CHECK(app->shade == shade && app->panel_slider[1] == panel_slider);
         TOUCH(645, 155, 685, 155);
         CHECK(s->panel && s->brightness_pending.id);
         CHECK(sent.kind == NN_CHAT_SET_BRIGHTNESS && s->brightness == 70);
@@ -433,7 +446,11 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
             size_t used_after = after.total_size - after.free_size;
             printf("theme heap %dx%d %s: %zu -> %zu live bytes after 20 switches\n",
                    t->width, t->height, theme, used_before, used_after);
-            CHECK(before.total_size && after.total_size && used_after <= used_before);
+            /* TLSF may retain a few padding bytes when a block is reused.
+             * Check the live allocation count as well as the byte budget. */
+            const size_t allocator_slack = 64;
+            CHECK(before.total_size && after.total_size && after.used_cnt == before.used_cnt &&
+                  used_after <= used_before + allocator_slack);
         }
         lv_obj_t *dim = lv_obj_create(lv_layer_sys());
         lv_obj_remove_style_all(dim);
@@ -467,6 +484,18 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         FRAME("chatbot-confirm");
         CHECK(nn_dialog_is_open());
         if (!nn_dialog_is_open()) return failures;
+        lv_obj_t *confirm = nn_dialog_active(), *wifi_row = app->wifi_row, *bar = app->bar;
+        for (unsigned i = 0; i < 4; ++i) {
+            EVENT(NN_CHAT_NETWORK, .data.network = {NN_CHAT_CONNECTED, true, "Studio", "Studio", 3 + i % 2});
+            CHECK(!app->dirty);
+            nn_chat_app_poll(app, ++now);
+            CHECK(nn_dialog_active() == confirm && app->wifi_row == wifi_row && app->bar == bar);
+            CHECK(lv_obj_get_style_opa(confirm, 0) == LV_OPA_COVER);
+        }
+        EVENT(NN_CHAT_ABOUT, .data.about = {"Review panel", "v1"});
+        CHECK(app->dirty);
+        nn_chat_app_poll(app, ++now);
+        CHECK(nn_dialog_active() == confirm && lv_obj_get_style_opa(confirm, 0) == LV_OPA_COVER);
         lv_obj_t *actions = lv_obj_get_child(lv_obj_get_child(nn_dialog_active(), 0), -1);
         lv_obj_send_event(lv_obj_get_child(actions, -1), LV_EVENT_CLICKED, NULL);
         CHECK(!nn_dialog_is_open());
@@ -574,14 +603,14 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_LANGUAGE, vi});
         nn_chat_app_poll(app, ++now);
         prefs = lv_obj_get_child(page(screen), 1);
-        lv_obj_t *slider = lv_obj_get_child(prefs, 2);
+        lv_obj_t *slider = lv_obj_get_child(prefs, 4);
         nn_slider_set_value(slider, 55);
         lv_obj_send_event(slider, LV_EVENT_VALUE_CHANGED, NULL);
         CHECK(!s->pending[NN_CHAT_VOLUME].id);
         lv_obj_send_event(slider, LV_EVENT_READY, NULL);
         CHECK(sent.kind == NN_CHAT_VOLUME && sent.value == 55 && s->volume == 45);
         EVENT(NN_CHAT_REPORT, .data.preference = {NN_CHAT_VOLUME, 50});
-        lv_obj_t *languages = lv_obj_get_child(prefs, 4);
+        lv_obj_t *languages = lv_obj_get_child(prefs, 6);
         lv_obj_send_event(lv_obj_get_child(languages, !vi), LV_EVENT_CLICKED, NULL);
         CHECK(sent.kind == NN_CHAT_LANGUAGE && sent.value == !vi && s->vi == vi);
         FRAME("chatbot-settings-saving");
