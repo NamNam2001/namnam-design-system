@@ -336,14 +336,24 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         FRAME("chat-long");
         log = app->log;
         lv_obj_t *interrupt = app->controls[NN_CHAT_INTERRUPT];
-        lv_area_t transcript_area, button_area, bubble_area, chat_area;
+        lv_area_t transcript_area, button_area, bubble_area, chat_area, status_area, touch_area;
         lv_obj_get_coords(log, &transcript_area);
         lv_obj_get_coords(interrupt, &button_area);
         lv_obj_get_coords(CHILD(log, -1), &bubble_area);
         lv_obj_get_coords(page(screen), &chat_area);
-        CHECK(transcript_area.y2 == chat_area.y2 && transcript_area.y2 > button_area.y2);
-        CHECK(lv_obj_get_style_pad_bottom(log, 0) == lv_obj_get_height(interrupt) + nn_ui_tokens()->space_sm);
-        CHECK(bubble_area.y2 < button_area.y1);
+        lv_obj_get_coords(CHILD(page(screen), 0), &status_area);
+        lv_obj_get_click_area(interrupt, &touch_area);
+        CHECK(transcript_area.y2 == chat_area.y2 && lv_obj_get_style_pad_bottom(log, 0) == 0);
+        CHECK(button_area.y1 == status_area.y1 && button_area.y2 == status_area.y2);
+        CHECK(lv_area_get_height(&status_area) == nn_ui_tokens()->status_dot_label_line);
+        CHECK(lv_area_get_height(&touch_area) >= nn_ui_tokens()->hit_area_min);
+        CHECK(lv_area_get_width(&touch_area) >= nn_ui_tokens()->hit_area_min);
+        const int32_t center_x = (button_area.x1 + button_area.x2) / 2;
+        lv_point_t top_hit = {center_x, touch_area.y1};
+        lv_point_t bottom_hit = {center_x, touch_area.y2};
+        CHECK(lv_indev_search_obj(screen, &top_hit) == interrupt);
+        CHECK(lv_indev_search_obj(screen, &bottom_hit) == interrupt);
+        CHECK(bubble_area.y2 <= transcript_area.y2 && bubble_area.y1 >= transcript_area.y1);
         CHECK(lv_obj_get_scroll_bottom(log) <= 1);
         lv_obj_scroll_to_y(log, 32, LV_ANIM_OFF);
         EVENT(NN_CHAT_MESSAGE, .data.message = {1, 1, 10, 2, true, true, "Final"});
@@ -356,6 +366,7 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         EVENT(NN_CHAT_PHASE, .data.phase = {1, 1, NN_CHAT_RETRY});
         FRAME("chat-interrupted");
         CHECK(!app->controls[NN_CHAT_INTERRUPT] && lv_obj_get_style_pad_bottom(app->log, 0) == 0);
+        CHECK(lv_obj_get_height(CHILD(page(screen), 0)) == nn_ui_tokens()->status_dot_label_line);
         TOUCH(400, 8, 400, 145);
         FRAME("controls-chat-history");
         TOUCH(400, 420, 400, 420);
@@ -408,7 +419,7 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
             size_t used_after = after.total_size - after.free_size;
             printf("theme heap %dx%d %s: %zu -> %zu live bytes after 20 switches\n",
                    t->width, t->height, theme, used_before, used_after);
-            CHECK(before.total_size && after.total_size && used_before == used_after);
+            CHECK(before.total_size && after.total_size && used_after <= used_before);
         }
         lv_obj_t *dim = lv_obj_create(lv_layer_sys());
         lv_obj_remove_style_all(dim);

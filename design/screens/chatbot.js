@@ -50,15 +50,17 @@
         box('bot-row bot-center bot-leading', NN.emptyState({ icon: 'chat', title: t('empty') })),
       );
     const canStop = M.canStop(s);
-    const stop = canStop && button(s.stop ? 'stopping' : 'interrupt', () => dispatch('interrupt'), 'stop', !!s.stop);
+    const stop = canStop && button(s.stop ? 'stopping' : 'interrupt', () => dispatch('interrupt'), null, !!s.stop);
     if (stop) stop.classList.add('bot-interrupt');
-    stream.classList.toggle('bot-scroll--with-interrupt', canStop);
+    const error = s.stopError && NN.statusDot({ status: 'critical', label: t('stopError') });
     return box(
       'bot-page bot-chat',
-      box('bot-row bot-between',
-        box('bot-row', s.phase === 'listening' && !s.operation && NN.icon('mic', 'bot-title'), indicator(s)),
-        canStop && s.stopError && NN.statusDot({ status: 'critical', label: t('stopError') })),
-      box('bot-transcript', stream, stop),
+      box('bot-row bot-between bot-voice-row',
+        box('bot-row', s.phase === 'listening' && !s.operation && NN.icon('mic', 'bot-title'), indicator(s),
+          canStop && error),
+        !canStop && error),
+      stream,
+      stop,
     );
   }
   function settings(s, dispatch) {

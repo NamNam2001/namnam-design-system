@@ -5,10 +5,36 @@
 .bot-page {padding:var(--nn-space-md);justify-content:center}
 .bot-scroll {overflow-y:auto;flex:1;scrollbar-width:thin}
 .bot-scroll > * {flex:none}
-.bot-chat {padding-bottom:var(--nn-space-none)}
-.bot-transcript {position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
-.bot-scroll--with-interrupt {padding-bottom:calc(var(--nn-button-height-sm) + var(--nn-space-sm))}
-.bot-interrupt {position:absolute;inset-inline-end:var(--nn-space-sm);inset-block-end:var(--nn-space-xs)}
+.bot-chat {
+  --_voice-line:var(--nn-status-dot-label-line);
+  --_interrupt-surplus:max(var(--nn-space-none), calc((var(--nn-hit-area-min) - var(--_voice-line)) / 2));
+  --_voice-inset:max(var(--nn-space-md), var(--_interrupt-surplus));
+  position:relative;
+  padding-block:var(--_voice-inset) var(--nn-space-none);
+  row-gap:calc(var(--nn-space-sm) + var(--nn-space-md) - var(--_voice-inset));
+}
+.bot-chat .bot-voice-row {min-height:var(--_voice-line)}
+.bot-chat .bot-interrupt {
+  position:absolute;
+  inset-inline-end:var(--nn-space-md);
+  inset-block-start:calc(var(--_voice-inset) - var(--_interrupt-surplus));
+  height:max(var(--_voice-line), var(--nn-hit-area-min));
+  font-size:var(--nn-status-dot-label-size);
+  background:transparent;
+  border-color:transparent;
+}
+.bot-chat .bot-interrupt::before,.bot-chat .bot-interrupt::after {
+  position:absolute;
+  inset:var(--_interrupt-surplus) var(--nn-space-none);
+  border-radius:var(--nn-button-radius);
+  pointer-events:none;
+}
+.bot-chat .bot-interrupt::before {
+  content:'';
+  z-index:-1;
+  background:var(--_bg);
+  border:var(--nn-button-border-width) solid var(--_border);
+}
 .bot-row {display:flex;align-items:center;gap:var(--nn-space-sm);min-width:0}
 .bot-leading {flex:1}
 .bot-between {justify-content:space-between}

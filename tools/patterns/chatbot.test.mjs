@@ -68,14 +68,20 @@ try {
             const log = root.querySelector('#history');
             const stop = root.querySelector('.bot-interrupt');
             check(!!stop === Chatbot.canStop(s), 'interrupt availability');
-            const padding = parseFloat(getComputedStyle(log).paddingBottom);
-            const gap = parseFloat(getComputedStyle(root).getPropertyValue('--nn-space-sm'));
-            check(Math.abs(padding - (stop ? stop.getBoundingClientRect().height + gap : 0)) <= 1,
-              'interrupt scroll padding');
+            check(parseFloat(getComputedStyle(log).paddingBottom) === 0, 'transcript has no bottom padding');
+            const row = root.querySelector('.bot-voice-row').getBoundingClientRect();
+            const footer = root.querySelector('.nn-desk__footer').getBoundingClientRect();
+            check(Math.abs(log.getBoundingClientRect().bottom - footer.top) <= 1, 'transcript reaches navigation');
+            if (stop && s.phase !== 'listening') {
+              const hit = stop.getBoundingClientRect();
+              const inset = parseFloat(getComputedStyle(stop, '::before').top);
+              check(Math.abs(hit.top + inset - row.top) <= 1 &&
+                Math.abs(hit.bottom - inset - row.bottom) <= 1, 'interrupt face fits the voice row');
+            }
             if (stop && name === 'Long transcript') {
               log.scrollTop = log.scrollHeight;
-              check(log.lastElementChild.getBoundingClientRect().bottom <= stop.getBoundingClientRect().top,
-                'newest bubble clears interrupt');
+              check(Math.abs(log.lastElementChild.getBoundingClientRect().bottom -
+                log.getBoundingClientRect().bottom) <= 1, 'newest bubble reaches the transcript bottom');
             }
           }
           if (s.route === 'settings')
