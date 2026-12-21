@@ -106,3 +106,12 @@ Templates (brief, RFC, screen spec, feature spec): PLAYBOOK §16.18.
 - Small batches: one widget / one screen at a time. Report what you verified and how; say plainly what you did not verify.
 - Ask the human only for decisions that are theirs (taste, scope, open questions in PLAYBOOK §18). Otherwise follow the playbook.
 - Commit messages: imperative, scoped (`feat(toggle): add pending state`, `fix(device-card): keep toggle inside padding`).
+- Each ticket runs in a fresh agent chat. Before any edit, run `git rev-parse --show-toplevel HEAD` and `git status --short --branch` and compare with the brief; stop on a mismatch. Put your chat id in the report so fix rounds can resume it.
+
+## Known pitfalls (found on the Korvo-1 board)
+
+1. **Frequent reports must update in place.** `nn_chat_app.c` `compose()` cleans and rebuilds the whole screen. Network, clock and other periodic reports that do not change the layout must update the visible controls in place; a full rebuild per report made the Wi-Fi confirm dialog blink (T22a, 2026-12-21).
+2. **Overlays survive rebuilds.** The confirm dialog and the quick panel live on `lv_layer_top()`; keep them mounted across `compose()` and never replay their enter animation for a state that did not change.
+3. **Toasts sit above the bottom navigation** and never cover it (T18a round 4).
+4. **Theme and appearance changes run on the LVGL task under the LVGL lock** (`nn_chat_apply_appearance`); the UI only emits `NN_CHAT_SET_THEME` (desired) and shows the reported mode.
+5. The firmware may call into the UI from more than one task; never do flash/NVS or blocking work in UI callbacks (the firmware's LVGL task stack is in PSRAM).
