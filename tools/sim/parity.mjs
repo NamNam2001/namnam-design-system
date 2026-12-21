@@ -111,6 +111,16 @@ function parseCss(color) {
  * the block itself). The case lists come from the simulator (ui-embedded/sim/sim_parity.c).
  */
 const WIDGETS = {
+  'video-card': {
+    page: 'video-card.html', stretch: true,
+    create: ({ index }) => NN.videoCard({ title: 'Morning walk', channel: 'NamNam', duration_s: 195, live: index === 1 }),
+    parts: { root: '', plate: '.nn-video-card__image' },
+  },
+  'channel-tile': {
+    page: 'channel-tile.html', stretch: true,
+    create: ({ index }) => NN.channelTile({ name: 'Regional TV', number: 3, now: 'Morning news', last: index === 1 }),
+    parts: { root: '', plate: '.nn-channel-tile__image' },
+  },
   bubble: {
     page: 'bubble.html', stretch: true,
     create: ({ index }) => NN.bubble({ speaker: ['You', 'Assistant', 'You · Incomplete'][index], text: 'Hello' }),
@@ -347,7 +357,7 @@ const runs = [
 ];
 const files = runs.flatMap((run) => existsSync(run.dir) ? readdirSync(run.dir)
   .filter((file) => /^parity-[a-z-]+-(dark|light)\.json$/.test(file)).sort().map((file) => ({ ...run, file })) : []);
-const compactWidgets = ['bubble', 'progress', 'empty-state', 'segmented', 'spinner', 'qr-code', 'badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
+const compactWidgets = ['video-card', 'channel-tile', 'bubble', 'progress', 'empty-state', 'segmented', 'spinner', 'qr-code', 'badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
 const missing = runs.flatMap(({ dir, platform }) => compactWidgets.flatMap((widget) => ['light', 'dark']
   .filter((theme) => !existsSync(join(dir, `parity-${widget}-${theme}.json`)))
   .map((theme) => `${platform}/${widget}-${theme}`)));
@@ -401,9 +411,9 @@ try {
         // LVGL lays out in whole pixels, the web in fractions: less than 1 px apart is the same place.
         const off = (a, b) => Math.abs(a - b) >= 1;
         if ((part.x !== null && off(got.x, part.x)) || (part.y !== null && off(got.y, part.y))) differ(`${name} position`, `${part.x ?? '-'},${part.y ?? '-'}`, `${round(got.x)},${round(got.y)}`);
-        if (off(got.h, part.h)) differ(`${name} height`, part.h, round(got.h));
+        if (part.h !== null && off(got.h, part.h)) differ(`${name} height`, part.h, round(got.h));
         if (part.w !== null && off(got.w, part.w)) differ(`${name} width`, part.w, round(got.w));
-        const [lvRadius, webRadius] = [radius(part.radius, part.w ?? got.w, part.h), radius(got.radius, got.w, got.h)];
+        const [lvRadius, webRadius] = [radius(part.radius, part.w ?? got.w, part.h ?? got.h), radius(got.radius, got.w, got.h)];
         if (lvRadius !== webRadius) differ(`${name} radius`, lvRadius, webRadius);
         if (got.border !== part.border) differ(`${name} border`, part.border, got.border);
         if (JSON.stringify(got.ring) !== JSON.stringify(part.ring)) differ(`${name} focus ring [width, offset]`, JSON.stringify(part.ring), JSON.stringify(got.ring));

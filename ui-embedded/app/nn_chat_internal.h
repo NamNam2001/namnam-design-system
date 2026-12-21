@@ -33,6 +33,7 @@ struct nn_chat_app {
     nn_chat_action_t actions[24];
     unsigned action_count;
     nn_chat_app_id_t apps[NN_CHAT_APP_COUNT];
+    nn_media_app_t *media;
     int32_t saved_log, saved_prefs;
     bool saved_tail, showing_apps;
     nn_chat_month_t dates;

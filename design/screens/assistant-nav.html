@@ -28,6 +28,13 @@
   <link rel="stylesheet" href="chatbot.css">
   <link rel="stylesheet" href="../specimen/components/toggle.css">
   <link rel="stylesheet" href="assistant-nav.css">
+
+  <link rel="stylesheet" href="../specimen/components/video-card.css">
+  <link rel="stylesheet" href="../specimen/components/channel-tile.css">
+  <link rel="stylesheet" href="media.css">
+  <script src="../contracts/media-mock.js"></script>
+  <script src="../specimen/modules/player.js"></script>
+  <script src="media.js"></script>
 </head>
 <body>
   <header class="ds-header">
@@ -37,11 +44,12 @@
   <main class="ds-main">
     <section class="ds-section">
       <h2>Gate 2 · 4.3-inch panel · 800×480</h2>
-      <div class="ds-frame-wrap" data-platform="embedded-4in3">
+      <div class="ds-frame-wrap">
         <div class="nn-desk" id="panel">
           <div class="nn-desk__page" id="route"></div>
           <div class="nn-desk__layer" id="launcher" hidden></div>
           <div class="nn-desk__layer" id="controls" hidden></div>
+          <div class="nn-media" id="media" hidden></div>
         </div>
       </div>
       <p>Pull down from the top for controls. Swipe up from the bottom bar for apps.

@@ -19,6 +19,8 @@
 #include "nn_status_bar.h"
 #include "nn_nav_rail.h"
 #include "nn_toggle.h"
+#include "nn_channel_tile.h"
+#include "nn_video_card.h"
 #include "nn_ui.h"
 #include "sim_png.h"
 
@@ -102,6 +104,7 @@ typedef enum {
     MEASURE_W = 1 << 1,    /* width: null when it depends on text */
     MEASURE_RING = 1 << 2, /* focus ring: off where LVGL draws something else with the outline (the slider's halo) */
     MEASURE_Y = 1 << 3,
+    MEASURE_SKIP_HEIGHT = 1 << 4, /* content height depends on platform font metrics */
     MEASURE_ALL = MEASURE_X | MEASURE_W | MEASURE_RING | MEASURE_Y,
 } measure_t;
 
@@ -128,7 +131,10 @@ static void part_measure(writer_t * w, const char * name, lv_obj_t * obj, unsign
     int32_t border = lv_obj_get_style_border_width(obj, LV_PART_MAIN);
     if(lv_obj_get_style_border_opa(obj, LV_PART_MAIN) == LV_OPA_TRANSP) border = 0;
     if(!(lv_obj_get_style_border_side(obj, LV_PART_MAIN) & LV_BORDER_SIDE_LEFT)) border = 0;
-    fprintf(w->f, ", \"h\": %d, \"radius\": %d, \"border\": %d, \"ring\": ", (int)lv_area_get_height(&a),
+    fprintf(w->f, ", \"h\": ");
+    if(measure & MEASURE_SKIP_HEIGHT) fprintf(w->f, "null");
+    else fprintf(w->f, "%d", (int)lv_area_get_height(&a));
+    fprintf(w->f, ", \"radius\": %d, \"border\": %d, \"ring\": ",
             arc ? LV_RADIUS_CIRCLE : (int)lv_obj_get_style_radius(obj, LV_PART_MAIN),
             arc ? (int)lv_obj_get_style_arc_width(obj, LV_PART_INDICATOR) : (int)border);
     int32_t ring = lv_obj_get_style_outline_width(obj, LV_PART_MAIN);
@@ -1115,7 +1121,45 @@ static void chat_write(writer_t*w,const case_t*c)
     fprintf(w->f," }, \"inks\": {}");
 }
 
+static size_t media_cases(case_t *cases)
+{
+    cases[0] = (case_t){ .value = 0 };
+    cases[1] = (case_t){ .value = 1 };
+    return 2;
+}
+
+static lv_obj_t *media_part(lv_obj_t *screen, const case_t *c)
+{
+    if(strcmp(c->title, "video-card") == 0) {
+        nn_model_video_item_t video = {
+            .title = "Morning walk", .channel = "NamNam", .has_duration_s = c->value == 0,
+            .duration_s = 195, .live = c->value == 1,
+        };
+        return nn_video_card_create(screen, 240, &video, NULL, false);
+    }
+    nn_model_channel_t channel = { .name = "Regional TV", .number = 3, .has_now = true, .now = "Morning news" };
+    return nn_channel_tile_create(screen, 240, &channel, NULL, c->value == 1, false);
+}
+
+static void media_write(writer_t *w, const case_t *c)
+{
+    lv_obj_t *plate = lv_obj_get_child(c->obj, 0);
+    fprintf(w->f, "\"props\": { \"index\": %d }, \"parts\": {", (int)c->value);
+    w->first = true;
+    part_measure(w, "root", c->obj, MEASURE_ALL | MEASURE_SKIP_HEIGHT);
+    part(w, "plate", plate, true);
+    fprintf(w->f, "}, \"samples\": {");
+    w->first = true;
+    lv_area_t a;
+    lv_obj_get_coords(plate, &a);
+    sample(w, "image surface", true, a.x1 + 12, a.y1 + 12);
+    sample(w, "body surface", true, a.x1 + 4, a.y2 + 5);
+    fprintf(w->f, "}, \"inks\": {}");
+}
+
 static const widget_t widgets[] = {
+    { "video-card", media_cases, media_part, media_write, 270, 220, 2, true },
+    { "channel-tile", media_cases, media_part, media_write, 270, 220, 2, true },
     { "bubble", chat_cases, chat_part, chat_write, 370, 135, 2, true },
     { "progress", chat_cases, chat_part, chat_write, 370, 100, 2, true },
     { "empty-state", chat_cases, chat_part, chat_write, 370, 220, 2, true },
@@ -1153,7 +1197,7 @@ static int run_widget(const sim_parity_target_t * target, const widget_t * widge
     lv_obj_set_style_bg_color(screen, nn_color(t->bg_canvas), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     for(size_t i = 0; i < count; i++) {
-        if(widget->create==chat_part) cases[i].title=widget->name;
+        if(widget->create == chat_part || widget->create == media_part) cases[i].title=widget->name;
         cases[i].obj = widget->create(screen, &cases[i]);
         int32_t column = (int32_t)i % widget->columns;
         int32_t row = (int32_t)i / widget->columns;

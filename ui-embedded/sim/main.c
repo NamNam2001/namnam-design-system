@@ -27,6 +27,7 @@
 #include "nn_hal_lvgl.h"
 #include "nn_mock_hal.h"
 #include "sim_home.h"
+#include "sim_media.h"
 #include "sim_chatbot.h"
 #include "sim_parity.h"
 #include "sim_png.h"
@@ -59,6 +60,10 @@ static const page_t pages[] = {
 
 void nn_specimen_chat_parts(lv_obj_t *, const nn_specimen_config_t *);
 static const page_t compact_pages[] = {
+    { "media-youtube", sim_media_youtube },
+    { "media-tv", sim_media_tv },
+    { "media-player", sim_media_player },
+    { "media-live", sim_media_live },
     { "chat-parts", nn_specimen_chat_parts },
     { "badge", nn_specimen_badge },
     { "status-dot", nn_specimen_status_dot },
@@ -243,8 +248,11 @@ static int run_headless(const char * out_dir, bool compact)
             lv_obj_t * screen = lv_obj_create(NULL);
             lv_screen_load(screen);
             if(previous != NULL) lv_obj_delete(previous);
+            const bool media = strncmp(page->name, "media-", 6) == 0;
+            if(media) nn_ui_set_font_resolver(preview_resolver);
             page->build(screen, layout);
             render();
+            if(media) nn_ui_set_font_resolver(recording_resolver);
 
             char where[64];
             snprintf(where, sizeof(where), "%s-%s%s", page->name, theme_names[t], compact ? "-4in3" : "");

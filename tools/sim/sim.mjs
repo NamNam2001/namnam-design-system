@@ -122,6 +122,8 @@ if (spawnSync(binary('nn_test_home'), [], { stdio: 'inherit' }).status !== 0) fa
 
 if (spawnSync(binary('nn_test_chatbot'), [], { stdio: 'inherit' }).status !== 0) fail('chatbot state tests failed');
 
+if (spawnSync(binary('nn_test_player'), [], { stdio: 'inherit' }).status !== 0) fail('player state tests failed');
+
 // Behaviour tests first (taps, loading, theme switch, hit area); renders only when they pass.
 if (spawnSync(binary('nn_test'), [], { stdio: 'inherit' }).status !== 0) fail('widget behaviour tests failed');
 const run = spawnSync(binary('nn_sim'), window ? windowArgs : ['--out', OUT], { stdio: 'inherit' });

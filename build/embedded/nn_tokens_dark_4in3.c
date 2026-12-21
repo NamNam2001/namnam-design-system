@@ -45,6 +45,8 @@ const nn_tokens_t nn_tokens_dark_4in3 = {
     .opacity_state_hover = 20, /* 0.08 */
     .opacity_state_pressed = 31, /* 0.12 */
     /* ---- motion ---- */
+    .motion_duration_zoom = 275, /* ms */
+    .motion_duration_video_spinner = 400, /* ms */
     .motion_duration_micro = 100, /* ms */
     .motion_duration_exit = 150, /* ms */
     .motion_duration_enter = 200, /* ms */
@@ -87,6 +89,7 @@ const nn_tokens_t nn_tokens_dark_4in3 = {
     /* ---- focus ---- */
     .focus_ring = 0x5AA9FF, /* #5AA9FF */
     /* ---- opacity ---- */
+    .opacity_video_scrim = 204, /* 0.8 */
     .opacity_state_disabled = 97, /* 0.38 */
     .opacity_scrim = 153, /* 0.6 */
     /* ---- type ---- */
@@ -268,6 +271,15 @@ const nn_tokens_t nn_tokens_dark_4in3 = {
     .calendar_radius = NN_RADIUS_CIRCLE,
     .calendar_state_layer = 0xF6F7F8, /* #F6F7F8 */
     .calendar_disabled_opacity = 97, /* 0.38 */
+    /* ---- channel-tile ---- */
+    .channel_tile_bg = 0x15181C, /* #15181C */
+    .channel_tile_border = 0x3A4047, /* #3A4047 */
+    .channel_tile_radius = 12,
+    .channel_tile_fg = 0xF6F7F8, /* #F6F7F8 */
+    .channel_tile_meta = 0x959CA4, /* #959CA4 */
+    .channel_tile_padding = 12,
+    .channel_tile_image_bg = 0x1D2126, /* #1D2126 */
+    .channel_tile_hit_area = 64,
     /* ---- checkbox ---- */
     .checkbox_box_size = 28,
     .checkbox_hit_area = 64,
@@ -694,4 +706,13 @@ const nn_tokens_t nn_tokens_dark_4in3 = {
     .toggle_on_track_border = 0x1F6FD1, /* #1F6FD1 */
     .toggle_on_thumb = 0xFFFFFF, /* #FFFFFF */
     .toggle_disabled_opacity = 97, /* 0.38 */
+    /* ---- video-card ---- */
+    .video_card_bg = 0x15181C, /* #15181C */
+    .video_card_border = 0x3A4047, /* #3A4047 */
+    .video_card_radius = 12,
+    .video_card_fg = 0xF6F7F8, /* #F6F7F8 */
+    .video_card_meta = 0x959CA4, /* #959CA4 */
+    .video_card_padding = 12,
+    .video_card_image_bg = 0x1D2126, /* #1D2126 */
+    .video_card_hit_area = 64,
 };

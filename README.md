@@ -125,6 +125,8 @@ The panel composes these widgets over the [data contract](design/contracts/panel
 | StatusBar | `nn-status-bar` | `status-bar.html` | `nn_status_bar` (7" and 4.3" sim, [RFC 004](design/rfcs/004-status-bar.md)) | clock + indicators (connection, alarm count as a button); one small control tall; updates by ID |
 | Progress | `nn-progress` | `progress.html` | nn_progress (7in and 4.3in simulator) | determinate / indeterminate / error; label and value |
 | Spinner | `nn-spinner` | `progress.html` | nn_spinner (7in and 4.3in simulator) | sm / md / lg; neutral, round on the glass |
+| VideoCard | `nn-video-card` | `video-card.html` | nn_video_card | 16:9 preview, duration or live, title and channel |
+| ChannelTile | `nn-channel-tile` | `channel-tile.html` | nn_channel_tile | 16:9 logo, number and name, programme and last watched |
 | Skeleton | `nn-skeleton` | `progress.html` | when the firmware needs it (RFC 006) | text (one type role's line box) / block / circle; static, no shimmer |
 | Badge | `nn-badge` | `badge.html` | `nn_badge` (7" and 4.3" sim, [RFC 007](design/rfcs/007-badge-status-dot.md)) | neutral / accent / critical; count with 99+ |
 | StatusDot | `nn-status-dot` | `badge.html` | `nn_status_dot` (7" and 4.3" sim, RFC 007) | ok / warning / critical / info / offline; dot + words |

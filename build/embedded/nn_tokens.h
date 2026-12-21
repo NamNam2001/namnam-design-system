@@ -76,6 +76,8 @@ typedef struct {
     uint8_t opacity_state_hover;
     uint8_t opacity_state_pressed;
     /* ---- motion ---- */
+    uint32_t motion_duration_zoom;
+    uint32_t motion_duration_video_spinner;
     uint32_t motion_duration_micro;
     uint32_t motion_duration_exit;
     uint32_t motion_duration_enter;
@@ -118,6 +120,7 @@ typedef struct {
     /* ---- focus ---- */
     uint32_t focus_ring;
     /* ---- opacity ---- */
+    uint8_t opacity_video_scrim;
     uint8_t opacity_state_disabled;
     uint8_t opacity_scrim;
     /* ---- type ---- */
@@ -299,6 +302,15 @@ typedef struct {
     int32_t calendar_radius;
     uint32_t calendar_state_layer;
     uint8_t calendar_disabled_opacity;
+    /* ---- channel-tile ---- */
+    uint32_t channel_tile_bg;
+    uint32_t channel_tile_border;
+    int32_t channel_tile_radius;
+    uint32_t channel_tile_fg;
+    uint32_t channel_tile_meta;
+    int32_t channel_tile_padding;
+    uint32_t channel_tile_image_bg;
+    int32_t channel_tile_hit_area;
     /* ---- checkbox ---- */
     int32_t checkbox_box_size;
     int32_t checkbox_hit_area;
@@ -725,6 +737,15 @@ typedef struct {
     uint32_t toggle_on_track_border;
     uint32_t toggle_on_thumb;
     uint8_t toggle_disabled_opacity;
+    /* ---- video-card ---- */
+    uint32_t video_card_bg;
+    uint32_t video_card_border;
+    int32_t video_card_radius;
+    uint32_t video_card_fg;
+    uint32_t video_card_meta;
+    int32_t video_card_padding;
+    uint32_t video_card_image_bg;
+    int32_t video_card_hit_area;
 } nn_tokens_t;
 
 extern const nn_tokens_t nn_tokens_dark_7in; /* theme dark, platform embedded-7in */

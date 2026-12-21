@@ -11,6 +11,11 @@ get_filename_component(NN_TOKENS_DIR ${NN_UI_ROOT}/../build/embedded ABSOLUTE)
 file(GLOB NN_TOKEN_TABLES ${NN_TOKENS_DIR}/nn_tokens_*.c)
 
 set(NN_UI_SOURCES
+    ${NN_UI_ROOT}/widgets/nn_media_card.c
+    ${NN_UI_ROOT}/widgets/video-card/nn_video_card.c
+    ${NN_UI_ROOT}/widgets/channel-tile/nn_channel_tile.c
+    ${NN_UI_ROOT}/modules/player/nn_player.c
+    ${NN_UI_ROOT}/modules/player/nn_player_lvgl.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chatbot.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chat_calendar.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chat_gesture.c
@@ -20,6 +25,7 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/core/nn_audit.c
     ${NN_UI_ROOT}/app/nn_hal_lvgl.c
     ${NN_UI_ROOT}/app/nn_chat_app.c
+    ${NN_UI_ROOT}/app/nn_media_app.c
     ${NN_UI_ROOT}/app/nn_chat_desk.c
     ${NN_UI_ROOT}/app/nn_font_desk_24.c
     ${NN_UI_ROOT}/app/nn_font_chat_stop_24.c
@@ -76,6 +82,10 @@ set(NN_UI_SOURCES
     ${NN_TOKEN_TABLES})
 
 set(NN_UI_INCLUDES
+    ${NN_UI_ROOT}/widgets
+    ${NN_UI_ROOT}/widgets/video-card
+    ${NN_UI_ROOT}/widgets/channel-tile
+    ${NN_UI_ROOT}/modules/player
     ${NN_UI_ROOT}/modules/chatbot
     ${NN_UI_ROOT}/core
     ${NN_UI_ROOT}/app

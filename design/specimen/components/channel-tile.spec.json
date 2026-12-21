@@ -1,0 +1,40 @@
+{
+  "name": "ChannelTile",
+  "block": "channel-tile",
+  "layer": "widget",
+  "purpose": "Choose a live channel.",
+  "css": "channel-tile.css",
+  "specimen": "channel-tile.html",
+  "factory": "channelTile",
+  "elements": {
+    "image": "Decorative thumbnail or logo.",
+    "badge": "Optional metadata badge.",
+    "body": "Text stack.",
+    "title": "Clamped primary text.",
+    "meta": "Truncated secondary text."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": ":disabled"
+  },
+  "tokens": [
+    "channel-tile"
+  ],
+  "a11y": "A single labelled button with a decorative image.",
+  "dependsOn": [
+    "badge"
+  ],
+  "lvgl": {
+    "source": "ui-embedded/widgets/channel-tile/nn_channel_tile.c",
+    "create": "nn_channel_tile_create",
+    "states": {
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY",
+      "disabled": "LV_STATE_DISABLED"
+    }
+  }
+}
