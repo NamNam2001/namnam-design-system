@@ -72,11 +72,11 @@ try {
             const row = root.querySelector('.bot-voice-row').getBoundingClientRect();
             const footer = root.querySelector('.nn-desk__footer').getBoundingClientRect();
             check(Math.abs(log.getBoundingClientRect().bottom - footer.top) <= 1, 'transcript reaches navigation');
-            if (stop && s.phase !== 'listening') {
+            if (stop) {
               const hit = stop.getBoundingClientRect();
-              const inset = parseFloat(getComputedStyle(stop, '::before').top);
-              check(Math.abs(hit.top + inset - row.top) <= 1 &&
-                Math.abs(hit.bottom - inset - row.bottom) <= 1, 'interrupt face fits the voice row');
+              const pad = parseFloat(getComputedStyle(root).getPropertyValue('--nn-space-2xs'));
+              check(Math.abs(hit.top - row.top - pad) <= 1 &&
+                Math.abs(row.bottom - hit.bottom - pad) <= 1, 'interrupt centered in the token padded voice row');
             }
             if (stop && name === 'Long transcript') {
               log.scrollTop = log.scrollHeight;
@@ -89,7 +89,19 @@ try {
           if (s.confirm) check(document.activeElement.textContent === NN.t('bot.cancel'), 'Cancel focus');
           if (name === 'Midnight') check(!root.textContent.includes(NN.num(18, 1) + ' °C'), 'stale forecast');
           if (name === 'Stale') check(root.textContent.includes('08:55'), 'last update');
-          if (name === 'Stopping') check(root.querySelector('.bot-page .nn-button').disabled, 'repeat stop');
+          if (name === 'Stopping') {
+            const stop = root.querySelector('.bot-interrupt');
+            check(stop.getAttribute('aria-busy') === 'true' &&
+              stop.querySelector('.nn-button__label').textContent === NN.t('bot.stopping'), 'busy stop');
+            const request = s.stop.id;
+            stop.click();
+            check(chatDemo.state.stop.id === request, 'repeat stop blocked');
+          }
+          if (name === 'Stop error') {
+            check(root.querySelector('.bot-stop-toast[role="alert"]')?.textContent.includes(NN.t('bot.stopError')),
+              'stop error toast');
+            check(root.querySelector('.bot-interrupt')?.getAttribute('aria-busy') !== 'true', 'stop retry remains available');
+          }
           if (name === 'Success') check(root.textContent.includes(NN.t('bot.continue')), 'continue');
           return a;
         }, name);

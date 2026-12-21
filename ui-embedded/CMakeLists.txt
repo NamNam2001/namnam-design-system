@@ -22,6 +22,7 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/app/nn_chat_app.c
     ${NN_UI_ROOT}/app/nn_chat_desk.c
     ${NN_UI_ROOT}/app/nn_font_desk_24.c
+    ${NN_UI_ROOT}/app/nn_font_chat_stop_24.c
     ${NN_UI_ROOT}/app/nn_font_lunar_vi_16.c
     ${NN_UI_ROOT}/app/nn_font_network_28.c
     ${NN_UI_ROOT}/app/nn_chat_keyboard.c

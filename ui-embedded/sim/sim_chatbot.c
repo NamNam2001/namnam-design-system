@@ -1,10 +1,12 @@
 #include "sim_chatbot.h"
 #include "nn_audit.h"
+#include "nn_button.h"
 #include "nn_chat_app.h"
 #include "../app/nn_chat_internal.h"
 #include "nn_dialog.h"
 #include "nn_mock_hal.h"
 #include "nn_slider.h"
+#include "nn_toast.h"
 #include "sim_png.h"
 #include <stdio.h>
 #include <string.h>
@@ -323,8 +325,15 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         CLICK(app->controls[NN_CHAT_INTERRUPT]);
         CHECK(sent.kind == NN_CHAT_STOP && sent.id);
         FRAME("chat-stopping");
+        CHECK(nn_button_get_loading(app->controls[NN_CHAT_INTERRUPT]));
+        CLICK(app->controls[NN_CHAT_INTERRUPT]);
+        CHECK(s->pending[NN_CHAT_STOP].id == sent.id);
         EVENT(NN_CHAT_RESULT, .data.result = {sent.id, false, 0});
         FRAME("chat-stop-error");
+        CHECK(nn_toast_is_open() && !nn_button_get_loading(app->controls[NN_CHAT_INTERRUPT]));
+        FRAME("chat-stop-failure-toast");
+        nn_toast_dismiss();
+        t->render();
         const char *long_message = vi
             ? u8"Bu\u1ed5i s\u00e1ng \u1edf H\u00e0 N\u1ed9i c\u00f3 m\u00e2y r\u1ea3i r\u00e1c. Nhi\u1ec7t \u0111\u1ed9 s\u1ebd t\u0103ng d\u1ea7n \u0111\u1ebfn tr\u01b0a, "
                 u8"r\u1ed3i gi\u1ea3m nh\u1eb9 v\u00e0o chi\u1ec1u t\u1ed1i. N\u1ebfu b\u1ea1n \u0111i b\u1ed9 quanh h\u1ed3, h\u00e3y mang theo n\u01b0\u1edbc "
@@ -344,8 +353,9 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         lv_obj_get_coords(CHILD(page(screen), 0), &status_area);
         lv_obj_get_click_area(interrupt, &touch_area);
         CHECK(transcript_area.y2 == chat_area.y2 && lv_obj_get_style_pad_bottom(log, 0) == 0);
-        CHECK(button_area.y1 == status_area.y1 && button_area.y2 == status_area.y2);
-        CHECK(lv_area_get_height(&status_area) == nn_ui_tokens()->status_dot_label_line);
+        CHECK(lv_area_get_height(&button_area) == nn_ui_tokens()->button_height_sm);
+        CHECK(lv_area_get_height(&status_area) == lv_area_get_height(&button_area) + 2 * nn_ui_tokens()->space_2xs);
+        CHECK(button_area.y1 - status_area.y1 == status_area.y2 - button_area.y2);
         CHECK(lv_area_get_height(&touch_area) >= nn_ui_tokens()->hit_area_min);
         CHECK(lv_area_get_width(&touch_area) >= nn_ui_tokens()->hit_area_min);
         const int32_t center_x = (button_area.x1 + button_area.x2) / 2;

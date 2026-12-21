@@ -50,17 +50,16 @@
         box('bot-row bot-center bot-leading', NN.emptyState({ icon: 'chat', title: t('empty') })),
       );
     const canStop = M.canStop(s);
-    const stop = canStop && button(s.stop ? 'stopping' : 'interrupt', () => dispatch('interrupt'), null, !!s.stop);
+    const stop = canStop && NN.button({
+      variant: 'secondary', size: 'sm', state: s.stop ? 'loading' : 'default',
+      label: t(s.stop ? 'stopping' : 'interrupt'), icon: 'stop', onClick: () => dispatch('interrupt'),
+    });
     if (stop) stop.classList.add('bot-interrupt');
-    const error = s.stopError && NN.statusDot({ status: 'critical', label: t('stopError') });
     return box(
       'bot-page bot-chat',
-      box('bot-row bot-between bot-voice-row',
-        box('bot-row', s.phase === 'listening' && !s.operation && NN.icon('mic', 'bot-title'), indicator(s),
-          canStop && error),
-        !canStop && error),
+      box('bot-row bot-between bot-voice-row' + (canStop ? ' bot-voice-row--interrupt' : ''),
+        box('bot-row', s.phase === 'listening' && !s.operation && NN.icon('mic', 'bot-title'), indicator(s)), stop),
       stream,
-      stop,
     );
   }
   function settings(s, dispatch) {
@@ -209,6 +208,7 @@
   }
   function render(root, s, dispatch) {
     const prev = root.querySelector('#history');
+    const stopToast = root.querySelector('.bot-stop-toast');
     const tail = !prev || prev.scrollHeight - prev.clientHeight - prev.scrollTop <= 1;
     const y = prev?.scrollTop || 0,
       sy = root.querySelector('#preferences')?.scrollTop || 0;
@@ -252,6 +252,15 @@
     }
     const prefs = root.querySelector('#preferences');
     if (prefs) prefs.scrollTop = sy;
+    if (s.route === 'chat' && s.stopError) {
+      if (stopToast) root.append(stopToast);
+      else if (!root.stopErrorShown) {
+        const toast = NN.toast({ status: 'error', icon: 'warning', text: t('stopError') });
+        toast.classList.add('bot-stop-toast');
+        toast.show({ host: root });
+      }
+    } else if (stopToast) stopToast.hide(true);
+    root.stopErrorShown = s.stopError;
     confirmWifi(root, s, dispatch);
   }
   function confirmWifi(root, s, dispatch) {

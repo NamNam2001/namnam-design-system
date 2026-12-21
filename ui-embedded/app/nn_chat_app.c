@@ -12,6 +12,7 @@
 #include "nn_slider.h"
 #include "nn_status_bar.h"
 #include "nn_status_dot.h"
+#include "nn_toast.h"
 #include <inttypes.h>
 #include <limits.h>
 #include <stdio.h>
@@ -28,6 +29,7 @@ LV_FONT_DECLARE(nn_font_lunar_vi_16);
 LV_FONT_DECLARE(nn_font_chat_20);
 LV_FONT_DECLARE(nn_font_weather_24);
 LV_FONT_DECLARE(nn_font_weather_28);
+LV_FONT_DECLARE(nn_font_chat_stop_24);
 
 static void styles(const nn_tokens_t *t)
 {
@@ -445,52 +447,31 @@ static void transcript(app_t *a, bool tail, int32_t y)
     lv_obj_update_layout(log);
     lv_obj_scroll_to_y(log, tail ? lv_obj_get_scroll_y(log) + lv_obj_get_scroll_bottom(log) : y, LV_ANIM_OFF);
 }
-static int32_t interrupt_surplus(const nn_tokens_t *t)
-{
-    int32_t surplus = LV_MAX(0, t->hit_area_min - t->status_dot_label_line);
-    return (surplus + 1) / 2;
-}
-
-static void interrupt_hit_area(lv_event_t *e)
-{
-    lv_obj_set_ext_click_area(lv_event_get_current_target_obj(e), interrupt_surplus(nn_ui_tokens()));
-}
-
 static void chat(app_t *a, bool tail, int32_t y)
 {
     const nn_chatbot_t *s = &a->model;
     const nn_tokens_t *t = nn_ui_tokens();
     bool can_stop = nn_chat_active(s) && s->voice != NN_CHAT_CONNECTING && !s->operation;
-    int32_t extra = LV_MAX(0, interrupt_surplus(t) - t->space_md);
-    /* Move space from below the row to above it so the touch surplus cannot
-     * reach the status bar. Keep the row and transcript heights unchanged. */
-    lv_obj_set_style_pad_top(a->page, t->space_md + extra, 0);
-    lv_obj_set_style_pad_row(a->page, t->space_sm - extra, 0);
     lv_obj_set_style_pad_bottom(a->page, t->space_none, 0);
     lv_obj_t *status = row(a->page);
     nn_chat_voice_dot(a, status);
-    if (s->stop_error) {
-        if (can_stop)
-            lv_obj_set_flex_align(status, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-        dot(status, NN_STATUS_DOT_STATUS_CRITICAL, tr(a, BOT_STOPERROR));
+    if (can_stop) {
+        lv_obj_set_style_pad_ver(status, t->space_2xs, 0);
+        bool stopping = s->pending[NN_CHAT_STOP].id != 0;
+        lv_obj_t *b = button(a, status, stopping ? BOT_STOPPING : BOT_INTERRUPT,
+                             u8"\ue047", NN_CHAT_INTERRUPT);
+        lv_obj_set_style_text_font(lv_obj_get_child(b, 0), &nn_font_chat_stop_24, 0);
+        if (stopping) {
+            lv_obj_t *label = lv_obj_get_child(b, -1);
+            nn_button_set_loading(b, true);
+            /* Keep Stopping visible and move the standard spinner into the icon slot. */
+            lv_obj_set_style_opa(label, LV_OPA_COVER, 0);
+            lv_obj_align(lv_obj_get_child(b, -1), LV_ALIGN_LEFT_MID, 0, 0);
+        }
     }
     a->log = scroll(a->page);
     lv_obj_add_event_cb(a->log, activity, LV_EVENT_SCROLL, a);
     lv_obj_add_event_cb(a->log, activity, LV_EVENT_PRESSED, a);
-    if (can_stop) {
-        bool stopping = s->pending[NN_CHAT_STOP].id != 0;
-        lv_obj_t *b = button(a, a->page, stopping ? BOT_STOPPING : BOT_INTERRUPT, NULL, NN_CHAT_INTERRUPT);
-        lv_obj_set_floating(b, true);
-        /* Parent it to the page so LVGL can hit-test outside the short row. */
-        lv_obj_align(b, LV_ALIGN_TOP_RIGHT, -extra, 0);
-        lv_obj_set_height(b, t->status_dot_label_line);
-        lv_obj_set_style_text_font(b, nn_ui_font(NN_FONT_TEXT, t->status_dot_label_size, t->button_font_weight), 0);
-        lv_obj_add_event_cb(b, interrupt_hit_area, LV_EVENT_STYLE_CHANGED, NULL);
-        lv_obj_send_event(b, LV_EVENT_STYLE_CHANGED, NULL);
-        lv_obj_set_state(b, LV_STATE_DISABLED, stopping);
-        lv_obj_update_layout(b);
-        lv_obj_set_style_pad_right(status, lv_obj_get_width(b) + t->space_sm + extra, 0);
-    }
     transcript(a, tail, y);
 }
 
@@ -945,6 +926,7 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
     else
         a->dirty = true;
     if (!r.id) return;
+    if (r.kind == NN_CHAT_STOP) a->stop_toast_shown = false;
     bool sent = a->config.send && a->config.send(a->config.context, &r);
     if (r.kind == NN_CHAT_CONNECT) {
         volatile char *password = r.data.connect.password;
@@ -1002,5 +984,10 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     else if (a->messages && a->log && s->count)
         transcript(a, lv_obj_get_scroll_bottom(a->log) <= 1, lv_obj_get_scroll_y(a->log));
     if (a->theme_dirty) nn_chat_refresh_theme(a);
+    if (s->route == NN_CHAT_CHAT && s->stop_error && !a->stop_toast_shown) {
+        a->stop_toast_shown = true;
+        nn_toast_show(a->screen, &(nn_toast_config_t){NN_TOAST_STATUS_ERROR, LV_SYMBOL_WARNING,
+                                                    tr(a, BOT_STOPERROR), NN_TOAST_DEFAULT_DURATION});
+    }
     a->messages = a->dirty = a->theme_dirty = false;
 }

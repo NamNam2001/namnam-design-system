@@ -9,6 +9,7 @@ These LVGL faces use 4-bit coverage without compression and kerning. They run wi
 | `nn_font_weather_24` and `nn_font_weather_28` | Material Symbols Rounded 2.978, weight 500, fill 0, grade 0, optical size matching each bitmap size | `node tools/fonts/glyphs.mjs --weather-icons` prints the range. The Foundations gallery uses the 24 px outlines. |
 | nn_font_chat_20 and nn_font_chat_22 | Montserrat 9.000, regular, 7-inch and 4.3-inch message bodies | All 240 glyphs from glyphs.mjs including all 134 Vietnamese letters. Speaker and chrome keep the host font. |
 | nn_font_desk_24 | Material Symbols Rounded, 500, fill 0, grade 0, optical size 24 | Assistant footer, Apps, calendar and quick controls. |
+| nn_font_chat_stop_24 | Material Symbols Rounded, 500, fill 1, grade 0, optical size 24 | Filled Stop (U+E047) for Chat Interrupt. |
 | nn_font_network_28 | Material Symbols Rounded, 500, fill 0, grade 0, optical size 28 | Lock and four network Wi-Fi strengths. |
 
 Regenerate from the repo root with Python 3.11, FontTools and Node. Install the converter with

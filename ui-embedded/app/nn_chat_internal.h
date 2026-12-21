@@ -19,7 +19,7 @@ struct nn_chat_app {
     uint32_t now, day, session;
     int16_t offset;
     char hm[8];
-    bool dirty, messages, theme_dirty;
+    bool dirty, messages, theme_dirty, stop_toast_shown;
     lv_obj_t *shade, *panel_time, *month_grid, *network_list;
     lv_obj_t *panel_slider[2], *panel_readout[2];
     lv_obj_t *theme_group, *theme_detail, *theme_tile;
