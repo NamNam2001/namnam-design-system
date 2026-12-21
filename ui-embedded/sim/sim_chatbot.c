@@ -1,6 +1,7 @@
 #include "sim_chatbot.h"
 #include "nn_audit.h"
 #include "nn_chat_app.h"
+#include "../app/nn_chat_internal.h"
 #include "nn_dialog.h"
 #include "nn_mock_hal.h"
 #include "nn_slider.h"
@@ -353,6 +354,65 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         CHECK(s->route == NN_CHAT_HOME);
         EVENT(NN_CHAT_NAV, .data.route = NN_CHAT_SETTINGS);
         FRAME("chatbot-settings");
+        const bool dark = !strcmp(theme, "dark");
+        const nn_chat_theme_t native_mode = dark ? NN_CHAT_THEME_DARK : NN_CHAT_THEME_LIGHT;
+        EVENT(NN_CHAT_THEME_REPORT, .data.theme = {native_mode, dark});
+        lv_obj_scroll_to_view(app->theme_group, LV_ANIM_OFF);
+        FRAME(dark ? "settings-theme-dark" : "settings-theme-light");
+        lv_obj_t *theme_group = app->theme_group;
+        CLICK(CHILD(theme_group, NN_CHAT_THEME_AUTO));
+        CHECK(sent.kind == NN_CHAT_SET_THEME && sent.value == NN_CHAT_THEME_AUTO && s->theme == native_mode);
+        EVENT(NN_CHAT_CONTROLS);
+        FRAME(dark ? "controls-theme-dark" : "controls-theme-light");
+        EVENT(NN_CHAT_THEME_REPORT, .data.theme = {NN_CHAT_THEME_AUTO, dark});
+        FRAME(dark ? "controls-theme-auto-dark-now" : "controls-theme-auto-light-now");
+        lv_obj_t *theme_tile = app->theme_tile;
+        theme_group = app->theme_group;
+        lv_obj_t *old_page = page(screen);
+        if (!vi) {
+            // Warm both appearance paths, then compare the same live view after 20 switches.
+            nn_chat_apply_appearance(!dark);
+            EVENT(NN_CHAT_THEME_REPORT, .data.theme = {NN_CHAT_THEME_AUTO, !dark});
+            nn_chat_app_poll(app, now);
+            t->render();
+            nn_chat_apply_appearance(dark);
+            EVENT(NN_CHAT_THEME_REPORT, .data.theme = {NN_CHAT_THEME_AUTO, dark});
+            nn_chat_app_poll(app, now);
+            t->render();
+            lv_mem_monitor_t before, after;
+            lv_mem_monitor(&before);
+            for (unsigned i = 0; i < 20; ++i) {
+                bool appearance = i % 2 ? dark : !dark;
+                nn_chat_apply_appearance(appearance);
+                EVENT(NN_CHAT_THEME_REPORT, .data.theme = {NN_CHAT_THEME_AUTO, appearance});
+                nn_chat_app_poll(app, now);
+                t->render();
+                CHECK(old_page == page(screen) && theme_group == app->theme_group && theme_tile == app->theme_tile);
+            }
+            lv_mem_monitor(&after);
+            size_t used_before = before.total_size - before.free_size;
+            size_t used_after = after.total_size - after.free_size;
+            printf("theme heap %dx%d %s: %zu -> %zu live bytes after 20 switches\n",
+                   t->width, t->height, theme, used_before, used_after);
+            CHECK(before.total_size && after.total_size && used_before == used_after);
+        }
+        lv_obj_t *dim = lv_obj_create(lv_layer_sys());
+        lv_obj_remove_style_all(dim);
+        lv_obj_set_size(dim, lv_pct(100), lv_pct(100));
+        lv_obj_set_clickable(dim, false);
+        lv_obj_set_scrollable(dim, false);
+        lv_obj_set_style_bg_color(dim, nn_color(nn_ui_tokens()->bg_scrim), 0);
+        lv_obj_set_style_bg_opa(dim, LV_OPA_30, 0); /* Simulated firmware dimmer at 70% brightness. */
+        FRAME("controls-theme-dimmed");
+        lv_obj_delete(dim);
+        CLICK(theme_tile);
+        CHECK(sent.kind == NN_CHAT_SET_THEME && sent.value == NN_CHAT_THEME_DARK && s->theme == NN_CHAT_THEME_AUTO);
+        EVENT(NN_CHAT_THEME_REPORT, .data.theme = {NN_CHAT_THEME_DARK, true});
+        EVENT(NN_CHAT_BACK);
+        EVENT(NN_CHAT_THEME_REPORT, .data.theme = {NN_CHAT_THEME_AUTO, dark});
+        nn_chat_app_poll(app, now);
+        lv_obj_scroll_to_view(app->theme_detail, LV_ANIM_OFF);
+        FRAME(dark ? "settings-theme-auto-dark-now" : "settings-theme-auto-light-now");
         TOUCH(400, 8, 400, 145);
         CHECK(s->panel);
         FRAME("controls-settings");

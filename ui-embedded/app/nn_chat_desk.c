@@ -287,10 +287,19 @@ static lv_obj_t *tile(lv_obj_t *p, const char *title, const char *subtitle, bool
     return item;
 }
 
+static void next_theme(lv_event_t *e)
+{
+    app_t *a = lv_event_get_user_data(e);
+    int next = a->model.theme == NN_CHAT_THEME_AUTO ? NN_CHAT_THEME_DARK : a->model.theme + 1;
+    nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_SAVE,
+                      .data.preference = {NN_CHAT_SET_THEME, next}}, a->now);
+}
+
 void nn_chat_panel_close(app_t *a)
 {
     if (a->shade) lv_obj_delete(a->shade);
     a->shade = a->panel_time = NULL;
+    a->theme_tile = NULL;
 }
 
 void nn_chat_panel(app_t *a)
@@ -342,11 +351,14 @@ void nn_chat_panel(app_t *a)
     } else nn_list_item_set_icon(wifi, online ? LV_SYMBOL_WIFI : LV_SYMBOL_WARNING);
     lv_obj_set_state(wifi, LV_STATE_DISABLED, s->operation != NN_CHAT_NORMAL);
     bind(a, wifi, NN_CHAT_ASK, 0);
-    lv_obj_t *night = tile(r, tr(a, DESK_SCREEN), tr(a, DESK_UNAVAILABLE), false, 10);
-    lv_obj_set_style_pad_hor(night, t->space_sm, 0);
-    nn_list_item_set_icon(night, u8"\uf159");
-    lv_obj_set_style_text_font(lv_obj_get_child(night, 0), &nn_font_desk_24, 0);
-    lv_obj_set_state(night, LV_STATE_DISABLED, true);
+    a->theme_tile = tile(r, "", "", true, 10);
+    nn_list_item_set_chevron(a->theme_tile, false);
+    lv_obj_set_style_pad_hor(a->theme_tile, t->space_sm, 0);
+    nn_list_item_set_icon(a->theme_tile, u8"\uf159");
+    lv_obj_set_style_text_font(lv_obj_get_child(a->theme_tile, 0), &nn_font_desk_24, 0);
+    lv_obj_set_press_lock(a->theme_tile, true);
+    lv_obj_add_event_cb(a->theme_tile, next_theme, LV_EVENT_CLICKED, a);
+    nn_chat_refresh_theme(a);
     lv_obj_t *handle = line(panel);
     lv_obj_set_style_margin_top(handle, t->space_md, 0);
     lv_obj_set_size(handle, t->control_height_lg, t->space_2xs);

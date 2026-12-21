@@ -1,6 +1,30 @@
 # Chatbot display adapter
 
-Use one serialized UI task. T4/T6/T7 call the reducer through the screen adapter. Recompile the host and resize queue slots to sizeof(nn_chat_request_t) for contract v3. Resize any queued events to sizeof(nn_chat_event_t) as well. Copy the entire request synchronously without blocking. The existing building-control P1 transport and schema stay unchanged.
+Use one serialized UI task. T4/T6/T7 call the reducer through the screen adapter. Recompile the host and size queue slots to sizeof(nn_chat_request_t) and sizeof(nn_chat_event_t). Copy the entire request synchronously without blocking. The existing building-control P1 transport and schema stay unchanged.
+
+## Appearance in v4
+
+- v4 adds `nn_chat_theme_t` (Dark, Light, Auto), the `NN_CHAT_SET_THEME`
+  request and a `NN_CHAT_THEME_REPORT` event. Existing v3 event and request IDs
+  and behavior are retained. A v3 caller can omit theme reports and retain its
+  existing token setup. The new controls remain unavailable until the first
+  report. The default mode is Dark.
+- `NN_CHAT_SET_THEME` carries the requested enum in `request.value`. When
+  accepted, report both `event.data.theme.mode` and `event.data.theme.dark`
+  using `NN_CHAT_THEME_REPORT`. The matching mode clears the pending request.
+  A successful `NN_CHAT_RESULT` alone does not update the selection or complete
+  the request. Send a failed result with its ID to indicate refusal. Report the
+  saved mode at boot and publish the same event for console/AI changes and Auto
+  appearance changes. A report never switches tokens by itself.
+- `nn_chat_theme_effective(mode, hour, minute)` is pure and returns true for
+  dark. Auto uses local wall time (dark from 18:00, light from 06:00).
+  Invalid local time falls back to Dark for Auto. The host owns the clock,
+  persistence and scheduling.
+- Initialize `nn_ui` with the correct generated panel token table. On the LVGL
+  task (or with the same LVGL lock used by the screen adapter), call
+  `nn_chat_apply_appearance(dark)` and dispatch the report. The helper keeps the
+  active panel size and restyles in place. Keep the software dimmer on the
+  system layer so it covers both appearances and the Quick controls panel.
 
 - T4 supplies wall time and offset through the generic HAL. CLOCK supplies validity and last sync. The v2 lunar fields remain accepted. The v3 renderer computes the lunar date locally from HAL time when CLOCK is fresh. Weather supplies last update, source day, freshness, condition and independent tenths-of-degree fields. A stale record retains the last observation. Use INT_MIN for a missing temperature.
 - T6 reports ordered phases. Accepted wake or PLAY sends a new positive session/turn pair. Send THINKING at the reply-pending boundary. A matching IDLE, RETRY, FATAL or service loss closes the turn. Send IDLE after error recovery. Message IDs increase across a session, revisions increase per message. Send complete UTF-8 replacement strings. Both user and Assistant message bodies use the Vietnamese Montserrat subset. The UI retains twelve snapshots of up to 384 bytes plus NUL each (4608 text bytes plus terminators and metadata). Oversize messages end in three dots. Keep accepted final text within this bound. Confirm the bound on hardware.

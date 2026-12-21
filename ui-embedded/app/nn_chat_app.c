@@ -18,7 +18,8 @@
 #include <string.h>
 #include <time.h>
 
-enum { CANVAS, BODY, CAPTION, LUNAR_VI, TITLE, CLOCK, TEMP, WEATHER_ICON, NETWORK_ICON, DIVIDER, HORIZONTAL, TODAY, FIRST, STYLES };
+enum { CANVAS, BODY, CAPTION, LUNAR_VI, TITLE, CLOCK, TEMP, WEATHER_ICON, NETWORK_ICON, DIVIDER, HORIZONTAL,
+       TODAY, FIRST, HEADER_RULE, STYLES };
 static lv_style_t st[STYLES];
 static bool styled;
 
@@ -54,6 +55,9 @@ static void styles(const nn_tokens_t *t)
     lv_style_set_border_width(st + HORIZONTAL, t->stroke_border);
     lv_style_set_border_color(st + HORIZONTAL, nn_color(t->border_default));
     lv_style_set_border_side(st + HORIZONTAL, LV_BORDER_SIDE_TOP);
+    lv_style_set_border_width(st + HEADER_RULE, t->stroke_border);
+    lv_style_set_border_color(st + HEADER_RULE, nn_color(t->border_default));
+    lv_style_set_border_side(st + HEADER_RULE, LV_BORDER_SIDE_BOTTOM);
     lv_style_set_border_width(st + TODAY, t->stroke_focus);
     lv_style_set_border_color(st + TODAY, nn_color(t->accent_text));
     lv_style_set_radius(st + TODAY, t->radius_sm);
@@ -471,6 +475,54 @@ static void volume_change(lv_event_t *e)
         nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_SAVE, .data.preference = {NN_CHAT_VOLUME, value}},
                           a->now);
 }
+
+void nn_chat_apply_appearance(bool dark)
+{
+    const nn_tokens_t *active = nn_ui_tokens();
+    bool compact = active == &nn_tokens_dark_4in3 || active == &nn_tokens_light_4in3;
+    const nn_tokens_t *next = compact ? (dark ? &nn_tokens_dark_4in3 : &nn_tokens_light_4in3)
+                                     : (dark ? &nn_tokens_dark_7in : &nn_tokens_light_7in);
+    if (active != next) nn_ui_set_tokens(next);
+}
+
+const char *nn_chat_theme_label(app_t *a, nn_chat_theme_t mode)
+{
+    static const bot_key_t names[] = {DESK_DARK, DESK_LIGHT, DESK_AUTO};
+    return tr(a, names[mode]);
+}
+
+void nn_chat_refresh_theme(app_t *a)
+{
+    const nn_chatbot_t *s = &a->model;
+    const bool pending = s->theme_pending.id != 0;
+    const bool disabled = !s->theme_ready || pending || s->operation || s->confirm;
+    const char *appearance = tr(a, s->theme_dark ? DESK_DARK_NOW : DESK_LIGHT_NOW);
+    if (a->theme_group) {
+        nn_segmented_select(a->theme_group, s->theme, false);
+        for (int i = NN_CHAT_THEME_DARK; i <= NN_CHAT_THEME_AUTO; ++i)
+            lv_obj_set_state(lv_obj_get_child(a->theme_group, i), LV_STATE_DISABLED, disabled);
+        const char *detail = pending ? tr(a, BOT_SAVING) : !s->theme_ready ? tr(a, DESK_UNAVAILABLE) :
+                             s->theme_error ? tr(a, BOT_SAVEERROR) : s->theme == NN_CHAT_THEME_AUTO ? appearance : "";
+        lv_label_set_text(a->theme_detail, detail);
+        lv_obj_set_hidden(a->theme_detail, !*detail);
+    }
+    if (a->theme_tile) {
+        nn_list_item_set_title(a->theme_tile, nn_chat_theme_label(a, s->theme));
+        nn_list_item_set_subtitle(a->theme_tile, pending ? tr(a, BOT_SAVING) :
+                                  !s->theme_ready ? tr(a, DESK_UNAVAILABLE) :
+                                  s->theme_error ? tr(a, BOT_SAVEERROR) :
+                                  s->theme == NN_CHAT_THEME_AUTO ? appearance : tr(a, DESK_THEME));
+        lv_obj_set_state(a->theme_tile, LV_STATE_DISABLED, disabled);
+    }
+}
+
+static void theme_change(lv_event_t *e)
+{
+    app_t *a = lv_event_get_user_data(e);
+    int mode = (int)lv_obj_get_index(lv_event_get_target_obj(e));
+    nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_SAVE,
+                      .data.preference = {NN_CHAT_SET_THEME, mode}}, a->now);
+}
 #ifndef ESP_PLATFORM
 static void language_change(lv_event_t *e)
 {
@@ -533,6 +585,15 @@ static void settings(app_t *a, int32_t y)
         nn_segmented_select(group, lang->id ? lang->desired : s->vi, lang->id != 0);
     }
 #endif
+    nn_words(p, tr(a, DESK_DISPLAY), st + TITLE);
+    short_text(p, tr(a, DESK_THEME), BODY);
+    a->theme_group = nn_segmented_create(p, NN_SEGMENTED_WIDTH_FILL);
+    for (int i = NN_CHAT_THEME_DARK; i <= NN_CHAT_THEME_AUTO; ++i) {
+        lv_obj_t *option = nn_segmented_add(a->theme_group, nn_chat_theme_label(a, (nn_chat_theme_t)i), NULL);
+        lv_obj_add_event_cb(option, theme_change, LV_EVENT_CLICKED, a);
+    }
+    a->theme_detail = nn_words(p, "", st + CAPTION);
+    nn_chat_refresh_theme(a);
     nn_words(p, tr(a, BOT_ABOUT), st + TITLE);
     nn_words(p, !s->metadata ? tr(a, BOT_LOADING) : s->model ? s->model : "-", st + BODY);
     nn_words(p, tr(a, BOT_VERSION), st + CAPTION);
@@ -701,6 +762,7 @@ static void compose(app_t *a, const struct tm *date)
     }
     lv_obj_clean(a->screen);
     a->time = a->log = a->preferences = a->preview = NULL;
+    a->theme_group = a->theme_detail = NULL;
     a->session = s->session;
     memset(a->controls, 0, sizeof a->controls);
     memset(a->ids, 0, sizeof a->ids);
@@ -724,9 +786,7 @@ static void compose(app_t *a, const struct tm *date)
     }
     const nn_tokens_t *t = nn_ui_tokens();
     lv_obj_t *head = row(a->screen);
-    lv_obj_set_style_border_width(head, t->stroke_border, 0);
-    lv_obj_set_style_border_side(head, LV_BORDER_SIDE_BOTTOM, 0);
-    lv_obj_set_style_border_color(head, nn_color(t->border_default), 0);
+    lv_obj_add_style(head, st + HEADER_RULE, 0);
     if (s->route == NN_CHAT_HOME) {
         lv_obj_set_style_pad_left(head, t->space_md, 0);
         nn_chat_voice_dot(a, head);
@@ -836,6 +896,10 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
     if (event->kind == NN_CHAT_APP_PAGE && event->data.index > (a->config.app_count ? (a->config.app_count - 1) / 8 : 0)) return;
     nn_chat_editor_t editing = a->model.setup.editor;
     nn_chat_source_t previous = a->model.lunar.state;
+    bool theme_event = event->kind == NN_CHAT_THEME_REPORT ||
+        (event->kind == NN_CHAT_SAVE && event->data.preference.key == NN_CHAT_SET_THEME) ||
+        (event->kind == NN_CHAT_RESULT && event->data.result.id &&
+         event->data.result.id == a->model.theme_pending.id);
     nn_chat_request_t r = nn_chat_reduce(&a->model, event, now);
     if (event->kind == NN_CHAT_ACTIVITY) return;
     /* Keep the active LVGL field and cursor across unrelated reports. */
@@ -845,7 +909,9 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
         return;
     if ((event->kind == NN_CHAT_WEATHER || event->kind == NN_CHAT_FORECAST) && a->model.route != NN_CHAT_HOME) return;
     if (event->kind == NN_CHAT_ABOUT && a->model.route != NN_CHAT_SETTINGS) return;
-    if (event->kind == NN_CHAT_MESSAGE)
+    if (theme_event)
+        a->theme_dirty = true;
+    else if (event->kind == NN_CHAT_MESSAGE)
         a->messages = true;
     else
         a->dirty = true;
@@ -872,8 +938,10 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     nn_chat_attach_pointer(a);
     uint32_t pending[] = {s->pending[0].id, s->pending[1].id, s->pending[2].id};
     uint32_t brightness = s->brightness_pending.id, mute = s->mute_pending.id;
+    uint32_t theme = s->theme_pending.id;
     nn_chat_route_t route = s->route;
     nn_chat_reduce(s, &(nn_chat_event_t){.kind = NN_CHAT_TICK}, now);
+    if (theme != s->theme_pending.id) a->theme_dirty = true;
     if (route != s->route || (!a->field && (brightness != s->brightness_pending.id || mute != s->mute_pending.id)))
         a->dirty = true;
     for (unsigned i = 0; i < 3; i++)
@@ -904,5 +972,6 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
         compose(a, &date);
     else if (a->messages && a->log && s->count)
         transcript(a, lv_obj_get_scroll_bottom(a->log) <= 1, lv_obj_get_scroll_y(a->log));
-    a->messages = a->dirty = false;
+    if (a->theme_dirty) nn_chat_refresh_theme(a);
+    a->messages = a->dirty = a->theme_dirty = false;
 }

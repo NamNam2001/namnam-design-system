@@ -30,3 +30,5 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
 void nn_chat_app_event(nn_chat_app_t *app, const nn_chat_event_t *event, uint32_t now);
 void nn_chat_app_poll(nn_chat_app_t *app, uint32_t now);
 const nn_chatbot_t *nn_chat_app_state(const nn_chat_app_t *app);
+/* LVGL/UI task only. Restyles live objects using the current panel's token family. */
+void nn_chat_apply_appearance(bool dark);

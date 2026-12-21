@@ -10,6 +10,7 @@ void nn_chat_init(nn_chatbot_t *s, bool vi, uint32_t idle_ms, uint32_t request_m
     s->request_ms = request_ms;
     s->max = 100;
     s->step = 1;
+    s->theme_dark = true;
 }
 bool nn_chat_active(const nn_chatbot_t *s)
 {
@@ -178,12 +179,21 @@ static void message(nn_chatbot_t *s, const nn_chat_event_t *e)
 }
 
 static const nn_chat_intent_t keys[] = {
-    NN_CHAT_VOLUME, NN_CHAT_LANGUAGE, NN_CHAT_STOP, NN_CHAT_SET_BRIGHTNESS, NN_CHAT_SET_MUTE
+    NN_CHAT_VOLUME, NN_CHAT_LANGUAGE, NN_CHAT_STOP, NN_CHAT_SET_BRIGHTNESS, NN_CHAT_SET_MUTE, NN_CHAT_SET_THEME
 };
+bool nn_chat_theme_effective(nn_chat_theme_t mode, unsigned hour, unsigned minute)
+{
+    enum { LIGHT_START_HOUR = 6, DARK_START_HOUR = 18, HOURS_PER_DAY = 24, MINUTES_PER_HOUR = 60 };
+    if (mode != NN_CHAT_THEME_AUTO) return mode != NN_CHAT_THEME_LIGHT;
+    if (hour >= HOURS_PER_DAY || minute >= MINUTES_PER_HOUR) return true;
+    return hour < LIGHT_START_HOUR || hour >= DARK_START_HOUR;
+}
+
 static nn_chat_pending_t *slot(nn_chatbot_t *s, nn_chat_intent_t k)
 {
     if (k == NN_CHAT_SET_BRIGHTNESS) return &s->brightness_pending;
     if (k == NN_CHAT_SET_MUTE) return &s->mute_pending;
+    if (k == NN_CHAT_SET_THEME) return &s->theme_pending;
     return (unsigned)k <= NN_CHAT_STOP ? &s->pending[k] : NULL;
 }
 
@@ -191,6 +201,7 @@ static bool valid_value(const nn_chatbot_t *s, nn_chat_intent_t k, int v)
 {
     if (k == NN_CHAT_VOLUME) return v >= s->min && v <= s->max;
     if (k == NN_CHAT_SET_BRIGHTNESS) return v >= 0 && v <= 100;
+    if (k == NN_CHAT_SET_THEME) return v >= NN_CHAT_THEME_DARK && v <= NN_CHAT_THEME_AUTO;
     return (k == NN_CHAT_SET_MUTE || k == NN_CHAT_LANGUAGE) && (v == 0 || v == 1);
 }
 
@@ -200,6 +211,7 @@ static bool changed(const nn_chatbot_t *s, nn_chat_intent_t k, int v)
     if (k == NN_CHAT_VOLUME) return s->volume_ready && v != s->volume && (v - s->min) % s->step == 0;
     if (k == NN_CHAT_LANGUAGE) return s->language_ready && v != s->vi;
     if (k == NN_CHAT_SET_BRIGHTNESS) return s->brightness_ready && v != s->brightness;
+    if (k == NN_CHAT_SET_THEME) return s->theme_ready && v != (int)s->theme;
     return s->mute_ready && v != s->muted;
 }
 
@@ -376,8 +388,17 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
     case NN_CHAT_MESSAGE:
         message(s, e);
         break;
+    case NN_CHAT_THEME_REPORT:
+        if (!valid_value(s, NN_CHAT_SET_THEME, e->data.theme.mode)) break;
+        s->theme = e->data.theme.mode;
+        s->theme_dark = e->data.theme.dark;
+        s->theme_ready = true;
+        s->theme_error = false;
+        if (s->theme_pending.desired == (int)s->theme) s->theme_pending.id = 0;
+        break;
     case NN_CHAT_REPORT: {
         nn_chat_intent_t k = e->data.preference.key;
+        if (k == NN_CHAT_SET_THEME) break; /* A theme report must include its appearance. */
         nn_chat_pending_t *pending = slot(s, k);
         int value = e->data.preference.value;
         if (k == NN_CHAT_VOLUME && e->data.preference.step) {
@@ -399,9 +420,10 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
         nn_chat_pending_t *pending = slot(s, k);
         bool allowed = s->panel ? !s->operation && !s->confirm && k != NN_CHAT_LANGUAGE
                                 : !s->launcher && s->route == NN_CHAT_SETTINGS && !nn_chat_locked(s) &&
-                                  (k == NN_CHAT_VOLUME || k == NN_CHAT_LANGUAGE);
+                                  (k == NN_CHAT_VOLUME || k == NN_CHAT_LANGUAGE || k == NN_CHAT_SET_THEME);
         if (!allowed || !pending || pending->id || !changed(s, k, value)) break;
-        s->save_error = false;
+        if (k == NN_CHAT_SET_THEME) s->theme_error = false;
+        else s->save_error = false;
         *pending = (nn_chat_pending_t){next_id(s), now, value};
         out = (nn_chat_request_t){.kind = k, .id = s->seq, .value = value};
         break;
@@ -418,13 +440,16 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
             nn_chat_intent_t k = keys[i];
             nn_chat_pending_t *pending = slot(s, k);
             if (!e->data.result.id || pending->id != e->data.result.id) continue;
+            if (k == NN_CHAT_SET_THEME && e->data.result.ok) break; /* Wait for the complete report. */
             pending->id = 0;
             if (k == NN_CHAT_STOP) {
                 if (e->data.result.ok)
                     finish(s, NN_CHAT_IDLE);
                 else
                     s->stop_error = true;
-            } else if (e->data.result.ok && valid_value(s, k, e->data.result.value))
+            } else if (k == NN_CHAT_SET_THEME)
+                s->theme_error = true;
+            else if (e->data.result.ok && valid_value(s, k, e->data.result.value))
                 preference(s, k, e->data.result.value);
             else
                 s->save_error = true;
@@ -494,6 +519,8 @@ nn_chat_request_t nn_chat_reduce(nn_chatbot_t *s, const nn_chat_event_t *e, uint
                 pending->id = 0;
                 if (k == NN_CHAT_STOP)
                     s->stop_error = true;
+                else if (k == NN_CHAT_SET_THEME)
+                    s->theme_error = true;
                 else
                     s->save_error = true;
             }

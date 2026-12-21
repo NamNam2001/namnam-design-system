@@ -56,6 +56,13 @@ ISA-101 level: 3 detail · Platform: embedded-4in3
 
 Use locale-aware percentage formatting. Preserve SSID and version spelling and render them as plain text. Wrap them without disrupting neighboring targets. Test “Kết nối hiện tại có thể bị gián đoạn.” in the dialog and long saved network and build names in the list. EN and VI share the same language autonyms.
 
-**Platform notes.** Keep StatusBar and bottom bar in place, with room for labeled controls beneath them. The lower About section can scroll into view. Plan for no brightness setting on the Korvo board. The language selector depends on converted Vietnamese faces.
+**Display → Theme (F19).** Use one full width SegmentedControl with Dark,
+Light, and Auto. Select the reported mode. While saving, disable the options
+and show Saving without moving selection. On refusal or timeout show the save
+error and restore input. Auto shows Dark now or Light now below the control.
+Dark is the default. Both appearances use their current semantic tokens.
+Review in dark and light, including Auto with each effective appearance.
+
+**Platform notes.** Keep StatusBar and bottom bar in place, with room for labeled controls beneath them. The Display and About sections can scroll into view. Software brightness remains in Quick controls. The language selector depends on converted Vietnamese faces.
 
 **Done criteria.** Gate 1 reviews the settings groups, Wi-Fi confirmation, local availability and desired/reported behavior. Later verify persisted locale across reboot, volume changes from touch and keys, pending timeout and rollback, offline access, and fit with long identifiers in both languages at 800×480.

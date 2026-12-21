@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 /* v3 retains v2 on-device provisioning. All capacities are UTF-8 bytes excluding NUL. */
-#define NN_CHAT_CONTRACT_VERSION 3
+#define NN_CHAT_CONTRACT_VERSION 4
 #define NN_CHAT_FORECAST_DAYS 4
 #define NN_CHAT_DAY_LABEL_BYTES 12
 #define NN_CHAT_FIRST_MONTH 200601u
@@ -51,10 +51,13 @@ typedef enum {
     NN_CHAT_URL_PENDING, NN_CHAT_URL_SAVED
 } nn_chat_phase_t;
 typedef enum { NN_CHAT_FAILED, NN_CHAT_PASSWORD, NN_CHAT_TIMEOUT, NN_CHAT_STORAGE } nn_chat_reason_t;
+typedef enum { NN_CHAT_THEME_DARK, NN_CHAT_THEME_LIGHT, NN_CHAT_THEME_AUTO } nn_chat_theme_t;
+/* True selects dark tokens. Input is valid local time; invalid Auto time falls back to Dark. */
+bool nn_chat_theme_effective(nn_chat_theme_t mode, unsigned hour, unsigned minute);
 typedef enum {
     NN_CHAT_VOLUME, NN_CHAT_LANGUAGE, NN_CHAT_STOP,
     NN_CHAT_SCAN, NN_CHAT_CONNECT, NN_CHAT_SET_SERVER_URL, NN_CHAT_CANCEL,
-    NN_CHAT_SET_BRIGHTNESS, NN_CHAT_SET_MUTE
+    NN_CHAT_SET_BRIGHTNESS, NN_CHAT_SET_MUTE, NN_CHAT_SET_THEME
 } nn_chat_intent_t;
 
 /* Dispatch only nonzero IDs. Copy synchronously, never log, erase after use.
@@ -62,7 +65,7 @@ typedef enum {
 typedef struct {
     uint32_t id, session, turn;
     nn_chat_intent_t kind;
-    int value; /* Volume or brightness percent 0..100, language or mute 0..1. */
+    int value; /* Volume/brightness percent, language/mute 0..1, or nn_chat_theme_t. */
     union {
         struct {
             char ssid[NN_CHAT_SSID_BYTES + 1];
@@ -181,6 +184,9 @@ typedef struct {
     nn_chat_forecast_t forecast;
     uint32_t month; /* YYYYMM or zero to follow the clock. */
     unsigned app_page;
+    nn_chat_pending_t theme_pending;
+    nn_chat_theme_t theme;
+    bool theme_ready, theme_dark, theme_error;
 } nn_chatbot_t;
 
 typedef enum {
@@ -214,7 +220,8 @@ typedef enum {
     NN_CHAT_TICK,
     NN_CHAT_FORECAST, /* data.forecast */
     NN_CHAT_CONTROLS, NN_CHAT_APPS, NN_CHAT_CALENDAR, NN_CHAT_MONTH, /* data.index = YYYYMM, 0 today */
-    NN_CHAT_APP_PAGE /* data.index, zero based */
+    NN_CHAT_APP_PAGE, /* data.index, zero based */
+    NN_CHAT_THEME_REPORT /* data.theme, authoritative mode and appearance */
 } nn_chat_event_kind_t;
 typedef struct {
     nn_chat_event_kind_t kind;
@@ -257,6 +264,10 @@ typedef struct {
         unsigned index;
         const char *text;
         nn_chat_setup_t setup;
+        struct {
+            nn_chat_theme_t mode;
+            bool dark;
+        } theme;
     } data;
 } nn_chat_event_t;
 
