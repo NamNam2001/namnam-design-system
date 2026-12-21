@@ -138,7 +138,7 @@ void nn_chat_footer(app_t *a)
 {
     const nn_tokens_t *t = nn_ui_tokens();
     const nn_chatbot_t *s = &a->model;
-    lv_obj_t *f = header(a->screen);
+    lv_obj_t *f = a->footer = header(a->screen);
     lv_obj_set_style_border_side(f, LV_BORDER_SIDE_TOP, 0);
     lv_obj_set_style_pad_ver(f, t->space_xs, 0);
     bool chat = s->route == NN_CHAT_CHAT, settings = s->route == NN_CHAT_SETTINGS;

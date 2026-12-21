@@ -332,6 +332,10 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
         FRAME("chat-stop-error");
         CHECK(nn_toast_is_open() && !nn_button_get_loading(app->controls[NN_CHAT_INTERRUPT]));
         FRAME("chat-stop-failure-toast");
+        lv_area_t toast_box, nav_box;
+        lv_obj_get_coords(app->toast, &toast_box);
+        lv_obj_get_coords(app->footer, &nav_box);
+        CHECK(nav_box.y1 - toast_box.y2 - 1 == nn_ui_tokens()->toast_margin);
         nn_toast_dismiss();
         t->render();
         const char *long_message = vi

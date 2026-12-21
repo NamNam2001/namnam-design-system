@@ -771,6 +771,7 @@ static void compose(app_t *a, const struct tm *date)
         a->dialog = NULL;
     }
     lv_obj_clean(a->screen);
+    a->footer = NULL;
     a->time = a->log = a->preferences = a->preview = NULL;
     a->theme_group = a->theme_detail = NULL;
     a->session = s->session;
@@ -849,8 +850,10 @@ static void release(lv_event_t *e)
 {
     app_t *a = lv_event_get_user_data(e);
     nn_chat_detach_pointer(a);
-    if (lv_event_get_code(e) == LV_EVENT_DELETE) lv_free(a);
-    else a->dirty = true;
+    if (lv_event_get_code(e) == LV_EVENT_DELETE) {
+        if (a->toast) lv_obj_delete(a->toast);
+        lv_free(a);
+    } else a->dirty = true;
 }
 nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const nn_chat_config_t *config)
 {
@@ -984,10 +987,18 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     else if (a->messages && a->log && s->count)
         transcript(a, lv_obj_get_scroll_bottom(a->log) <= 1, lv_obj_get_scroll_y(a->log));
     if (a->theme_dirty) nn_chat_refresh_theme(a);
+    bool place_toast = a->dirty || a->theme_dirty;
     if (s->route == NN_CHAT_CHAT && s->stop_error && !a->stop_toast_shown) {
         a->stop_toast_shown = true;
-        nn_toast_show(a->screen, &(nn_toast_config_t){NN_TOAST_STATUS_ERROR, LV_SYMBOL_WARNING,
-                                                    tr(a, BOT_STOPERROR), NN_TOAST_DEFAULT_DURATION});
+        a->toast = nn_toast_show(a->screen, &(nn_toast_config_t){NN_TOAST_STATUS_ERROR, LV_SYMBOL_WARNING,
+                                                               tr(a, BOT_STOPERROR), NN_TOAST_DEFAULT_DURATION});
+        if (a->toast) lv_obj_null_on_delete(&a->toast);
+        place_toast = true;
+    }
+    if (place_toast && a->toast) {
+        lv_obj_update_layout(a->screen);
+        int32_t nav_height = a->footer ? lv_obj_get_height(a->footer) : 0;
+        lv_obj_set_y(a->toast, -(nav_height + nn_ui_tokens()->toast_margin));
     }
     a->messages = a->dirty = a->theme_dirty = false;
 }

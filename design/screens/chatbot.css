@@ -17,7 +17,7 @@
 }
 .bot .bot-stop-toast {
   position:absolute;
-  inset:auto 0 var(--nn-toast-margin);
+  inset:auto 0 calc(var(--_bot-nav-height, var(--nn-space-none)) + var(--nn-toast-margin));
   margin-inline:auto;
   width:max-content;
   pointer-events:none;

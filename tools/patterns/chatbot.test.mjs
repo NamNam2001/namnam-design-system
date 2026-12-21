@@ -98,8 +98,13 @@ try {
             check(chatDemo.state.stop.id === request, 'repeat stop blocked');
           }
           if (name === 'Stop error') {
-            check(root.querySelector('.bot-stop-toast[role="alert"]')?.textContent.includes(NN.t('bot.stopError')),
-              'stop error toast');
+            const toast = root.querySelector('.bot-stop-toast[role="alert"]');
+            check(toast?.textContent.includes(NN.t('bot.stopError')), 'stop error toast');
+            if (toast) {
+              const footer = root.querySelector('.nn-desk__footer').getBoundingClientRect();
+              const gap = parseFloat(getComputedStyle(root).getPropertyValue('--nn-toast-margin'));
+              check(Math.abs(footer.top - toast.getBoundingClientRect().bottom - gap) <= 1, 'toast clears navigation');
+            }
             check(root.querySelector('.bot-interrupt')?.getAttribute('aria-busy') !== 'true', 'stop retry remains available');
           }
           if (name === 'Success') check(root.textContent.includes(NN.t('bot.continue')), 'continue');

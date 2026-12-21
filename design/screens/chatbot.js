@@ -243,7 +243,9 @@
     const view = { chat, settings, setup }[s.route](s, dispatch, prev);
     view.dataset.screen = s.route;
     root.replaceChildren(bar, view);
-    if (s.route !== 'setup') root.append(renderNavigation.footer(s, dispatch));
+    const footer = s.route !== 'setup' ? renderNavigation.footer(s, dispatch) : null;
+    if (footer) root.append(footer);
+    root.style.setProperty('--_bot-nav-height', `${footer?.offsetHeight ?? 0}px`);
     const history = root.querySelector('#history');
     if (history) {
       history.scrollTop = tail ? history.scrollHeight : y;
