@@ -16,6 +16,20 @@
   // Locale = <html lang>; English is the default and the fallback for missing keys.
   const MESSAGES = {
     en: {
+      'media.live': 'LIVE',
+      'media.last': 'Last watched',
+      'media.tv': 'TV',
+      'media.search': 'Find videos',
+      'media.error': 'Could not load',
+      'media.offline': 'Offline',
+      'media.retry': 'Retry',
+      'media.end': 'Video ended',
+      'media.empty': 'Nothing to show',
+      'media.play': 'Play',
+      'media.pause': 'Pause',
+      'media.seek': 'Seek',
+      'media.next': 'Next channel',
+      'media.previous': 'Previous channel',
       'desk.apps': 'Apps',
       'desk.controls': 'Quick controls',
       'desk.calendar': 'Calendar',
@@ -257,6 +271,20 @@
       'qr.refresh': 'New code',
     },
     vi: {
+      'media.live': 'TRỰC TIẾP',
+      'media.last': 'Đã xem',
+      'media.tv': 'Truyền hình',
+      'media.search': 'Tìm video',
+      'media.error': 'Không tải được',
+      'media.offline': 'Ngoại tuyến',
+      'media.retry': 'Thử lại',
+      'media.end': 'Hết video',
+      'media.empty': 'Không có kết quả',
+      'media.play': 'Phát',
+      'media.pause': 'Tạm dừng',
+      'media.seek': 'Tua video',
+      'media.next': 'Kênh tiếp theo',
+      'media.previous': 'Kênh trước',
       'desk.apps': 'Ứng dụng',
       'desk.controls': 'Điều khiển nhanh',
       'desk.calendar': 'Lịch',
@@ -3089,5 +3117,39 @@
     return node;
   }
 
-  window.NN = { bubble, button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, idleFace, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
+
+  function duration(ms) {
+    const total = Math.max(0, Math.floor(ms / 1000));
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor(total / 60) % 60;
+    const pair = (value) => value < 10 ? num(0) + num(value) : num(value);
+    return (hours ? num(hours) + ':' + pair(minutes) : num(minutes)) + ':' + pair(total % 60);
+  }
+
+  function mediaCard(block, { title, meta, badgeText, image, glyph, state = 'default', onOpen }) {
+    const imageClass = 'nn-' + block + '__image';
+    const plate = el('span', { class: imageClass });
+    if (image) plate.append(el('img', { class: imageClass, src: image, alt: '' }));
+    else plate.append(icon(glyph, ''));
+    if (badgeText) plate.append(el('span', { class: 'nn-' + block + '__badge' }, badge({ text: badgeText })));
+    const body = el('span', { class: 'nn-' + block + '__body' },
+      el('span', { class: 'nn-' + block + '__title', text: title }),
+      meta ? el('span', { class: 'nn-' + block + '__meta', text: meta }) : '');
+    const root = el('button', { class: 'nn-' + block, type: 'button',
+      disabled: state === 'disabled', 'data-state': FORCED.includes(state) ? state : null }, plate, body);
+    if (onOpen) root.addEventListener('click', () => onOpen(plate));
+    return root;
+  }
+
+  function videoCard({ title, channel, duration_s, live, ...props }) {
+    return mediaCard('video-card', { ...props, title, meta: channel, glyph: 'play_circle',
+      badgeText: live ? t('media.live') : duration_s == null ? '' : duration(duration_s * 1000) });
+  }
+
+  function channelTile({ name, number, now, last, ...props }) {
+    return mediaCard('channel-tile', { ...props, title: num(number) + '  ' + name, meta: now,
+      glyph: 'tv', badgeText: last ? t('media.last') : '' });
+  }
+
+  window.NN = { videoCard, channelTile, duration, bubble, button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, idleFace, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
 })();

@@ -66,6 +66,8 @@ const AUDIT = [
   { fg: 'component.toggle.off.track-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
   { fg: 'component.toggle.on.thumb', bg: 'component.toggle.on.track-bg', min: 3, kind: 'ui' },
   { fg: 'component.toggle.on.thumb', bg: 'component.toggle.on.track-bg', layer: 'component.toggle.on.thumb', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // scan.plate resolves to white in both themes, the brightest possible video frame.
+  { fg: 'on.accent', bg: 'scan.plate', layer: 'bg.scrim', layerAlpha: 'opacity.video-scrim', min: 4.5, kind: 'video scrim text and seek outline' },
   { fg: 'component.slider.track-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
   { fg: 'component.slider.fill-bg', bg: 'component.slider.track-bg', min: 3, kind: 'ui' },
   { fg: 'component.slider.thumb-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },

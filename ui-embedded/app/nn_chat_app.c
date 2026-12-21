@@ -885,8 +885,12 @@ static void release(lv_event_t *e)
     if (a->dialog) nn_dialog_close(a->dialog);
     if (lv_event_get_code(e) == LV_EVENT_DELETE) {
         if (a->toast) lv_obj_delete(a->toast);
+        nn_media_app_destroy(a->media);
         lv_free(a);
-    } else a->dirty = true;
+    } else {
+        nn_media_app_hide(a->media);
+        a->dirty = true;
+    }
 }
 nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const nn_chat_config_t *config)
 {
@@ -894,18 +898,24 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
     if (config->server_url && strlen(config->server_url) > NN_CHAT_URL_BYTES) return NULL;
     if (config->assistant_name && strlen(config->assistant_name) > NN_CHAT_ASSISTANT_NAME_BYTES) return NULL;
     static const nn_chat_app_id_t defaults[] = {
-        NN_CHAT_APP_CHAT, NN_CHAT_APP_SETTINGS, NN_CHAT_APP_WIFI, NN_CHAT_APP_CALENDAR
+        NN_CHAT_APP_CHAT, NN_CHAT_APP_SETTINGS, NN_CHAT_APP_WIFI, NN_CHAT_APP_CALENDAR,
+        NN_CHAT_APP_YOUTUBE, NN_CHAT_APP_TV
     };
-    unsigned count = config->apps ? config->app_count : sizeof defaults / sizeof *defaults;
+    unsigned count = config->apps ? config->app_count : config->media ? sizeof defaults / sizeof *defaults : 4;
     const nn_chat_app_id_t *registry = config->apps ? config->apps : defaults;
     if (count > NN_CHAT_APP_COUNT) return NULL;
     for (unsigned i = 0; i < count; i++) {
         if ((unsigned)registry[i] >= NN_CHAT_APP_COUNT) return NULL;
+        if (registry[i] >= NN_CHAT_APP_YOUTUBE && !config->media) return NULL;
         for (unsigned j = 0; j < i; j++) if (registry[i] == registry[j]) return NULL;
     }
     app_t *a = lv_malloc_zeroed(sizeof *a);
     if (!a) return NULL;
     a->screen = screen;
+    if (config->media) {
+        a->media = nn_media_app_create(lv_display_get_layer_top(lv_obj_get_display(screen)), config->media);
+        if (!a->media) { lv_free(a); return NULL; }
+    }
     a->hal = hal;
     a->config = *config;
     memcpy(a->apps, registry, count * sizeof *registry);

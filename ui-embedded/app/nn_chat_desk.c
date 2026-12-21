@@ -201,6 +201,13 @@ void nn_chat_footer(app_t *a)
 }
 
 enum { PAGE_SIZE = 8, COLUMNS = 4 };
+static void launch_media(lv_event_t *event)
+{
+    app_t *app = lv_event_get_user_data(event);
+    nn_model_media_kind_t kind = lv_obj_get_user_data(lv_event_get_current_target(event)) ?
+        NN_MODEL_MEDIA_KIND_TV : NN_MODEL_MEDIA_KIND_YT;
+    nn_media_app_show(app->media, kind);
+}
 void nn_chat_launcher(app_t *a)
 {
     static const struct {
@@ -218,6 +225,8 @@ void nn_chat_launcher(app_t *a)
         {BOT_VOLUME, u8"\ue050", NN_CHAT_CONTROLS, 0},
         {DESK_BRIGHTNESS, u8"\ue3ab", NN_CHAT_CONTROLS, 0},
         {DESK_MUTE, u8"\ue04f", NN_CHAT_CONTROLS, 0},
+        {BOT_CHAT, LV_SYMBOL_PLAY, NN_CHAT_BACK, 0},
+        {BOT_CHAT, LV_SYMBOL_VIDEO, NN_CHAT_BACK, 0},
     };
     const nn_tokens_t *t = nn_ui_tokens();
     unsigned page = a->model.app_page, count = a->config.app_count;
@@ -240,9 +249,17 @@ void nn_chat_launcher(app_t *a)
             lv_obj_set_style_pad_column(r, t->space_md, 0);
         }
         unsigned id = a->apps[i];
-        lv_obj_t *b = action(a, r, NULL, tr(a, items[id].key), items[id].event, items[id].index, true);
+        lv_obj_t *b;
+        if (id >= NN_CHAT_APP_YOUTUBE) {
+            b = nn_button_create(r);
+            nn_button_set_variant(b, NN_BUTTON_VARIANT_SECONDARY);
+            nn_button_set_text(b, id == NN_CHAT_APP_YOUTUBE ? "YouTube" :
+                a->model.vi ? u8"Truy\u1ec1n h\u00ecnh" : "TV");
+            lv_obj_set_user_data(b, (void *)(uintptr_t)(id == NN_CHAT_APP_TV));
+            lv_obj_add_event_cb(b, launch_media, LV_EVENT_CLICKED, a);
+        } else b = action(a, r, NULL, tr(a, items[id].key), items[id].event, items[id].index, true);
         /* A stacked icon leaves the full button width available for its label. */
-        lv_obj_move_to_index(words(b, items[id].icon, ICON), 0);
+        lv_obj_move_to_index(words(b, items[id].icon, id >= NN_CHAT_APP_YOUTUBE ? TEXT : ICON), 0);
         lv_obj_t *label = lv_obj_get_child(b, -1);
         lv_label_set_max_lines(label, 2);
         lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);

@@ -52,6 +52,7 @@
     "ring": { "$value": "{color.blue.400}" }
   },
   "opacity": {
+    "video-scrim": { "$value": 0.8 },
     "$type": "number",
     "state": {
       "disabled": { "$value": 0.38, "$description": "Content opacity for disabled controls; audited >= 3:1 on bg.surface-3." }

@@ -99,6 +99,7 @@
   }
 
   const PAGES = [
+    ['video-card.html', 'VideoCard'], ['channel-tile.html', 'ChannelTile'],
     ['index.html', 'Index'],
     ['foundations.html', 'Foundations'],
     ['button.html', 'Button'],

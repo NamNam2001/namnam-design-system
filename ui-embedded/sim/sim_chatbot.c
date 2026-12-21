@@ -667,8 +667,8 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
                                                 .joined = true, .saved = true, .ssid = "Guest"});
         EVENT(NN_CHAT_CONTINUE);
         CHECK(nn_chat_app_state(app)->route == NN_CHAT_HOME);
-        nn_chat_app_id_t apps[NN_CHAT_APP_COUNT];
-        for (unsigned i = 0; i < NN_CHAT_APP_COUNT; i++) apps[i] = (nn_chat_app_id_t)i;
+        nn_chat_app_id_t apps[NN_CHAT_APP_YOUTUBE];
+        for (unsigned i = 0; i < NN_CHAT_APP_YOUTUBE; i++) apps[i] = (nn_chat_app_id_t)i;
         cfg.apps = apps;
         cfg.no_saved_wifi = false;
         for (unsigned full = 0; full < 2; full++) {
@@ -676,7 +676,7 @@ int sim_chatbot(const sim_parity_target_t *t, const char *dir, const char *theme
             screen = lv_obj_create(NULL);
             lv_screen_load(screen);
             lv_obj_delete(previous);
-            cfg.app_count = full ? NN_CHAT_APP_COUNT : 0;
+            cfg.app_count = full ? NN_CHAT_APP_YOUTUBE : 0;
             app = nn_chat_app_create(screen, &mock.hal, &cfg);
             if (!app) return 1;
             s = nn_chat_app_state(app);

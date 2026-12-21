@@ -45,6 +45,10 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .opacity_state_hover = 20, /* 0.08 */
     .opacity_state_pressed = 31, /* 0.12 */
     /* ---- motion ---- */
+    .motion_duration_zoom = 275, /* ms */
+    .motion_duration_video_spinner = 400, /* ms */
+    .motion_duration_video_controls = 3000, /* ms */
+    .motion_duration_video_label = 800, /* ms */
     .motion_duration_micro = 100, /* ms */
     .motion_duration_exit = 150, /* ms */
     .motion_duration_enter = 200, /* ms */
@@ -87,6 +91,7 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     /* ---- focus ---- */
     .focus_ring = 0x1F6FD1, /* #1F6FD1 */
     /* ---- opacity ---- */
+    .opacity_video_scrim = 204, /* 0.8 */
     .opacity_state_disabled = 128, /* 0.5 */
     .opacity_scrim = 102, /* 0.4 */
     /* ---- type ---- */
@@ -268,6 +273,15 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .calendar_radius = NN_RADIUS_CIRCLE,
     .calendar_state_layer = 0x15181C, /* #15181C */
     .calendar_disabled_opacity = 128, /* 0.5 */
+    /* ---- channel-tile ---- */
+    .channel_tile_bg = 0xFFFFFF, /* #FFFFFF */
+    .channel_tile_border = 0xBCC1C7, /* #BCC1C7 */
+    .channel_tile_radius = 12,
+    .channel_tile_fg = 0x15181C, /* #15181C */
+    .channel_tile_meta = 0x535A62, /* #535A62 */
+    .channel_tile_padding = 12,
+    .channel_tile_image_bg = 0xF6F7F8, /* #F6F7F8 */
+    .channel_tile_hit_area = 64,
     /* ---- checkbox ---- */
     .checkbox_box_size = 28,
     .checkbox_hit_area = 64,
@@ -694,4 +708,13 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .toggle_on_track_border = 0x1F6FD1, /* #1F6FD1 */
     .toggle_on_thumb = 0xFFFFFF, /* #FFFFFF */
     .toggle_disabled_opacity = 128, /* 0.5 */
+    /* ---- video-card ---- */
+    .video_card_bg = 0xFFFFFF, /* #FFFFFF */
+    .video_card_border = 0xBCC1C7, /* #BCC1C7 */
+    .video_card_radius = 12,
+    .video_card_fg = 0x15181C, /* #15181C */
+    .video_card_meta = 0x535A62, /* #535A62 */
+    .video_card_padding = 12,
+    .video_card_image_bg = 0xF6F7F8, /* #F6F7F8 */
+    .video_card_hit_area = 64,
 };

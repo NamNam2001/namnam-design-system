@@ -39,6 +39,7 @@
       ['chat', 'chat', bot('chat')], ['settings', 'settings', bot('settings')],
       ['wifi', 'wifi', 'Wi-Fi'], ['calendar', 'calendar_month', t('calendar')],
     ];
+    if (name !== 'Nine apps' && window.NNMediaScreen) items.push(['yt', 'play_circle', 'YouTube'], ['tv', 'tv', NN.t('media.tv')]);
     if (name === 'Nine apps') items.push(['clock', 'schedule', t('clock')],
       ['controls', 'tune', DS.L({ en: 'Controls', vi: 'Điều khiển' })], ['volume', 'volume_up', bot('volume')],
       ['brightness', 'brightness_6', t('brightness')], ['mute', 'volume_off', t('mute')]);
@@ -46,6 +47,7 @@
   }
 
   const legacy = document.body.dataset.study === 'chatbot';
+  const media = window.NNMediaScreen?.mount(document.getElementById('media'));
   let s, now;
   const event = (type, data = {}) => { s = M.reduce(s, { type, ...data }, now); };
   const report = (phase, data) => event('setup', { id: s.setup.id, phase, ...data });
@@ -122,6 +124,10 @@
   function open(id) {
     if (id === 'wifi' && s.panel) return event('ask');
     if (M.locked(s)) return;
+    if (media && (id === 'yt' || id === 'tv')) {
+      media.browse(id, () => { s.appsOpen = true; render(); });
+      return;
+    }
     if (id === 'home') s.calendar = false;
     s.appsOpen = s.panel = false;
     if (id === 'wifi') event('ask');
@@ -163,7 +169,7 @@
     }
     render();
   }
-  const render = () => renderNavigation(s, send);
+  const render = () => { if (!media?.active) renderNavigation(s, send); };
   if (legacy) window.chatStudy = {
     get state() { return s; },
     init() {
@@ -184,7 +190,7 @@
   root.addEventListener('pointerdown', e => {
     start = null;
     suppress = false;
-    if (!e.isPrimary || e.button !== 0 || s.confirm || root.querySelector('input') ||
+    if (media?.active || !e.isPrimary || e.button !== 0 || s.confirm || root.querySelector('input') ||
         e.target.closest('[role=slider],[role=switch],.bot-scroll')) return;
     const length = name => parseFloat(getComputedStyle(root).getPropertyValue('--nn-' + name));
     const bounds = root.getBoundingClientRect();
@@ -221,9 +227,10 @@
     if (suppress && e.detail) e.stopImmediatePropagation();
     suppress = false;
   }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !s.confirm) send('back'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !s.confirm) { if (media?.active) media.leave(); else send('back'); } });
 
   if (legacy) return;
+  window.mediaStudy = media;
   const events = {
     Accept: () => respond(true), Refuse: () => respond(false),
     Expire: () => { now += s.requestMs; event('tick'); },
@@ -249,6 +256,12 @@
   }
   for (const name of scenes) add('scenes', name, () => scene(name));
   for (const [label, fn] of Object.entries(events)) add('events', label, () => { fn(); render(); });
+  if (media) {
+    for (const [label, report] of [['Media buffering', 'buffering'], ['Media END', 'ended'],
+      ['Media error', 'error'], ['Media offline', 'offline'], ['Media available', 'playing']]) {
+      add('events', label, () => media.simulate(report));
+    }
+  }
   const initial = new URLSearchParams(location.search).get('scene');
   scene(scenes.includes(initial) ? initial : 'Home');
 })();

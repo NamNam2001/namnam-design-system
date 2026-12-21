@@ -74,6 +74,10 @@
   "motion": {
     "duration": {
       "$type": "duration",
+      "zoom":     { "$value": "275ms" },
+      "video-spinner": { "$value": "400ms" },
+      "video-controls": { "$value": "3000ms" },
+      "video-label": { "$value": "800ms" },
       "micro":    { "$value": "100ms" },
       "exit":     { "$value": "150ms" },
       "enter":    { "$value": "200ms" },

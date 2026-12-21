@@ -94,7 +94,8 @@ static const char *const symbols[] = {
 typedef struct {
     lv_obj_t *field;
     const char *space;
-    const char *map[sizeof numbers / sizeof *numbers];
+    bool enter;
+    const char *map[sizeof numbers / sizeof *numbers + 1];
 } keys_t;
 
 static void layout(lv_obj_t *board, keys_t *k, const char *const *map)
@@ -109,6 +110,7 @@ static void layout(lv_obj_t *board, keys_t *k, const char *const *map)
         }
         id++;
     }
+    if (k->enter) k->map[i++] = "Enter";
     k->map[i] = "";
     lv_buttonmatrix_set_map(board, k->map);
     lv_buttonmatrix_set_button_width(board, space, 3);
@@ -134,16 +136,18 @@ static void key(lv_event_t *event)
     else if (!strcmp(ch, DEL)) lv_textarea_delete_char(k->field);
     else if (!strcmp(ch, LV_SYMBOL_LEFT)) lv_textarea_cursor_left(k->field);
     else if (!strcmp(ch, LV_SYMBOL_RIGHT)) lv_textarea_cursor_right(k->field);
+    else if (!strcmp(ch, "Enter")) lv_obj_send_event(k->field, LV_EVENT_READY, NULL);
     else lv_textarea_add_text(k->field, !strcmp(ch, k->space) ? SPACE : ch);
 }
 
-lv_obj_t *nn_chat_keyboard_create(lv_obj_t *parent, lv_obj_t *field, const char *space)
+static lv_obj_t *create(lv_obj_t *parent, lv_obj_t *field, const char *space, bool enter)
 {
     nn_ui_register_styles(styles);
     keys_t *k = lv_malloc_zeroed(sizeof *k);
     if (!k) return NULL;
     k->field = field;
     k->space = space;
+    k->enter = enter;
     lv_obj_t *board = lv_buttonmatrix_create(parent);
     lv_obj_remove_style_all(board);
     lv_obj_add_style(board, st + BOARD, LV_PART_MAIN);
@@ -159,4 +163,14 @@ lv_obj_t *nn_chat_keyboard_create(lv_obj_t *parent, lv_obj_t *field, const char 
     lv_obj_add_event_cb(board, key, LV_EVENT_VALUE_CHANGED, k);
     lv_obj_add_event_cb(board, key, LV_EVENT_DELETE, k);
     return board;
+}
+
+lv_obj_t *nn_chat_keyboard_create(lv_obj_t *parent, lv_obj_t *field, const char *space)
+{
+    return create(parent, field, space, false);
+}
+
+lv_obj_t *nn_chat_keyboard_create_with_enter(lv_obj_t *parent, lv_obj_t *field, const char *space)
+{
+    return create(parent, field, space, true);
 }

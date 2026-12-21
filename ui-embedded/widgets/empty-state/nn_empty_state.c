@@ -42,9 +42,15 @@ lv_obj_t *nn_empty_state_create(lv_obj_t *parent, nn_empty_state_kind_t kind, co
     if (body) nn_words(o, body, st + BODY);
     if (action && kind != NN_EMPTY_STATE_LOADING) {
         lv_obj_t *b = nn_button_create(o);
+        lv_obj_set_user_data(o, b);
         nn_button_set_variant(b, NN_BUTTON_VARIANT_SECONDARY);
         nn_button_set_text(b, action);
         if (click) lv_obj_add_event_cb(b, click, LV_EVENT_CLICKED, ctx);
     }
     return o;
+}
+
+lv_obj_t *nn_empty_state_action(lv_obj_t *empty_state)
+{
+    return lv_obj_get_user_data(empty_state);
 }

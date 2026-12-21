@@ -52,6 +52,7 @@
     "ring": { "$value": "{color.blue.600}" }
   },
   "opacity": {
+    "video-scrim": { "$value": 0.8 },
     "$type": "number",
     "state": {
       "disabled": { "$value": 0.5, "$description": "Higher than dark (0.38): at 0.38 dark text on a light surface drops below 3:1." }

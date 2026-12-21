@@ -1,5 +1,5 @@
 /* Generated from design/contracts/panel-data.schema.json by tools/contracts/check.mjs.
- * Schema SHA-256: a7127c4e163c297891636c5ae9c90d38cb0527a045aa81af7a9352061c5e025f
+ * Schema SHA-256: 06825d17db97e72a3cc4fa97dc0e1e67c6241167adf63798f8b4c51129cc791f
  * Text and array storage are borrowed. Optional fields are read only when has_* is true.
  * Adapters enforce schema bounds and cross-field rules before handing records to consumers. */
 #ifndef NN_MODEL_H
@@ -187,5 +187,118 @@ typedef struct {
     bool has_icon;
     nn_model_id_t icon;
 } nn_model_alarm_event_t;
+
+typedef enum {
+    NN_MODEL_MEDIA_KIND_YT,
+    NN_MODEL_MEDIA_KIND_TV,
+} nn_model_media_kind_t;
+
+typedef enum {
+    NN_MODEL_PLAYER_STATE_OPENING,
+    NN_MODEL_PLAYER_STATE_PLAYING,
+    NN_MODEL_PLAYER_STATE_PAUSED,
+    NN_MODEL_PLAYER_STATE_BUFFERING,
+    NN_MODEL_PLAYER_STATE_SWITCHING,
+    NN_MODEL_PLAYER_STATE_ENDED,
+    NN_MODEL_PLAYER_STATE_ERROR,
+} nn_model_player_state_t;
+
+typedef const char *nn_model_image_handle_t;
+
+typedef struct {
+    const char *id;
+    const char *title;
+    const char *channel;
+    bool has_duration_s;
+    uint64_t duration_s;
+    bool live;
+    nn_model_image_handle_t thumb;
+} nn_model_video_item_t;
+
+typedef struct {
+    const char *id;
+    const char *name;
+    const char *group;
+    uint64_t number;
+    nn_model_image_handle_t logo;
+    bool has_now;
+    const char *now;
+} nn_model_channel_t;
+
+typedef struct {
+    const nn_model_video_item_t *items;
+    size_t items_count;
+} nn_model_video_feed_t;
+
+typedef struct {
+    const nn_model_channel_t *channels;
+    size_t channels_count;
+} nn_model_channel_catalog_t;
+
+typedef struct {
+    nn_model_media_kind_t kind;
+    const char *id;
+    nn_model_player_state_t state;
+    uint64_t position_ms;
+    bool has_duration_ms;
+    uint64_t duration_ms;
+    bool buffering;
+    bool has_error_code;
+    const char *error_code;
+} nn_model_player_report_t;
+
+typedef struct {
+    int64_t x;
+    int64_t y;
+    uint64_t width;
+    uint64_t height;
+} nn_model_media_source_rect_t;
+
+#define NN_MODEL_MEDIA_SEARCH_TYPE "MEDIA_SEARCH"
+typedef struct {
+    const char *type;
+    const char *q;
+} nn_model_media_search_t;
+
+#define NN_MODEL_MEDIA_OPEN_TYPE "MEDIA_OPEN"
+typedef struct {
+    const char *type;
+    nn_model_media_kind_t kind;
+    const char *id;
+    nn_model_media_source_rect_t source_rect;
+} nn_model_media_open_t;
+
+#define NN_MODEL_MEDIA_TOGGLE_PAUSE_TYPE "MEDIA_TOGGLE_PAUSE"
+typedef struct {
+    const char *type;
+} nn_model_media_toggle_pause_t;
+
+#define NN_MODEL_MEDIA_SEEK_TYPE "MEDIA_SEEK"
+typedef struct {
+    const char *type;
+    uint64_t position_ms;
+} nn_model_media_seek_t;
+
+#define NN_MODEL_MEDIA_SEEK_REL_TYPE "MEDIA_SEEK_REL"
+typedef struct {
+    const char *type;
+    int64_t delta_ms;
+} nn_model_media_seek_rel_t;
+
+#define NN_MODEL_MEDIA_CHANNEL_STEP_TYPE "MEDIA_CHANNEL_STEP"
+typedef struct {
+    const char *type;
+    int64_t step;
+} nn_model_media_channel_step_t;
+
+#define NN_MODEL_MEDIA_CLOSE_TYPE "MEDIA_CLOSE"
+typedef struct {
+    const char *type;
+} nn_model_media_close_t;
+
+#define NN_MODEL_MEDIA_RETRY_TYPE "MEDIA_RETRY"
+typedef struct {
+    const char *type;
+} nn_model_media_retry_t;
 
 #endif /* NN_MODEL_H */
