@@ -60,6 +60,8 @@
 /* ---- motion ---- */
 #define NN_TK_MOTION_DURATION_ZOOM 275 /* ms */
 #define NN_TK_MOTION_DURATION_VIDEO_SPINNER 400 /* ms */
+#define NN_TK_MOTION_DURATION_VIDEO_CONTROLS 3000 /* ms */
+#define NN_TK_MOTION_DURATION_VIDEO_LABEL 800 /* ms */
 #define NN_TK_MOTION_DURATION_MICRO 100 /* ms */
 #define NN_TK_MOTION_DURATION_EXIT 150 /* ms */
 #define NN_TK_MOTION_DURATION_ENTER 200 /* ms */

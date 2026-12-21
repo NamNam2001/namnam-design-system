@@ -37,7 +37,9 @@ static void apply_report(nn_player_t *player, const nn_player_event_t *event,
         player->has_frame = true;
         player->frame_at = now;
     }
-    if (report->state == NN_MODEL_PLAYER_STATE_ERROR && player->report.state != report->state) {
+    if (player->report.state != report->state &&
+        (report->state == NN_MODEL_PLAYER_STATE_ERROR || report->state == NN_MODEL_PLAYER_STATE_PAUSED ||
+         (report->state == NN_MODEL_PLAYER_STATE_PLAYING && player->controls_visible))) {
         touch(player, now, times);
     }
     player->report = *report;
@@ -110,7 +112,8 @@ nn_player_intent_t nn_player_reduce(nn_player_t *player, nn_player_event_t event
     }
 
     if (player->phase == NN_PLAYER_EXITING && now >= player->exit_at) *player = (nn_player_t){0};
-    if (player->phase == NN_PLAYER_ACTIVE && now >= player->hide_at) player->controls_visible = false;
+    if (player->phase == NN_PLAYER_ACTIVE && player->report.state == NN_MODEL_PLAYER_STATE_PLAYING &&
+        !player->report.buffering && now >= player->hide_at) player->controls_visible = false;
     if (player->label && now >= player->label_until) player->label = 0;
     return intent;
 }

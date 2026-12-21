@@ -16,9 +16,11 @@ typedef struct {
     const lv_image_dsc_t *(*image)(void *ctx, nn_model_image_handle_t handle);
 } nn_media_config_t;
 
-/* All methods run on the LVGL task. Each catalog remains borrowed until its replacement.
- * Report strings remain borrowed until the next report or until close. The
- * adapter drops results and reports for superseded queries or streams. */
+/* All methods run on the LVGL task. Catalog data and image descriptors must
+ * remain valid until the next accepted catalog or until the app is destroyed.
+ * Catalog updates are ignored while the player is active or exiting, and do
+ * not release the previously accepted data. The player copies the report ID.
+ * Any error code remains borrowed until the next accepted report or close. */
 nn_media_app_t *nn_media_app_create(lv_obj_t *parent, const nn_media_config_t *config);
 void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind);
 void nn_media_app_hide(nn_media_app_t *app);

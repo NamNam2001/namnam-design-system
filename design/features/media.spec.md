@@ -4,7 +4,7 @@ The panel user can browse videos and live channels from Apps and return to the i
 
 | Given | When | Then |
 | --- | --- | --- |
-| YouTube is available | Open the app or submit a query | Show the feed or matching results in three columns. Clearing restores the feed. |
+| YouTube is available | Open the app or submit a query | Show the feed or matching results in three columns. Press Enter in the header search field to submit. Clearing restores the feed. |
 | A video is visible | Open it, then seek | Animate its thumbnail into the video viewport and pass the new position to the transport. |
 | TV is available | Open the app and step to another channel | Show four columns, highlight the last watched channel and retain the last frame during switching. |
 | A request fails | Retry | Repeat the catalog request or player open. |

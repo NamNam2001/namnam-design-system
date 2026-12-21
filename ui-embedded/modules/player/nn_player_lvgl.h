@@ -18,8 +18,11 @@ typedef struct {
     void *ctx;
     nn_player_media_t (*lookup)(void *ctx, nn_model_media_kind_t kind, const char *id);
     void (*send)(void *ctx, const nn_player_intent_t *intent);
+    void (*exiting)(void *ctx);
     void (*closed)(void *ctx);
 } nn_player_lvgl_config_t;
+
+nn_player_timing_t nn_player_lvgl_timing(const nn_tokens_t *tokens);
 
 /* Parent supplies its own ARGB surface and video viewport. Only the transition
  * image, controls and status feedback paint into the otherwise transparent root. */

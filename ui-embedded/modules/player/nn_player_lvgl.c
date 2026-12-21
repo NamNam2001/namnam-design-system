@@ -18,17 +18,24 @@ struct nn_player_lvgl {
     lv_timer_t *timer;
     lv_point_t down;
     lv_area_t fullscreen, source_rect;
+    char report_id[481]; /* 120 UTF-8 code points plus terminator. */
     uint64_t now, tap_at;
     uint32_t tick;
     int tap_side, painted_skip;
     bool started_touch, tap_pending, painted_spinner;
 };
 
+nn_player_timing_t nn_player_lvgl_timing(const nn_tokens_t *t)
+{
+    return (nn_player_timing_t){
+        .controls = t->motion_duration_video_controls, .spinner = t->motion_duration_video_spinner,
+        .zoom = t->motion_duration_zoom, .fade = t->motion_duration_exit, .label = t->motion_duration_video_label
+    };
+}
+
 static nn_player_timing_t timing(void)
 {
-    const nn_tokens_t *t = nn_ui_tokens();
-    return (nn_player_timing_t){ t->motion_duration_dwell, t->motion_duration_video_spinner,
-        t->motion_duration_zoom, t->motion_duration_exit, t->motion_duration_spin };
+    return nn_player_lvgl_timing(nn_ui_tokens());
 }
 
 static const char *copy(nn_player_lvgl_t *ui, const char *en, const char *vi)
@@ -99,7 +106,6 @@ static lv_obj_t *bar(lv_obj_t *parent, lv_align_t align)
     lv_obj_align(obj, align, 0, 0);
     lv_obj_set_style_bg_color(obj, nn_color(t->bg_scrim), 0);
     lv_obj_set_style_bg_opa(obj, t->opacity_video_scrim, 0);
-    lv_obj_set_style_pad_ver(obj, t->space_xs, 0);
     lv_obj_set_style_pad_hor(obj, t->space_md, 0);
     lv_obj_set_style_pad_column(obj, t->space_sm, 0);
     lv_obj_set_flex_flow(obj, LV_FLEX_FLOW_ROW);
@@ -140,7 +146,7 @@ static void paint(nn_player_lvgl_t *ui, bool rebuild)
         }
         if (ui->model.controls_visible) {
             lv_obj_t *top = bar(ui->controls, LV_ALIGN_TOP_MID);
-            button(ui, top, LV_SYMBOL_LEFT, NN_PLAYER_CLOSE);
+            nn_button_set_size(button(ui, top, LV_SYMBOL_LEFT, NN_PLAYER_CLOSE), NN_BUTTON_SIZE_SM);
             lv_obj_t *labels = layer(top);
             lv_obj_set_size(labels, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
             lv_obj_set_flex_grow(labels, 1);
@@ -176,6 +182,8 @@ static void paint(nn_player_lvgl_t *ui, bool rebuild)
                     ui->elapsed = words(bottom, "", t->type_caption_size, t->font_weight_regular);
                     ui->slider = nn_slider_create(bottom);
                     lv_obj_set_flex_grow(ui->slider, 1);
+                    lv_obj_set_height(ui->slider, t->control_height_sm);
+                    nn_slider_set_track_border_color(ui->slider, nn_color(t->on_accent));
                     nn_slider_set_range(ui->slider, 0, (int32_t)(p->duration_ms / 1000));
                     if (!ready) lv_obj_add_state(ui->slider, LV_STATE_DISABLED);
                     lv_obj_add_event_cb(ui->slider, seek, LV_EVENT_READY, ui);
@@ -191,11 +199,10 @@ static void paint(nn_player_lvgl_t *ui, bool rebuild)
         if (p->state == NN_MODEL_PLAYER_STATE_ERROR) {
             lv_obj_t *error = nn_empty_state_create(ui->controls, NN_EMPTY_STATE_ERROR, LV_SYMBOL_WARNING,
                 copy(ui, "Could not load", u8"Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c"), NULL, copy(ui, "Retry", u8"Th\u1eed l\u1ea1i"), on_button, ui);
-            lv_obj_t *retry = lv_obj_get_child(error, -1);
+            lv_obj_t *retry = nn_empty_state_action(error);
             lv_obj_set_user_data(retry, (void *)(intptr_t)NN_PLAYER_RETRY);
             lv_obj_center(error);
         }
-        ui->skip = nn_badge_create(ui->controls);
     }
 
     if (ui->slider) {
@@ -206,12 +213,18 @@ static void paint(nn_player_lvgl_t *ui, bool rebuild)
         nn_video_card_duration(elapsed, sizeof(elapsed), (uint64_t)nn_slider_get_value(ui->slider) * 1000);
         if (strcmp(lv_label_get_text(ui->elapsed), elapsed)) lv_label_set_text(ui->elapsed, elapsed);
     }
-    if (ui->skip && ui->painted_skip != ui->model.label) {
-        char label[16];
-        lv_snprintf(label, sizeof(label), "%+d s", ui->model.label);
-        nn_badge_set_text(ui->skip, ui->model.label ? label : NULL);
-        lv_obj_align(ui->skip, ui->model.label < 0 ? LV_ALIGN_LEFT_MID : LV_ALIGN_RIGHT_MID,
-                     ui->model.label < 0 ? t->space_md : -t->space_md, 0);
+    if (ui->painted_skip != ui->model.label) {
+        if (ui->model.label) {
+            if (!ui->skip) ui->skip = nn_badge_create(ui->controls);
+            char label[16];
+            lv_snprintf(label, sizeof(label), "%+d s", ui->model.label);
+            nn_badge_set_text(ui->skip, label);
+            lv_obj_align(ui->skip, ui->model.label < 0 ? LV_ALIGN_LEFT_MID : LV_ALIGN_RIGHT_MID,
+                         ui->model.label < 0 ? t->space_md : -t->space_md, 0);
+        } else {
+            lv_obj_delete(ui->skip);
+            ui->skip = NULL;
+        }
         ui->painted_skip = ui->model.label;
     }
 }
@@ -224,12 +237,15 @@ static void placed(lv_obj_t *obj, const lv_area_t *rect)
 
 static bool image_rect(nn_player_lvgl_t *ui)
 {
-    if (!ui->source || !lv_obj_is_valid(ui->source)) return false;
+    if (!ui->source || !lv_obj_is_valid(ui->source) || lv_obj_has_flag(ui->source, LV_OBJ_FLAG_HIDDEN)) return false;
     lv_area_t r, clip, panel;
     lv_obj_get_coords(ui->source, &r);
     lv_obj_get_coords(ui->root, &panel);
     lv_obj_t *parent = lv_obj_get_parent(ui->source);
-    while (parent && lv_obj_has_flag(parent, LV_OBJ_FLAG_SCROLLABLE) == false) parent = lv_obj_get_parent(parent);
+    while (parent && !lv_obj_has_flag(parent, LV_OBJ_FLAG_SCROLLABLE)) {
+        if (lv_obj_has_flag(parent, LV_OBJ_FLAG_HIDDEN)) return false;
+        parent = lv_obj_get_parent(parent);
+    }
     if (parent) lv_obj_get_content_coords(parent, &clip);
     else clip = panel;
     if (r.x1 < clip.x1 || r.y1 < clip.y1 || r.x2 > clip.x2 || r.y2 > clip.y2) return false;
@@ -259,6 +275,7 @@ static void motion(nn_player_lvgl_t *ui)
     nn_player_media_t media = lookup(ui, ui->model.source_id);
     ui->zoom = nn_media_plate(ui->root, media.image, ui->model.report.kind == NN_MODEL_MEDIA_KIND_TV ?
                             LV_SYMBOL_VIDEO : LV_SYMBOL_PLAY);
+    lv_obj_set_user_data(ui->zoom, ui);
     lv_obj_move_to_index(ui->zoom, lv_obj_get_index(ui->controls));
     lv_anim_t anim;
     lv_anim_init(&anim);
@@ -274,6 +291,8 @@ static void motion(nn_player_lvgl_t *ui)
 static void faded(lv_anim_t *anim)
 {
     lv_obj_t *obj = lv_anim_get_user_data(anim);
+    nn_player_lvgl_t *ui = lv_obj_get_user_data(obj);
+    ui->zoom = NULL;
     lv_obj_delete(obj);
 }
 
@@ -290,14 +309,18 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
 
     if (before.phase == NN_PLAYER_CLOSED && ui->model.phase == NN_PLAYER_ACTIVE) {
         show(ui->root, true);
-        if (ui->source) motion(ui);
+        if (ui->frame) show(ui->frame, true);
+        if (!event.source_hidden) motion(ui);
     } else if (before.phase == NN_PLAYER_ACTIVE && ui->model.phase == NN_PLAYER_EXITING) {
         ui->tap_pending = false;
         lv_anim_delete(ui, zoom_progress);
         if (ui->zoom) { lv_obj_delete(ui->zoom); ui->zoom = NULL; }
         lv_obj_clean(ui->controls);
-        if (!event.source_hidden) motion(ui);
-        else if (ui->frame) nn_ui_fade(ui->frame, LV_OPA_COVER, LV_OPA_TRANSP, t.fade,
+        if (ui->config.exiting) ui->config.exiting(ui->config.ctx);
+        if (!event.source_hidden) {
+            if (ui->frame) show(ui->frame, false);
+            motion(ui);
+        } else if (ui->frame) nn_ui_fade(ui->frame, LV_OPA_COVER, LV_OPA_TRANSP, t.fade,
                                        &nn_ui_tokens()->motion_easing_exit, NULL);
     } else if (before.phase == NN_PLAYER_EXITING && ui->model.phase == NN_PLAYER_CLOSED) {
         if (ui->zoom) { lv_obj_delete(ui->zoom); ui->zoom = NULL; }
@@ -309,7 +332,6 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
     if (!before.has_frame && ui->model.has_frame && ui->zoom && ui->model.phase == NN_PLAYER_ACTIVE) {
         lv_anim_delete(ui, zoom_progress);
         nn_ui_fade(ui->zoom, LV_OPA_COVER, LV_OPA_TRANSP, t.fade, &nn_ui_tokens()->motion_easing_standard, faded);
-        ui->zoom = NULL;
     }
     bool rebuild = before.phase != ui->model.phase || before.controls_visible != ui->model.controls_visible ||
         before.report.state != ui->model.report.state || (before.report.id && ui->model.report.id &&
@@ -317,6 +339,10 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
         before.report.has_duration_ms != ui->model.report.has_duration_ms ||
         before.report.duration_ms != ui->model.report.duration_ms ||
         ui->painted_spinner != nn_player_spinner(&ui->model, ui->now, t);
+    if (event.kind == NN_PLAYER_REPORT && ui->model.report.id == event.report.id) {
+        memmove(ui->report_id, event.report.id, strlen(event.report.id) + 1);
+        ui->model.report.id = ui->report_id;
+    }
     paint(ui, rebuild);
     if (intent.kind && ui->config.send) ui->config.send(ui->config.ctx, &intent);
 }
@@ -413,12 +439,13 @@ void nn_player_lvgl_open(nn_player_lvgl_t *ui, nn_model_media_kind_t kind, const
     if (!visible) ui->source_rect = ui->fullscreen;
     const lv_area_t *r = &ui->source_rect;
     dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_OPEN, .report = { .kind = kind, .id = id },
-        .source_rect = { r->x1, r->y1, (uint64_t)lv_area_get_width(r), (uint64_t)lv_area_get_height(r) } });
+        .source_hidden = !visible, .source_rect = { r->x1, r->y1, (uint64_t)lv_area_get_width(r), (uint64_t)lv_area_get_height(r) } });
 }
 
 void nn_player_lvgl_report(nn_player_lvgl_t *ui, const nn_model_player_report_t *report)
 {
-    if (report) dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_REPORT, .report = *report });
+    if (!report || !report->id || strlen(report->id) >= sizeof(ui->report_id)) return;
+    dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_REPORT, .report = *report });
 }
 
 void nn_player_lvgl_action(nn_player_lvgl_t *ui, nn_player_event_kind_t kind, int direction)

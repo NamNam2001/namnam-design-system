@@ -2,10 +2,9 @@
 (function () {
   'use strict';
 
-  const timing = { controls: 3000, spinner: 400, zoom: 275, fade: 150, label: 800 };
   const init = () => ({ report: null, phase: 'closed', controls_visible: false, label: 0 });
 
-  function reduce(model, event, now, times = timing) {
+  function reduce(model, event, now, times) {
     let state = { ...model };
     let intent = null;
     const report = state.report;
@@ -48,7 +47,8 @@
             break;
           }
           if (next.state === 'playing' && state.frameAt === null) state.frameAt = now;
-          if (next.state === 'error' && report.state !== 'error') touch();
+          if (next.state !== report.state && (next.state === 'error' || next.state === 'paused' ||
+              (next.state === 'playing' && state.controls_visible))) touch();
           state.report = next;
           break;
         }
@@ -91,17 +91,18 @@
     }
 
     if (state.phase === 'exiting' && now >= state.exitAt) state = init();
-    if (state.phase === 'active' && now >= state.hideAt) state.controls_visible = false;
+    if (state.phase === 'active' && state.report.state === 'playing' &&
+        !state.report.buffering && now >= state.hideAt) state.controls_visible = false;
     if (state.label && now >= state.labelUntil) state.label = 0;
     return { state, intent };
   }
 
-  function view(model, now, times = timing) {
+  function view(model, now, times) {
     return { ...model, spinner: model.phase === 'active' && (
       (model.report.state === 'opening' && now >= model.openedAt + times.spinner) ||
       model.report.state === 'buffering' || model.report.buffering),
     crossfade: model.frameAt != null && now < model.frameAt + times.fade };
   }
 
-  globalThis.NNPlayer = { init, reduce, view, timing };
+  globalThis.NNPlayer = { init, reduce, view };
 })();

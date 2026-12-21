@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { runInNewContext } from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -7,10 +8,17 @@ import '../../design/specimen/modules/player.js';
 import '../../design/contracts/media-mock.js';
 
 const { init, reduce, view } = globalThis.NNPlayer;
+const generated = { window: {} };
+runInNewContext(await readFile(new URL('../../build/web/tokens.js', import.meta.url), 'utf8'), generated);
+const tokens = generated.window.DS_TOKENS.combos['dark/embedded-4in3'];
+const ms = (key) => parseInt(tokens['motion.duration.' + key].css, 10);
+const times = { controls: ms('video-controls'), spinner: ms('video-spinner'),
+  zoom: ms('zoom'), fade: ms('exit'), label: ms('video-label') };
+const playerView = () => view(player, now, times);
 let player = init();
 let now = 0;
 const send = (type, data = {}) => {
-  const result = reduce(player, { type, ...data }, now);
+  const result = reduce(player, { type, ...data }, now, times);
   player = result.state;
   return result.intent;
 };
@@ -25,20 +33,23 @@ assert.deepEqual(send('open', { kind: 'yt', id: 'coffeeVN001', source_rect }),
 assert.equal(send('open', { kind: 'tv', id: 'vtv1', source_rect }), null);
 assert.equal(send('pause'), null);
 assert.equal(send('seek', { position_ms: 100 }), null);
-now = 399;
-assert.equal(view(player, now).spinner, false);
+now = times.spinner - 1;
+assert.equal(playerView().spinner, false);
 now++;
-assert.equal(view(player, now).spinner, true);
+assert.equal(playerView().spinner, true);
 report('playing', { id: 'walkHanoi01' });
 assert.equal(player.report.state, 'opening');
 report('playing');
-assert.equal(view(player, now).crossfade, true);
-now += 150;
-assert.equal(view(player, now).crossfade, false);
+assert.equal(playerView().crossfade, true);
+now += times.fade;
+assert.equal(playerView().crossfade, false);
 assert.equal(send('pause').type, 'MEDIA_TOGGLE_PAUSE');
 assert.equal(player.report.state, 'playing');
 report('paused');
 assert.equal(player.report.state, 'paused');
+now += times.controls;
+send('tick');
+assert.equal(player.controls_visible, true);
 assert.equal(send('step', { direction: 1 }), null);
 assert.equal(send('seek', { position_ms: -100 }).position_ms, 0);
 assert.equal(send('seek', { position_ms: 300000 }).position_ms, 213000);
@@ -47,18 +58,18 @@ assert.equal(send('skip', { direction: -1 }).delta_ms, -10000);
 assert.equal(player.label, -10);
 assert.equal(send('skip', { direction: 1 }).delta_ms, 10000);
 assert.equal(send('skip', { direction: 0 }), null);
-now += 800;
+now += times.label;
 send('tick');
 assert.equal(player.label, 0);
 report('buffering');
-assert.equal(view(player, now).spinner, true);
+assert.equal(playerView().spinner, true);
 report('playing', { duration_ms: null });
 assert.equal(send('seek', { position_ms: 100 }), null);
 assert.equal(send('skip', { direction: 1 }), null);
 send('toggle-controls');
 assert.equal(player.controls_visible, false);
 send('toggle-controls');
-now += 2999;
+now += times.controls - 1;
 send('tick');
 assert.equal(player.controls_visible, true);
 now++;
@@ -67,11 +78,14 @@ assert.equal(player.controls_visible, false);
 assert.equal(send('retry'), null);
 report('error', { error_code: 'stream_failed' });
 assert.equal(player.controls_visible, true);
+now += times.controls;
+send('tick');
+assert.equal(player.controls_visible, true);
 assert.equal(send('retry').type, 'MEDIA_RETRY');
 report('opening');
 report('playing');
 assert.equal(report('ended').type, 'MEDIA_CLOSE');
-now += 274;
+now += times.zoom - 1;
 send('tick');
 assert.equal(player.phase, 'exiting');
 now++;
@@ -91,7 +105,7 @@ report('playing', { id: 'vtv1' });
 assert.equal(player.report.state, 'switching');
 report('playing', { duration_ms: null });
 assert.equal(send('close', { sourceVisible: false }).type, 'MEDIA_CLOSE');
-now += 150;
+now += times.fade;
 send('tick');
 assert.equal(player.phase, 'closed');
 
@@ -149,10 +163,20 @@ try {
     await page.getByRole('button', { name: 'YouTube', exact: true }).click();
     await media.locator('.nn-video-card').first().waitFor();
     assert.equal(await media.locator('.nn-video-card').count(), 6);
+    if (platform === 'embedded-4in3') {
+      assert.ok(await media.locator('.nn-media__results').evaluate((results) => {
+        const cards = results.querySelectorAll('.nn-video-card');
+        const second = cards[3].getBoundingClientRect();
+        return results.getBoundingClientRect().bottom >= second.top + second.height / 2;
+      }), 'at least half of the second YouTube row is visible at 800 × 480');
+    }
     await screenshot('youtube');
     const search = media.locator('input');
+    const clear = media.locator('.nn-media__header > button').last();
+    assert.equal(await clear.isVisible(), false);
     await search.fill('zzzz');
-    await search.press('Enter');
+    assert.equal(await clear.isVisible(), true);
+    await media.getByRole('button', { name: 'Enter', exact: true }).click();
     await media.locator('.nn-empty-state').waitFor();
     assert.equal(await media.locator('.nn-video-card').count(), 0);
     await page.evaluate(() => mediaStudy.simulate('offline'));
@@ -160,6 +184,10 @@ try {
     await page.evaluate(() => mediaStudy.mock.setOnline(true));
     await media.getByRole('button', { name: locale === 'vi' ? 'Th\u1eed l\u1ea1i' : 'Retry' }).click();
     await media.locator('.nn-empty-state').waitFor();
+    await clear.click();
+    await media.locator('.nn-video-card').first().waitFor();
+    assert.equal(await media.locator('.nn-video-card').count(), 6);
+    assert.equal(await clear.isVisible(), false);
     await search.fill('coffee');
     await search.press('Enter');
     await media.locator('.nn-video-card').first().waitFor();
@@ -167,6 +195,11 @@ try {
     await media.locator('.nn-video-card').click();
     const playerState = (state) => media.locator('[data-player-state="' + state + '"]').waitFor();
     await playerState('playing');
+    for (const part of ['top', 'bottom']) {
+      const bar = media.locator('.nn-media__' + part);
+      assert.ok(await bar.evaluate((node) => node.getBoundingClientRect().height <=
+        parseFloat(getComputedStyle(node).getPropertyValue('--nn-control-height-sm'))));
+    }
     await screenshot('player');
     await media.getByRole('slider').press('End');
     await playerState('buffering');

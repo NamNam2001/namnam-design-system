@@ -47,6 +47,8 @@ const nn_tokens_t nn_tokens_dark_7in = {
     /* ---- motion ---- */
     .motion_duration_zoom = 275, /* ms */
     .motion_duration_video_spinner = 400, /* ms */
+    .motion_duration_video_controls = 3000, /* ms */
+    .motion_duration_video_label = 800, /* ms */
     .motion_duration_micro = 100, /* ms */
     .motion_duration_exit = 150, /* ms */
     .motion_duration_enter = 200, /* ms */

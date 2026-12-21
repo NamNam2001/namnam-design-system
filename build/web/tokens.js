@@ -266,6 +266,20 @@ window.DS_TOKENS = {
         "cssVar": "--nn-motion-duration-video-spinner",
         "c": "NN_TK_MOTION_DURATION_VIDEO_SPINNER"
       },
+      "motion.duration.video-controls": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "3000ms",
+        "cssVar": "--nn-motion-duration-video-controls",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_CONTROLS"
+      },
+      "motion.duration.video-label": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "800ms",
+        "cssVar": "--nn-motion-duration-video-label",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_LABEL"
+      },
       "motion.duration.micro": {
         "type": "duration",
         "layer": "semantic",
@@ -4838,6 +4852,20 @@ window.DS_TOKENS = {
         "css": "400ms",
         "cssVar": "--nn-motion-duration-video-spinner",
         "c": "NN_TK_MOTION_DURATION_VIDEO_SPINNER"
+      },
+      "motion.duration.video-controls": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "3000ms",
+        "cssVar": "--nn-motion-duration-video-controls",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_CONTROLS"
+      },
+      "motion.duration.video-label": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "800ms",
+        "cssVar": "--nn-motion-duration-video-label",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_LABEL"
       },
       "motion.duration.micro": {
         "type": "duration",
@@ -9412,6 +9440,20 @@ window.DS_TOKENS = {
         "cssVar": "--nn-motion-duration-video-spinner",
         "c": "NN_TK_MOTION_DURATION_VIDEO_SPINNER"
       },
+      "motion.duration.video-controls": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "3000ms",
+        "cssVar": "--nn-motion-duration-video-controls",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_CONTROLS"
+      },
+      "motion.duration.video-label": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "800ms",
+        "cssVar": "--nn-motion-duration-video-label",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_LABEL"
+      },
       "motion.duration.micro": {
         "type": "duration",
         "layer": "semantic",
@@ -13984,6 +14026,20 @@ window.DS_TOKENS = {
         "css": "400ms",
         "cssVar": "--nn-motion-duration-video-spinner",
         "c": "NN_TK_MOTION_DURATION_VIDEO_SPINNER"
+      },
+      "motion.duration.video-controls": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "3000ms",
+        "cssVar": "--nn-motion-duration-video-controls",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_CONTROLS"
+      },
+      "motion.duration.video-label": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "800ms",
+        "cssVar": "--nn-motion-duration-video-label",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_LABEL"
       },
       "motion.duration.micro": {
         "type": "duration",
@@ -18558,6 +18614,20 @@ window.DS_TOKENS = {
         "cssVar": "--nn-motion-duration-video-spinner",
         "c": "NN_TK_MOTION_DURATION_VIDEO_SPINNER"
       },
+      "motion.duration.video-controls": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "3000ms",
+        "cssVar": "--nn-motion-duration-video-controls",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_CONTROLS"
+      },
+      "motion.duration.video-label": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "800ms",
+        "cssVar": "--nn-motion-duration-video-label",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_LABEL"
+      },
       "motion.duration.micro": {
         "type": "duration",
         "layer": "semantic",
@@ -23130,6 +23200,20 @@ window.DS_TOKENS = {
         "css": "400ms",
         "cssVar": "--nn-motion-duration-video-spinner",
         "c": "NN_TK_MOTION_DURATION_VIDEO_SPINNER"
+      },
+      "motion.duration.video-controls": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "3000ms",
+        "cssVar": "--nn-motion-duration-video-controls",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_CONTROLS"
+      },
+      "motion.duration.video-label": {
+        "type": "duration",
+        "layer": "semantic",
+        "css": "800ms",
+        "cssVar": "--nn-motion-duration-video-label",
+        "c": "NN_TK_MOTION_DURATION_VIDEO_LABEL"
       },
       "motion.duration.micro": {
         "type": "duration",
@@ -27753,6 +27837,18 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "on.accent",
+      "bg": "scan.plate",
+      "layer": "bg.scrim",
+      "layerAlpha": "opacity.video-scrim",
+      "min": 4.5,
+      "kind": "video scrim text and seek outline",
+      "theme": "dark",
+      "ratio": 10.41,
+      "panel": 10.26,
+      "pass": true
+    },
+    {
       "fg": "component.slider.track-border",
       "bg": "bg.surface-1",
       "min": 3,
@@ -29720,6 +29816,18 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 4,
       "panel": 3.92,
+      "pass": true
+    },
+    {
+      "fg": "on.accent",
+      "bg": "scan.plate",
+      "layer": "bg.scrim",
+      "layerAlpha": "opacity.video-scrim",
+      "min": 4.5,
+      "kind": "video scrim text and seek outline",
+      "theme": "light",
+      "ratio": 10.41,
+      "panel": 10.26,
       "pass": true
     },
     {

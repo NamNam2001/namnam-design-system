@@ -78,6 +78,8 @@ typedef struct {
     /* ---- motion ---- */
     uint32_t motion_duration_zoom;
     uint32_t motion_duration_video_spinner;
+    uint32_t motion_duration_video_controls;
+    uint32_t motion_duration_video_label;
     uint32_t motion_duration_micro;
     uint32_t motion_duration_exit;
     uint32_t motion_duration_enter;

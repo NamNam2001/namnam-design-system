@@ -40,6 +40,8 @@
   --nn-opacity-state-pressed: 0.12;
   --nn-motion-duration-zoom: 275ms;
   --nn-motion-duration-video-spinner: 400ms;
+  --nn-motion-duration-video-controls: 3000ms;
+  --nn-motion-duration-video-label: 800ms;
   --nn-motion-duration-micro: 100ms;
   --nn-motion-duration-exit: 150ms;
   --nn-motion-duration-enter: 200ms;
@@ -698,6 +700,8 @@
   --nn-opacity-state-pressed: 0.12;
   --nn-motion-duration-zoom: 275ms;
   --nn-motion-duration-video-spinner: 400ms;
+  --nn-motion-duration-video-controls: 3000ms;
+  --nn-motion-duration-video-label: 800ms;
   --nn-motion-duration-micro: 100ms;
   --nn-motion-duration-exit: 150ms;
   --nn-motion-duration-enter: 200ms;
@@ -1356,6 +1360,8 @@
   --nn-opacity-state-pressed: 0.12;
   --nn-motion-duration-zoom: 275ms;
   --nn-motion-duration-video-spinner: 400ms;
+  --nn-motion-duration-video-controls: 3000ms;
+  --nn-motion-duration-video-label: 800ms;
   --nn-motion-duration-micro: 100ms;
   --nn-motion-duration-exit: 150ms;
   --nn-motion-duration-enter: 200ms;
@@ -2014,6 +2020,8 @@
   --nn-opacity-state-pressed: 0.12;
   --nn-motion-duration-zoom: 275ms;
   --nn-motion-duration-video-spinner: 400ms;
+  --nn-motion-duration-video-controls: 3000ms;
+  --nn-motion-duration-video-label: 800ms;
   --nn-motion-duration-micro: 100ms;
   --nn-motion-duration-exit: 150ms;
   --nn-motion-duration-enter: 200ms;
@@ -2671,6 +2679,8 @@
   --nn-opacity-state-pressed: 0.12;
   --nn-motion-duration-zoom: 275ms;
   --nn-motion-duration-video-spinner: 400ms;
+  --nn-motion-duration-video-controls: 3000ms;
+  --nn-motion-duration-video-label: 800ms;
   --nn-motion-duration-micro: 100ms;
   --nn-motion-duration-exit: 150ms;
   --nn-motion-duration-enter: 200ms;
@@ -3328,6 +3338,8 @@
   --nn-opacity-state-pressed: 0.12;
   --nn-motion-duration-zoom: 275ms;
   --nn-motion-duration-video-spinner: 400ms;
+  --nn-motion-duration-video-controls: 3000ms;
+  --nn-motion-duration-video-label: 800ms;
   --nn-motion-duration-micro: 100ms;
   --nn-motion-duration-exit: 150ms;
   --nn-motion-duration-enter: 200ms;

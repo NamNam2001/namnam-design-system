@@ -10,6 +10,6 @@ playing → switching → playing (TV)
 any active state → back / END → exiting → closed
 ```
 
-The owner supplies ordered reports scoped to the current playback session. Desired actions come from the user, and pause, seek and channel changes settle from reports. A TV switching report names the incoming channel. END closes once. Position reports update in place. A visible source rectangle drives the exit animation and a missing source uses a fade. Controls hide after 3 s, with interaction resetting the timer. Seek and skip require a known duration. TV has neither a pause control nor a seek control.
+The owner supplies ordered reports scoped to the current playback session. Desired actions come from the user, and pause, seek and channel changes settle from reports. A TV switching report names the incoming channel. END closes once. Position reports update in place. A visible source rectangle drives the exit animation and a missing source uses a fade. Controls auto-hide after 3 s of playing, with interaction resetting the timer. Paused and error controls stay visible. Buffering shows a spinner. Seek and skip require a known duration. TV has neither a pause control nor a seek control.
 
 Use token-backed timings and scrims. The overlay mounts over video and the simulator supplies a still underlay. Web semantics use labelled native controls and keyboard slider support. On LVGL the HAL owns the image descriptor lifetime and the renderer owns the overlay objects. The contract is additive.

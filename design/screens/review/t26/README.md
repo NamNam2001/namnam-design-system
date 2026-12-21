@@ -1,5 +1,7 @@
 # T26 media review
 
+Round 1 puts search in the YouTube header and leaves at least half of the second card row visible at 800 × 480. At that size the Player scrims are 64 px each.
+
 | Screen | LVGL 800 × 480 | LVGL 1024 × 600 | Web |
 | --- | --- | --- | --- |
 | YouTube | [Dark](lvgl-800/media-youtube-dark.png) · [Light](lvgl-800/media-youtube-light.png) | [Dark](lvgl-1024/media-youtube-dark.png) · [Light](lvgl-1024/media-youtube-light.png) | [Dark](web/youtube-dark.png) · [Light](web/youtube-light.png) |

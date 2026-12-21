@@ -5,11 +5,11 @@
   const t = (key) => NN.t('media.' + key);
   const el = DS.el;
   const box = (part, ...children) => el('div', { class: 'nn-media__' + part }, ...children);
-  const action = (icon, ariaLabel, onClick) => NN.button({ icon, ariaLabel, onClick, variant: 'secondary' });
+  const action = (icon, ariaLabel, onClick, size) => NN.button({ icon, ariaLabel, onClick, size, variant: 'secondary' });
 
   function mount(host) {
     const panel = host.parentElement;
-    let kind, query = '', previous, results, keys, activeImage;
+    let kind, query = '', previous, results, keys, activeImage, activeItem;
     let player = NNPlayer.init();
     let preview, frame, overlay, slider, elapsed, seekLabel, controlsKey;
     let pointer, singleTap, lastTap, zoom;
@@ -17,9 +17,9 @@
     const mock = NNMediaMock.create({ receive });
     const mediaToken = (name) => parseFloat(getComputedStyle(host).getPropertyValue('--nn-' + name));
     const timing = () => ({
-      controls: mediaToken('motion-duration-dwell'), spinner: mediaToken('motion-duration-video-spinner'),
+      controls: mediaToken('motion-duration-video-controls'), spinner: mediaToken('motion-duration-video-spinner'),
       zoom: mediaToken('motion-duration-zoom'), fade: mediaToken('motion-duration-exit'),
-      label: mediaToken('motion-duration-spin'),
+      label: mediaToken('motion-duration-video-label'),
     });
 
     function art(className, type) {
@@ -40,22 +40,27 @@
       for (const node of panel.children) if (node !== host) node.inert = true;
       const header = box('header', action('arrow_back', NN.t('back'), leave),
         el('h2', { class: 'nn-media__heading', text: kind === 'yt' ? 'YouTube' : t('tv') }));
-      const searchBar = box('search');
       keys = box('keyboard');
       keys.hidden = true;
       if (kind === 'yt') {
-        const field = NN.input({ placeholder: t('search'), maxLength: 100, virtualKeyboard: true,
-          onSubmit: search });
+        header.dataset.kind = kind;
+        const field = NN.input({ placeholder: t('search'), maxLength: 100, virtualKeyboard: true, onSubmit: search,
+          onInput: (value) => { clear.hidden = !value; } });
         field.control.setAttribute('aria-label', t('search'));
         field.control.addEventListener('focus', () => { keys.hidden = false; });
-        keys.append(NN.keyboard({ target: field.control, onDone: () => search(field.control.value) }));
-        searchBar.append(field, action('search', t('search'), () => search(field.control.value)),
-          action('close', NN.t('clearText'), () => { field.setValue(''); search(''); }));
-      } else searchBar.hidden = true;
+        const clear = action('close', NN.t('clearText'), () => {
+          field.setValue('');
+          clear.hidden = true;
+          search('');
+        });
+        clear.hidden = true;
+        keys.append(NN.keyboard({ target: field.control, doneLabel: 'Enter' }));
+        header.append(field, clear);
+      }
       results = box('results');
       announcement = box('announcement');
       announcement.setAttribute('role', 'status');
-      host.replaceChildren(el('section', { class: 'nn-media__catalog' }, header, searchBar, results), keys, announcement);
+      host.replaceChildren(el('section', { class: 'nn-media__catalog' }, header, results), keys, announcement);
       mock.list(kind);
     }
 
@@ -71,10 +76,9 @@
     function receive(event) {
       if (event.type === 'player') {
         if (event.report) dispatch({ type: 'report', report: event.report });
-        else if (kind === 'tv' && !host.hidden) mock.list('tv');
         return;
       }
-      if (event.kind !== kind || host.hidden) return;
+      if (event.kind !== kind || host.hidden || player.phase !== 'closed') return;
       const grid = box('grid');
       grid.dataset.kind = kind;
       if (event.state === 'loading') {
@@ -85,7 +89,9 @@
       } else if (event.state === 'ready') {
         for (const item of event.items) {
           const onOpen = (image) => {
+            if (player.phase !== 'closed') return;
             activeImage = image;
+            activeItem = { ...item };
             const r = image.getBoundingClientRect();
             const clip = results.getBoundingClientRect();
             const p = host.getBoundingClientRect();
@@ -190,12 +196,13 @@
           preview.remove();
           preview = zoom = null;
           host.firstElementChild.inert = false;
+          if (kind === 'tv') mock.list('tv');
         }
         return;
       }
       if (view.phase === 'exiting') return;
       const { report } = view;
-      const row = mock.item(report.kind, report.id);
+      const row = activeItem.id === report.id ? activeItem : mock.item(report.kind, report.id);
       overlay.dataset.playerState = report.state;
       const key = [report.id, report.state, report.duration_ms, view.controls_visible, view.spinner].join();
       if (key !== controlsKey) {
@@ -205,7 +212,7 @@
         if (view.controls_visible) {
           const labels = box('labels', el('strong', { text: row.title ?? NN.num(row.number) + '  ' + row.name }));
           if (row.now) labels.append(el('span', { text: row.now }));
-          parts.push(box('top', action('arrow_back', NN.t('back'), () => dispatch({ type: 'close' })), labels,
+          parts.push(box('top', action('arrow_back', NN.t('back'), () => dispatch({ type: 'close' }), 'sm'), labels,
             ...(kind === 'tv' || row.live ? [NN.badge({ text: t('live') })] : [])));
           const usable = ['playing', 'paused'].includes(report.state);
           if (kind === 'yt' && usable) {
@@ -262,6 +269,7 @@
         overlay.replaceChildren();
         if (event.report?.state === 'ended') announcement.textContent = t('end');
         motion(true, visible, times);
+        if (visible) preview.firstElementChild.style.visibility = 'hidden';
       }
       if (player.frameAt != null && old.frameAt == null && zoom) {
         const image = zoom;
