@@ -42,7 +42,7 @@ void nn_media_card_image_size(int32_t card_width, int32_t *width, int32_t *heigh
     *height = *width * 9 / 16;
 }
 
-static bool is_badge(const lv_obj_t *obj)
+static bool is_badge(lv_obj_t *obj)
 {
     return lv_obj_get_user_data(obj) == (void *)nn_media_card_set_badge;
 }
