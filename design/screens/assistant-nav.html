@@ -31,9 +31,16 @@
 
   <link rel="stylesheet" href="../specimen/components/video-card.css">
   <link rel="stylesheet" href="../specimen/components/channel-tile.css">
+  <link rel="stylesheet" href="../specimen/components/chips.css">
+  <link rel="stylesheet" href="../specimen/components/media-action.css">
+  <link rel="stylesheet" href="app-header.css">
   <link rel="stylesheet" href="media.css">
+  <link rel="stylesheet" href="media-tv.css">
+  <script src="app-header.js"></script>
   <script src="../contracts/media-mock.js"></script>
   <script src="../specimen/modules/player.js"></script>
+  <script src="../specimen/modules/tv-guide.js"></script>
+  <script src="media-tv.js"></script>
   <script src="media.js"></script>
 </head>
 <body>
@@ -48,8 +55,8 @@
         <div class="nn-desk" id="panel">
           <div class="nn-desk__page" id="route"></div>
           <div class="nn-desk__layer" id="launcher" hidden></div>
-          <div class="nn-desk__layer" id="controls" hidden></div>
           <div class="nn-media" id="media" hidden></div>
+          <div class="nn-desk__layer nn-desk__layer--top" id="controls" hidden></div>
         </div>
       </div>
       <p>Pull down from the top for controls. Swipe up from the bottom bar for apps.

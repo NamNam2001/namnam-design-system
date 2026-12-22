@@ -140,8 +140,11 @@
     const body = box('grid', ...s.apps.slice(page * 8, page * 8 + 8).map(({ icon, label, id }) =>
       NN.button({ icon, label, size: 'lg', variant: 'secondary', onClick: () => send('open', id) })));
     const pages = Math.ceil(s.apps.length / 8);
-    return box('apps', box('bar', action('arrow_back', bot('back'), () => send('back')), title(t('apps')),
-      box('grow'), status(s, send, Chatbot.home(s).time)),
+    const connected = s.wifi === 'connected';
+    return box('apps', NNAppHeader.create({ title: t('apps'), onBack: () => send('back'),
+      status: NNAppHeader.status({ time: Chatbot.home(s).time, onControls: () => send('controls'),
+        network: { icon: signal(s), name: bot(s.wifi), label: connected ? null : bot(s.wifi),
+          status: connected ? null : 'warning' } }) }),
       pages ? body : box('center', NN.emptyState({ icon: 'apps', title: t('empty') })),
       pages > 1 && box('row nn-desk__pager',
         action('chevron_left', t('previous'), () => send('more', -1), !page),

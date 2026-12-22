@@ -47,7 +47,8 @@
   }
 
   const legacy = document.body.dataset.study === 'chatbot';
-  const media = window.NNMediaScreen?.mount(document.getElementById('media'));
+  const media = window.NNMediaScreen?.mount(document.getElementById('media'), {
+    paged: new URLSearchParams(location.search).get('list') === 'paged', onControls: () => send('controls') });
   let s, now;
   const event = (type, data = {}) => { s = M.reduce(s, { type, ...data }, now); };
   const report = (phase, data) => event('setup', { id: s.setup.id, phase, ...data });
@@ -169,7 +170,13 @@
     }
     render();
   }
-  const render = () => { if (!media?.active) renderNavigation(s, send); };
+  // Media reports must not rebuild the pages behind it. Quick controls open over it.
+  const render = () => {
+    const controls = document.getElementById('controls');
+    if (media?.active && !s.panel && controls.hidden) return;
+    renderNavigation(s, send);
+    if (media?.active) media.cover(s.panel);
+  };
   if (legacy) window.chatStudy = {
     get state() { return s; },
     init() {
@@ -190,7 +197,7 @@
   root.addEventListener('pointerdown', e => {
     start = null;
     suppress = false;
-    if (media?.active || !e.isPrimary || e.button !== 0 || s.confirm || root.querySelector('input') ||
+    if ((media?.active && !s.panel) || !e.isPrimary || e.button !== 0 || s.confirm || root.querySelector('input') ||
         e.target.closest('[role=slider],[role=switch],.bot-scroll')) return;
     const length = name => parseFloat(getComputedStyle(root).getPropertyValue('--nn-' + name));
     const bounds = root.getBoundingClientRect();
@@ -227,7 +234,7 @@
     if (suppress && e.detail) e.stopImmediatePropagation();
     suppress = false;
   }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !s.confirm) { if (media?.active) media.leave(); else send('back'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !s.confirm) { if (media?.active && !s.panel) media.leave(); else send('back'); } });
 
   if (legacy) return;
   window.mediaStudy = media;

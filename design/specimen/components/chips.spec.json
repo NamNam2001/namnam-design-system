@@ -1,0 +1,45 @@
+{
+  "name": "Chips",
+  "block": "chips",
+  "layer": "widget",
+  "purpose": "One choice out of a row of any length that scrolls sideways: a filter over a list. RFC 031.",
+  "css": "chips.css",
+  "specimen": "chips.html",
+  "factory": "chips",
+  "elements": {
+    "option": "One choice: a button with role=radio, as high as hit-area.min.",
+    "pill": "The part that shows, lower than the touch area.",
+    "icon": "Optional icon before the words."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "selected": "[aria-checked='true']",
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": ":disabled"
+  },
+  "tokens": [
+    "chips"
+  ],
+  "behavior": [
+    "Selecting an option brings it into view.",
+    "Two to five fixed options that belong side by side are a SegmentedControl.",
+    "Arrow keys move the choice (web); only the selected option is in the tab order."
+  ],
+  "a11y": {
+    "role": "radiogroup of radio",
+    "notes": "Named by the caller (aria-label). Roving tabindex."
+  },
+  "lvgl": {
+    "source": "ui-embedded/widgets/chips/nn_chips.c",
+    "create": "nn_chips_create",
+    "states": {
+      "selected": "LV_STATE_CHECKED",
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY",
+      "disabled": "LV_STATE_DISABLED"
+    }
+  }
+}

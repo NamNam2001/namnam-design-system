@@ -1,0 +1,10 @@
+.nn-app-header {
+  display:flex; align-items:center; gap:var(--nn-space-xs); min-width:0; padding-inline:var(--nn-space-md);
+  border-bottom:var(--nn-stroke-border) solid var(--nn-border-default); touch-action:none;
+}
+.nn-app-header > * { flex:none; }
+.nn-app-header__title {
+  margin:0; white-space:nowrap; font-size:var(--nn-type-title-size); line-height:var(--nn-type-title-line-height);
+  font-weight:var(--nn-font-weight-semibold);
+}
+.nn-app-header > .nn-app-header__slot { display:flex; flex:1; align-items:center; gap:var(--nn-space-xs); min-width:0; }

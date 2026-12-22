@@ -6,6 +6,7 @@
   --_rule:var(--nn-stroke-border) solid var(--nn-border-default);
 }
 .nn-desk__page, .nn-desk__layer { position:absolute; inset:0; }
+.nn-desk__layer--top { z-index:3; }
 .nn-desk__home, .nn-desk__apps {
   height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto;
   background:var(--nn-bg-canvas); touch-action:none;

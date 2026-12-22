@@ -118,8 +118,20 @@ const WIDGETS = {
   },
   'channel-tile': {
     page: 'channel-tile.html', stretch: true,
-    create: ({ index }) => NN.channelTile({ name: 'Regional TV', number: 3, now: 'Morning news', last: index === 1 }),
+    create: ({ index }) => NN.channelTile({ name: 'Regional', number: 3, meta: 'Morning news',
+      layout: index < 2 ? 'card' : 'row', progress: index === 1 ? 40 : null, favorite: index === 1, current: index % 2 === 1 }),
     parts: { root: '', plate: '.nn-channel-tile__image' },
+  },
+  chips: {
+    page: 'chips.html', stretch: true,
+    create: ({ index }) => NN.chips({ value: index, options: [{ label: 'All', value: 0 }, { label: 'Saved', value: 1, icon: 'star' }] }),
+    parts: { root: '', plate: '.nn-chips__pill' },
+  },
+  'media-action': {
+    page: 'media-action.html',
+    create: ({ index }) => NN.mediaAction(index ? { glyph: 'list', ariaLabel: 'Channels', expanded: true }
+      : { glyph: 'list', label: 'Channels' }),
+    parts: { root: '' },
   },
   bubble: {
     page: 'bubble.html', stretch: true,
@@ -357,7 +369,7 @@ const runs = [
 ];
 const files = runs.flatMap((run) => existsSync(run.dir) ? readdirSync(run.dir)
   .filter((file) => /^parity-[a-z-]+-(dark|light)\.json$/.test(file)).sort().map((file) => ({ ...run, file })) : []);
-const compactWidgets = ['video-card', 'channel-tile', 'bubble', 'progress', 'empty-state', 'segmented', 'spinner', 'qr-code', 'badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
+const compactWidgets = ['video-card', 'channel-tile', 'chips', 'media-action', 'bubble', 'progress', 'empty-state', 'segmented', 'spinner', 'qr-code', 'badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
 const missing = runs.flatMap(({ dir, platform }) => compactWidgets.flatMap((widget) => ['light', 'dark']
   .filter((theme) => !existsSync(join(dir, `parity-${widget}-${theme}.json`)))
   .map((theme) => `${platform}/${widget}-${theme}`)));

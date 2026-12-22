@@ -18,6 +18,33 @@
     en: {
       'media.live': 'LIVE',
       'media.last': 'Last watched',
+      'media.channels': 'Channels',
+      'media.choose': 'Channels',
+      'media.step_back': 'Previous',
+      'media.step': 'Next',
+      'media.recent': 'Last',
+      'media.volume': 'Volume',
+      'media.more': 'More',
+      'media.all': 'All',
+      'media.favorites': 'Favourites',
+      'media.favorite': 'Favourite',
+      'media.no_favorites': 'No favourites yet',
+      'media.no_favorites_hint': 'While watching, tap the star to add the channel.',
+      'media.sleep': 'Sleep timer',
+      'media.sleep_unit': 'min',
+      'media.sleep_left': '{n} min left',
+      'media.schedule': 'Schedule',
+      'media.schedule_of': '{name} schedule',
+      'media.no_schedule': 'No schedule for this channel',
+      'media.minutes_left': '{n} min left',
+      'media.close': 'Close',
+      'media.back': 'Back',
+      'media.page_up': 'Page up',
+      'media.page_down': 'Page down',
+      'media.group.kids': 'Kids',
+      'media.group.movies': 'Movies',
+      'media.group.local': 'Local',
+      'media.group.general': 'General',
       'media.tv': 'TV',
       'media.search': 'Find videos',
       'media.error': 'Could not load',
@@ -271,8 +298,35 @@
       'qr.refresh': 'New code',
     },
     vi: {
-      'media.live': 'TRỰC TIẾP',
+      'media.live': 'Trực tiếp',
       'media.last': 'Đã xem',
+      'media.channels': 'Kênh',
+      'media.choose': 'Chọn kênh',
+      'media.step_back': 'Lùi kênh',
+      'media.step': 'Kênh kế',
+      'media.recent': 'Vừa xem',
+      'media.volume': 'Âm lượng',
+      'media.more': 'Thêm',
+      'media.all': 'Tất cả',
+      'media.favorites': 'Yêu thích',
+      'media.favorite': 'Yêu thích',
+      'media.no_favorites': 'Chưa có kênh yêu thích',
+      'media.no_favorites_hint': 'Khi đang xem, bấm ngôi sao để thêm.',
+      'media.sleep': 'Hẹn giờ tắt',
+      'media.sleep_unit': 'phút',
+      'media.sleep_left': 'còn {n} phút',
+      'media.schedule': 'Lịch phát sóng',
+      'media.schedule_of': 'Lịch {name}',
+      'media.no_schedule': 'Kênh này chưa có lịch',
+      'media.minutes_left': 'còn {n} phút',
+      'media.close': 'Đóng',
+      'media.back': 'Quay lại',
+      'media.page_up': 'Trang trên',
+      'media.page_down': 'Trang dưới',
+      'media.group.kids': 'Thiếu nhi',
+      'media.group.movies': 'Phim',
+      'media.group.local': 'Địa phương',
+      'media.group.general': 'Tổng hợp',
       'media.tv': 'Truyền hình',
       'media.search': 'Tìm video',
       'media.error': 'Không tải được',
@@ -3146,10 +3200,106 @@
       badgeText: live ? t('media.live') : duration_s == null ? '' : duration(duration_s * 1000) });
   }
 
-  function channelTile({ name, number, now, last, ...props }) {
-    return mediaCard('channel-tile', { ...props, title: num(number) + '  ' + name, meta: now,
-      glyph: 'tv', badgeText: last ? t('media.last') : '' });
+  /** A channel as a card or a row (RFC 033). update(props) works in place and keeps the picture. */
+  function channelTile({ layout = 'card', state = 'default', onOpen, ...props }) {
+    const row = layout === 'row';
+    const part = (name, node = 'span') => el(node, { class: 'nn-channel-tile__' + name });
+    const number = part('number');
+    const plate = part('image');
+    const title = part('title');
+    const meta = part('meta');
+    const track = part('track');
+    const mark = icon('', 'nn-channel-tile__mark');
+    const body = part('body');
+    body.append(title, meta);
+    const root = el('button', { class: 'nn-channel-tile' + (row ? ' nn-channel-tile--row' : ''), type: 'button',
+      disabled: state === 'disabled', 'data-state': FORCED.includes(state) ? state : null });
+    let shown;
+    root.append(...(row ? [number] : []), plate, body);
+    root.update = (next) => {
+      props = { ...props, ...next };
+      const favorite = props.favorite && !(row && props.current);
+      number.textContent = num(props.number);
+      title.textContent = row ? props.name : num(props.number) + '. ' + props.name;
+      meta.textContent = props.meta ?? '';
+      meta.hidden = !props.meta;
+      if (!row && props.progress != null) {
+        track.style.setProperty('--_progress', props.progress + '%');
+        body.append(track);
+      } else track.remove();
+      mark.textContent = favorite ? 'star' : 'equalizer';
+      if (favorite || (row && props.current)) body.before(mark);
+      else mark.remove();
+      if (props.current) root.setAttribute('aria-current', 'true');
+      else root.removeAttribute('aria-current');
+      root.setAttribute('aria-label', [num(props.number) + '. ' + props.name, props.meta,
+        props.favorite ? t('media.favorite') : ''].filter(Boolean).join(', '));
+      if (shown !== undefined && shown === props.image) return;
+      shown = props.image;
+      plate.replaceChildren(props.image ? el('img', { class: 'nn-channel-tile__image', src: props.image, alt: '' })
+        : icon('tv', ''));
+    };
+    root.update({});
+    if (onOpen) root.addEventListener('click', () => onOpen(plate));
+    return root;
   }
 
-  window.NN = { videoCard, channelTile, duration, bubble, button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, idleFace, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
+  /** A filter row of any length (RFC 031). options: [{ value, label, icon, state }]. */
+  function chips({ label, options = [], value, onChange } = {}) {
+    const root = el('div', { class: 'nn-chips', role: 'radiogroup', 'aria-label': label || null });
+    const buttons = options.map((o, i) => el('button', {
+      type: 'button', class: 'nn-chips__option', role: 'radio', disabled: o.state === 'disabled',
+      'data-state': FORCED.includes(o.state) ? o.state : null,
+      onclick: () => pick(o.value),
+      onkeydown: (event) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const next = (i + step + options.length) % options.length;
+        pick(options[next].value);
+        buttons[next].focus();
+      },
+    }, el('span', { class: 'nn-chips__pill' }, o.icon ? icon(o.icon, 'nn-chips__icon') : '',
+      el('span', { text: o.label }))));
+    root.append(...buttons);
+    root.select = (next) => {
+      value = next;
+      buttons.forEach((b, i) => {
+        const on = options[i].value === value;
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (!on || !root.isConnected) return;
+        const left = b.offsetLeft - root.offsetLeft;
+        if (left < root.scrollLeft) root.scrollLeft = left;
+        else root.scrollLeft = Math.max(root.scrollLeft, left + b.offsetWidth - root.clientWidth);
+      });
+    };
+    const pick = (next) => {
+      if (next === value) return;
+      root.select(next);
+      onChange?.(next);
+    };
+    root.select(value);
+    return root;
+  }
+
+  /** An action on the scrim over video (RFC 032). expanded: null when it opens nothing. */
+  function mediaAction({ glyph, label, ariaLabel, expanded = null, favorite = null, state = 'default', onClick } = {}) {
+    const mark = icon(glyph, 'nn-media-action__icon');
+    const root = el('button', { class: 'nn-media-action', type: 'button', disabled: state === 'disabled',
+      'aria-label': label ? null : ariaLabel, 'data-state': FORCED.includes(state) ? state : null,
+      onclick: onClick }, mark, label ? el('span', { class: 'nn-media-action__label', text: label }) : '');
+    root.update = (next = {}) => {
+      if ('glyph' in next) mark.textContent = next.glyph;
+      if ('expanded' in next) expanded = next.expanded;
+      if ('favorite' in next) favorite = next.favorite;
+      if (expanded !== null) root.setAttribute('aria-expanded', String(expanded));
+      if (favorite !== null) root.setAttribute('aria-pressed', String(favorite));
+      root.classList.toggle('nn-media-action--favorite', Boolean(favorite));
+    };
+    root.update();
+    return root;
+  }
+
+  window.NN = { videoCard, channelTile, chips, mediaAction, duration, bubble, button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, idleFace, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
 })();

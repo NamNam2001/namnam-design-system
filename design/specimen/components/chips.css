@@ -1,0 +1,43 @@
+/*
+ * Chips widget (BEM block: chips). RFC 031. A filter row of any length that scrolls sideways.
+ *   Elements:  chips__option (button, role=radio: the touch area), chips__pill (what shows), chips__icon
+ *   States (never in class names): option aria-checked (selected), :hover, :active, :focus-visible, :disabled;
+ *   data-state forces one on an option in specimens.
+ */
+.nn-chips {
+  display: flex; gap: var(--nn-chips-gap); min-width: 0; min-height: var(--nn-chips-hit-area);
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; font-family: var(--nn-font-family);
+}
+.nn-chips__option {
+  display: grid; place-items: center; flex: none; min-width: var(--nn-chips-hit-area);
+  height: var(--nn-chips-hit-area); padding: 0; border: 0; background: none; font: inherit; cursor: pointer;
+}
+.nn-chips__pill {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: var(--nn-chips-icon-gap);
+  box-sizing: border-box; min-width: var(--nn-chips-hit-area);
+  height: calc(var(--nn-chips-line-height) + 2 * var(--nn-chips-padding-y)); padding: 0 var(--nn-chips-padding-x);
+  overflow: hidden; border-radius: var(--nn-chips-radius); background: var(--nn-chips-bg); color: var(--nn-chips-fg);
+  font-size: var(--nn-chips-font-size); line-height: var(--nn-chips-line-height);
+  font-weight: var(--nn-chips-font-weight); white-space: nowrap;
+}
+.nn-chips__icon { font-size: var(--nn-chips-icon-size); line-height: 1; font-variation-settings: 'FILL' 1; }
+.nn-chips__option[aria-checked='true'] .nn-chips__pill {
+  background: var(--nn-chips-selected-bg); color: var(--nn-chips-selected-fg);
+}
+.nn-chips__pill::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: var(--nn-chips-state-layer);
+}
+.nn-chips__option[aria-checked='true'] .nn-chips__pill::after { background: var(--nn-chips-selected-state-layer); }
+@media (hover: hover) {
+  .nn-chips__option:hover:not(:disabled) .nn-chips__pill::after { opacity: var(--nn-opacity-state-hover); }
+}
+.nn-chips__option[data-state='hover'] .nn-chips__pill::after { opacity: var(--nn-opacity-state-hover); }
+.nn-chips__option:active:not(:disabled) .nn-chips__pill::after,
+.nn-chips__option[data-state='pressed'] .nn-chips__pill::after { opacity: var(--nn-opacity-state-pressed); }
+.nn-chips__option:focus-visible { outline: none; }
+.nn-chips__option:focus-visible .nn-chips__pill, .nn-chips__option[data-state='focused'] .nn-chips__pill {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring); outline-offset: calc(-1 * var(--nn-stroke-focus));
+}
+.nn-chips__option:disabled { cursor: default; }
+.nn-chips__option:disabled .nn-chips__pill { color: color-mix(in srgb, currentColor calc(var(--nn-opacity-state-disabled) * 100%), transparent); }
