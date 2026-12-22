@@ -101,6 +101,10 @@
           if (next.id !== report.id) {
             state.openedAt = now;
             state.bannerUntil = now + times.banner;
+            if (state.overlay === 'schedule') { // It names the old channel.
+              state.overlay = null;
+              touch();
+            }
           } else if (report.state === 'switching' && next.state !== 'switching') {
             state.bannerUntil = next.state === 'error' ? 0 : now + times.banner;
           }

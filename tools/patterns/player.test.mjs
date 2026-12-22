@@ -170,6 +170,19 @@ assert.equal(request({ type: 'MEDIA_LAST_CHANNEL', id: 'vtv1' }).id, 'vtv1');
 assert.equal(player.overlay, null);
 assert.equal(request({ type: 'MEDIA_FAVORITE', id: 'htv9', favorite: true }).favorite, true);
 assert.equal(request({ type: 'MEDIA_SEEK', position_ms: 1 }), null);
+
+// Another channel by voice or a button closes the schedule, which names the old one. A level may stay in use.
+show('schedule');
+later(times.controls * 2);
+report('switching', { id: 'vtv3' });
+assert.deepEqual([player.overlay, player.controls_visible], [null, true]);
+report('playing');
+later(times.controls - 1);
+assert.equal(player.controls_visible, true);
+show('volume');
+report('switching', { id: 'htv9' });
+assert.equal(player.overlay, 'volume');
+report('playing');
 report('error', { error_code: 'stream_failed' });
 assert.equal(send('step', { direction: 1 }).step, 1);
 assert.equal(request({ type: 'MEDIA_TUNE', id: 'vtv1' }).id, 'vtv1');
@@ -335,6 +348,9 @@ try {
     await page.locator('#controls [role=dialog]').waitFor();
     await page.keyboard.press('Escape');
     await media.locator('.nn-channel-tile').first().waitFor();
+    await chip('VTV', 'VTV').click();
+    const listed = await media.locator('.nn-channel-tile:visible').count();
+    assert.ok(listed < 12);
     await media.locator('.nn-channel-tile').first().click();
     await playerState('playing');
     await button('Next', 'K\u00eanh k\u1ebf').click();
@@ -346,6 +362,32 @@ try {
     await button('Channels', 'K\u00eanh').click();
     const drawer = media.locator('.nn-media__drawer');
     assert.equal(await drawer.locator('[aria-current]').count(), 1);
+    // The drawer has its own filter: it starts with all channels and leaves the list behind it alone.
+    assert.equal(await drawer.locator('.nn-channel-tile:visible').count(), 12);
+    await drawer.getByRole('radio', { name: locale === 'vi' ? 'Phim' : 'Movies', exact: true }).click();
+    assert.equal(await drawer.locator('.nn-channel-tile:visible').count(), 2);
+    await drawer.getByRole('radio', { name: locale === 'vi' ? 'T\u1ea5t c\u1ea3' : 'All', exact: true }).click();
+    // A repaint of the bars leaves an open panel alone.
+    const stall = async (panel) => {
+      const place = () => page.evaluate((selector) => {
+        const node = document.querySelector(selector);
+        return [node.scrollTop, node.closest('.nn-media__drawer,.nn-media__popover').contains(document.activeElement)];
+      }, panel);
+      await page.evaluate((selector) => {
+        const node = document.querySelector(selector);
+        node.scrollTop = 40;
+        node.closest('.nn-media__drawer,.nn-media__popover').querySelector('button').focus({ preventScroll: true });
+      }, panel);
+      const before = await place();
+      assert.ok(before[0] > 0 && before[1]);
+      await page.evaluate(() => mediaStudy.mock.simulate('buffering'));
+      await playerState('buffering');
+      assert.deepEqual(await place(), before);
+      await page.evaluate(() => mediaStudy.mock.simulate('playing'));
+      await playerState('playing');
+      assert.deepEqual(await place(), before);
+    };
+    await stall('.nn-media__rows');
     await screenshot('drawer');
     await drawer.locator('.nn-channel-tile').nth(3).click();
     await playerState('switching');
@@ -372,6 +414,7 @@ try {
     await media.getByRole('button', { name: locale === 'vi' ? 'L\u1ecbch ph\u00e1t s\u00f3ng' : 'Schedule' }).click();
     await media.locator('.nn-media__programme[aria-current]').waitFor();
     assert.equal(await media.locator('.nn-media__programme').count(), 12);
+    await stall('.nn-media__programmes');
     await screenshot('schedule');
     await media.locator('.nn-media__overlay').click({ position: { x: 60, y: 200 } });
     await page.evaluate(() => mediaStudy.mock.simulate('error'));
@@ -381,6 +424,7 @@ try {
     await playerState('playing');
     await page.keyboard.press('Escape');
     await media.locator('.nn-media__player').waitFor({ state: 'detached' });
+    assert.equal(await media.locator('.nn-channel-tile:visible').count(), listed); // The filter of the list was kept.
   }
   assert.deepEqual(errors, []);
 } finally {

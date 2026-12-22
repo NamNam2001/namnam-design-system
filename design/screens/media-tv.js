@@ -89,7 +89,9 @@
   // ------------------------------------------------------------- Channel drawer
 
   /** paged: buttons and flicks move by a whole page; otherwise the list scrolls. */
-  function drawer(ctx, { currentId, onClose }) {
+  function drawer(screen, { currentId, onClose }) {
+    // Its own filter, so the list behind the player keeps the one the viewer chose there.
+    const ctx = Object.assign(Object.create(screen), { filter: 'all' });
     const ghost = (icon, ariaLabel, onClick) => NN.button({ icon, ariaLabel, size: 'sm', variant: 'ghost', onClick });
     const list = channels(ctx, { layout: 'row', className: 'nn-media__rows', current: currentId,
       onOpen: ({ id }) => ctx.send({ type: 'MEDIA_TUNE', id }) });

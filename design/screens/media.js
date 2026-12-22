@@ -254,7 +254,7 @@
       if (view.overlay !== 'channels') drawer = null;
       else if (drawer) drawer.update();
       else {
-        drawer = NNMediaTv.drawer(Object.assign(tv, { filter: tv.filter }), { currentId: () => player.report?.id,
+        drawer = NNMediaTv.drawer(tv, { currentId: () => player.report?.id,
           onClose: () => dispatch({ type: 'show', overlay: 'channels' }) });
       }
       if (wanted !== popoverKey) popover = wanted && NNMediaTv.popover(tv, view.overlay, row);
@@ -314,7 +314,11 @@
             action: { label: t('retry'), onClick: () => dispatch({ type: 'retry' }) } })));
         }
         seekLabel = box('label');
-        overlay.replaceChildren(...parts, seekLabel, ...panels(view, row));
+        // An open panel stays in the document, or it would lose its scroll position, focus and a drag.
+        const open = panels(view, row);
+        for (const node of [...overlay.children]) if (!open.includes(node)) node.remove();
+        overlay.prepend(...parts, seekLabel);
+        overlay.append(...open.filter((node) => !node.isConnected));
         if (drawer && !drawer.dataset.shown) {
           drawer.dataset.shown = 'true';
           drawer.reveal();
