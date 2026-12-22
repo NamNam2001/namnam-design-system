@@ -942,6 +942,13 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
     return a;
 }
 const nn_chatbot_t *nn_chat_app_state(const app_t *a) { return &a->model; }
+nn_media_app_t *nn_chat_app_media(app_t *a) { return a->media; }
+/* What the user would see below the media app. */
+static unsigned view(const nn_chatbot_t *s)
+{
+    return (unsigned)s->route << 8 | (unsigned)s->operation << 4 | (unsigned)s->launcher << 2 |
+           (unsigned)s->calendar << 1 | (unsigned)s->panel;
+}
 void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
 {
     a->now = now;
@@ -957,7 +964,10 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
         (event->kind == NN_CHAT_RESULT && event->data.result.id &&
          event->data.result.id == a->model.theme_pending.id);
     nn_chat_voice_t voice = a->model.voice;
+    const unsigned below = view(&a->model);
+    const bool talking = nn_chat_active(&a->model);
     nn_chat_request_t r = nn_chat_reduce(&a->model, event, now);
+    if (below != view(&a->model) || (!talking && nn_chat_active(&a->model))) nn_media_app_hide(a->media);
     if (event->kind == NN_CHAT_NETWORK && voice == a->model.voice) {
         a->network_dirty = true;
         return;

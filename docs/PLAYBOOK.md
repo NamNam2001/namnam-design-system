@@ -548,6 +548,11 @@ flash, so the set is derived, not guessed:
   `npx lv_font_conv --font <Family-SemiBold.ttf> --size 20 --bpp 4 --format lvgl -r <ranges> --lv-font-name nn_font_text_20_600 -o nn_font_text_20_600.c`,
   then register a resolver with `nn_ui_set_font_resolver()` that maps (role, size, weight) to the converted fonts and
   falls back to `nn_ui_builtin_font()`.
+- **Text that people wrote** (video titles, channel and programme names) can be Vietnamese in an English UI. Until the
+  product font exists, take its font from `nn_content_font(size, weight)`. It extends the host face with the Vietnamese
+  letters nearest to that size, so accented letters never drop to a smaller fallback. Two subsets of Montserrat Medium
+  (18 and 28 px, about 44 KiB of flash together) join the chat faces at 20 and 22 px. A host font that already has the
+  letters is used unchanged.
 
 ---
 
@@ -1198,6 +1203,8 @@ General principles when assigning work:
 | 2026-12-17 | **T16 contract v3**. Alias gesture edge, travel and cross to space.lg, hit-area.min and space.xl. Use the project’s T4 lunar computation locally, with UTC+7 civil boundaries. Append preferences and four dated readings to chatbot only. | Share touch thresholds across renderers and avoid a second calendar provider. | Gate 2 approved |
 | 2026-12-17 | **T16 native assistant**. Use one bottom bar, an ordered built-in launcher registry and a quick controls overlay on the display top layer. Share v3 report and pending IDs with Settings. Gate 2 uses [native frames](../design/screens/review/t16/lvgl.md) and simulated pointer contacts. | Keep Chat and Settings full width, preserve scroll position and keep the keyboard and sliders in control of local gestures. | Gate 2 approved |
 | 2026-12-17 | **T16 review**. Keep Wi-Fi available from quick controls during a voice turn and reuse an open setup. Capitalize the calendar heading in both languages. | Give the Wi-Fi tile its normal navigation appearance and preserve lowercase Vietnamese month names within dates. | Owner, Gate 2 approved |
+| 2026-12-22 | **T27b player on hardware**. The Player root can move to a transparent plane that the host blends over video, and it reports the blocks it painted. Reduced motion replaces the zoom with cuts on panels that cannot scale images smoothly. Images arrive after the cards and update them in place. | Plain playback must cost nothing extra, and a list must keep its scroll position. | Pending Gate 2 |
+| 2026-12-22 | **T27b content font**. Media text uses `nn_content_font()` with Vietnamese-only subsets at 18 and 28 px. | Vietnamese letters in the 28 px title fell back to a 20 px face. Complete faces would cost about 14 KiB more flash and duplicate Basic Latin. | Pending Gate 2 |
 
 ---
 

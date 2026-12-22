@@ -2,6 +2,7 @@
 
 #include "nn_badge.h"
 #include "nn_button.h"
+#include "nn_content_font.h"
 #include "nn_empty_state.h"
 #include "nn_media_card.h"
 #include "nn_slider.h"
@@ -14,7 +15,7 @@
 struct nn_player_lvgl {
     nn_player_t model;
     nn_player_lvgl_config_t config;
-    lv_obj_t *root, *source, *frame, *zoom, *controls, *slider, *elapsed, *skip;
+    lv_obj_t *home, *root, *backdrop, *source, *frame, *zoom, *controls, *slider, *elapsed, *skip;
     lv_timer_t *timer;
     lv_point_t down;
     lv_area_t fullscreen, source_rect;
@@ -22,7 +23,7 @@ struct nn_player_lvgl {
     uint64_t now, tap_at;
     uint32_t tick;
     int tap_side, painted_skip;
-    bool started_touch, tap_pending, painted_spinner;
+    bool started_touch, tap_pending, painted_spinner, adopting;
 };
 
 nn_player_timing_t nn_player_lvgl_timing(const nn_tokens_t *t)
@@ -61,7 +62,7 @@ static lv_obj_t *words(lv_obj_t *parent, const char *text, int32_t size, uint16_
 {
     lv_obj_t *label = lv_label_create(parent);
     lv_obj_set_style_text_color(label, nn_color(nn_ui_tokens()->on_accent), 0);
-    lv_obj_set_style_text_font(label, nn_ui_font(NN_FONT_TEXT, size, weight), 0);
+    lv_obj_set_style_text_font(label, nn_content_font(size, weight), 0);
     lv_label_set_text(label, text ? text : "");
     return label;
 }
@@ -207,8 +208,10 @@ static void paint(nn_player_lvgl_t *ui, bool rebuild)
 
     if (ui->slider) {
         char elapsed[24];
-        if (!lv_obj_has_state(ui->slider, LV_STATE_PRESSED)) {
-            nn_slider_set_value(ui->slider, (int32_t)(p->position_ms / 1000));
+        const int32_t second = (int32_t)(p->position_ms / 1000);
+        /* Setting the value redraws the slider, so skip reports within the same second. */
+        if (!lv_obj_has_state(ui->slider, LV_STATE_PRESSED) && nn_slider_get_value(ui->slider) != second) {
+            nn_slider_set_value(ui->slider, second);
         }
         nn_video_card_duration(elapsed, sizeof(elapsed), (uint64_t)nn_slider_get_value(ui->slider) * 1000);
         if (strcmp(lv_label_get_text(ui->elapsed), elapsed)) lv_label_set_text(ui->elapsed, elapsed);
@@ -277,6 +280,10 @@ static void motion(nn_player_lvgl_t *ui)
                             LV_SYMBOL_VIDEO : LV_SYMBOL_PLAY);
     lv_obj_set_user_data(ui->zoom, ui);
     lv_obj_move_to_index(ui->zoom, lv_obj_get_index(ui->controls));
+    if (ui->config.reduced_motion) {
+        placed(ui->zoom, &ui->fullscreen);
+        return;
+    }
     lv_anim_t anim;
     lv_anim_init(&anim);
     lv_anim_set_var(&anim, ui);
@@ -304,18 +311,20 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
     const nn_player_t before = ui->model;
     nn_player_timing_t t = timing();
     if (event.kind == NN_PLAYER_CLOSE || (event.kind == NN_PLAYER_REPORT &&
-        event.report.state == NN_MODEL_PLAYER_STATE_ENDED)) event.source_hidden = !image_rect(ui);
+        event.report.state == NN_MODEL_PLAYER_STATE_ENDED)) event.source_hidden = ui->config.reduced_motion || !image_rect(ui);
     nn_player_intent_t intent = nn_player_reduce(&ui->model, event, ui->now, t);
 
     if (before.phase == NN_PLAYER_CLOSED && ui->model.phase == NN_PLAYER_ACTIVE) {
         show(ui->root, true);
         if (ui->frame) show(ui->frame, true);
-        if (!event.source_hidden) motion(ui);
+        if (ui->backdrop) show(ui->backdrop, lv_obj_get_parent(ui->root) == ui->home);
+        if (!event.source_hidden || ui->config.reduced_motion) motion(ui);
     } else if (before.phase == NN_PLAYER_ACTIVE && ui->model.phase == NN_PLAYER_EXITING) {
         ui->tap_pending = false;
         lv_anim_delete(ui, zoom_progress);
         if (ui->zoom) { lv_obj_delete(ui->zoom); ui->zoom = NULL; }
         lv_obj_clean(ui->controls);
+        if (ui->backdrop) show(ui->backdrop, false);
         if (ui->config.exiting) ui->config.exiting(ui->config.ctx);
         if (!event.source_hidden) {
             if (ui->frame) show(ui->frame, false);
@@ -331,7 +340,10 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
     }
     if (!before.has_frame && ui->model.has_frame && ui->zoom && ui->model.phase == NN_PLAYER_ACTIVE) {
         lv_anim_delete(ui, zoom_progress);
-        nn_ui_fade(ui->zoom, LV_OPA_COVER, LV_OPA_TRANSP, t.fade, &nn_ui_tokens()->motion_easing_standard, faded);
+        if (ui->config.reduced_motion) {
+            lv_obj_delete(ui->zoom);
+            ui->zoom = NULL;
+        } else nn_ui_fade(ui->zoom, LV_OPA_COVER, LV_OPA_TRANSP, t.fade, &nn_ui_tokens()->motion_easing_standard, faded);
     }
     bool rebuild = before.phase != ui->model.phase || before.controls_visible != ui->model.controls_visible ||
         before.report.state != ui->model.report.state || (before.report.id && ui->model.report.id &&
@@ -344,7 +356,7 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
         ui->model.report.id = ui->report_id;
     }
     paint(ui, rebuild);
-    if (intent.kind && ui->config.send) ui->config.send(ui->config.ctx, &intent);
+    if (intent.kind && !ui->adopting && ui->config.send) ui->config.send(ui->config.ctx, &intent);
 }
 
 static void tick_player(lv_timer_t *timer)
@@ -412,12 +424,19 @@ nn_player_lvgl_t *nn_player_lvgl_create(lv_obj_t *parent, const nn_player_lvgl_c
     if (!ui) return NULL;
     ui->config = *config;
     ui->tick = lv_tick_get();
+    ui->home = parent;
     ui->root = layer(parent);
     lv_obj_set_size(ui->root, lv_pct(100), lv_pct(100));
     lv_obj_add_flag(ui->root, LV_OBJ_FLAG_FLOATING | LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_PRESS_LOCK);
     lv_obj_add_event_cb(ui->root, touch_frame, LV_EVENT_ALL, ui);
     lv_obj_add_event_cb(ui->root, release, LV_EVENT_DELETE, ui);
     if (config->still_frame) ui->frame = nn_media_plate(ui->root, NULL, LV_SYMBOL_PLAY);
+    else {
+        ui->backdrop = layer(ui->root);
+        lv_obj_set_size(ui->backdrop, lv_pct(100), lv_pct(100));
+        lv_obj_set_style_bg_color(ui->backdrop, nn_color(nn_ui_tokens()->bg_scrim), 0);
+        lv_obj_set_style_bg_opa(ui->backdrop, LV_OPA_COVER, 0);
+    }
     ui->controls = layer(ui->root);
     lv_obj_set_size(ui->controls, lv_pct(100), lv_pct(100));
     ui->timer = lv_timer_create(tick_player, nn_ui_tokens()->motion_duration_micro / 2, ui);
@@ -440,6 +459,68 @@ void nn_player_lvgl_open(nn_player_lvgl_t *ui, nn_model_media_kind_t kind, const
     const lv_area_t *r = &ui->source_rect;
     dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_OPEN, .report = { .kind = kind, .id = id },
         .source_hidden = !visible, .source_rect = { r->x1, r->y1, (uint64_t)lv_area_get_width(r), (uint64_t)lv_area_get_height(r) } });
+}
+
+void nn_player_lvgl_adopt(nn_player_lvgl_t *ui, nn_model_media_kind_t kind, const char *id)
+{
+    ui->adopting = true;
+    nn_player_lvgl_open(ui, kind, id, NULL);
+    ui->adopting = false;
+}
+
+void nn_player_lvgl_abort(nn_player_lvgl_t *ui)
+{
+    if (ui->model.phase == NN_PLAYER_ACTIVE) nn_player_lvgl_action(ui, NN_PLAYER_CLOSE, 0);
+    if (ui->model.phase != NN_PLAYER_EXITING) return;
+    lv_anim_delete(ui, zoom_progress);
+    if (ui->now < ui->model.exit_at) ui->now = ui->model.exit_at;
+    nn_player_lvgl_action(ui, NN_PLAYER_TICK, 0);
+}
+
+void nn_player_lvgl_set_plane(nn_player_lvgl_t *ui, lv_obj_t *plane)
+{
+    ui->started_touch = false;
+    /* LVGL's labels register pending work on their display and look it up again later, so none may be
+     * pending across the move: rebuild the controls and finish the layout of the rest. */
+    lv_obj_clean(ui->controls);
+    lv_obj_mark_layout_as_dirty(ui->root);
+    lv_obj_update_layout(ui->root);
+    lv_obj_set_parent(ui->root, plane ? plane : ui->home);
+    if (ui->backdrop) show(ui->backdrop, !plane && ui->model.phase == NN_PLAYER_ACTIVE);
+    paint(ui, true);
+}
+
+static size_t add_block(lv_obj_t *obj, lv_area_t *areas, size_t capacity, size_t count)
+{
+    if (!obj || lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN)) return count;
+    lv_area_t area;
+    lv_obj_get_coords(obj, &area);
+    const int32_t rim = nn_ui_tokens()->stroke_focus; /* Anti-aliased edges and rings. */
+    lv_area_increase(&area, rim, rim);
+    if (count < capacity) {
+        areas[count] = area;
+        return count + 1;
+    }
+    lv_area_t *last = areas + capacity - 1;
+    last->x1 = LV_MIN(last->x1, area.x1);
+    last->y1 = LV_MIN(last->y1, area.y1);
+    last->x2 = LV_MAX(last->x2, area.x2);
+    last->y2 = LV_MAX(last->y2, area.y2);
+    return count;
+}
+
+size_t nn_player_lvgl_blocks(const nn_player_lvgl_t *ui, lv_area_t *areas, size_t capacity)
+{
+    size_t count = 0;
+    if (!capacity || lv_obj_has_flag(ui->root, LV_OBJ_FLAG_HIDDEN)) return 0;
+    lv_obj_update_layout(ui->root);
+    count = add_block(ui->backdrop, areas, capacity, count);
+    count = add_block(ui->frame, areas, capacity, count);
+    count = add_block(ui->zoom, areas, capacity, count);
+    const uint32_t children = lv_obj_get_child_count(ui->controls);
+    for (uint32_t i = 0; i < children; i++)
+        count = add_block(lv_obj_get_child(ui->controls, (int32_t)i), areas, capacity, count);
+    return count;
 }
 
 void nn_player_lvgl_report(nn_player_lvgl_t *ui, const nn_model_player_report_t *report)

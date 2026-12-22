@@ -1,4 +1,6 @@
 #include "nn_media_app.h"
+#include "nn_chat_app.h"
+#include "nn_content_font.h"
 #include "nn_media_card.h"
 
 #include <stdio.h>
@@ -286,10 +288,276 @@ static void test_lvgl(void)
     puts("ok   F21 LVGL: header Enter and clear, compact geometry, 4 Hz control identity, reverse zoom and scrolled-source fade");
 }
 
+/* Firmware setup: the opening uses the panel, playback a transparent plane that the host blends over the video. */
+
+enum { WIDTH = 800, HEIGHT = 480, BLOCKS = 8 };
+static uint32_t plane_pixels[WIDTH * HEIGHT];
+static unsigned plane_flushes, left_calls, sent_opens, sent_closes;
+
+static void flush_plane(lv_display_t *display, const lv_area_t *area, uint8_t *pixels)
+{
+    LV_UNUSED(area);
+    LV_UNUSED(pixels);
+    plane_flushes++;
+    lv_display_flush_ready(display);
+}
+
+static const lv_image_dsc_t *no_image_yet;
+static const lv_image_dsc_t *find_image(void *ctx, nn_model_image_handle_t handle)
+{
+    LV_UNUSED(ctx);
+    return !strcmp(handle, "logo-1") ? no_image_yet : NULL;
+}
+
+static void count_left(void *ctx, nn_media_app_t *app)
+{
+    LV_UNUSED(ctx);
+    LV_UNUSED(app);
+    left_calls++;
+}
+
+static void count_intent(void *ctx, nn_media_app_t *app, const nn_player_intent_t *intent)
+{
+    LV_UNUSED(ctx);
+    LV_UNUSED(app);
+    sent_opens += intent->kind == NN_MEDIA_OPEN;
+    sent_closes += intent->kind == NN_MEDIA_CLOSE;
+}
+
+static bool inside(const lv_area_t *areas, size_t count, int32_t x, int32_t y)
+{
+    for (size_t i = 0; i < count; i++)
+        if (x >= areas[i].x1 && x <= areas[i].x2 && y >= areas[i].y1 && y <= areas[i].y2) return true;
+    return false;
+}
+
+/* The host blends only the reported blocks, so nothing may be painted outside them. */
+static size_t check_blocks(nn_player_lvgl_t *ui)
+{
+    lv_area_t areas[BLOCKS];
+    const size_t count = nn_player_lvgl_blocks(ui, areas, BLOCKS);
+    size_t painted = 0;
+    for (int32_t y = 0; y < HEIGHT; y++) for (int32_t x = 0; x < WIDTH; x++) {
+        if (!(plane_pixels[y * WIDTH + x] >> 24)) continue;
+        painted++;
+        CHECK(inside(areas, count, x, y));
+    }
+    lv_area_t one;
+    CHECK(nn_player_lvgl_blocks(ui, &one, 1) == (count ? 1 : 0));
+    for (size_t i = 0; i < count; i++) CHECK(one.x1 <= areas[i].x1 && one.y2 >= areas[i].y2);
+    return painted;
+}
+
+static void test_plane(void)
+{
+    lv_display_t *main_display = lv_display_get_default();
+    lv_display_t *display = lv_display_create(WIDTH, HEIGHT);
+    lv_display_set_color_format(display, LV_COLOR_FORMAT_ARGB8888);
+    lv_display_set_buffers(display, plane_pixels, NULL, sizeof(plane_pixels), LV_DISPLAY_RENDER_MODE_DIRECT);
+    lv_display_set_flush_cb(display, flush_plane);
+    lv_obj_t *plane = lv_display_get_screen_active(display);
+    lv_obj_remove_style_all(plane);
+    lv_obj_remove_flag(plane, LV_OBJ_FLAG_SCROLLABLE);
+    lv_display_set_default(main_display);
+
+    const nn_media_config_t config = { .reduced_motion = true, .image = find_image, .send = count_intent,
+        .left = count_left };
+    nn_media_app_t *app = nn_media_app_create(lv_layer_top(), &config);
+    CHECK(app && !nn_media_app_info(app).visible);
+    CHECK(!nn_media_app_open(app, 0) && !nn_media_app_search(app, "x"));
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_TV);
+    CHECK(!nn_media_app_open(app, 0) && !nn_media_app_search(app, "x"));
+
+    nn_model_channel_t channels[16];
+    char ids[16][8];
+    for (int i = 0; i < 16; i++) {
+        lv_snprintf(ids[i], sizeof(ids[i]), "ch-%d", i);
+        channels[i] = (nn_model_channel_t){ .id = ids[i], .name = "Channel", .number = (uint64_t)i + 1,
+            .logo = i == 1 ? "logo-1" : "logo-x" };
+    }
+    const nn_model_channel_catalog_t catalog = { channels, 16 };
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, &catalog));
+    lv_obj_t *results = nn_media_app_results(app);
+    lv_obj_t *tile = lv_obj_get_child(results, 1);
+    CHECK(lv_obj_check_type(lv_obj_get_child(nn_media_card_image(tile), 0), &lv_label_class));
+
+    /* An image that arrives later replaces the glyph in place and is not scaled. */
+    int32_t width, height;
+    CHECK(nn_media_app_image_size(app, &width, &height));
+    static uint16_t pixels[256 * 160];
+    const lv_image_dsc_t logo = { .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565,
+        .w = (uint32_t)width, .h = (uint32_t)height, .stride = (uint32_t)width * 2 },
+        .data_size = (uint32_t)(width * height * 2), .data = (const uint8_t *)pixels };
+    no_image_yet = &logo;
+    nn_media_app_image_ready(app, "logo-1");
+    CHECK(lv_obj_get_child(results, 1) == tile);
+    lv_obj_t *photo = lv_obj_get_child(nn_media_card_image(tile), 0);
+    CHECK(lv_obj_check_type(photo, &lv_image_class));
+    lv_obj_update_layout(photo);
+    CHECK(lv_obj_get_width(photo) == width && lv_obj_get_height(photo) == height);
+
+    lv_obj_update_layout(results);
+    lv_obj_scroll_to_y(results, 120, LV_ANIM_OFF);
+    CHECK(nn_media_app_info(app).scroll_y == 120 && nn_media_app_info(app).count == 16);
+    CHECK(nn_media_app_info(app).first_visible == 0);
+    lv_obj_scroll_to_y(results, lv_obj_get_height(tile) + nn_ui_tokens()->space_md * 2, LV_ANIM_OFF);
+    CHECK(nn_media_app_info(app).first_visible == 4);
+    lv_obj_scroll_to_y(results, 120, LV_ANIM_OFF);
+    CHECK(!nn_media_app_open(app, 16) && nn_media_app_open(app, 5) && sent_opens == 1);
+    nn_player_lvgl_t *ui = nn_media_app_player(app);
+    lv_obj_t *root = nn_player_lvgl_root(ui);
+    lv_obj_t *backdrop = lv_obj_get_child(root, 0);
+    CHECK(!lv_obj_has_flag(backdrop, LV_OBJ_FLAG_HIDDEN)); /* The chatbot must not shine through. */
+    lv_obj_update_layout(root);
+    CHECK(lv_obj_get_child_count(root) == 3 && lv_obj_get_width(lv_obj_get_child(root, 1)) == WIDTH);
+    advance(times.spinner + 200);
+    CHECK(nn_player_spinner(nn_player_lvgl_model(ui), 1u << 30, times));
+
+    nn_model_player_report_t report = { .kind = NN_MODEL_MEDIA_KIND_TV, .id = "ch-5",
+        .state = NN_MODEL_PLAYER_STATE_PLAYING };
+    nn_player_lvgl_set_plane(ui, plane);
+    CHECK(lv_obj_get_display(root) == display && lv_obj_has_flag(backdrop, LV_OBJ_FLAG_HIDDEN));
+    nn_media_app_report(app, &report);
+    CHECK(lv_obj_get_child_count(root) == 2); /* No fade: the picture is already on the panel. */
+    advance(200);
+    CHECK(plane_flushes && check_blocks(ui) > 0);
+    CHECK(!(plane_pixels[HEIGHT / 2 * WIDTH + WIDTH / 3] >> 24));
+
+    /* A steady picture costs nothing: neither ticks nor unchanged reports may redraw the plane. */
+    nn_player_lvgl_action(ui, NN_PLAYER_INTERACT, 0);
+    advance(200);
+    const unsigned steady = plane_flushes;
+    for (int i = 0; i < 8; i++) { nn_media_app_report(app, &report); advance(100); }
+    CHECK(plane_flushes == steady);
+    advance(times.controls);
+    CHECK(plane_flushes > steady && check_blocks(ui) == 0);
+
+    report.state = NN_MODEL_PLAYER_STATE_BUFFERING;
+    nn_media_app_report(app, &report);
+    advance(300);
+    CHECK(check_blocks(ui) > 0);
+    report.state = NN_MODEL_PLAYER_STATE_ERROR;
+    nn_media_app_report(app, &report);
+    advance(100);
+    CHECK(check_blocks(ui) > 0);
+    nn_player_lvgl_set_plane(ui, NULL);
+    CHECK(lv_obj_get_display(root) == main_display && !lv_obj_has_flag(backdrop, LV_OBJ_FLAG_HIDDEN));
+
+    /* Closing cuts back to the same tiles at the same place. */
+    nn_player_lvgl_action(ui, NN_PLAYER_CLOSE, 0);
+    CHECK(sent_closes == 1 && lv_obj_has_flag(backdrop, LV_OBJ_FLAG_HIDDEN));
+    CHECK(!nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_EMPTY, NULL, NULL));
+    advance(times.fade + 60);
+    CHECK(nn_player_lvgl_model(ui)->phase == NN_PLAYER_CLOSED);
+    CHECK(lv_obj_get_child(results, 1) == tile && lv_obj_get_scroll_y(results) == 120);
+    CHECK(lv_obj_get_child_count(nn_media_card_image(lv_obj_get_child(results, 5))) == 2); /* Last watched. */
+    CHECK(lv_obj_get_child_count(nn_media_card_image(tile)) == 1);
+
+    /* YouTube repaints once a second while the controls show the time. */
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_YT);
+    CHECK(nn_media_app_search(app, u8"c\u00e0 ph\u00ea") && !strcmp(nn_media_app_info(app).query, u8"c\u00e0 ph\u00ea"));
+    CHECK(nn_media_app_adopt(app, NN_MODEL_MEDIA_KIND_YT, "adoptedYT01", u8"C\u00e0 ph\u00ea H\u00e0 N\u1ed9i"));
+    CHECK(!nn_media_app_adopt(app, NN_MODEL_MEDIA_KIND_YT, "other", NULL) && sent_opens == 1);
+    nn_player_lvgl_set_plane(ui, plane);
+    report = (nn_model_player_report_t){ .kind = NN_MODEL_MEDIA_KIND_YT, .id = "adoptedYT01",
+        .state = NN_MODEL_PLAYER_STATE_PAUSED, .has_duration_ms = true, .duration_ms = 60000 };
+    nn_media_app_report(app, &report);
+    advance(300);
+    CHECK(check_blocks(ui) > 0);
+    const unsigned second = plane_flushes;
+    report.position_ms = 900;
+    nn_media_app_report(app, &report);
+    advance(300);
+    CHECK(plane_flushes == second);
+    report.position_ms = 1100;
+    nn_media_app_report(app, &report);
+    advance(300);
+    CHECK(plane_flushes > second);
+
+    /* Leaving ends the session at once and drops every reference. */
+    nn_player_lvgl_set_plane(ui, NULL);
+    nn_media_app_hide(app);
+    CHECK(sent_closes == 2 && left_calls == 1 && !nn_media_app_info(app).visible);
+    CHECK(nn_player_lvgl_model(ui)->phase == NN_PLAYER_CLOSED && !nn_media_app_results(app));
+    nn_media_app_hide(app);
+    CHECK(left_calls == 1);
+    advance(50);
+
+    /* A session from the console over another screen returns there. */
+    CHECK(nn_media_app_adopt(app, NN_MODEL_MEDIA_KIND_TV, "ch-1", NULL) && nn_media_app_info(app).visible);
+    CHECK(!nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, &catalog));
+    report = (nn_model_player_report_t){ .kind = NN_MODEL_MEDIA_KIND_TV, .id = "ch-1",
+        .state = NN_MODEL_PLAYER_STATE_ENDED };
+    nn_media_app_report(app, &report);
+    advance(times.fade + 60);
+    CHECK(left_calls == 2 && !nn_media_app_info(app).visible);
+    nn_media_app_destroy(app);
+    lv_display_delete(display);
+    puts("ok   F21 video plane: painted blocks, no idle redraws, late images, retained scroll, adopt, abort and cut transitions");
+}
+
+/* The media app covers the chatbot, so it must leave when the chatbot has something to show. */
+static nn_hal_wall_time_t no_clock(void *context)
+{
+    LV_UNUSED(context);
+    return (nn_hal_wall_time_t){0};
+}
+
+static void test_assistant(void)
+{
+    left_calls = 0;
+    const nn_hal_t hal = { .wall_clock = no_clock };
+    const nn_media_config_t media = { .left = count_left };
+    const nn_chat_config_t config = { .media = &media, .request_ms = 1000 };
+    lv_obj_t *screen = lv_obj_create(NULL);
+    lv_screen_load(screen);
+    nn_chat_app_t *chat = nn_chat_app_create(screen, &hal, &config);
+    nn_media_app_t *app = nn_chat_app_media(chat);
+    CHECK(app);
+    nn_chat_event_t event = { .kind = NN_CHAT_NETWORK,
+        .data.network = { .wifi = NN_CHAT_CONNECTED, .online = true, .ssid = "Lab", .saved = "Lab" } };
+    nn_chat_app_event(chat, &event, 0);
+    nn_chat_app_event(chat, &(nn_chat_event_t){ .kind = NN_CHAT_APPS }, 0);
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_YT);
+    event.data.network.bars = 2;
+    nn_chat_app_event(chat, &event, 10); /* A periodic report must not disturb the video. */
+    nn_chat_app_poll(chat, 10);
+    CHECK(nn_media_app_info(app).visible);
+    nn_chat_app_event(chat, &(nn_chat_event_t){ .kind = NN_CHAT_PHASE,
+        .data.phase = { 1, 1, NN_CHAT_LISTENING } }, 20);
+    nn_chat_app_poll(chat, 20);
+    CHECK(!nn_media_app_info(app).visible && left_calls == 1);
+    CHECK(nn_chat_app_state(chat)->route == NN_CHAT_CHAT);
+    lv_screen_load(lv_obj_create(NULL));
+    lv_obj_delete(screen);
+    puts("ok   F21 chatbot: a conversation closes the media app, periodic reports do not");
+}
+
+static void test_content_font(void)
+{
+    const uint32_t stacked = 0x1EA4; /* A with circumflex and acute. */
+    const int32_t sizes[] = { 18, 20, 22, 28 };
+    for (size_t i = 0; i < sizeof(sizes) / sizeof(*sizes); i++) {
+        const lv_font_t *font = nn_content_font(sizes[i], 600);
+        CHECK(font == nn_content_font(sizes[i], 600));
+        lv_font_glyph_dsc_t accented = {0}, plain = {0}, symbol = {0};
+        CHECK(lv_font_get_glyph_dsc(font, &accented, stacked, 0) && !accented.is_placeholder);
+        CHECK(lv_font_get_glyph_dsc(font, &plain, 'A', 0) && !plain.is_placeholder);
+        CHECK(lv_font_get_glyph_dsc(font, &symbol, 0xF00C, 0) && !symbol.is_placeholder); /* LV_SYMBOL_OK */
+        /* Same size: the letter below the accents matches the plain one, and the line box holds them all. */
+        CHECK(accented.adv_w + 1 >= plain.adv_w && accented.adv_w <= plain.adv_w + 1);
+        CHECK(accented.box_h + accented.ofs_y <= font->line_height - font->base_line);
+    }
+    puts("ok   F21 content font: Vietnamese letters keep the size of 18, 20, 22 and 28 px text");
+}
+
 int main(void)
 {
     times = nn_player_lvgl_timing(&nn_tokens_dark_4in3);
     test_model();
     test_lvgl();
+    test_plane();
+    test_assistant();
+    test_content_font();
     return 0;
 }
