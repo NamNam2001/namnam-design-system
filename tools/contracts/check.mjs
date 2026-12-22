@@ -47,7 +47,8 @@ function generateHeader() {
         if (!rule.required.includes(key) || property.type?.includes('null')) fields.push(`    bool has_${field};`);
         if ('const' in property) lines.push(`#define ${constant(name + '_' + key)} ${JSON.stringify(property.const)}`);
         if (property.type === 'array') {
-          fields.push(`    const ${typeOf(property.items)} *${field};`, `    size_t ${field}_count;`);
+          const item = typeOf(property.items);
+          fields.push(item.endsWith('*') ? `    ${item}const *${field};` : `    const ${item} *${field};`, `    size_t ${field}_count;`);
         } else {
           const type = typeOf(property);
           fields.push(`    ${type}${type.endsWith('*') ? '' : ' '}${field};`);
@@ -211,6 +212,23 @@ valid({ type: 'MEDIA_SEEK_REL', delta_ms: -10000 });
 equal(matches(schema, { type: 'MEDIA_SEEK_REL', delta_ms: -1000 }), false, 'Relative seek uses 10 second steps');
 valid({ type: 'MEDIA_CHANNEL_STEP', step: 1 });
 equal(matches(schema, { type: 'MEDIA_CHANNEL_STEP', step: 0 }), false, 'Channel step uses a signed direction');
+const channel = { id: 'vtv1', name: 'VTV1', group: 'VTV', number: 1, logo: 'logo-1', now: 'News' };
+equal(matches(schema.$defs.Channel, channel), true, 'Programme times are optional');
+equal(matches(schema.$defs.Channel, { ...channel, now_start_s: 1792850000, now_end_s: null }), true, 'A programme may have an unknown end');
+equal(matches(schema.$defs.Channel, { ...channel, now_start_s: '21:15' }), false, 'Programme times are UTC seconds');
+const programme = { title: 'News', start_s: 1792850000, end_s: null };
+equal(matches(schema.$defs.TvSchedule, { id: 'vtv1', items: [programme] }), true, 'The last programme may have no end');
+equal(matches(schema.$defs.TvSchedule, { id: 'vtv1', items: Array(13).fill(programme) }), false, 'A schedule has at most 12 items');
+const level = { ready: true, value: 35, min: 0, max: 100, step: 5, pending: false };
+equal(matches(schema.$defs.MediaDevice, { now_s: null, utc_offset_minutes: 420, online: true, volume: level, muted: false,
+  brightness: { ...level, ready: false } }), true, 'The clock may be unknown');
+equal(matches(schema.$defs.TvState, { favorites: ['vtv1'], last_id: null, sleep_minutes: 30, sleep_end_s: 1792852000 }), true, 'TV state');
+for (const intent of [{ type: 'MEDIA_TUNE', id: 'vtv1' }, { type: 'MEDIA_LAST_CHANNEL', id: 'vtv1' },
+  { type: 'MEDIA_FAVORITE', id: 'vtv1', favorite: true }, { type: 'MEDIA_VOLUME', value: 40 }, { type: 'MEDIA_MUTE', muted: true },
+  { type: 'MEDIA_BRIGHTNESS', value: 80 }, { type: 'MEDIA_SLEEP', minutes: 30 }, { type: 'MEDIA_SCHEDULE', id: 'vtv1' },
+  { type: 'MEDIA_QUICK_CONTROLS' }]) valid(intent);
+equal(matches(schema, { type: 'MEDIA_TUNE', id: '' }), false, 'A channel is tuned by its id');
+equal(matches(schema, { type: 'MEDIA_VOLUME', value: 101 }), false, 'Volume is a percentage');
 valid({ kind: 'tv', id: 'vtv1', state: 'playing', position_ms: 0, duration_ms: null, buffering: false, error_code: null });
 
 console.log(`ok   data contract transport: ${checks} fixture, lifecycle and validation checks`);

@@ -66,11 +66,18 @@ The coordinator owns media-stream v1.1. YouTube reads /yt/home or /yt/search. TV
 | Record | Fields |
 | --- | --- |
 | VideoItem | id, title, channel, duration_s (null for live), live, thumb handle |
-| Channel | id, name, group, one-based number, logo handle, now (null without EPG) |
+| Channel | id, name, group, one-based number, logo handle, now (null without EPG), optional now_start_s and now_end_s (UTC seconds; null when unknown and always null when now is null) |
+| TvSchedule | channel id, up to 12 programmes (title, start_s, end_s) from the one on air. Only the last end_s may be null. No items means that the channel has no schedule |
+| TvState | favorites (channel ids), last_id (the channel before the current one, null without one), sleep_minutes (0 is off), sleep_end_s (UTC seconds, null without a timer) |
+| MediaDevice | now_s (UTC seconds, null while the clock is not set), utc_offset_minutes, online, volume, muted, brightness. A level has ready, value, min, max, step and pending |
 | PlayerReport | kind (yt or tv), id, state, position_ms, duration_ms (null for live or unknown), buffering, error_code (null without an error) |
 
 Catalog order is supplied by the owner. The adapter publishes ordered reports for the current playback session and drops reports from superseded connections. Strings are NFC. C nullable fields have a has_* flag. An unset nullable string can also be represented by a null pointer. The HAL owns borrowed records and image storage.
 
 Desired intents are MEDIA_SEARCH(q), MEDIA_OPEN(kind,id,source_rect), MEDIA_TOGGLE_PAUSE, MEDIA_SEEK(position_ms), MEDIA_SEEK_REL(delta_ms), MEDIA_CHANNEL_STEP(step), MEDIA_CLOSE and MEDIA_RETRY. An empty search query means load the home feed. The source rectangle is display-relative and encloses the visible image. Seek reopens YouTube at the new position, and stepping reopens TV at the next channel. Relative seek is ±10000 ms and channel step is ±1. The host clamps the target position of MEDIA_SEEK_REL to [0, duration_ms]. The UI handles loading, empty, offline and error, and uses the reported player state for playback.
+
+TV adds MEDIA_TUNE(id), MEDIA_LAST_CHANNEL(id), MEDIA_FAVORITE(id, favorite), MEDIA_VOLUME(value), MEDIA_MUTE(muted), MEDIA_BRIGHTNESS(value), MEDIA_SLEEP(minutes), MEDIA_SCHEDULE(id) and MEDIA_QUICK_CONTROLS. All of them are desired values. The panel keeps the favourites, the last channel, the levels and the timer, and reports them in TvState and MediaDevice; the UI paints only what is reported. MEDIA_TUNE and MEDIA_LAST_CHANNEL settle like MEDIA_CHANNEL_STEP: a switching report with the new id, then playing or error. They and MEDIA_CHANNEL_STEP are also sent from the error state, so that a dead channel does not trap the viewer. The answer to MEDIA_SCHEDULE names its channel, and the UI ignores it when another channel is on screen by then.
+
+A channel catalog may be published while TV plays. The same ids in the same order update the tiles, the bars and the open drawer in place.
 
 See [the mock](media-mock.js) for simulated catalog, player and failure reports.

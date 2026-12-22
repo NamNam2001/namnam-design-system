@@ -39,6 +39,8 @@
     "dialog-width":     { "$value": "480px", "$description": "Dialog width: about 50 characters of type.body per line." },
     "toast-width":      { "$value": "480px", "$description": "Widest a toast gets: one line of a short message in type.body." },
     "sheet-width":      { "$value": "420px", "$description": "Provisional width of an end-edge Sheet." },
+    "drawer-width": { "$value": "360px" },
+    "media-row": { "$value": "56px" },
     "sheet-max-height": { "$type": "number", "$value": 0.85, "$description": "Provisional max height of a bottom Sheet as a share of the screen." }
   },
   "display": {

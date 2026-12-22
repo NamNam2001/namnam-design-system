@@ -45,3 +45,14 @@ convert("nn_font_desk_24", "app", 24, "Icons.ttf",
 # Filled square for the Chat Interrupt button.
 convert("nn_font_chat_stop_24", "app", 24, "Icons.ttf",
         {"wght": 500, "FILL": 1, "GRAD": 0, "opsz": 24}, "0xe047")
+
+# TV player and channel list: list, skip_previous, skip_next, swap_horiz, volume_up, volume_off, more_horiz, arrow_back,
+# close, keyboard_arrow_up, keyboard_arrow_down, chevron_right, bedtime, calendar_month, brightness_medium, search, star.
+convert("nn_font_media_28", "widgets", 28, "Icons.ttf",
+        {"wght": 500, "FILL": 0, "GRAD": 0, "opsz": 28},
+        "0xe896,0xe045,0xe044,0xe8d4,0xe050,0xe04f,0xe5d3,0xe5c4,0xe5cd,0xe316,0xe313,0xe5cc,0xef44,0xebcc,0xe3ab,0xe8b6,0xe838")
+
+# Filled star for favourites and the bars that mark the running channel.
+for size in (20, 28):
+    convert(f"nn_font_media_fill_{size}", "widgets", size, "Icons.ttf",
+            {"wght": 500, "FILL": 1, "GRAD": 0, "opsz": size}, "0xe838,0xe01d")
