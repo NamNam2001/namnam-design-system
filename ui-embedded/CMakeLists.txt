@@ -17,8 +17,19 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/widgets/nn_media_card.c
     ${NN_UI_ROOT}/widgets/video-card/nn_video_card.c
     ${NN_UI_ROOT}/widgets/channel-tile/nn_channel_tile.c
+    ${NN_UI_ROOT}/widgets/chips/nn_chips.c
+    ${NN_UI_ROOT}/widgets/media-action/nn_media_action.c
+    ${NN_UI_ROOT}/widgets/nn_font_media_28.c
+    ${NN_UI_ROOT}/widgets/nn_font_media_fill_20.c
+    ${NN_UI_ROOT}/widgets/nn_font_media_fill_28.c
     ${NN_UI_ROOT}/modules/player/nn_player.c
     ${NN_UI_ROOT}/modules/player/nn_player_lvgl.c
+    ${NN_UI_ROOT}/modules/player/nn_player_tv.c
+    ${NN_UI_ROOT}/modules/player/nn_player_popover.c
+    ${NN_UI_ROOT}/modules/player/nn_channel_drawer.c
+    ${NN_UI_ROOT}/modules/player/nn_tv_guide.c
+    ${NN_UI_ROOT}/modules/player/nn_tv_parts.c
+    ${NN_UI_ROOT}/app/nn_app_header.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chatbot.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chat_calendar.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chat_gesture.c
@@ -88,6 +99,8 @@ set(NN_UI_INCLUDES
     ${NN_UI_ROOT}/widgets
     ${NN_UI_ROOT}/widgets/video-card
     ${NN_UI_ROOT}/widgets/channel-tile
+    ${NN_UI_ROOT}/widgets/chips
+    ${NN_UI_ROOT}/widgets/media-action
     ${NN_UI_ROOT}/modules/player
     ${NN_UI_ROOT}/modules/chatbot
     ${NN_UI_ROOT}/core

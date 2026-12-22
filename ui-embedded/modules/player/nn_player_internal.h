@@ -1,0 +1,58 @@
+/* Shared by the parts of the player renderer. Not for hosts. */
+#pragma once
+#include "nn_channel_drawer.h"
+#include "nn_player_lvgl.h"
+
+#define NN_PLAYER_ICON_BACK u8"\ue5c4"
+
+struct nn_player_lvgl {
+    nn_player_t model;
+    nn_player_lvgl_config_t config;
+    lv_obj_t *home, *root, *backdrop, *source, *frame, *zoom, *controls, *slider, *elapsed, *skip;
+    const lv_obj_t *cover;
+    lv_timer_t *timer;
+    lv_point_t down;
+    lv_area_t fullscreen, source_rect;
+    char report_id[481]; /* 120 UTF-8 code points plus terminator. */
+    uint64_t now, tap_at;
+    uint32_t tick;
+    int tap_side, painted_skip;
+    bool started_touch, tap_pending, painted_spinner, adopting;
+
+    /* Reported by the host. */
+    nn_model_media_device_t device;
+    nn_model_tv_state_t tv;
+    nn_model_tv_schedule_t schedule;
+    nn_player_schedule_state_t schedule_state;
+    /* TV controls, NULL while they are not painted. */
+    lv_obj_t *drawer, *programme, *star, *volume_action, *last_action, *bottom, *popover;
+    lv_obj_t *level[2], *readout[2], *mute, *sleep, *sleep_left; /* level: volume and brightness. */
+    nn_channel_drawer_place_t place;
+};
+
+static inline bool nn_player_popover(const nn_player_t *model)
+{
+    return model->overlay != NN_PLAYER_OVERLAY_NONE && model->overlay != NN_PLAYER_OVERLAY_CHANNELS;
+}
+
+const char *nn_player_copy(const nn_player_lvgl_t *ui, const char *en, const char *vi);
+lv_obj_t *nn_player_layer(lv_obj_t *parent);
+/* Text on the scrim. A line fills its parent and ends in dots. */
+lv_obj_t *nn_player_words(lv_obj_t *parent, const char *text, int32_t size, uint16_t weight);
+lv_obj_t *nn_player_line(lv_obj_t *parent, const char *text, int32_t size, uint16_t weight);
+lv_obj_t *nn_player_bar(lv_obj_t *parent, lv_align_t align);
+/* command: an nn_player_event_kind_t, or -1 for one channel back. */
+lv_obj_t *nn_player_action(nn_player_lvgl_t *ui, lv_obj_t *parent, const char *icon, const char *label, int command);
+void nn_player_on_button(lv_event_t *event);
+
+lv_obj_t *nn_player_live(const nn_player_lvgl_t *ui, lv_obj_t *parent);
+
+void nn_player_tv_top(nn_player_lvgl_t *ui, lv_obj_t *top, lv_obj_t *labels);
+void nn_player_tv_paint(nn_player_lvgl_t *ui);
+/* The objects are gone. */
+void nn_player_tv_forget(nn_player_lvgl_t *ui);
+void nn_player_tv_opened(nn_player_lvgl_t *ui);
+/* The popovers, in nn_player_popover.c. */
+void nn_player_popover_paint(nn_player_lvgl_t *ui);
+void nn_player_popover_refresh(nn_player_lvgl_t *ui);
+const nn_model_channel_t *nn_player_tv_channel(const nn_player_lvgl_t *ui);

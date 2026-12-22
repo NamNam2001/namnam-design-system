@@ -1062,6 +1062,8 @@ static void dialog_write(writer_t * w, const case_t * c)
 #include "nn_empty_state.h"
 #include "nn_segmented.h"
 #include "nn_bubble.h"
+#include "nn_chips.h"
+#include "nn_media_action.h"
 
 static size_t chat_cases(case_t *cases)
 {
@@ -1128,38 +1130,71 @@ static size_t media_cases(case_t *cases)
     return 2;
 }
 
+static size_t tile_cases(case_t *cases)
+{
+    for (int i = 0; i < 4; i++) cases[i] = (case_t){ .value = i };
+    return 4;
+}
+
+/* channel-tile: a card, the current card, a row and the current row. The last case of the others is selected. */
 static lv_obj_t *media_part(lv_obj_t *screen, const case_t *c)
 {
-    if(strcmp(c->title, "video-card") == 0) {
+    enum { WIDTH = 240 };
+    if (!strcmp(c->title, "video-card")) {
         nn_model_video_item_t video = {
             .title = "Morning walk", .channel = "NamNam", .has_duration_s = c->value == 0,
             .duration_s = 195, .live = c->value == 1,
         };
-        return nn_video_card_create(screen, 240, &video, NULL, false);
+        return nn_video_card_create(screen, WIDTH, &video, NULL, false);
     }
-    nn_model_channel_t channel = { .name = "Regional TV", .number = 3, .has_now = true, .now = "Morning news" };
-    return nn_channel_tile_create(screen, 240, &channel, NULL, c->value == 1, false);
+    if (!strcmp(c->title, "media-action")) {
+        lv_obj_t *action = nn_media_action_create(screen, u8"\ue896", c->value ? NULL : "Channels");
+        if (c->value) lv_obj_set_state(action, LV_STATE_CHECKED, true);
+        return action;
+    }
+    if (!strcmp(c->title, "chips")) {
+        lv_obj_t *chips = nn_chips_create(screen);
+        lv_obj_set_width(chips, WIDTH);
+        nn_chips_add(chips, "All", false);
+        nn_chips_add(chips, "Saved", true);
+        nn_chips_select(chips, (size_t)c->value);
+        return chips;
+    }
+    lv_obj_t *tile = nn_channel_tile_create(screen, c->value < 2 ? NN_CHANNEL_TILE_LAYOUT_CARD : NN_CHANNEL_TILE_LAYOUT_ROW);
+    lv_obj_set_width(tile, WIDTH);
+    nn_channel_tile_set(tile, &(nn_channel_tile_content_t){ .name = "Regional", .number = 3, .meta = "Morning news",
+        .progress = c->value == 1 ? 40 : -1, .favorite = c->value == 1, .current = c->value % 2 == 1 });
+    return tile;
 }
 
 static void media_write(writer_t *w, const case_t *c)
 {
-    lv_obj_t *plate = lv_obj_get_child(c->obj, 0);
+    const bool tile = !strcmp(c->title, "channel-tile"), chips = !strcmp(c->title, "chips");
+    const bool action = !strcmp(c->title, "media-action");
+    lv_area_t a;
     fprintf(w->f, "\"props\": { \"index\": %d }, \"parts\": {", (int)c->value);
     w->first = true;
-    part_measure(w, "root", c->obj, MEASURE_ALL | MEASURE_SKIP_HEIGHT);
-    part(w, "plate", plate, true);
+    part_measure(w, "root", c->obj, action ? MEASURE_ALL & ~(unsigned)MEASURE_W :
+                 tile || chips ? MEASURE_ALL : MEASURE_ALL | MEASURE_SKIP_HEIGHT);
+    lv_obj_t *plate = chips ? lv_obj_get_child(lv_obj_get_child(c->obj, 0), 0) :
+        tile ? nn_channel_tile_image(c->obj) : lv_obj_get_child(c->obj, 0);
+    if (!action) part(w, "plate", plate, !chips);
     fprintf(w->f, "}, \"samples\": {");
     w->first = true;
-    lv_area_t a;
     lv_obj_get_coords(plate, &a);
-    sample(w, "image surface", true, a.x1 + 12, a.y1 + 12);
-    sample(w, "body surface", true, a.x1 + 4, a.y2 + 5);
+    if (!action) sample(w, "image surface", true, a.x1 + (tile ? 5 : 12), (a.y1 + a.y2) / 2);
+    if (tile) sample(w, "body surface", true, a.x1 - 4, (a.y1 + a.y2) / 2);
+    else if (!chips && !action) sample(w, "body surface", true, a.x1 + 4, a.y2 + 5);
+    lv_obj_get_coords(c->obj, &a);
+    if (action) sample(w, "surface", true, a.x1 + 5, (a.y1 + a.y2) / 2);
     fprintf(w->f, "}, \"inks\": {}");
 }
 
 static const widget_t widgets[] = {
     { "video-card", media_cases, media_part, media_write, 270, 220, 2, true },
-    { "channel-tile", media_cases, media_part, media_write, 270, 220, 2, true },
+    { "channel-tile", tile_cases, media_part, media_write, 270, 130, 2, true },
+    { "chips", media_cases, media_part, media_write, 270, 100, 2, true },
+    { "media-action", media_cases, media_part, media_write, 270, 100, 2, true },
     { "bubble", chat_cases, chat_part, chat_write, 370, 135, 2, true },
     { "progress", chat_cases, chat_part, chat_write, 370, 100, 2, true },
     { "empty-state", chat_cases, chat_part, chat_write, 370, 220, 2, true },

@@ -918,6 +918,52 @@ static void release(lv_event_t *e)
         a->dirty = true;
     }
 }
+/* Volume, mute, brightness and the quick controls belong to this app, whoever asks. */
+static bool media_control(void *context, const nn_player_intent_t *intent)
+{
+    app_t *a = context;
+    nn_chat_event_t event = {.kind = NN_CHAT_SAVE};
+    event.data.preference.value = intent->value;
+    switch (intent->kind) {
+    case NN_MEDIA_VOLUME: event.data.preference.key = NN_CHAT_VOLUME; break;
+    case NN_MEDIA_MUTE: event.data.preference.key = NN_CHAT_SET_MUTE; break;
+    case NN_MEDIA_BRIGHTNESS: event.data.preference.key = NN_CHAT_SET_BRIGHTNESS; break;
+    case NN_MEDIA_QUICK_CONTROLS: event = (nn_chat_event_t){.kind = NN_CHAT_CONTROLS}; break;
+    default: return false;
+    }
+    nn_chat_app_event(a, &event, a->now);
+    return true;
+}
+
+/* Tells the media app what the header, the volume and the brightness show. The clock moves once a minute. */
+static void media_device(app_t *a, nn_hal_wall_time_t wall, bool clock)
+{
+    enum { MS_PER_MINUTE = 60000, SECONDS_PER_MINUTE = 60 };
+    const nn_chatbot_t *s = &a->model;
+    const nn_chat_pending_t *volume = &s->pending[NN_CHAT_VOLUME], *brightness = &s->brightness_pending;
+    nn_model_media_device_t next;
+    memset(&next, 0, sizeof next); /* Compared as bytes. */
+    next.has_now_s = clock;
+    next.now_s = clock ? wall.at / MS_PER_MINUTE * SECONDS_PER_MINUTE : 0;
+    next.utc_offset_minutes = wall.utc_offset_minutes;
+    next.online = s->wifi == NN_CHAT_CONNECTED;
+    next.volume.ready = s->volume_ready;
+    next.volume.value = (uint64_t)(volume->id ? volume->desired : s->volume);
+    next.volume.min = (uint64_t)s->min;
+    next.volume.max = (uint64_t)s->max;
+    next.volume.step = (uint64_t)s->step;
+    next.volume.pending = volume->id != 0;
+    next.muted = s->mute_pending.id ? s->mute_pending.desired != 0 : s->muted;
+    next.brightness.ready = s->brightness_ready;
+    next.brightness.value = (uint64_t)(brightness->id ? brightness->desired : s->brightness);
+    next.brightness.max = 100;
+    next.brightness.step = 1;
+    next.brightness.pending = brightness->id != 0;
+    if (!memcmp(&next, &a->media_device, sizeof next)) return;
+    memcpy(&a->media_device, &next, sizeof next);
+    nn_media_app_set_device(a->media, &next);
+}
+
 nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const nn_chat_config_t *config)
 {
     if (!screen || !hal || !hal->wall_clock || !config) return NULL;
@@ -939,7 +985,13 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
     if (!a) return NULL;
     a->screen = screen;
     if (config->media) {
-        a->media = nn_media_app_create(lv_display_get_layer_top(lv_obj_get_display(screen)), config->media);
+        nn_media_config_t media = *config->media;
+        if (!media.control) {
+            media.control_ctx = a;
+            media.control = media_control;
+        }
+        a->video_brightness = media.video_brightness;
+        a->media = nn_media_app_create(lv_display_get_layer_top(lv_obj_get_display(screen)), &media);
         if (!a->media) { lv_free(a); return NULL; }
     }
     a->hal = hal;
@@ -1055,6 +1107,7 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     }
     a->day = day;
     a->offset = wall.utc_offset_minutes;
+    if (a->media) media_device(a, wall, day != 0);
     if (strcmp(hm, a->hm)) {
         memcpy(a->hm, hm, sizeof hm);
         if (!a->dirty && !a->field) {

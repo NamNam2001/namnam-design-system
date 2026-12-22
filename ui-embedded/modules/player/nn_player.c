@@ -14,6 +14,7 @@ static void open_player(nn_player_t *player, uint64_t now, nn_player_timing_t ti
     player->opened_at = now;
     player->has_frame = false;
     player->label = 0;
+    player->banner_until = 0;
     touch(player, now, times);
 }
 
@@ -23,6 +24,7 @@ static void exit_player(nn_player_t *player, bool source_hidden, uint64_t now,
     player->phase = NN_PLAYER_EXITING;
     player->exit_at = now + (source_hidden ? times.fade : times.zoom);
     player->controls_visible = false;
+    player->overlay = NN_PLAYER_OVERLAY_NONE;
     intent->kind = NN_MEDIA_CLOSE;
 }
 
@@ -42,10 +44,83 @@ static void apply_report(nn_player_t *player, const nn_player_event_t *event,
          (report->state == NN_MODEL_PLAYER_STATE_PLAYING && player->controls_visible))) {
         touch(player, now, times);
     }
+    if (strcmp(player->report.id, report->id)) {
+        player->opened_at = now;
+        player->banner_until = now + times.banner;
+    } else if (player->report.state == NN_MODEL_PLAYER_STATE_SWITCHING && player->report.state != report->state) {
+        player->banner_until = report->state == NN_MODEL_PLAYER_STATE_ERROR ? 0 : now + times.banner;
+    }
     player->report = *report;
     if (report->state == NN_MODEL_PLAYER_STATE_ENDED) {
         exit_player(player, event->source_hidden, now, times, intent);
     }
+}
+
+static void close_overlay(nn_player_t *player, uint64_t now, nn_player_timing_t times)
+{
+    const bool drawer = player->overlay == NN_PLAYER_OVERLAY_CHANNELS;
+    player->overlay = NN_PLAYER_OVERLAY_NONE;
+    if (drawer) {
+        player->controls_visible = false;
+        player->banner_until = 0;
+    } else {
+        touch(player, now, times);
+    }
+}
+
+static void show_overlay(nn_player_t *player, nn_player_overlay_t overlay, uint64_t now,
+                         nn_player_timing_t times, nn_player_intent_t *intent)
+{
+    const bool tv = player->report.kind == NN_MODEL_MEDIA_KIND_TV;
+    if (!tv && (overlay == NN_PLAYER_OVERLAY_CHANNELS || overlay == NN_PLAYER_OVERLAY_SCHEDULE)) return;
+    if (overlay == player->overlay || overlay == NN_PLAYER_OVERLAY_NONE) {
+        if (player->overlay != NN_PLAYER_OVERLAY_NONE) close_overlay(player, now, times);
+        return;
+    }
+    player->overlay = overlay;
+    touch(player, now, times);
+    if (overlay == NN_PLAYER_OVERLAY_SCHEDULE) {
+        *intent = (nn_player_intent_t){ .kind = NN_MEDIA_SCHEDULE, .id = player->report.id };
+    }
+}
+
+static bool can_step(const nn_player_t *player, int direction)
+{
+    const nn_model_player_state_t state = player->report.state;
+    return player->report.kind == NN_MODEL_MEDIA_KIND_TV && (direction == -1 || direction == 1) &&
+           (state == NN_MODEL_PLAYER_STATE_PLAYING || state == NN_MODEL_PLAYER_STATE_SWITCHING ||
+            state == NN_MODEL_PLAYER_STATE_BUFFERING || state == NN_MODEL_PLAYER_STATE_ERROR);
+}
+
+/* Another channel makes an open popover meaningless. The drawer stays for the next choice. */
+static void leave_popover(nn_player_t *player)
+{
+    if (player->overlay != NN_PLAYER_OVERLAY_CHANNELS) player->overlay = NN_PLAYER_OVERLAY_NONE;
+}
+
+static void request(nn_player_t *player, const nn_player_event_t *event, nn_player_intent_t *intent)
+{
+    const bool tv = player->report.kind == NN_MODEL_MEDIA_KIND_TV;
+    const bool channel = tv && event->id && *event->id;
+    switch (event->request) {
+    case NN_MEDIA_TUNE:
+    case NN_MEDIA_LAST_CHANNEL:
+        if (!channel || !strcmp(event->id, player->report.id)) return;
+        leave_popover(player);
+        break;
+    case NN_MEDIA_FAVORITE:
+    case NN_MEDIA_SCHEDULE:
+        if (!channel) return;
+        break;
+    case NN_MEDIA_VOLUME:
+    case NN_MEDIA_BRIGHTNESS:
+    case NN_MEDIA_MUTE:
+    case NN_MEDIA_SLEEP:
+        if (event->value < 0) return;
+        break;
+    default: return;
+    }
+    *intent = (nn_player_intent_t){ .kind = event->request, .id = event->id, .value = event->value };
 }
 
 nn_player_intent_t nn_player_reduce(nn_player_t *player, nn_player_event_t event,
@@ -71,7 +146,8 @@ nn_player_intent_t nn_player_reduce(nn_player_t *player, nn_player_event_t event
         switch (event.kind) {
         case NN_PLAYER_REPORT: apply_report(player, &event, now, times, &intent); break;
         case NN_PLAYER_TOGGLE_CONTROLS:
-            if (player->controls_visible) player->controls_visible = false;
+            if (player->overlay != NN_PLAYER_OVERLAY_NONE) close_overlay(player, now, times);
+            else if (player->controls_visible) player->controls_visible = false;
             else touch(player, now, times);
             break;
         case NN_PLAYER_INTERACT: touch(player, now, times); break;
@@ -94,8 +170,9 @@ nn_player_intent_t nn_player_reduce(nn_player_t *player, nn_player_event_t event
             }
             break;
         case NN_PLAYER_STEP:
-            if (!yt && directional && (report->state == NN_MODEL_PLAYER_STATE_PLAYING ||
-                report->state == NN_MODEL_PLAYER_STATE_SWITCHING || report->state == NN_MODEL_PLAYER_STATE_BUFFERING)) {
+        case NN_PLAYER_SWIPE:
+            if (can_step(player, event.direction)) {
+                leave_popover(player);
                 intent.kind = NN_MEDIA_CHANNEL_STEP;
                 intent.delta = event.direction;
             }
@@ -106,14 +183,22 @@ nn_player_intent_t nn_player_reduce(nn_player_t *player, nn_player_event_t event
                 intent.kind = NN_MEDIA_RETRY;
             }
             break;
+        case NN_PLAYER_SHOW: show_overlay(player, event.overlay, now, times, &intent); break;
+        case NN_PLAYER_REQUEST: request(player, &event, &intent); break;
         default: break;
         }
         if (intent.kind && player->phase == NN_PLAYER_ACTIVE) touch(player, now, times);
+        if (intent.kind && event.kind == NN_PLAYER_SWIPE) player->controls_visible = false;
     }
 
     if (player->phase == NN_PLAYER_EXITING && now >= player->exit_at) *player = (nn_player_t){0};
     if (player->phase == NN_PLAYER_ACTIVE && player->report.state == NN_MODEL_PLAYER_STATE_PLAYING &&
-        !player->report.buffering && now >= player->hide_at) player->controls_visible = false;
+        !player->report.buffering && player->controls_visible && now >= player->hide_at &&
+        (player->overlay == NN_PLAYER_OVERLAY_NONE || player->overlay == NN_PLAYER_OVERLAY_CHANNELS)) {
+        player->controls_visible = false;
+        player->banner_until = 0; /* The bar has named the channel. */
+    }
+    if (player->report.state != NN_MODEL_PLAYER_STATE_SWITCHING && now >= player->banner_until) player->banner_until = 0;
     if (player->label && now >= player->label_until) player->label = 0;
     return intent;
 }
@@ -124,8 +209,20 @@ bool nn_player_spinner(const nn_player_t *player, uint64_t now, nn_player_timing
     if (player->controls_visible && player->report.kind == NN_MODEL_MEDIA_KIND_YT &&
         player->report.state == NN_MODEL_PLAYER_STATE_PAUSED) return false;
     return player->phase == NN_PLAYER_ACTIVE &&
-           ((player->report.state == NN_MODEL_PLAYER_STATE_OPENING && now >= player->opened_at + times.spinner) ||
+           (((player->report.state == NN_MODEL_PLAYER_STATE_OPENING ||
+              player->report.state == NN_MODEL_PLAYER_STATE_SWITCHING) && now >= player->opened_at + times.spinner) ||
             player->report.state == NN_MODEL_PLAYER_STATE_BUFFERING || player->report.buffering);
+}
+
+bool nn_player_bars(const nn_player_t *player)
+{
+    return player->controls_visible && player->overlay != NN_PLAYER_OVERLAY_CHANNELS;
+}
+
+bool nn_player_banner(const nn_player_t *player)
+{
+    return player->phase == NN_PLAYER_ACTIVE && player->banner_until && !player->controls_visible &&
+           player->overlay == NN_PLAYER_OVERLAY_NONE;
 }
 
 bool nn_player_crossfade(const nn_player_t *player, uint64_t now, nn_player_timing_t times)

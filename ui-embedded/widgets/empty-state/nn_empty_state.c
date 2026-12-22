@@ -2,6 +2,7 @@
 #include "nn_parts.h"
 
 #include "nn_button.h"
+#include "nn_content_font.h"
 #include "nn_spinner.h"
 enum { ROOT, ICON, FAULT, TITLE, BODY, COUNT };
 static lv_style_t st[COUNT];
@@ -19,6 +20,16 @@ static void styles(const nn_tokens_t *t)
     lv_style_set_text_color(st + FAULT, nn_color(t->empty_state_error_fg));
     nn_type(st + TITLE, t->empty_state_title_size, t->font_weight_semibold, t->empty_state_title_line,
             t->empty_state_title_fg);
+    /* Vietnamese letters keep the size of the title. Their taller line must not push the parts below. */
+    const lv_font_t *title = nn_content_font(t->empty_state_title_size, t->font_weight_semibold);
+    const int32_t excess = LV_MAX(lv_font_get_line_height(title) - t->empty_state_title_line, 0);
+    int32_t top, bottom;
+    nn_line_box(title, t->empty_state_title_line, &top, &bottom);
+    lv_style_set_text_font(st + TITLE, title);
+    lv_style_set_pad_top(st + TITLE, top);
+    lv_style_set_pad_bottom(st + TITLE, bottom);
+    lv_style_set_text_line_space(st + TITLE, top + bottom - excess);
+    lv_style_set_margin_top(st + TITLE, -excess);
     nn_type(st + BODY, t->empty_state_body_size, t->font_weight_regular, t->empty_state_body_line,
             t->empty_state_body_fg);
 }

@@ -5,7 +5,7 @@ LV_FONT_DECLARE(nn_font_chat_22);
 LV_FONT_DECLARE(nn_font_content_18);
 LV_FONT_DECLARE(nn_font_content_28);
 
-enum { FACES = 8, PROBE = 0x1EBF /* e with circumflex and acute */ };
+enum { FACES = 16, PROBE = 0x1EBF /* e with circumflex and acute */ };
 
 typedef struct {
     const lv_font_t *host, *letters;
