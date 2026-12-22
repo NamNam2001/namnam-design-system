@@ -3,8 +3,8 @@
 #include "nn_ui.h"
 
 /* The channel list over the right side of the picture: one opaque block with filter chips and the channels. It builds
- * only the rows that fit and gives them new content on the way through the list. Texts stay borrowed until the next
- * refresh. */
+ * only the rows that fit and gives them new content on the way through the list. It keeps
+ * positions and copies, never a pointer into the list, and reads the current list whenever it needs more. */
 typedef struct {
     bool vi;
     /* False: the list scrolls with the finger. True: it moves by whole pages, with two buttons or a flick, and
@@ -30,8 +30,7 @@ lv_obj_t *nn_channel_drawer_create(lv_obj_t *parent, const nn_channel_drawer_con
                                    nn_channel_drawer_place_t *place);
 /* The channels, the current one, the favourites or a picture changed. Redraws only what differs. */
 void nn_channel_drawer_refresh(lv_obj_t *drawer);
-/* The picture of this handle changed, or with NULL every picture. The next refresh paints it again, even when the
- * descriptor is the same as before. */
+/* The picture of this handle changed. The next refresh paints it again, even when the descriptor is the same. */
 void nn_channel_drawer_forget_picture(lv_obj_t *drawer, nn_model_image_handle_t handle);
 /* Catalog index of the first row in view. */
 size_t nn_channel_drawer_first(lv_obj_t *drawer);

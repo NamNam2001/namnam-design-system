@@ -6,7 +6,8 @@
 
 enum { NN_TV_FILTER_ALL, NN_TV_FILTER_FAVORITES, NN_TV_FILTER_GROUPS, NN_TV_GROUPS_MAX = 16 };
 
-/* The groups in the data, in order of appearance. They borrow the catalog's text. */
+/* The groups in the data, in order of appearance. They borrow the catalog's text, so use them at once
+ * and do not store them. */
 typedef struct {
     const char *names[NN_TV_GROUPS_MAX];
     size_t count;

@@ -6,6 +6,7 @@
 #include "nn_empty_state.h"
 #include "nn_media_action.h"
 #include "nn_media_card.h"
+#include "nn_parts.h"
 #include "nn_slider.h"
 #include "nn_spinner.h"
 #include "nn_video_card.h"
@@ -312,15 +313,34 @@ static const char *zoom_glyph(const nn_player_lvgl_t *ui)
     return ui->model.report.kind == NN_MODEL_MEDIA_KIND_TV ? LV_SYMBOL_VIDEO : LV_SYMBOL_PLAY;
 }
 
-void nn_player_zoom_refresh(nn_player_lvgl_t *ui)
+static uint32_t zoom_key(const nn_player_media_t *media)
 {
-    if (ui->zoom) nn_media_plate_set_image(ui->zoom, lookup(ui, ui->model.source_id).image, zoom_glyph(ui));
+    return media->handle ? nn_text_key(NN_TEXT_KEY, media->handle) : 0;
+}
+
+/* A full-panel picture, so it is painted again only when it differs. */
+void nn_player_zoom_refresh(nn_player_lvgl_t *ui, nn_model_image_handle_t handle)
+{
+    if (!ui->zoom) return;
+    const nn_player_media_t media = lookup(ui, ui->model.source_id);
+    const uint32_t key = zoom_key(&media);
+    if (handle) {
+        if (!media.handle || strcmp(media.handle, handle)) return;
+    } else {
+        const lv_obj_t *old = lv_obj_get_child(ui->zoom, 0);
+        const void *shown = old && lv_obj_check_type(old, &lv_image_class) ? lv_image_get_src((lv_obj_t *)old) : NULL;
+        if (shown == media.image && key == ui->zoom_key) return;
+    }
+    ui->zoom_key = key;
+    nn_media_plate_set_image(ui->zoom, media.image, zoom_glyph(ui));
 }
 
 static void motion(nn_player_lvgl_t *ui)
 {
     if (ui->zoom) lv_obj_delete(ui->zoom);
-    ui->zoom = nn_media_plate(ui->root, lookup(ui, ui->model.source_id).image, zoom_glyph(ui));
+    const nn_player_media_t media = lookup(ui, ui->model.source_id);
+    ui->zoom_key = zoom_key(&media);
+    ui->zoom = nn_media_plate(ui->root, media.image, zoom_glyph(ui));
     lv_obj_set_user_data(ui->zoom, ui);
     lv_obj_move_to_index(ui->zoom, lv_obj_get_index(ui->controls));
     if (ui->config.reduced_motion) {
@@ -492,7 +512,10 @@ nn_player_lvgl_t *nn_player_lvgl_create(lv_obj_t *parent, const nn_player_lvgl_c
 
 void nn_player_lvgl_open(nn_player_lvgl_t *ui, nn_model_media_kind_t kind, const char *id, lv_obj_t *image)
 {
-    if (ui->model.phase != NN_PLAYER_CLOSED) return;
+    const size_t length = strlen(id);
+    if (ui->model.phase != NN_PLAYER_CLOSED || length >= sizeof(ui->source_id)) return;
+    memmove(ui->source_id, id, length + 1);
+    id = ui->source_id;
     show(ui->root, true);
     lv_obj_update_layout(ui->root);
     int32_t w = lv_obj_get_width(ui->root), h = lv_obj_get_height(ui->root);
@@ -590,7 +613,10 @@ size_t nn_player_lvgl_blocks(const nn_player_lvgl_t *ui, lv_area_t *areas, size_
 void nn_player_lvgl_report(nn_player_lvgl_t *ui, const nn_model_player_report_t *report)
 {
     if (!report || !report->id || strlen(report->id) >= sizeof(ui->report_id)) return;
-    dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_REPORT, .report = *report });
+    nn_model_player_report_t own = *report; /* dispatch copies the id. */
+    own.error_code = NULL; /* Nothing shows it, so it is not kept. */
+    own.has_error_code = false;
+    dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_REPORT, .report = own });
 }
 
 void nn_player_lvgl_action(nn_player_lvgl_t *ui, nn_player_event_kind_t kind, int direction)

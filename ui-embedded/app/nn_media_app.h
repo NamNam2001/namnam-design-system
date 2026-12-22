@@ -30,26 +30,32 @@ typedef struct {
  * Who owns what. Borrowed means: keep the records and every text they point to unchanged until the release. The release
  * happens before the named call returns, so the old data may be freed right after it.
  *
- * Catalog (feed or channels)  Borrowed when nn_media_app_catalog returns true, whatever its state. Released by the next
- *                             call that returns true, by nn_media_app_show of either kind, and by hide or destroy.
+ * Video feed                  Borrowed when nn_media_app_catalog returns true for YouTube, whatever the state. Released
+ *                             by the next call that returns true for YouTube, by nn_media_app_show of either kind, and
+ *                             by hide or destroy.
+ * TV channels                 The same for TV, and on its own: both can be borrowed at once. An accepted feed does not
+ *                             release the channels, and accepted channels do not release the feed. This happens when a
+ *                             TV session plays over the YouTube screen.
  *                             After false the app keeps the data it had: free the refused data, not the older.
- * Image descriptors, pixels   Borrowed when the image callback returns them, and released together with the catalog that
- *                             names the handle. To change one earlier, put the new picture in place and call
- *                             nn_media_app_image_ready in the same turn of the LVGL task, also when the descriptor is
- *                             the same. The app then uses only what the callback returns now.
+ * Image descriptors, pixels   Borrowed when the image callback returns them, and released together with the feed or
+ *                             channels that name the handle. To change one earlier, put the new picture in place and
+ *                             call nn_media_app_image_ready in the same turn of the LVGL task, also when the descriptor
+ *                             is the same. A new list alone paints a picture again only if its handle or descriptor
+ *                             differs. The handle passed to nn_media_app_image_ready may be of any list, old or new.
  * TV state                    Borrowed by every nn_media_app_set_tv, even while the app is hidden. Released by the next
- *                             nn_media_app_set_tv and by hide. So send it again after each show or adopt.
+ *                             nn_media_app_set_tv, and by hide while the app is visible. So send it again after each
+ *                             show or adopt.
  * Schedule                    Borrowed only if it answers the schedule that is open now. Released by the next
  *                             nn_media_app_schedule for that channel, when the schedule or the player closes, when
  *                             the channel changes, and by hide. Holding it until the next schedule or hide is safe.
  * Device record               Copied.
- * Player report               The id is copied. The error code is borrowed until the next report of the same session is
- *                             accepted or the player closes.
+ * Player report               Copied. The error code is not kept.
  * Title and id of adopt       Copied.
  * Intents and queries         Borrowed by the host for the callback only.
  *
  * Hide also happens inside the app: on Back, when an adopted session closes, and when the assistant needs the screen.
- * The left callback reports each one, after the release. Hiding an app that is hidden already does nothing.
+ * The left callback reports each one, after the release. Hiding an app that is hidden already does nothing and releases nothing: a TV state
+ * that was sent while hidden stays borrowed.
  *
  * Refused catalogs. Video feeds: while the player is active or exiting. TV lists: while the player exits or plays a video,
  * and while TV plays also every state other than READY, if there is a list already. All: while the app is hidden, or for

@@ -14,6 +14,8 @@ struct nn_player_lvgl {
     lv_point_t down;
     lv_area_t fullscreen, source_rect;
     char report_id[481]; /* 120 UTF-8 code points plus terminator. */
+    char source_id[481]; /* The channel or video that was opened. */
+    uint32_t zoom_key;   /* Of the handle behind the zoom picture. */
     uint64_t now, tap_at;
     uint32_t tick;
     int tap_side, painted_skip;
@@ -28,6 +30,7 @@ struct nn_player_lvgl {
     lv_obj_t *drawer, *title, *programme, *star, *volume_action, *last_action, *bottom, *popover;
     lv_obj_t *level[2], *readout[2], *mute, *sleep, *sleep_left, *schedule_title; /* level: volume and brightness. */
     nn_player_overlay_t painted_popover;
+    int32_t range[2][2]; /* Painted lowest and highest value of each level. */
     nn_channel_drawer_place_t place;
 };
 
@@ -46,8 +49,8 @@ lv_obj_t *nn_player_bar(lv_obj_t *parent, lv_align_t align);
 lv_obj_t *nn_player_action(nn_player_lvgl_t *ui, lv_obj_t *parent, const char *icon, const char *label, int command);
 void nn_player_on_button(lv_event_t *event);
 
-/* Another picture for the plate that covers the panel while the player opens or closes. */
-void nn_player_zoom_refresh(nn_player_lvgl_t *ui);
+/* The picture that covers the panel while the player opens or closes: another list, or with a handle, that picture. */
+void nn_player_zoom_refresh(nn_player_lvgl_t *ui, nn_model_image_handle_t handle);
 lv_obj_t *nn_player_live(const nn_player_lvgl_t *ui, lv_obj_t *parent);
 
 void nn_player_tv_top(nn_player_lvgl_t *ui, lv_obj_t *top, lv_obj_t *labels);

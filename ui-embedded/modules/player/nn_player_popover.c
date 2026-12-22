@@ -87,6 +87,13 @@ static void refresh_level(nn_player_lvgl_t *ui, int which)
     if (!slider || lv_obj_has_state(slider, LV_STATE_PRESSED)) return;
     const bool usable = level->ready && !level->pending;
     const int value = (int)level->value;
+    const int32_t min = (int32_t)level->min, max = (int32_t)level->max;
+    if (max > min && (min != ui->range[which][0] || max != ui->range[which][1])) {
+        ui->range[which][0] = min;
+        ui->range[which][1] = max;
+        nn_slider_set_range(slider, min, max);
+    }
+    nn_slider_set_step(slider, level->step ? (int32_t)level->step : 1);
     if (nn_slider_get_value(slider) != value) nn_slider_set_value(slider, value);
     if (lv_obj_has_state(slider, LV_STATE_DISABLED) == usable) lv_obj_set_state(slider, LV_STATE_DISABLED, !usable);
     char text[8] = "--";
@@ -97,11 +104,9 @@ static void refresh_level(nn_player_lvgl_t *ui, int which)
 static void add_level(nn_player_lvgl_t *ui, lv_obj_t *row, int which)
 {
     const nn_tokens_t *t = nn_ui_tokens();
-    const nn_model_media_level_t *level = level_of(ui, which);
     lv_obj_t *slider = ui->level[which] = nn_slider_create(row);
     lv_obj_set_flex_grow(slider, 1);
-    if (level->max > level->min) nn_slider_set_range(slider, (int32_t)level->min, (int32_t)level->max);
-    nn_slider_set_step(slider, level->step ? (int32_t)level->step : 1);
+    ui->range[which][0] = ui->range[which][1] = 0;
     lv_obj_add_event_cb(slider, drag, LV_EVENT_VALUE_CHANGED, ui);
     lv_obj_add_event_cb(slider, drag, LV_EVENT_READY, ui);
     ui->readout[which] = caption(row, "");

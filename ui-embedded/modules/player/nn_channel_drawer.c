@@ -21,8 +21,9 @@ enum { ROWS_MAX = 16, UNBOUND = -1, BYTES_PER_PIXEL = 2 };
 typedef struct {
     lv_obj_t *tile;
     int32_t bound; /* Position in the filtered list. */
-    const lv_image_dsc_t *source;
-    nn_model_image_handle_t logo;
+    /* What the picture was made from, to compare only: a row outlives the list. */
+    uintptr_t source;
+    uint32_t logo;
     bool stale; /* The picture must be read again. */
     lv_image_dsc_t small;
 } slot_t;
@@ -30,7 +31,6 @@ typedef struct {
 typedef struct {
     nn_channel_drawer_config_t config;
     nn_channel_drawer_place_t *place;
-    nn_tv_groups_t groups;
     lv_obj_t *root, *chips, *list, *spacer, *status, *page, *up, *down;
     slot_t slots[ROWS_MAX];
     int32_t slot_count, page_rows, row_height;
@@ -78,19 +78,32 @@ static const lv_image_dsc_t *shrink(slot_t *slot, const lv_image_dsc_t *image, i
 
 /* ---- Rows ---- */
 
+/* From the list that is current now, or NULL. */
 static const nn_model_channel_t *channel_at(const drawer_t *d, int32_t position)
 {
-    return d->config.channels(d->config.ctx)->channels + d->shown[position];
+    const nn_model_channel_catalog_t *catalog = d->config.channels(d->config.ctx);
+    if (position < 0 || position >= d->shown_count || !catalog || d->shown[position] >= catalog->channels_count) return NULL;
+    return catalog->channels + d->shown[position];
+}
+
+static void clear_picture(slot_t *slot)
+{
+    if (slot->source) nn_channel_tile_set_image(slot->tile, NULL);
+    slot->source = 0;
+    slot->logo = 0;
 }
 
 static void bind(drawer_t *d, slot_t *slot, int32_t position)
 {
-    const bool used = position < d->shown_count;
+    const nn_model_channel_t *channel = channel_at(d, position);
+    const bool used = channel != NULL;
     const bool moved = slot->bound != position;
     slot->bound = used ? position : UNBOUND;
     if (lv_obj_has_flag(slot->tile, LV_OBJ_FLAG_HIDDEN) == used) lv_obj_set_hidden(slot->tile, !used);
-    if (!used) return;
-    const nn_model_channel_t *channel = channel_at(d, position);
+    if (!used) {
+        clear_picture(slot);
+        return;
+    }
     const nn_model_tv_state_t *state = d->config.state(d->config.ctx);
     const char *current = d->config.current(d->config.ctx);
     const nn_channel_tile_content_t content = {
@@ -101,9 +114,10 @@ static void bind(drawer_t *d, slot_t *slot, int32_t position)
     };
     nn_channel_tile_set(slot->tile, &content);
     const lv_image_dsc_t *image = channel->logo && d->config.image ? d->config.image(d->config.ctx, channel->logo) : NULL;
-    if (moved || slot->stale || image != slot->source || channel->logo != slot->logo) {
-        slot->source = image;
-        slot->logo = channel->logo;
+    const uint32_t logo = channel->logo ? nn_text_key(NN_TEXT_KEY, channel->logo) : 0;
+    if (moved || slot->stale || (uintptr_t)image != slot->source || logo != slot->logo) {
+        slot->source = (uintptr_t)image;
+        slot->logo = logo;
         slot->stale = false;
         nn_channel_tile_set_image(slot->tile, image ?
             shrink(slot, image, nn_channel_tile_image_size(NN_CHANNEL_TILE_LAYOUT_ROW)) : NULL);
@@ -190,7 +204,8 @@ static void picked(lv_event_t *event)
     }
     for (int32_t i = 0; i < d->slot_count; i++) {
         if (d->slots[i].tile != tile || d->slots[i].bound == UNBOUND) continue;
-        d->config.pick(d->config.ctx, channel_at(d, d->slots[i].bound)->id);
+        const nn_model_channel_t *channel = channel_at(d, d->slots[i].bound);
+        if (channel) d->config.pick(d->config.ctx, channel->id);
         return; /* The owner may have closed the drawer. */
     }
 }
@@ -224,11 +239,12 @@ static void filter_changed(lv_event_t *event)
     move_to(d, 0);
 }
 
-static void build_chips(drawer_t *d, const nn_model_channel_catalog_t *catalog)
+static nn_tv_groups_t build_chips(drawer_t *d, const nn_model_channel_catalog_t *catalog)
 {
-    d->groups = nn_tv_groups(catalog); /* The names borrow the new catalog. */
-    nn_tv_chips(d->chips, &d->groups, d->config.vi, filter_changed, d);
-    if (d->place->filter >= NN_TV_FILTER_GROUPS + d->groups.count) d->place->filter = NN_TV_FILTER_ALL;
+    const nn_tv_groups_t groups = nn_tv_groups(catalog);
+    nn_tv_chips(d->chips, &groups, d->config.vi, filter_changed, d);
+    if (d->place->filter >= NN_TV_FILTER_GROUPS + groups.count) d->place->filter = NN_TV_FILTER_ALL;
+    return groups;
 }
 
 static void show_status(drawer_t *d, bool loading)
@@ -251,7 +267,7 @@ void nn_channel_drawer_refresh(lv_obj_t *root)
     drawer_t *d = lv_obj_get_user_data(root);
     const nn_model_channel_catalog_t *catalog = d->config.channels(d->config.ctx);
     const size_t total = catalog ? catalog->channels_count : 0;
-    if (catalog) build_chips(d, catalog);
+    const nn_tv_groups_t groups = catalog ? build_chips(d, catalog) : (nn_tv_groups_t){0};
     lv_free(d->shown);
     d->shown = total ? lv_malloc(total * sizeof(*d->shown)) : NULL;
     d->shown_count = 0;
@@ -259,7 +275,7 @@ void nn_channel_drawer_refresh(lv_obj_t *root)
     const nn_model_tv_state_t *state = d->config.state(d->config.ctx);
     const char *current_id = d->config.current(d->config.ctx);
     for (size_t i = 0; d->shown && i < total; i++) {
-        if (!nn_tv_matches(catalog->channels + i, d->place->filter, &d->groups, state)) continue;
+        if (!nn_tv_matches(catalog->channels + i, d->place->filter, &groups, state)) continue;
         if (current_id && !strcmp(catalog->channels[i].id, current_id)) current = d->shown_count;
         d->shown[d->shown_count++] = (uint16_t)i;
     }
@@ -385,10 +401,8 @@ lv_obj_t *nn_channel_drawer_create(lv_obj_t *parent, const nn_channel_drawer_con
 void nn_channel_drawer_forget_picture(lv_obj_t *root, nn_model_image_handle_t handle)
 {
     drawer_t *d = lv_obj_get_user_data(root);
-    for (int32_t i = 0; i < d->slot_count; i++) {
-        slot_t *slot = d->slots + i;
-        slot->stale |= !handle || (slot->logo && !strcmp(slot->logo, handle));
-    }
+    const uint32_t logo = nn_text_key(NN_TEXT_KEY, handle);
+    for (int32_t i = 0; i < d->slot_count; i++) d->slots[i].stale |= d->slots[i].logo == logo;
 }
 
 size_t nn_channel_drawer_first(lv_obj_t *drawer)

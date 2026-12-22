@@ -8,6 +8,7 @@
 #include "nn_media_action.h"
 #include "nn_empty_state.h"
 #include "nn_slider.h"
+#include "test_media_lifetime.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -323,6 +324,8 @@ static void advance(uint32_t ms)
         lv_timer_handler();
     }
 }
+
+void test_advance(uint32_t ms) { advance(ms); }
 
 static void count_delete(lv_event_t *event)
 {
@@ -1517,7 +1520,15 @@ static void test_opening_picture(void)
     picture_of[0] = pictures;
     nn_media_app_image_ready(app, "logo-a");
     plate = lv_obj_get_child(nn_player_lvgl_root(nn_media_app_player(app)), 1);
-    CHECK(lv_image_get_src(lv_obj_get_child(plate, 0)) == pictures);
+    lv_obj_t *photo = lv_obj_get_child(plate, 0);
+    CHECK(lv_image_get_src(photo) == pictures);
+    unsigned deleted = 0;
+    lv_obj_add_event_cb(photo, count_delete, LV_EVENT_DELETE, &deleted);
+    nn_media_app_image_ready(app, "logo-b"); /* Another channel, and a list without changes. */
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, &new_list.catalog));
+    CHECK(!deleted);
+    nn_media_app_image_ready(app, "logo-a");
+    CHECK(deleted == 1);
     nn_media_app_destroy(app);
 }
 
@@ -1572,6 +1583,9 @@ static void test_kept_popover(void)
     touch.down = false;
     advance(80);
     CHECK(last_intent.kind == NN_MEDIA_VOLUME && last_intent.value >= 90);
+    /* A new range reaches the open slider. */
+    nn_media_app_set_device(app, &(nn_model_media_device_t){ .volume = { .ready = true, .value = 180, .max = 200, .step = 10 } });
+    CHECK(!deleted && nn_slider_get_value(slider) == 180);
 
     nn_player_lvgl_show(ui, NN_PLAYER_OVERLAY_SCHEDULE);
     CHECK(deleted == 1);
@@ -1628,6 +1642,8 @@ static void test_long_texts(void)
             device.now_s++;
             nn_media_app_set_device(app, &device);
             nn_media_app_set_tv(app, &state);
+            CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, &old_list.catalog));
+            nn_media_app_image_ready(app, "elsewhere-b");
             play(app, "ch-3", NN_MODEL_PLAYER_STATE_PLAYING);
             advance(100);
         }
@@ -1701,6 +1717,7 @@ int main(void)
     test_opening_picture();
     test_reused_picture();
     puts("ok   F21 lifetimes: refused and accepted lists, hidden state, another catalog, opening and reused pictures");
+    test_media_lifetime();
     test_kept_popover();
     test_long_texts();
     test_late_title();

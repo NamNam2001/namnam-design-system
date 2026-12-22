@@ -11,6 +11,7 @@ typedef struct {
     const lv_image_dsc_t *image;
     uint64_t number;
     bool live;
+    nn_model_image_handle_t handle; /* Of the image. Like the rest, it is read during the lookup's caller only. */
 } nn_player_media_t;
 
 /* How the channel drawer moves. Scrolling over live video may be too slow for a panel; then use pages. */
@@ -76,7 +77,7 @@ void nn_player_lvgl_set_tv(nn_player_lvgl_t *ui, const nn_model_tv_state_t *stat
 /* Ignored unless id is the channel whose schedule is open. */
 void nn_player_lvgl_set_schedule(nn_player_lvgl_t *ui, const char *id, nn_player_schedule_state_t state,
                                  const nn_model_tv_schedule_t *schedule);
-/* There is another channel list. Nothing refers to the old one or its pictures after this. */
+/* There is another channel list. Only what differs is painted, and nothing refers to the old list or its pictures. */
 void nn_player_lvgl_refresh(nn_player_lvgl_t *ui);
 /* The picture of this handle changed, possibly behind the same descriptor. */
 void nn_player_lvgl_image_ready(nn_player_lvgl_t *ui, nn_model_image_handle_t handle);

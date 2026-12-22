@@ -242,7 +242,8 @@ void nn_player_lvgl_set_schedule(nn_player_lvgl_t *ui, const char *id, nn_player
 
 void nn_player_lvgl_image_ready(nn_player_lvgl_t *ui, nn_model_image_handle_t handle)
 {
-    nn_player_zoom_refresh(ui);
+    if (!handle) return;
+    nn_player_zoom_refresh(ui, handle);
     if (!ui->drawer) return;
     nn_channel_drawer_forget_picture(ui->drawer, handle);
     nn_channel_drawer_refresh(ui->drawer);
@@ -252,5 +253,6 @@ void nn_player_lvgl_refresh(nn_player_lvgl_t *ui)
 {
     refresh_actions(ui);
     nn_player_popover_refresh(ui);
-    nn_player_lvgl_image_ready(ui, NULL);
+    nn_player_zoom_refresh(ui, NULL);
+    if (ui->drawer) nn_channel_drawer_refresh(ui->drawer);
 }
