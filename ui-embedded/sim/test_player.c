@@ -337,6 +337,8 @@ static size_t check_blocks(nn_player_lvgl_t *ui)
     lv_area_t areas[BLOCKS];
     const size_t count = nn_player_lvgl_blocks(ui, areas, BLOCKS);
     size_t painted = 0;
+    for (size_t i = 0; i < count; i++) CHECK(areas[i].x1 >= 0 && areas[i].x1 <= areas[i].x2 && areas[i].x2 < WIDTH &&
+        areas[i].y1 >= 0 && areas[i].y1 <= areas[i].y2 && areas[i].y2 < HEIGHT);
     for (int32_t y = 0; y < HEIGHT; y++) for (int32_t x = 0; x < WIDTH; x++) {
         if (!(plane_pixels[y * WIDTH + x] >> 24)) continue;
         painted++;
@@ -346,6 +348,24 @@ static size_t check_blocks(nn_player_lvgl_t *ui)
     CHECK(nn_player_lvgl_blocks(ui, &one, 1) == (count ? 1 : 0));
     for (size_t i = 0; i < count; i++) CHECK(one.x1 <= areas[i].x1 && one.y2 >= areas[i].y2);
     return painted;
+}
+
+/* Tears an app down while video plays, by its own call or with its parent. */
+static void test_teardown(lv_obj_t *plane, bool with_parent)
+{
+    lv_obj_t *parent = lv_obj_create(lv_layer_top());
+    const nn_media_config_t config = { .reduced_motion = true };
+    nn_media_app_t *app = nn_media_app_create(parent, &config);
+    CHECK(nn_media_app_adopt(app, NN_MODEL_MEDIA_KIND_TV, "ch-1", NULL));
+    nn_player_lvgl_set_plane(nn_media_app_player(app), plane);
+    CHECK(lv_obj_get_child_count(plane) == 1);
+    if (!with_parent) {
+        nn_media_app_destroy(app);
+        CHECK(lv_obj_get_child_count(parent) == 0);
+    }
+    lv_obj_delete(parent);
+    CHECK(lv_obj_get_child_count(plane) == 0);
+    advance(100); /* A leaked timer would use the freed app. */
 }
 
 static void test_plane(void)
@@ -491,7 +511,31 @@ static void test_plane(void)
     nn_media_app_report(app, &report);
     advance(times.fade + 60);
     CHECK(left_calls == 2 && !nn_media_app_info(app).visible);
+
+    /* Opening a catalog replaces such a session without leaving in between. */
+    CHECK(nn_media_app_adopt(app, NN_MODEL_MEDIA_KIND_TV, "ch-1", NULL));
+    const unsigned closes = sent_closes;
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_YT);
+    CHECK(sent_closes == closes + 1 && left_calls == 2 && nn_media_app_info(app).visible);
+    CHECK(!lv_obj_has_flag(lv_obj_get_child(nn_media_app_root(app), 0), LV_OBJ_FLAG_HIDDEN));
+
+    /* A title over 480 bytes ends at a character boundary. Its letters take three bytes and start at 0, 1 or 2. */
+    enum { LETTERS = 170, KEPT_BYTES = 480 };
+    for (size_t shift = 0; shift < 3; shift++) {
+        char title[3 * LETTERS + 3];
+        memset(title, 'x', shift);
+        for (size_t i = 0; i < LETTERS; i++) memcpy(title + shift + 3 * i, u8"\u1ebf", 3);
+        title[shift + 3 * LETTERS] = 0;
+        CHECK(nn_media_app_adopt(app, NN_MODEL_MEDIA_KIND_YT, "adoptedYT02", title));
+        lv_obj_t *top = lv_obj_get_child(lv_obj_get_child(nn_player_lvgl_root(ui), -1), 0);
+        const char *shown = lv_label_get_text(lv_obj_get_child(lv_obj_get_child(top, 1), 0));
+        CHECK(strlen(shown) == shift + (KEPT_BYTES - shift) / 3 * 3);
+        CHECK(!memcmp(shown, title, strlen(shown)));
+        nn_player_lvgl_abort(ui);
+    }
     nn_media_app_destroy(app);
+    test_teardown(plane, false);
+    test_teardown(plane, true);
     lv_display_delete(display);
     puts("ok   F21 video plane: painted blocks, no idle redraws, late images, retained scroll, adopt, abort and cut transitions");
 }

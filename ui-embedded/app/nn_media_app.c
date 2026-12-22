@@ -171,15 +171,25 @@ static void close_catalog(lv_event_t *event)
     nn_media_app_hide(lv_event_get_user_data(event));
 }
 
+static void copy_text(char *out, size_t size, const char *text)
+{
+    size_t length = 0;
+    while (length < size - 1 && text[length]) length++;
+    /* The first byte left out must start a character. */
+    while (length && ((unsigned char)text[length] & 0xC0) == 0x80) length--;
+    memcpy(out, text, length);
+    out[length] = 0;
+}
+
 static bool begin_session(nn_media_app_t *app, const char *id, nn_player_media_t media)
 {
     const size_t length = strlen(id);
     if (length >= sizeof(app->session_id) || nn_player_lvgl_model(app->player)->phase != NN_PLAYER_CLOSED) return false;
     memcpy(app->session_id, id, length + 1);
-    lv_snprintf(app->opened_title, sizeof(app->opened_title), "%s", media.title);
+    copy_text(app->opened_title, sizeof(app->opened_title), media.title);
     media.title = app->opened_title;
     if (media.now) {
-        lv_snprintf(app->opened_now, sizeof(app->opened_now), "%s", media.now);
+        copy_text(app->opened_now, sizeof(app->opened_now), media.now);
         media.now = app->opened_now;
     }
     app->opened_media = media;
@@ -255,7 +265,11 @@ static void draw(nn_media_app_t *app)
 
 static void release(lv_event_t *event)
 {
-    lv_free(lv_event_get_user_data(event));
+    nn_media_app_t *app = lv_event_get_user_data(event);
+    /* On a video plane the player is not a child, so the deletion would miss it. */
+    lv_obj_t *player = app->player ? nn_player_lvgl_root(app->player) : NULL;
+    if (player && lv_obj_get_parent(player) != app->root) lv_obj_delete(player);
+    lv_free(app);
 }
 
 nn_media_app_t *nn_media_app_create(lv_obj_t *parent, const nn_media_config_t *config)
@@ -284,9 +298,9 @@ nn_media_app_t *nn_media_app_create(lv_obj_t *parent, const nn_media_config_t *c
 void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind)
 {
     const nn_tokens_t *t = nn_ui_tokens();
+    app->adopted = false; /* Before the abort, which would otherwise leave the app. */
     nn_player_lvgl_abort(app->player);
     app->kind = kind;
-    app->adopted = false;
     app->field = app->keys = app->clear_button = NULL;
     lv_obj_clean(app->catalog);
     lv_obj_remove_flag(app->root, LV_OBJ_FLAG_HIDDEN);
@@ -357,6 +371,7 @@ void nn_media_app_hide(nn_media_app_t *app)
 void nn_media_app_destroy(nn_media_app_t *app)
 {
     if (!app) return;
+    nn_player_lvgl_set_plane(app->player, NULL);
     nn_media_app_hide(app);
     lv_obj_delete(app->root);
 }

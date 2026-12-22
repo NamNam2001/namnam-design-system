@@ -495,13 +495,17 @@ void nn_player_lvgl_set_plane(nn_player_lvgl_t *ui, lv_obj_t *plane)
     paint(ui, true);
 }
 
-static size_t add_block(lv_obj_t *obj, lv_area_t *areas, size_t capacity, size_t count)
+static size_t add_block(lv_obj_t *obj, const lv_area_t *bounds, lv_area_t *areas, size_t capacity, size_t count)
 {
     if (!obj || lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN)) return count;
     lv_area_t area;
     lv_obj_get_coords(obj, &area);
     const int32_t rim = nn_ui_tokens()->stroke_focus; /* Anti-aliased edges and rings. */
-    lv_area_increase(&area, rim, rim);
+    area = (lv_area_t){
+        LV_MAX(area.x1 - rim, bounds->x1), LV_MAX(area.y1 - rim, bounds->y1),
+        LV_MIN(area.x2 + rim, bounds->x2), LV_MIN(area.y2 + rim, bounds->y2),
+    };
+    if (area.x1 > area.x2 || area.y1 > area.y2) return count;
     if (count < capacity) {
         areas[count] = area;
         return count + 1;
@@ -519,12 +523,14 @@ size_t nn_player_lvgl_blocks(const nn_player_lvgl_t *ui, lv_area_t *areas, size_
     size_t count = 0;
     if (!capacity || lv_obj_has_flag(ui->root, LV_OBJ_FLAG_HIDDEN)) return 0;
     lv_obj_update_layout(ui->root);
-    count = add_block(ui->backdrop, areas, capacity, count);
-    count = add_block(ui->frame, areas, capacity, count);
-    count = add_block(ui->zoom, areas, capacity, count);
+    lv_area_t bounds; /* The root covers the plane. */
+    lv_obj_get_coords(ui->root, &bounds);
+    count = add_block(ui->backdrop, &bounds, areas, capacity, count);
+    count = add_block(ui->frame, &bounds, areas, capacity, count);
+    count = add_block(ui->zoom, &bounds, areas, capacity, count);
     const uint32_t children = lv_obj_get_child_count(ui->controls);
     for (uint32_t i = 0; i < children; i++)
-        count = add_block(lv_obj_get_child(ui->controls, (int32_t)i), areas, capacity, count);
+        count = add_block(lv_obj_get_child(ui->controls, (int32_t)i), &bounds, areas, capacity, count);
     return count;
 }
 
