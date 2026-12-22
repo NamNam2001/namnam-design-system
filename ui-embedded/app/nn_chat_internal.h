@@ -20,6 +20,7 @@ struct nn_chat_app {
     int16_t offset;
     char hm[8];
     bool dirty, messages, theme_dirty, network_dirty, stop_toast_shown;
+    bool behind; /* The screen below the media app is out of date. */
     lv_obj_t *footer, *toast;
     lv_obj_t *shade, *panel_time, *month_grid, *network_list;
     lv_obj_t *panel_slider[2], *panel_readout[2];
@@ -27,7 +28,8 @@ struct nn_chat_app {
     lv_obj_t *wifi_row, *wifi_note, *wifi_saved, *voice_dot, *header_network;
     lv_obj_t *panel_wifi, *panel_voice, *panel_mute, *panel_toggle;
     lv_obj_t *panel_saving[2], *panel_volume_icon;
-    lv_indev_t *pointer;
+    lv_indev_t *pointer, *plane_pointer;
+    lv_obj_t *plane; /* Holds the player and the quick controls while video has the panel. */
     nn_chat_gesture_t gesture;
     bool suppress_click, dragging;
     nn_chat_action_t actions[24];
@@ -54,6 +56,7 @@ const char *nn_chat_theme_label(app_t *a, nn_chat_theme_t mode);
 void nn_chat_refresh_theme(app_t *a);
 void nn_chat_attach_pointer(app_t *a);
 void nn_chat_detach_pointer(app_t *a);
+void nn_chat_detach_plane(app_t *a);
 void nn_chat_month_header(app_t *a, uint32_t ym, const char *title);
 void nn_chat_controls_tap(uint32_t id, void *context);
 void nn_chat_update_voice_dot(app_t *a, lv_obj_t *dot);

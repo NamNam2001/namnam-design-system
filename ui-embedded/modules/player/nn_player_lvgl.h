@@ -42,6 +42,9 @@ void nn_player_lvgl_abort(nn_player_lvgl_t *ui);
  * and with NULL back to the parent given at create. The plane belongs to the host,
  * covers the same panel and must outlive the stay. Input follows the plane. */
 void nn_player_lvgl_set_plane(nn_player_lvgl_t *ui, lv_obj_t *plane);
+/* An object of the host that lies over the player on the plane, or NULL. It takes the place of the controls, and
+ * counts as painted. Remove it before it is deleted. */
+void nn_player_lvgl_set_cover(nn_player_lvgl_t *ui, const lv_obj_t *cover);
 /* Panel areas that may hold painted pixels, so the host can blend only those.
  * Writes at most capacity (at least 1) areas; the last one absorbs any excess. */
 size_t nn_player_lvgl_blocks(const nn_player_lvgl_t *ui, lv_area_t *areas, size_t capacity);

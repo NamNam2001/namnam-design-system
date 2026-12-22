@@ -423,6 +423,11 @@ bool nn_media_app_open(nn_media_app_t *app, size_t index)
     return app->results && index < item_count(app) && open_card(app, lv_obj_get_child(app->results, (int32_t)index));
 }
 
+bool nn_media_app_editing(const nn_media_app_t *app)
+{
+    return app->keys && lv_obj_is_visible(app->keys);
+}
+
 bool nn_media_app_adopt(nn_media_app_t *app, nn_model_media_kind_t kind, const char *id, const char *title)
 {
     const nn_player_media_t media = { .title = title ? title : id, .live = kind == NN_MODEL_MEDIA_KIND_TV };

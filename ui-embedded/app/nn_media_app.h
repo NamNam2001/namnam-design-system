@@ -38,6 +38,8 @@ bool nn_media_app_image_size(const nn_media_app_t *app, int32_t *width, int32_t 
 /* The same path as the field and Enter, or a tap on a card. False when not possible now. */
 bool nn_media_app_search(nn_media_app_t *app, const char *query);
 bool nn_media_app_open(nn_media_app_t *app, size_t index);
+/* True while the search keyboard is open. */
+bool nn_media_app_editing(const nn_media_app_t *app);
 /* Shows the player for a session that was started elsewhere. Closing it returns to what was visible before.
  * The title is copied. False while another player is open. */
 bool nn_media_app_adopt(nn_media_app_t *app, nn_model_media_kind_t kind, const char *id, const char *title);

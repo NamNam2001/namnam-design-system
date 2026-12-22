@@ -1,6 +1,7 @@
 #include "nn_media_app.h"
 #include "nn_chat_app.h"
 #include "nn_content_font.h"
+#include "nn_dialog.h"
 #include "nn_media_card.h"
 
 #include <stdio.h>
@@ -612,6 +613,188 @@ static void test_assistant(void)
     puts("ok   F21 chatbot: a conversation closes the media app, periodic reports do not");
 }
 
+static struct { lv_point_t at; bool down; } touch;
+
+static void read_touch(lv_indev_t *input, lv_indev_data_t *data)
+{
+    LV_UNUSED(input);
+    data->point = touch.at;
+    data->state = touch.down ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
+}
+
+static void drag(nn_chat_app_t *chat, int32_t x, int32_t from, int32_t to)
+{
+    enum { STEPS = 8, STEP_MS = 40 };
+    touch.down = true;
+    for (int i = 0; i <= STEPS; i++) {
+        touch.at = (lv_point_t){ x, from + (to - from) * i / STEPS };
+        advance(STEP_MS);
+    }
+    touch.down = false;
+    advance(STEP_MS);
+    nn_chat_app_poll(chat, tick_ms);
+    advance(STEP_MS);
+}
+
+static bool panel_open(nn_chat_app_t *chat) { return nn_chat_app_state(chat)->panel; }
+
+static nn_chat_app_t *quick_chat;
+static void leave_plane(void *ctx, nn_media_app_t *app)
+{
+    LV_UNUSED(ctx);
+    LV_UNUSED(app);
+    left_calls++;
+    nn_chat_app_set_plane(quick_chat, NULL);
+}
+
+static lv_indev_t *touch_device(lv_display_t *display)
+{
+    lv_indev_t *input = lv_indev_create();
+    lv_indev_set_type(input, LV_INDEV_TYPE_POINTER);
+    lv_indev_set_read_cb(input, read_touch);
+    lv_indev_set_display(input, display);
+    return input;
+}
+
+/* Pulls down from the top edge, checks that the contact did nothing else, and closes again. */
+static void check_list(nn_chat_app_t *chat, nn_media_app_t *app)
+{
+    lv_obj_t *results = nn_media_app_results(app);
+    lv_obj_scroll_to_y(results, 60, LV_ANIM_OFF);
+    lv_obj_t *layer = lv_layer_top();
+    const int32_t starts[] = { 30, 300, 700 }; /* Back, the title or search field, and the rest of the header. */
+    for (size_t i = 0; i < sizeof(starts) / sizeof(*starts); i++) {
+        drag(chat, starts[i], 10, 200);
+        CHECK(panel_open(chat) && nn_media_app_info(app).visible && !nn_media_app_editing(app));
+        CHECK(lv_obj_get_index(nn_media_app_root(app)) < (int32_t)lv_obj_get_child_count(layer) - 1);
+        CHECK(nn_media_app_results(app) == results && lv_obj_get_scroll_y(results) == 60);
+        if (i) drag(chat, 400, 470, 470); /* A tap outside. */
+        else drag(chat, 400, 470, 300);
+        CHECK(!panel_open(chat) && nn_media_app_info(app).visible && lv_obj_get_scroll_y(results) == 60);
+        CHECK(nn_player_lvgl_model(nn_media_app_player(app))->phase == NN_PLAYER_CLOSED);
+    }
+    if (nn_media_app_info(app).kind == NN_MODEL_MEDIA_KIND_TV) drag(chat, 300, 30, 220); /* Below the edge. */
+    drag(chat, 300, 400, 250);
+    CHECK(!panel_open(chat) && lv_obj_get_scroll_y(results) > 60);
+}
+
+static void test_quick_controls(void)
+{
+    lv_display_t *main_display = lv_display_get_default();
+    lv_display_t *display = lv_display_create(WIDTH, HEIGHT);
+    lv_display_set_color_format(display, LV_COLOR_FORMAT_ARGB8888);
+    lv_display_set_buffers(display, plane_pixels, NULL, sizeof(plane_pixels), LV_DISPLAY_RENDER_MODE_DIRECT);
+    lv_display_set_flush_cb(display, flush_plane);
+    lv_obj_t *plane = lv_display_get_screen_active(display);
+    lv_obj_remove_style_all(plane);
+    lv_obj_remove_flag(plane, LV_OBJ_FLAG_SCROLLABLE);
+    lv_display_set_default(main_display);
+    lv_indev_t *main_input = touch_device(main_display);
+
+    left_calls = sent_opens = sent_closes = 0;
+    const nn_hal_t hal = { .wall_clock = no_clock };
+    const nn_media_config_t media = { .reduced_motion = true, .send = count_intent, .left = leave_plane };
+    const nn_chat_config_t config = { .media = &media, .request_ms = 1000 };
+    lv_obj_t *screen = lv_obj_create(NULL);
+    lv_screen_load(screen);
+    nn_chat_app_t *chat = quick_chat = nn_chat_app_create(screen, &hal, &config);
+    nn_media_app_t *app = nn_chat_app_media(chat);
+    nn_chat_app_event(chat, &(nn_chat_event_t){ .kind = NN_CHAT_NETWORK,
+        .data.network = { .wifi = NN_CHAT_CONNECTED, .online = true, .ssid = "Lab", .saved = "Lab" } }, tick_ms);
+    nn_chat_app_event(chat, &(nn_chat_event_t){ .kind = NN_CHAT_APPS }, tick_ms);
+    nn_chat_app_poll(chat, tick_ms);
+
+    nn_model_channel_t channels[24];
+    nn_model_video_item_t videos[12];
+    char ids[24][8];
+    for (int i = 0; i < 24; i++) {
+        lv_snprintf(ids[i], sizeof(ids[i]), "id-%d", i);
+        channels[i] = (nn_model_channel_t){ .id = ids[i], .name = "Channel", .number = (uint64_t)i + 1, .logo = "x" };
+        if (i < 12) videos[i] = (nn_model_video_item_t){ .id = ids[i], .title = "Video", .channel = "Maker", .thumb = "x" };
+    }
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_YT);
+    CHECK(nn_media_app_search(app, "music"));
+    const nn_model_video_feed_t feed = { .items = videos, .items_count = 12 };
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_YT, NN_MEDIA_CATALOG_READY, &feed, NULL));
+    advance(50);
+    check_list(chat, app);
+    CHECK(!strcmp(nn_media_app_info(app).query, "music"));
+
+    /* A tap in the edge still reaches the header, and the keyboard keeps every contact. */
+    lv_area_t header;
+    lv_obj_get_coords(lv_obj_get_child(lv_obj_get_child(nn_media_app_root(app), 0), 0), &header);
+    drag(chat, 300, header.y1 + 14, header.y1 + 14);
+    CHECK(nn_media_app_editing(app));
+    drag(chat, 300, 10, 200);
+    CHECK(!panel_open(chat));
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_TV);
+    const nn_model_channel_catalog_t catalog = { channels, 24 };
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, &catalog));
+    advance(50);
+    check_list(chat, app);
+
+    /* Over video. Neither channel steps nor closing may follow from the pull. */
+    nn_player_lvgl_t *ui = nn_media_app_player(app);
+    for (int tv = 1; tv >= 0; tv--) {
+        const nn_model_media_kind_t kind = tv ? NN_MODEL_MEDIA_KIND_TV : NN_MODEL_MEDIA_KIND_YT;
+        if (tv) CHECK(nn_media_app_open(app, 0));
+        else CHECK(nn_media_app_adopt(app, kind, "id-0", "Video"));
+        lv_indev_t *input = touch_device(display);
+        lv_indev_enable(main_input, false); /* The host sends touches to one display. */
+        nn_chat_app_set_plane(chat, plane);
+        nn_chat_app_poll(chat, tick_ms);
+        nn_model_player_report_t report = { .kind = kind, .id = "id-0", .state = NN_MODEL_PLAYER_STATE_PLAYING };
+        nn_media_app_report(app, &report);
+        advance(times.controls + 200);
+        CHECK(check_blocks(ui) == 0);
+        const unsigned closes = sent_closes;
+        drag(chat, 400, 10, 200);
+        advance(50);
+        CHECK(panel_open(chat) && sent_closes == closes && nn_player_lvgl_model(ui)->phase == NN_PLAYER_ACTIVE);
+        CHECK(!strcmp(nn_player_lvgl_model(ui)->report.id, "id-0") && check_blocks(ui) > 0);
+        lv_area_t panel;
+        CHECK(nn_player_lvgl_blocks(ui, &panel, 1) == 1 && panel.y1 == 0 && panel.y2 < HEIGHT * 3 / 4);
+        const unsigned still = plane_flushes;
+        advance(2000);
+        CHECK(plane_flushes == still);
+
+        /* A new owner of the panel takes the quick controls along. */
+        nn_chat_app_set_plane(chat, NULL);
+        CHECK(lv_obj_get_child_count(plane) == 0 && panel_open(chat));
+        advance(50);
+        CHECK(check_blocks(ui) == 0 || lv_obj_get_display(nn_player_lvgl_root(ui)) == main_display);
+        nn_chat_app_set_plane(chat, plane);
+        nn_chat_app_poll(chat, tick_ms);
+        CHECK(lv_obj_get_child_count(plane) == 2);
+        drag(chat, 400, 470, 470);
+        advance(50);
+        CHECK(!panel_open(chat) && lv_obj_get_child_count(plane) == 1 && check_blocks(ui) == 0);
+        CHECK(!nn_player_lvgl_model(ui)->controls_visible);
+
+        if (tv) {
+            nn_player_lvgl_action(ui, NN_PLAYER_CLOSE, 0);
+            advance(times.fade + 60);
+            nn_chat_app_set_plane(chat, NULL);
+        } else {
+            /* Wi-Fi leaves the media app from inside a contact on the plane. */
+            drag(chat, 400, 10, 200);
+            advance(50);
+            CHECK(panel_open(chat));
+            nn_chat_app_event(chat, &(nn_chat_event_t){ .kind = NN_CHAT_ASK }, tick_ms);
+            CHECK(!nn_media_app_info(app).visible && left_calls == 1 && lv_obj_get_child_count(plane) == 0);
+            nn_chat_app_poll(chat, tick_ms);
+            CHECK(nn_chat_app_state(chat)->confirm && nn_dialog_is_open());
+        }
+        lv_indev_delete(input);
+        lv_indev_enable(main_input, true);
+    }
+    lv_screen_load(lv_obj_create(NULL));
+    lv_obj_delete(screen);
+    lv_indev_delete(main_input);
+    lv_display_delete(display);
+    puts("ok   F21 quick controls: top edge over both lists and the player, scroll and query kept, keyboard and edge taps");
+}
+
 static void test_content_font(void)
 {
     const uint32_t stacked = 0x1EA4; /* A with circumflex and acute. */
@@ -640,6 +823,7 @@ int main(void)
     test_lvgl();
     test_plane();
     test_assistant();
+    test_quick_controls();
     test_content_font();
     return 0;
 }

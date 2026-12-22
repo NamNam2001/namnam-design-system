@@ -307,7 +307,8 @@ static void panel_range_refresh(app_t *a, unsigned i)
 {
     const nn_chatbot_t *s = &a->model;
     const nn_chat_pending_t *pending = i ? &s->brightness_pending : &s->pending[NN_CHAT_VOLUME];
-    bool ready = i ? s->brightness_ready : s->volume_ready;
+    /* The dimmer lies below the video plane. */
+    bool ready = i ? s->brightness_ready && !a->plane : s->volume_ready;
     int v = pending->id ? pending->desired : i ? s->brightness : s->volume;
     lv_obj_set_hidden(a->panel_saving[i], !pending->id);
     lv_obj_remove_style(a->panel_readout[i], st + (ready ? DIM : TEXT), 0);
@@ -357,7 +358,9 @@ static void next_theme(lv_event_t *e)
 
 void nn_chat_panel_close(app_t *a)
 {
-    if (a->shade) lv_obj_delete(a->shade);
+    if (!a->shade) return;
+    if (a->media) nn_player_lvgl_set_cover(nn_media_app_player(a->media), NULL);
+    lv_obj_delete(a->shade);
     a->shade = a->panel_time = NULL;
     a->theme_tile = NULL;
     a->panel_wifi = a->panel_voice = NULL;
@@ -392,9 +395,11 @@ void nn_chat_panel(app_t *a)
         nn_chat_panel_refresh(a);
         return;
     }
-    lv_obj_t *shade = a->shade = nn_stack(lv_display_get_layer_top(lv_obj_get_display(a->screen)), LV_FLEX_FLOW_COLUMN);
+    lv_obj_t *shade = a->shade = nn_stack(a->plane ? a->plane :
+        lv_display_get_layer_top(lv_obj_get_display(a->screen)), LV_FLEX_FLOW_COLUMN);
     lv_obj_set_height(shade, lv_pct(100));
-    lv_obj_add_style(shade, st + SCRIM, 0);
+    /* The host blends what is painted into every frame. Over video a scrim would add the rest of the panel. */
+    if (!a->plane) lv_obj_add_style(shade, st + SCRIM, 0);
     lv_obj_set_clickable(shade, true);
     lv_obj_set_press_lock(shade, true);
     lv_obj_t *panel = nn_stack(shade, LV_FLEX_FLOW_COLUMN);
@@ -437,17 +442,24 @@ void nn_chat_panel(app_t *a)
     lv_obj_set_style_margin_top(handle, t->space_md, 0);
     lv_obj_set_size(handle, t->control_height_lg, t->space_2xs);
     lv_obj_add_style(handle, st + MARK, 0);
+    if (a->plane) nn_player_lvgl_set_cover(nn_media_app_player(a->media), panel);
 }
 
 /* Run before LVGL's object click. Preserve ordinary taps and let local drags finish. */
-static nn_swipe_owner_t owner(app_t *a, lv_obj_t *target)
+static nn_swipe_owner_t owner(app_t *a, lv_obj_t *target, int32_t y)
 {
     const nn_chatbot_t *s = &a->model;
+    const lv_obj_t *media = a->media ? nn_media_app_root(a->media) : NULL;
+    const lv_obj_t *player = a->media ? nn_player_lvgl_root(nn_media_app_player(a->media)) : NULL;
+    if (a->media && nn_media_app_editing(a->media) && !s->panel) return NN_SWIPE_IGNORE;
     if (a->field || s->confirm || !target) return NN_SWIPE_IGNORE;
     for (lv_obj_t *o = target; o; o = lv_obj_get_parent(o)) {
         if (nn_slider_is(o) || nn_toggle_is(o) || o == a->preferences || o == a->log || o == a->network_list)
             return NN_SWIPE_IGNORE;
         if (o == a->shade) return target == o ? NN_SWIPE_SHADE : NN_SWIPE_PANEL;
+        /* The media app keeps every contact except those from the top edge. */
+        if (o == media || o == player)
+            return y < nn_ui_tokens()->gesture_edge ? NN_SWIPE_TOP : NN_SWIPE_IGNORE;
         if (o == a->month_grid) return NN_SWIPE_MONTH;
         if (o == a->screen)
             return s->launcher ? NN_SWIPE_LAUNCHER : s->route == NN_CHAT_HOME ? NN_SWIPE_HOME : NN_SWIPE_ROUTE;
@@ -480,8 +492,10 @@ static void pointer(lv_event_t *e)
 {
     app_t *a = lv_event_get_user_data(e);
     lv_event_code_t code = lv_event_get_code(e);
+    lv_indev_t *input = lv_event_get_target(e);
     if (code == LV_EVENT_DELETE) {
-        a->pointer = NULL;
+        if (input == a->plane_pointer) a->plane_pointer = NULL;
+        else a->pointer = NULL;
         a->dragging = false;
         return;
     }
@@ -492,19 +506,19 @@ static void pointer(lv_event_t *e)
         return;
     }
     if (code == LV_EVENT_CLICKED || code == LV_EVENT_SHORT_CLICKED) {
-        if (a->suppress_click) lv_indev_stop_processing(a->pointer);
+        if (a->suppress_click) lv_indev_stop_processing(input);
         return;
     }
     if (code != LV_EVENT_PRESSED && code != LV_EVENT_RELEASED) return;
     lv_point_t p;
-    lv_indev_get_point(a->pointer, &p);
+    lv_indev_get_point(input, &p);
     if (code == LV_EVENT_PRESSED) {
         lv_obj_t *target = lv_event_get_param(e);
         const nn_tokens_t *t = nn_ui_tokens();
         nn_swipe_limits_t limits = {t->gesture_edge, t->gesture_travel, t->gesture_cross};
         a->suppress_click = false;
         a->dragging = target && nn_slider_is(target);
-        nn_chat_gesture_start(&a->gesture, owner(a, target), limits, p.x, p.y, lv_obj_get_height(a->screen));
+        nn_chat_gesture_start(&a->gesture, owner(a, target, p.y), limits, p.x, p.y, lv_obj_get_height(a->screen));
     } else {
         a->dragging = false;
         nn_swipe_action_t intent = nn_chat_gesture_end(&a->gesture, p.x, p.y);
@@ -513,22 +527,33 @@ static void pointer(lv_event_t *e)
     }
 }
 
+static lv_indev_t *attach(app_t *a, const lv_display_t *display)
+{
+    for (lv_indev_t *d = lv_indev_get_next(NULL); d; d = lv_indev_get_next(d)) {
+        if (lv_indev_get_type(d) != LV_INDEV_TYPE_POINTER || lv_indev_get_display(d) != display) continue;
+        lv_indev_add_event_cb(d, pointer, LV_EVENT_ALL, a);
+        return d;
+    }
+    return NULL;
+}
+
 void nn_chat_attach_pointer(app_t *a)
 {
     nn_ui_register_styles(styles);
-    if (a->pointer) return;
-    for (lv_indev_t *d = lv_indev_get_next(NULL); d; d = lv_indev_get_next(d)) {
-        if (lv_indev_get_type(d) != LV_INDEV_TYPE_POINTER || lv_indev_get_display(d) != lv_obj_get_display(a->screen))
-            continue;
-        a->pointer = d;
-        lv_indev_add_event_cb(d, pointer, LV_EVENT_ALL, a);
-        break;
-    }
+    if (!a->pointer) a->pointer = attach(a, lv_obj_get_display(a->screen));
+    if (a->plane && !a->plane_pointer) a->plane_pointer = attach(a, lv_obj_get_display(a->plane));
+}
+
+void nn_chat_detach_plane(app_t *a)
+{
+    if (a->plane_pointer) lv_indev_remove_event_cb_with_user_data(a->plane_pointer, pointer, a);
+    a->plane_pointer = NULL;
 }
 
 void nn_chat_detach_pointer(app_t *a)
 {
     if (a->pointer) lv_indev_remove_event_cb_with_user_data(a->pointer, pointer, a);
     a->pointer = NULL;
+    nn_chat_detach_plane(a);
     nn_chat_panel_close(a);
 }

@@ -16,6 +16,7 @@ struct nn_player_lvgl {
     nn_player_t model;
     nn_player_lvgl_config_t config;
     lv_obj_t *home, *root, *backdrop, *source, *frame, *zoom, *controls, *slider, *elapsed, *skip;
+    const lv_obj_t *cover;
     lv_timer_t *timer;
     lv_point_t down;
     lv_area_t fullscreen, source_rect;
@@ -390,12 +391,13 @@ static void touch_frame(lv_event_t *event)
         int32_t dx = up.x - ui->down.x, dy = up.y - ui->down.y;
         const nn_tokens_t *t = nn_ui_tokens();
         bool tv = ui->model.report.kind == NN_MODEL_MEDIA_KIND_TV;
+        lv_area_t rect;
+        lv_obj_get_coords(ui->root, &rect);
+        if (ui->down.y - rect.y1 < t->gesture_edge && dy >= t->gesture_travel) return; /* Opens the quick controls. */
         if (abs(dy) >= t->gesture_travel && abs(dx) <= t->gesture_cross) {
             if (tv) nn_player_lvgl_action(ui, NN_PLAYER_STEP, dy < 0 ? 1 : -1);
             else if (dy > 0) nn_player_lvgl_action(ui, NN_PLAYER_CLOSE, 0);
         } else if (abs(dx) <= t->gesture_cross && abs(dy) <= t->gesture_cross) {
-            lv_area_t rect;
-            lv_obj_get_coords(ui->root, &rect);
             int32_t x = up.x - rect.x1, width = lv_area_get_width(&rect);
             int side = x < width / 3 ? -1 : x > width * 2 / 3 ? 1 : 0;
             if (tv || !side) {
@@ -498,7 +500,13 @@ void nn_player_lvgl_set_plane(nn_player_lvgl_t *ui, lv_obj_t *plane)
     paint(ui, true);
 }
 
-static size_t add_block(lv_obj_t *obj, const lv_area_t *bounds, lv_area_t *areas, size_t capacity, size_t count)
+void nn_player_lvgl_set_cover(nn_player_lvgl_t *ui, const lv_obj_t *cover)
+{
+    ui->cover = cover;
+    show(ui->controls, !cover);
+}
+
+static size_t add_block(const lv_obj_t *obj, const lv_area_t *bounds, lv_area_t *areas, size_t capacity, size_t count)
 {
     if (!obj || lv_obj_has_flag(obj, LV_OBJ_FLAG_HIDDEN)) return count;
     lv_area_t area;
@@ -531,7 +539,8 @@ size_t nn_player_lvgl_blocks(const nn_player_lvgl_t *ui, lv_area_t *areas, size_
     count = add_block(ui->backdrop, &bounds, areas, capacity, count);
     count = add_block(ui->frame, &bounds, areas, capacity, count);
     count = add_block(ui->zoom, &bounds, areas, capacity, count);
-    const uint32_t children = lv_obj_get_child_count(ui->controls);
+    count = add_block(ui->cover, &bounds, areas, capacity, count);
+    const uint32_t children = ui->cover ? 0 : lv_obj_get_child_count(ui->controls);
     for (uint32_t i = 0; i < children; i++)
         count = add_block(lv_obj_get_child(ui->controls, (int32_t)i), &bounds, areas, capacity, count);
     return count;
