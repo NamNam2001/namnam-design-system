@@ -878,6 +878,32 @@ static void compose(app_t *a, const struct tm *date)
     if (s->panel) nn_chat_panel(a);
     confirmation(a);
 }
+static bool media_visible(const app_t *a)
+{
+    return a->media && !lv_obj_has_flag(nn_media_app_root(a->media), LV_OBJ_FLAG_HIDDEN);
+}
+
+/* The media app hides the screen, so only the quick controls need an update. This saves the video a full rebuild. */
+static void compose_above_media(app_t *a)
+{
+    if (a->model.panel) nn_chat_panel(a);
+    else nn_chat_panel_close(a);
+    a->behind = true;
+}
+
+void nn_chat_app_set_plane(app_t *a, lv_obj_t *plane)
+{
+    if (!a->media) return;
+    const bool open = a->shade != NULL;
+    nn_chat_panel_close(a);
+    nn_chat_gesture_cancel(&a->gesture);
+    a->dragging = false;
+    nn_chat_detach_plane(a);
+    a->plane = plane;
+    nn_player_lvgl_set_plane(nn_media_app_player(a->media), plane);
+    if (open && a->model.panel) nn_chat_panel(a);
+}
+
 static void release(lv_event_t *e)
 {
     app_t *a = lv_event_get_user_data(e);
@@ -942,6 +968,13 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
     return a;
 }
 const nn_chatbot_t *nn_chat_app_state(const app_t *a) { return &a->model; }
+nn_media_app_t *nn_chat_app_media(app_t *a) { return a->media; }
+/* What the user would see below the media app and the quick controls. */
+static unsigned view(const nn_chatbot_t *s)
+{
+    return (unsigned)s->route << 8 | (unsigned)s->operation << 4 | (unsigned)s->launcher << 2 |
+           (unsigned)s->calendar << 1 | (unsigned)s->confirm;
+}
 void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
 {
     a->now = now;
@@ -957,7 +990,10 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
         (event->kind == NN_CHAT_RESULT && event->data.result.id &&
          event->data.result.id == a->model.theme_pending.id);
     nn_chat_voice_t voice = a->model.voice;
+    const unsigned below = view(&a->model);
+    const bool talking = nn_chat_active(&a->model);
     nn_chat_request_t r = nn_chat_reduce(&a->model, event, now);
+    if (below != view(&a->model) || (!talking && nn_chat_active(&a->model))) nn_media_app_hide(a->media);
     if (event->kind == NN_CHAT_NETWORK && voice == a->model.voice) {
         a->network_dirty = true;
         return;
@@ -1030,7 +1066,14 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
         }
     }
     if (a->dragging && !s->operation) return;
-    if (a->dirty)
+    const bool covered = media_visible(a);
+    if (a->behind && !covered) {
+        a->behind = false;
+        a->dirty = true;
+    }
+    if (a->dirty && covered)
+        compose_above_media(a);
+    else if (a->dirty)
         compose(a, &date);
     else {
         if (a->network_dirty) refresh_network(a);
@@ -1038,6 +1081,9 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
             transcript(a, lv_obj_get_scroll_bottom(a->log) <= 1, lv_obj_get_scroll_y(a->log));
     }
     if (a->theme_dirty) nn_chat_refresh_theme(a);
+    /* A session that starts elsewhere raises the media app. */
+    if (covered && a->shade && !a->plane && lv_obj_get_index(a->shade) < lv_obj_get_index(nn_media_app_root(a->media)))
+        lv_obj_move_foreground(a->shade);
     bool place_toast = a->dirty || a->theme_dirty;
     if (s->route == NN_CHAT_CHAT && s->stop_error && !a->stop_toast_shown) {
         a->stop_toast_shown = true;

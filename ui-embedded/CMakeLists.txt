@@ -11,6 +11,9 @@ get_filename_component(NN_TOKENS_DIR ${NN_UI_ROOT}/../build/embedded ABSOLUTE)
 file(GLOB NN_TOKEN_TABLES ${NN_TOKENS_DIR}/nn_tokens_*.c)
 
 set(NN_UI_SOURCES
+    ${NN_UI_ROOT}/widgets/nn_content_font.c
+    ${NN_UI_ROOT}/widgets/nn_font_content_18.c
+    ${NN_UI_ROOT}/widgets/nn_font_content_28.c
     ${NN_UI_ROOT}/widgets/nn_media_card.c
     ${NN_UI_ROOT}/widgets/video-card/nn_video_card.c
     ${NN_UI_ROOT}/widgets/channel-tile/nn_channel_tile.c

@@ -120,6 +120,9 @@ nn_player_intent_t nn_player_reduce(nn_player_t *player, nn_player_event_t event
 
 bool nn_player_spinner(const nn_player_t *player, uint64_t now, nn_player_timing_t times)
 {
+    /* Play has the centre while a paused video loads a new position. */
+    if (player->controls_visible && player->report.kind == NN_MODEL_MEDIA_KIND_YT &&
+        player->report.state == NN_MODEL_PLAYER_STATE_PAUSED) return false;
     return player->phase == NN_PLAYER_ACTIVE &&
            ((player->report.state == NN_MODEL_PLAYER_STATE_OPENING && now >= player->opened_at + times.spinner) ||
             player->report.state == NN_MODEL_PLAYER_STATE_BUFFERING || player->report.buffering);

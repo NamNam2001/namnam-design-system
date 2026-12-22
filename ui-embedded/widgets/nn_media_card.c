@@ -1,5 +1,23 @@
 #include "nn_media_card.h"
 #include "nn_badge.h"
+#include "nn_content_font.h"
+
+static void picture(lv_obj_t *plate, const lv_image_dsc_t *image, const char *glyph)
+{
+    if (image) {
+        lv_obj_t *photo = lv_image_create(plate);
+        lv_image_set_src(photo, image);
+        lv_obj_set_size(photo, lv_pct(100), lv_pct(100));
+        lv_image_set_inner_align(photo, LV_IMAGE_ALIGN_COVER);
+        lv_obj_move_to_index(photo, 0);
+    } else if (glyph) {
+        lv_obj_t *mark = lv_label_create(plate);
+        lv_label_set_text(mark, glyph);
+        lv_obj_set_style_text_color(mark, nn_color(nn_ui_tokens()->text_secondary), 0);
+        lv_obj_center(mark);
+        lv_obj_move_to_index(mark, 0);
+    }
+}
 
 lv_obj_t *nn_media_plate(lv_obj_t *parent, const lv_image_dsc_t *image, const char *glyph)
 {
@@ -9,23 +27,48 @@ lv_obj_t *nn_media_plate(lv_obj_t *parent, const lv_image_dsc_t *image, const ch
     lv_obj_remove_flag(plate, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_color(plate, nn_color(t->bg_surface_2), 0);
     lv_obj_set_style_bg_opa(plate, LV_OPA_COVER, 0);
-    if (image) {
-        lv_obj_t *picture = lv_image_create(plate);
-        lv_image_set_src(picture, image);
-        lv_obj_set_size(picture, lv_pct(100), lv_pct(100));
-        lv_image_set_inner_align(picture, LV_IMAGE_ALIGN_COVER);
-    } else if (glyph) {
-        lv_obj_t *mark = lv_label_create(plate);
-        lv_label_set_text(mark, glyph);
-        lv_obj_set_style_text_color(mark, nn_color(t->text_secondary), 0);
-        lv_obj_center(mark);
-    }
+    picture(plate, image, glyph);
     return plate;
 }
 
 lv_obj_t *nn_media_card_image(lv_obj_t *card)
 {
     return lv_obj_get_child(card, 0);
+}
+
+void nn_media_card_image_size(int32_t card_width, int32_t *width, int32_t *height)
+{
+    *width = card_width - 2 * nn_ui_tokens()->stroke_border;
+    *height = *width * 9 / 16;
+}
+
+static bool is_badge(lv_obj_t *obj)
+{
+    return lv_obj_get_user_data(obj) == (void *)nn_media_card_set_badge;
+}
+
+void nn_media_card_set_image(lv_obj_t *card, const lv_image_dsc_t *image, const char *glyph)
+{
+    lv_obj_t *plate = nn_media_card_image(card), *old = lv_obj_get_child(plate, 0);
+    if (old && !is_badge(old)) lv_obj_delete(old);
+    picture(plate, image, glyph);
+}
+
+void nn_media_card_set_badge(lv_obj_t *card, const char *badge)
+{
+    lv_obj_t *plate = nn_media_card_image(card), *chip = lv_obj_get_child(plate, -1);
+    if (chip && !is_badge(chip)) chip = NULL;
+    if (!badge || !*badge) {
+        if (chip) lv_obj_delete(chip);
+        return;
+    }
+    if (!chip) {
+        const int32_t inset = -nn_ui_tokens()->space_xs;
+        chip = nn_badge_create(plate);
+        lv_obj_set_user_data(chip, (void *)nn_media_card_set_badge);
+        lv_obj_align(chip, LV_ALIGN_BOTTOM_RIGHT, inset, inset);
+    }
+    nn_badge_set_text(chip, badge);
 }
 
 lv_obj_t *nn_media_card_create(lv_obj_t *parent, int32_t width,
@@ -55,14 +98,11 @@ lv_obj_t *nn_media_card_create(lv_obj_t *parent, int32_t width,
     lv_obj_set_flex_flow(card, LV_FLEX_FLOW_COLUMN);
 
     lv_obj_t *plate = nn_media_plate(card, image, glyph);
-    int32_t image_height = (width - 2 * t->stroke_border) * 9 / 16;
+    int32_t image_width, image_height;
+    nn_media_card_image_size(width, &image_width, &image_height);
     lv_obj_set_size(plate, lv_pct(100), image_height);
     lv_obj_set_style_bg_color(plate, nn_color(s->image_bg), 0);
-    if (badge && badge[0]) {
-        lv_obj_t *chip = nn_badge_create(plate);
-        nn_badge_set_text(chip, badge);
-        lv_obj_align(chip, LV_ALIGN_BOTTOM_RIGHT, -t->space_xs, -t->space_xs);
-    }
+    nn_media_card_set_badge(card, badge);
 
     lv_obj_t *body = lv_obj_create(card);
     lv_obj_remove_style_all(body);
@@ -74,7 +114,7 @@ lv_obj_t *nn_media_card_create(lv_obj_t *parent, int32_t width,
 
     lv_obj_t *heading = lv_label_create(body);
     lv_obj_set_width(heading, lv_pct(100));
-    lv_obj_set_style_text_font(heading, nn_ui_font(NN_FONT_TEXT, t->type_body_size, t->font_weight_medium), 0);
+    lv_obj_set_style_text_font(heading, nn_content_font(t->type_body_size, t->font_weight_medium), 0);
     lv_obj_set_style_text_color(heading, nn_color(s->fg), 0);
     lv_label_set_long_mode(heading, LV_LABEL_LONG_MODE_DOTS);
     lv_label_set_max_lines(heading, lines);
@@ -83,7 +123,7 @@ lv_obj_t *nn_media_card_create(lv_obj_t *parent, int32_t width,
     if (meta && meta[0]) {
         lv_obj_t *detail = lv_label_create(body);
         lv_obj_set_width(detail, lv_pct(100));
-        lv_obj_set_style_text_font(detail, nn_ui_font(NN_FONT_TEXT, t->type_caption_size, t->font_weight_regular), 0);
+        lv_obj_set_style_text_font(detail, nn_content_font(t->type_caption_size, t->font_weight_regular), 0);
         lv_obj_set_style_text_color(detail, nn_color(s->meta), 0);
         lv_label_set_long_mode(detail, LV_LABEL_LONG_MODE_DOTS);
         lv_label_set_max_lines(detail, 1);

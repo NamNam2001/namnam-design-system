@@ -105,6 +105,12 @@ lv_obj_t * nn_spinner_create(lv_obj_t * parent);
 void nn_spinner_set_spinning(lv_obj_t * spinner, bool spinning);
 
 /**
+ * Shows the spinner and turns it in four jumps per turn, at the same speed. It redraws once per jump instead of on every tick, for
+ * places where a redraw is expensive, such as controls over hardware video.
+ */
+void nn_spinner_set_stepping(lv_obj_t * spinner);
+
+/**
  * The decimal mark of the UI locale for nn_format_number(): '.' (default, English) or ',' (Vietnamese).
  * Numbers in the UI are never written with a hard-coded mark (AGENTS.md rule 9).
  */

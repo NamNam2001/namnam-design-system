@@ -3,6 +3,7 @@
 #include "nn_button.h"
 #include "nn_channel_tile.h"
 #include "nn_chat_keyboard.h"
+#include "nn_content_font.h"
 #include "nn_empty_state.h"
 #include "nn_media_card.h"
 #include "nn_video_card.h"
@@ -21,6 +22,7 @@ struct nn_media_app {
     nn_player_media_t opened_media;
     char opened_title[ID_BYTES + 1], opened_now[ID_BYTES + 1];
     char session_id[ID_BYTES + 1], last_channel[ID_BYTES + 1];
+    bool adopted; /* Only the player is shown, without a catalog. */
 };
 
 static const char *copy(nn_media_app_t *app, const char *en, const char *vi)
@@ -90,7 +92,7 @@ static nn_player_media_t lookup(void *context, nn_model_media_kind_t kind, const
 static void exiting_player(void *context)
 {
     nn_media_app_t *app = context;
-    lv_obj_remove_flag(app->catalog, LV_OBJ_FLAG_HIDDEN);
+    if (!app->adopted) lv_obj_remove_flag(app->catalog, LV_OBJ_FLAG_HIDDEN);
 }
 
 static void send_player(void *context, const nn_player_intent_t *intent)
@@ -101,12 +103,34 @@ static void send_player(void *context, const nn_player_intent_t *intent)
 
 static void draw(nn_media_app_t *app);
 
+static size_t item_count(const nn_media_app_t *app)
+{
+    if (app->state != NN_MEDIA_CATALOG_READY) return 0;
+    return app->kind == NN_MODEL_MEDIA_KIND_TV ? app->channels.channels_count : app->feed.items_count;
+}
+
+/* In place, so the list keeps its scroll position. */
+static void mark_last_channel(nn_media_app_t *app)
+{
+    if (!app->results || app->kind != NN_MODEL_MEDIA_KIND_TV) return;
+    const size_t count = item_count(app);
+    for (size_t i = 0; i < count; i++) {
+        nn_channel_tile_set_last_watched(lv_obj_get_child(app->results, (int32_t)i),
+            !strcmp(app->channels.channels[i].id, app->last_channel), app->config.vi);
+    }
+}
+
 static void closed_player(void *context)
 {
     nn_media_app_t *app = context;
+    app->session_id[0] = 0;
     if (lv_obj_has_flag(app->root, LV_OBJ_FLAG_HIDDEN)) return;
+    if (app->adopted) {
+        nn_media_app_hide(app);
+        return;
+    }
     lv_obj_remove_flag(app->catalog, LV_OBJ_FLAG_HIDDEN);
-    if (app->kind == NN_MODEL_MEDIA_KIND_TV) draw(app);
+    mark_last_channel(app);
 }
 
 static void load(nn_media_app_t *app)
@@ -147,25 +171,50 @@ static void close_catalog(lv_event_t *event)
     nn_media_app_hide(lv_event_get_user_data(event));
 }
 
-static void open_item(lv_event_t *event)
+static void copy_text(char *out, size_t size, const char *text)
 {
-    nn_media_app_t *app = lv_event_get_user_data(event);
-    lv_obj_t *card = lv_event_get_current_target(event);
-    const char *id = lv_obj_get_user_data(card);
-    size_t length = strlen(id);
-    if (length >= sizeof(app->session_id) || nn_player_lvgl_model(app->player)->phase != NN_PLAYER_CLOSED) return;
+    size_t length = 0;
+    while (length < size - 1 && text[length]) length++;
+    /* The first byte left out must start a character. */
+    while (length && ((unsigned char)text[length] & 0xC0) == 0x80) length--;
+    memcpy(out, text, length);
+    out[length] = 0;
+}
+
+static bool begin_session(nn_media_app_t *app, const char *id, nn_player_media_t media)
+{
+    const size_t length = strlen(id);
+    if (length >= sizeof(app->session_id) || nn_player_lvgl_model(app->player)->phase != NN_PLAYER_CLOSED) return false;
     memcpy(app->session_id, id, length + 1);
-    nn_player_media_t media = catalog_media(app, app->kind, id);
-    lv_snprintf(app->opened_title, sizeof(app->opened_title), "%s", media.title);
+    copy_text(app->opened_title, sizeof(app->opened_title), media.title);
     media.title = app->opened_title;
     if (media.now) {
-        lv_snprintf(app->opened_now, sizeof(app->opened_now), "%s", media.now);
+        copy_text(app->opened_now, sizeof(app->opened_now), media.now);
         media.now = app->opened_now;
     }
     app->opened_media = media;
+    return true;
+}
+
+static bool open_card(nn_media_app_t *app, lv_obj_t *card)
+{
+    const char *id = lv_obj_get_user_data(card);
+    if (!begin_session(app, id, catalog_media(app, app->kind, id))) return false;
     nn_player_lvgl_open(app->player, app->kind, app->session_id, nn_media_card_image(card));
-    if (nn_player_lvgl_model(app->player)->phase == NN_PLAYER_ACTIVE)
-        lv_obj_add_flag(app->catalog, LV_OBJ_FLAG_HIDDEN);
+    const bool active = nn_player_lvgl_model(app->player)->phase == NN_PLAYER_ACTIVE;
+    if (active) lv_obj_add_flag(app->catalog, LV_OBJ_FLAG_HIDDEN);
+    return active;
+}
+
+static void open_item(lv_event_t *event)
+{
+    open_card(lv_event_get_user_data(event), lv_event_get_current_target(event));
+}
+
+static int32_t card_width(const nn_media_app_t *app)
+{
+    const int32_t columns = app->kind == NN_MODEL_MEDIA_KIND_TV ? 4 : 3;
+    return (lv_obj_get_content_width(app->results) - (columns - 1) * nn_ui_tokens()->space_md) / columns;
 }
 
 static void draw(nn_media_app_t *app)
@@ -187,10 +236,8 @@ static void draw(nn_media_app_t *app)
     }
     lv_obj_update_layout(app->root);
     bool tv = app->kind == NN_MODEL_MEDIA_KIND_TV;
-    int32_t columns = tv ? 4 : 3;
-    int32_t width = (lv_obj_get_content_width(app->results) - (columns - 1) * t->space_md) / columns;
-    size_t count = tv ? app->channels.channels_count : app->feed.items_count;
-    if (app->state == NN_MEDIA_CATALOG_LOADING) count = (size_t)columns;
+    const int32_t width = card_width(app);
+    const size_t count = app->state == NN_MEDIA_CATALOG_LOADING ? (tv ? 4 : 3) : item_count(app);
     for (size_t i = 0; i < count; i++) {
         if (app->state == NN_MEDIA_CATALOG_LOADING) {
             lv_obj_t *item = nn_media_plate(app->results, NULL, NULL);
@@ -218,7 +265,11 @@ static void draw(nn_media_app_t *app)
 
 static void release(lv_event_t *event)
 {
-    lv_free(lv_event_get_user_data(event));
+    nn_media_app_t *app = lv_event_get_user_data(event);
+    /* On a video plane the player is not a child, so the deletion would miss it. */
+    lv_obj_t *player = app->player ? nn_player_lvgl_root(app->player) : NULL;
+    if (player && lv_obj_get_parent(player) != app->root) lv_obj_delete(player);
+    lv_free(app);
 }
 
 nn_media_app_t *nn_media_app_create(lv_obj_t *parent, const nn_media_config_t *config)
@@ -234,6 +285,7 @@ nn_media_app_t *nn_media_app_create(lv_obj_t *parent, const nn_media_config_t *c
     lv_obj_set_size(app->catalog, lv_pct(100), lv_pct(100));
     lv_obj_set_flex_flow(app->catalog, LV_FLEX_FLOW_COLUMN);
     const nn_player_lvgl_config_t player = { .vi = config->vi, .still_frame = config->still_frame,
+        .reduced_motion = config->reduced_motion,
         .ctx = app, .lookup = lookup, .send = send_player, .exiting = exiting_player, .closed = closed_player };
     app->player = nn_player_lvgl_create(app->root, &player);
     if (!app->player) {
@@ -246,6 +298,8 @@ nn_media_app_t *nn_media_app_create(lv_obj_t *parent, const nn_media_config_t *c
 void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind)
 {
     const nn_tokens_t *t = nn_ui_tokens();
+    app->adopted = false; /* Before the abort, which would otherwise leave the app. */
+    nn_player_lvgl_abort(app->player);
     app->kind = kind;
     app->field = app->keys = app->clear_button = NULL;
     lv_obj_clean(app->catalog);
@@ -258,7 +312,9 @@ void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind)
     button(app, header, LV_SYMBOL_LEFT, close_catalog);
     lv_obj_t *title = lv_label_create(header);
     lv_obj_set_style_text_color(title, nn_color(t->text_primary), 0);
-    lv_obj_set_style_text_font(title, nn_ui_font(NN_FONT_TEXT, t->type_title_size, t->font_weight_semibold), 0);
+    const lv_font_t *title_font = nn_content_font(t->type_title_size, t->font_weight_semibold);
+    lv_obj_set_style_text_font(title, title_font, 0);
+    lv_obj_set_style_translate_y(title, nn_content_font_center_shift(title_font), 0);
     lv_label_set_text(title, kind == NN_MODEL_MEDIA_KIND_YT ? "YouTube" : copy(app, "TV", u8"Truy\u1ec1n h\u00ecnh"));
 
     if (kind == NN_MODEL_MEDIA_KIND_YT) {
@@ -269,6 +325,7 @@ void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind)
         lv_obj_set_flex_grow(slot, 1);
         app->field = nn_chat_keyboard_field(slot, "", QUERY_CHARS, false);
         lv_textarea_set_placeholder_text(app->field, copy(app, "Find videos", u8"T\u00ecm video"));
+        nn_chat_keyboard_field_content(app->field);
         lv_obj_add_event_cb(app->field, open_keys, LV_EVENT_CLICKED, app);
         lv_obj_add_event_cb(app->field, submit, LV_EVENT_READY, app);
         app->clear_button = button(app, header, LV_SYMBOL_CLOSE, clear);
@@ -295,27 +352,117 @@ void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind)
 
 void nn_media_app_hide(nn_media_app_t *app)
 {
-    if (!app) return;
-    if (nn_player_lvgl_model(app->player)->phase == NN_PLAYER_ACTIVE) nn_player_lvgl_action(app->player, NN_PLAYER_CLOSE, 0);
+    if (!app || lv_obj_has_flag(app->root, LV_OBJ_FLAG_HIDDEN)) return;
     lv_obj_add_flag(app->root, LV_OBJ_FLAG_HIDDEN);
+    nn_player_lvgl_abort(app->player);
+    nn_player_lvgl_forget_source(app->player);
+    /* This may run inside an event of a catalog control, such as Back. Free the pictures now and let LVGL
+     * delete the header after the event. */
+    if (app->results) lv_obj_clean(app->results);
+    const uint32_t children = lv_obj_get_child_count(app->catalog);
+    for (uint32_t i = 0; i < children; i++) lv_obj_delete_async(lv_obj_get_child(app->catalog, (int32_t)i));
+    app->results = app->field = app->keys = app->clear_button = NULL;
+    app->feed = (nn_model_video_feed_t){0};
+    app->channels = (nn_model_channel_catalog_t){0};
+    app->opened_media = (nn_player_media_t){0};
+    app->state = NN_MEDIA_CATALOG_LOADING;
+    app->adopted = false;
+    if (app->config.left) app->config.left(app->config.ctx, app);
 }
 
 void nn_media_app_destroy(nn_media_app_t *app)
 {
     if (!app) return;
+    nn_player_lvgl_set_plane(app->player, NULL);
     nn_media_app_hide(app);
     lv_obj_delete(app->root);
 }
 
-void nn_media_app_catalog(nn_media_app_t *app, nn_model_media_kind_t kind, nn_media_catalog_state_t state,
+bool nn_media_app_catalog(nn_media_app_t *app, nn_model_media_kind_t kind, nn_media_catalog_state_t state,
                           const nn_model_video_feed_t *feed, const nn_model_channel_catalog_t *channels)
 {
     if (!app->results || app->kind != kind || lv_obj_has_flag(app->root, LV_OBJ_FLAG_HIDDEN) ||
-        nn_player_lvgl_model(app->player)->phase != NN_PLAYER_CLOSED) return;
+        nn_player_lvgl_model(app->player)->phase != NN_PLAYER_CLOSED) return false;
     app->state = state;
     if (kind == NN_MODEL_MEDIA_KIND_YT) app->feed = feed ? *feed : (nn_model_video_feed_t){0};
     else app->channels = channels ? *channels : (nn_model_channel_catalog_t){0};
     draw(app);
+    return true;
+}
+
+void nn_media_app_image_ready(nn_media_app_t *app, nn_model_image_handle_t handle)
+{
+    if (!app->results || !handle) return;
+    const bool tv = app->kind == NN_MODEL_MEDIA_KIND_TV;
+    const size_t count = item_count(app);
+    for (size_t i = 0; i < count; i++) {
+        const nn_model_image_handle_t item = tv ? app->channels.channels[i].logo : app->feed.items[i].thumb;
+        if (item && !strcmp(item, handle)) nn_media_card_set_image(lv_obj_get_child(app->results, (int32_t)i),
+            image(app, handle), tv ? LV_SYMBOL_VIDEO : LV_SYMBOL_PLAY);
+    }
+}
+
+bool nn_media_app_image_size(const nn_media_app_t *app, int32_t *width, int32_t *height)
+{
+    if (!app->results) return false;
+    lv_obj_update_layout(app->root);
+    nn_media_card_image_size(card_width(app), width, height);
+    return true;
+}
+
+bool nn_media_app_search(nn_media_app_t *app, const char *query)
+{
+    if (!app->field || nn_player_lvgl_model(app->player)->phase != NN_PLAYER_CLOSED) return false;
+    lv_textarea_set_text(app->field, query);
+    load(app);
+    return true;
+}
+
+bool nn_media_app_open(nn_media_app_t *app, size_t index)
+{
+    return app->results && index < item_count(app) && open_card(app, lv_obj_get_child(app->results, (int32_t)index));
+}
+
+bool nn_media_app_editing(const nn_media_app_t *app)
+{
+    return app->keys && lv_obj_is_visible(app->keys);
+}
+
+bool nn_media_app_adopt(nn_media_app_t *app, nn_model_media_kind_t kind, const char *id, const char *title)
+{
+    const nn_player_media_t media = { .title = title ? title : id, .live = kind == NN_MODEL_MEDIA_KIND_TV };
+    if (!begin_session(app, id, media)) return false;
+    if (lv_obj_has_flag(app->root, LV_OBJ_FLAG_HIDDEN)) {
+        app->adopted = true;
+        app->kind = kind;
+        lv_obj_remove_flag(app->root, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_move_foreground(app->root);
+    }
+    lv_obj_add_flag(app->catalog, LV_OBJ_FLAG_HIDDEN);
+    nn_player_lvgl_adopt(app->player, kind, app->session_id);
+    return true;
+}
+
+lv_obj_t *nn_media_app_root(nn_media_app_t *app) { return app->root; }
+
+nn_media_app_info_t nn_media_app_info(const nn_media_app_t *app)
+{
+    size_t first = 0;
+    if (item_count(app)) {
+        lv_area_t view, card;
+        lv_obj_update_layout(app->root);
+        lv_obj_get_coords(app->results, &view);
+        for (; first + 1 < item_count(app); first++) {
+            lv_obj_get_coords(lv_obj_get_child(app->results, (int32_t)first), &card);
+            if (card.y2 >= view.y1) break;
+        }
+    }
+    return (nn_media_app_info_t){
+        .visible = !lv_obj_has_flag(app->root, LV_OBJ_FLAG_HIDDEN), .kind = app->kind, .catalog = app->state,
+        .query = app->field ? lv_textarea_get_text(app->field) : "", .count = item_count(app),
+        .scroll_y = app->results ? lv_obj_get_scroll_y(app->results) : 0,
+        .first_visible = first,
+    };
 }
 
 void nn_media_app_report(nn_media_app_t *app, const nn_model_player_report_t *report)

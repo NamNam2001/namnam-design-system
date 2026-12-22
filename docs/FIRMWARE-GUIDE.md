@@ -230,6 +230,12 @@ The queue callbacks and clock are host functions. Keep the screen and HAL alive 
 
 The Assistant device profile uses English chrome with Vietnamese transcript bodies. Set the boot flag and server address before creation. An unconfigured boot sends SCAN immediately. Copy the complete v3 command in the callback. Resize queued reports and commands to their current C types and rebuild both sides. Supply clock validity and HAL time for local lunar computation. Send volume, brightness and mute reports for supported controls. Register the primary touch pointer on this display before polling. See the adapter contract for ownership and acknowledgement rules.
 
+### YouTube and TV
+
+Pass an `nn_media_config_t` as `config.media` to add both apps to the launcher. `load` asks for a catalog, `send` carries player intents, `image` looks up a decoded picture and `left` says that the app released all borrowed data. Answer with `nn_media_app_catalog`, `nn_media_app_report` and `nn_media_app_image_ready`, always on the LVGL task. Decode pictures to `nn_media_app_image_size` so LVGL does not scale them. A report repeats the ID of the session and changes only what the engine confirmed.
+
+To draw controls over hardware video, create a second LVGL display with an ARGB8888 buffer, keep its screen transparent and give that screen to `nn_chat_app_set_plane` when video takes the panel. LVGL then renders the plane only when a control changes, and the buffering spinner turns in steps, about five redraws per second. `nn_player_lvgl_blocks` returns the areas to blend, including open quick controls. Call it with NULL before the plane goes away. Bind a pointer device to the plane's display for touch. Set `reduced_motion` when the CPU cannot scale a thumbnail to full screen at the display rate.
+
 Native review frames are under ui-embedded/sim/out/4in3 with locale and theme suffixes. Use the [Gate 2 frame index](../design/screens/review/t16/lvgl.md) to compare the two Home pages, controls, Apps, Chat, Settings and setup. The browser preview simulates touch input with local data. Use the native wifi-* frames for keyboard, connection and retry review.
 
 ## 6. Run it on the PC first

@@ -27,6 +27,12 @@ text = check_output(["node", "tools/fonts/glyphs.mjs"], text=True).splitlines()[
 for size in (20, 22):
     convert(f"nn_font_chat_{size}", "widgets/bubble", size, "Montserrat.ttf", {"wght": 400}, text)
 
+# Letters and punctuation that LVGL's built-in Montserrat lacks, at its Medium weight. They extend the
+# built-in face for text that people wrote (nn_content_font), so Basic Latin is not stored twice.
+extra = text.removeprefix("0x20-0x7E,")
+for size in (18, 28):
+    convert(f"nn_font_content_{size}", "widgets", size, "Montserrat.ttf", {"wght": 500}, extra)
+
 # Material Symbols Rounded, lock and network_wifi at four strengths.
 convert("nn_font_network_28", "app", 28, "Icons.ttf",
         {"wght": 500, "FILL": 0, "GRAD": 0, "opsz": 28}, "0xe899,0xebe4,0xebd6,0xebe1,0xe1ba")
