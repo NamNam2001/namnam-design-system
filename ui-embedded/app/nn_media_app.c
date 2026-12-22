@@ -312,7 +312,9 @@ void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind)
     button(app, header, LV_SYMBOL_LEFT, close_catalog);
     lv_obj_t *title = lv_label_create(header);
     lv_obj_set_style_text_color(title, nn_color(t->text_primary), 0);
-    lv_obj_set_style_text_font(title, nn_content_font(t->type_title_size, t->font_weight_semibold), 0);
+    const lv_font_t *title_font = nn_content_font(t->type_title_size, t->font_weight_semibold);
+    lv_obj_set_style_text_font(title, title_font, 0);
+    lv_obj_set_style_translate_y(title, nn_content_font_center_shift(title_font), 0);
     lv_label_set_text(title, kind == NN_MODEL_MEDIA_KIND_YT ? "YouTube" : copy(app, "TV", u8"Truy\u1ec1n h\u00ecnh"));
 
     if (kind == NN_MODEL_MEDIA_KIND_YT) {

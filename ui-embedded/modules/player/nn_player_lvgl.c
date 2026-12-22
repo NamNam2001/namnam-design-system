@@ -195,7 +195,10 @@ static void paint(nn_player_lvgl_t *ui, bool rebuild)
         }
         ui->painted_spinner = nn_player_spinner(&ui->model, ui->now, timing());
         if (ui->painted_spinner) {
-            lv_obj_center(nn_spinner_create_sized(ui->controls, NN_SPINNER_SIZE_LG));
+            lv_obj_t *spinner = nn_spinner_create_sized(ui->controls, NN_SPINNER_SIZE_LG);
+            lv_obj_center(spinner);
+            /* The host composes the picture again for every change, just when it needs its time to refill. */
+            if (lv_obj_get_parent(ui->root) != ui->home) nn_spinner_set_stepping(spinner);
         }
         if (p->state == NN_MODEL_PLAYER_STATE_ERROR) {
             lv_obj_t *error = nn_empty_state_create(ui->controls, NN_EMPTY_STATE_ERROR, LV_SYMBOL_WARNING,

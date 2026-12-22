@@ -65,3 +65,12 @@ const lv_font_t *nn_content_font(int32_t size_px, uint16_t weight)
     }
     return host;
 }
+
+int32_t nn_content_font_center_shift(const lv_font_t *font)
+{
+    lv_font_glyph_dsc_t capital;
+    lv_memzero(&capital, sizeof(capital));
+    if (!lv_font_get_glyph_dsc(font, &capital, 'H', 0)) return 0;
+    const int32_t baseline = font->line_height - font->base_line;
+    return (font->line_height - (2 * baseline - 2 * capital.ofs_y - capital.box_h)) / 2;
+}

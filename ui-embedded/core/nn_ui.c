@@ -198,6 +198,7 @@ void nn_line_box(const lv_font_t * font, int32_t line_height, int32_t * pad_top,
 
 #define SPINNER_ARC_DEGREES 270 /* three quarters: the web ring hides one border side */
 #define FULL_TURN_DEGREES 360
+#define SPINNER_STEP_DEGREES 90
 
 static void spin_exec(void * spinner, int32_t angle)
 {
@@ -216,22 +217,40 @@ lv_obj_t * nn_spinner_create(lv_obj_t * parent)
     return arc;
 }
 
-void nn_spinner_set_spinning(lv_obj_t * spinner, bool spinning)
+static void step_exec(void * spinner, int32_t angle)
+{
+    angle = angle / SPINNER_STEP_DEGREES * SPINNER_STEP_DEGREES % FULL_TURN_DEGREES;
+    /* lv_arc redraws even when the angle stays. */
+    if(lv_arc_get_rotation(spinner) != angle) lv_arc_set_rotation(spinner, angle);
+}
+
+static void spin(lv_obj_t * spinner, lv_anim_exec_xcb_t exec)
 {
     if(spinner == NULL) return;
     lv_anim_delete(spinner, spin_exec);
-    lv_obj_set_hidden(spinner, !spinning);
-    if(!spinning) return;
+    lv_anim_delete(spinner, step_exec);
+    lv_obj_set_hidden(spinner, exec == NULL);
+    if(exec == NULL) return;
     const nn_tokens_t * t = nn_ui_tokens();
     lv_anim_t a;
     lv_anim_init(&a);
     lv_anim_set_var(&a, spinner);
-    lv_anim_set_exec_cb(&a, spin_exec);
+    lv_anim_set_exec_cb(&a, exec);
     lv_anim_set_values(&a, 0, FULL_TURN_DEGREES);
     lv_anim_set_duration(&a, t->motion_duration_spin);
     lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
     lv_anim_set_path_cb(&a, nn_anim_path(&t->motion_easing_linear));
     lv_anim_start(&a);
+}
+
+void nn_spinner_set_spinning(lv_obj_t * spinner, bool spinning)
+{
+    spin(spinner, spinning ? spin_exec : NULL);
+}
+
+void nn_spinner_set_stepping(lv_obj_t * spinner)
+{
+    spin(spinner, step_exec);
 }
 
 /* ---------------------------------------------------------------- numbers */

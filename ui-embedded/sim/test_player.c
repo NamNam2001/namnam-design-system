@@ -368,6 +368,41 @@ static void test_teardown(lv_obj_t *plane, bool with_parent)
     advance(100); /* A leaked timer would use the freed app. */
 }
 
+/* Hidden controls redraw nothing. Waiting costs a few redraws per second and leaves nothing behind. */
+static void check_hidden(nn_media_app_t *app, nn_player_lvgl_t *ui, nn_model_player_report_t *report)
+{
+    enum { SECONDS = 4, REDRAWS_PER_SECOND = 5 };
+    CHECK(!nn_player_lvgl_model(ui)->controls_visible);
+    unsigned before = plane_flushes;
+    for (int i = 0; i < 4 * SECONDS; i++) {
+        report->position_ms += 250;
+        nn_media_app_report(app, report);
+        advance(250);
+    }
+    CHECK(plane_flushes == before);
+
+    report->state = NN_MODEL_PLAYER_STATE_BUFFERING;
+    nn_media_app_report(app, report);
+    advance(300);
+    CHECK(check_blocks(ui) > 0);
+    before = plane_flushes;
+    advance(SECONDS * 1000);
+    CHECK(plane_flushes > before && plane_flushes - before <= SECONDS * REDRAWS_PER_SECOND + 1);
+
+    report->state = NN_MODEL_PLAYER_STATE_PLAYING;
+    nn_media_app_report(app, report);
+    advance(100);
+    CHECK(check_blocks(ui) == 0);
+    before = plane_flushes;
+    advance(SECONDS * 1000);
+    CHECK(plane_flushes == before);
+    nn_player_lvgl_action(ui, NN_PLAYER_TOGGLE_CONTROLS, 0);
+    advance(100);
+    CHECK(check_blocks(ui) > 0);
+    advance(times.controls + 100);
+    CHECK(check_blocks(ui) == 0);
+}
+
 static void test_plane(void)
 {
     lv_display_t *main_display = lv_display_get_default();
@@ -451,11 +486,7 @@ static void test_plane(void)
     CHECK(plane_flushes == steady);
     advance(times.controls);
     CHECK(plane_flushes > steady && check_blocks(ui) == 0);
-
-    report.state = NN_MODEL_PLAYER_STATE_BUFFERING;
-    nn_media_app_report(app, &report);
-    advance(300);
-    CHECK(check_blocks(ui) > 0);
+    check_hidden(app, ui, &report);
     report.state = NN_MODEL_PLAYER_STATE_ERROR;
     nn_media_app_report(app, &report);
     advance(100);
@@ -493,6 +524,10 @@ static void test_plane(void)
     nn_media_app_report(app, &report);
     advance(300);
     CHECK(plane_flushes > second);
+    report.state = NN_MODEL_PLAYER_STATE_PLAYING;
+    nn_media_app_report(app, &report);
+    advance(times.controls + 100);
+    check_hidden(app, ui, &report);
 
     /* Leaving ends the session at once and drops every reference. */
     nn_player_lvgl_set_plane(ui, NULL);
@@ -591,6 +626,9 @@ static void test_content_font(void)
         /* Same size: the letter below the accents matches the plain one, and the line box holds them all. */
         CHECK(accented.adv_w + 1 >= plain.adv_w && accented.adv_w <= plain.adv_w + 1);
         CHECK(accented.box_h + accented.ofs_y <= font->line_height - font->base_line);
+        const int32_t baseline = font->line_height - font->base_line + nn_content_font_center_shift(font);
+        const int32_t above = baseline - plain.ofs_y - plain.box_h, below = font->line_height - baseline + plain.ofs_y;
+        CHECK(abs(above - below) <= 2);
     }
     puts("ok   F21 content font: Vietnamese letters keep the size of 18, 20, 22 and 28 px text");
 }
