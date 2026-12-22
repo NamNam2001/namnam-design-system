@@ -32,6 +32,8 @@ nn_player_timing_t nn_player_lvgl_timing(const nn_tokens_t *tokens);
  * parent, except in still-frame mode. */
 nn_player_lvgl_t *nn_player_lvgl_create(lv_obj_t *parent, const nn_player_lvgl_config_t *config);
 void nn_player_lvgl_open(nn_player_lvgl_t *ui, nn_model_media_kind_t kind, const char *id, lv_obj_t *image);
+/* The same path as a drag on the slider. Ignored while the position cannot change. */
+void nn_player_lvgl_seek(nn_player_lvgl_t *ui, uint64_t position_ms);
 /* Same as open for a session that is already running, so no OPEN intent is sent. */
 void nn_player_lvgl_adopt(nn_player_lvgl_t *ui, nn_model_media_kind_t kind, const char *id);
 /* Ends the session without an exit animation. Reports CLOSE if it was active. */

@@ -93,7 +93,7 @@ static void seek(lv_event_t *event)
     nn_player_lvgl_t *ui = lv_event_get_user_data(event);
     uint64_t position = (uint64_t)nn_slider_get_value(lv_event_get_current_target(event)) * 1000;
     if (lv_event_get_code(event) == LV_EVENT_READY) {
-        dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_SEEK, .position_ms = position });
+        nn_player_lvgl_seek(ui, position);
     } else {
         nn_player_lvgl_action(ui, NN_PLAYER_INTERACT, 0);
     }
@@ -459,6 +459,11 @@ void nn_player_lvgl_open(nn_player_lvgl_t *ui, nn_model_media_kind_t kind, const
     const lv_area_t *r = &ui->source_rect;
     dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_OPEN, .report = { .kind = kind, .id = id },
         .source_hidden = !visible, .source_rect = { r->x1, r->y1, (uint64_t)lv_area_get_width(r), (uint64_t)lv_area_get_height(r) } });
+}
+
+void nn_player_lvgl_seek(nn_player_lvgl_t *ui, uint64_t position_ms)
+{
+    dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_SEEK, .position_ms = position_ms });
 }
 
 void nn_player_lvgl_adopt(nn_player_lvgl_t *ui, nn_model_media_kind_t kind, const char *id)

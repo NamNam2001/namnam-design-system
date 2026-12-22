@@ -309,7 +309,7 @@ void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind)
         lv_obj_set_flex_grow(slot, 1);
         app->field = nn_chat_keyboard_field(slot, "", QUERY_CHARS, false);
         lv_textarea_set_placeholder_text(app->field, copy(app, "Find videos", u8"T\u00ecm video"));
-        lv_obj_set_style_text_font(app->field, nn_content_font(t->type_body_size, t->font_weight_regular), 0);
+        nn_chat_keyboard_field_content(app->field);
         lv_obj_add_event_cb(app->field, open_keys, LV_EVENT_CLICKED, app);
         lv_obj_add_event_cb(app->field, submit, LV_EVENT_READY, app);
         app->clear_button = button(app, header, LV_SYMBOL_CLOSE, clear);
