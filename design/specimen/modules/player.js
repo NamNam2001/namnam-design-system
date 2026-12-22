@@ -98,7 +98,9 @@
   }
 
   function view(model, now, times) {
-    return { ...model, spinner: model.phase === 'active' && (
+    // Play has the centre while a paused video loads a new position.
+    const play = model.controls_visible && model.report?.kind === 'yt' && model.report.state === 'paused';
+    return { ...model, spinner: model.phase === 'active' && !play && (
       (model.report.state === 'opening' && now >= model.openedAt + times.spinner) ||
       model.report.state === 'buffering' || model.report.buffering),
     crossfade: model.frameAt != null && now < model.frameAt + times.fade };

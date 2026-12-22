@@ -62,6 +62,15 @@ static void test_model(void)
     CHECK(send(NN_PLAYER_SKIP, 1, 0).delta == 10000 && player.label == 10);
     CHECK(send(NN_PLAYER_SKIP, 0, 0).kind == NN_MEDIA_NONE);
     CHECK(send(NN_PLAYER_STEP, 1, 0).kind == NN_MEDIA_NONE);
+    /* Paused, but a new position still loads: Play stays in reach and takes the place of the spinner. */
+    player.report.buffering = true;
+    report(NN_MODEL_PLAYER_STATE_PAUSED, NULL);
+    CHECK(player.controls_visible && !nn_player_spinner(&player, now, times));
+    CHECK(send(NN_PLAYER_PAUSE, 0, 0).kind == NN_MEDIA_TOGGLE_PAUSE);
+    send(NN_PLAYER_TOGGLE_CONTROLS, 0, 0);
+    CHECK(nn_player_spinner(&player, now, times));
+    send(NN_PLAYER_TOGGLE_CONTROLS, 0, 0);
+    player.report.buffering = false;
     report(NN_MODEL_PLAYER_STATE_BUFFERING, NULL);
     CHECK(nn_player_spinner(&player, now, times));
     now += times.label;

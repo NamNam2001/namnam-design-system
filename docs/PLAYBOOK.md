@@ -1206,6 +1206,7 @@ General principles when assigning work:
 | 2026-12-22 | **T27b player on hardware**. The Player root can move to a transparent plane that the host blends over video, and it reports the blocks it painted. Reduced motion replaces the zoom with cuts on panels that cannot scale images smoothly. Images arrive after the cards and update them in place. | Plain playback must cost nothing extra, and a list must keep its scroll position. | Pending Gate 2 |
 | 2026-12-22 | **T27b quick controls above media**. The top edge opens quick controls over the YouTube and TV lists and, on the video plane, over playback. There the panel has no scrim and no brightness control. The buffering spinner turns in steps on the plane. | Volume must be reachable while watching, and every painted pixel or redraw over video costs memory bandwidth that the receiver needs. | Pending Gate 2 |
 | 2026-12-22 | **T27b content font**. Media text uses `nn_content_font()` with Vietnamese-only subsets at 18 and 28 px. | Vietnamese letters in the 28 px title fell back to a 20 px face. Complete faces would cost about 14 KiB more flash and duplicate Basic Latin. | Pending Gate 2 |
+| 2026-12-22 | **T27b play while loading**. A video that was paused before a seek reports paused with `buffering` set until its new picture is there. Play stays visible in place of the spinner. | One press must mean play when ready, and the icon must show what the next press does. | Pending Gate 2 |
 
 ---
 
