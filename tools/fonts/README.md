@@ -8,6 +8,7 @@ These LVGL faces use 4-bit coverage without compression and kerning. They run wi
 | `nn_font_lunar_vi_16` | Montserrat 9.000, weight 400, 16 px | Basic Latin and the precomposed letters in the Vietnamese lunar caption, leap marker and unavailable message. |
 | `nn_font_weather_24` and `nn_font_weather_28` | Material Symbols Rounded 2.978, weight 500, fill 0, grade 0, optical size matching each bitmap size | `node tools/fonts/glyphs.mjs --weather-icons` prints the range. The Foundations gallery uses the 24 px outlines. |
 | nn_font_chat_20 and nn_font_chat_22 | Montserrat 9.000, regular, 7-inch and 4.3-inch message bodies | All 240 glyphs from glyphs.mjs including all 134 Vietnamese letters. Speaker and chrome keep the host font. |
+| nn_font_content_18 and nn_font_content_28 | Montserrat 9.000, weight 500, 18 and 28 px | What the built-in Montserrat Medium lacks: the 134 Vietnamese letters and 11 symbols, without Basic Latin. `nn_content_font()` adds them to the host face for media titles, channels and programmes. Other sizes use Chat 20 and Chat 22. |
 | nn_font_desk_24 | Material Symbols Rounded, 500, fill 0, grade 0, optical size 24 | Assistant footer, Apps, calendar and quick controls. |
 | nn_font_chat_stop_24 | Material Symbols Rounded, 500, fill 1, grade 0, optical size 24 | Filled Stop (U+E047) for Chat Interrupt. |
 | nn_font_network_28 | Material Symbols Rounded, 500, fill 0, grade 0, optical size 28 | Lock and four network Wi-Fi strengths. |
@@ -26,6 +27,8 @@ Put the upstream Montserrat variable font and Material Symbols Rounded variable 
 |---|---:|---:|
 | Chat 20 | 21,368 | 23.0 KiB |
 | Chat 22 | 24,982 | 26.5 KiB |
+| Content 18 | 13,317 | 14.4 KiB |
+| Content 28 | 28,738 | 29.4 KiB |
 | Desk 24 | 3,073 | 3.3 KiB |
 | Network 28 | 1,300 | 1.4 KiB |
 
