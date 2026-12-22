@@ -1063,6 +1063,21 @@ static void test_audit(lv_obj_t * screen)
     lv_obj_delete(right);
     nn_ui_set_tokens(t);
 
+    /* A scrolled list can extend behind its fixed footer. Only the visible portion can be tapped. */
+    lv_obj_t * viewport = plain_box(area, lv_pct(100), t->button_height_md);
+    lv_obj_set_scrollable(viewport, true);
+    lv_obj_t * row = nn_button_create(viewport);
+    lv_obj_set_y(row, t->space_md);
+    lv_obj_t * footer = nn_button_create(area);
+    lv_obj_set_y(footer, t->button_height_md);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_OVERLAP] == 0, "audit: clipped row cannot take a footer tap");
+    lv_obj_set_y(footer, t->button_height_md - t->space_sm);
+    audit_area(area);
+    check(rule_hits[NN_AUDIT_OVERLAP] == 1, "audit: visible row and footer still collide");
+    lv_obj_delete(viewport);
+    lv_obj_delete(footer);
+
     /* A part pushed into the button's padding. */
     lv_obj_t * holder = nn_button_create(area);
     nn_button_set_text(holder, "Settings");
@@ -1530,6 +1545,52 @@ static void test_dialog(lv_obj_t * parent)
     lv_group_delete(base);
 }
 
+#include "nn_progress.h"
+#include "nn_spinner.h"
+#include "nn_qr_code.h"
+#include "nn_empty_state.h"
+#include "nn_segmented.h"
+#include "nn_bubble.h"
+
+static void test_chat_parts(lv_obj_t *parent)
+{
+    lv_obj_clean(parent);
+    lv_obj_t *group = nn_segmented_create(parent, NN_SEGMENTED_WIDTH_FILL);
+    lv_obj_t *one = nn_segmented_add(group, "One", NULL);
+    lv_obj_t *two = nn_segmented_add(group, "Two", LV_SYMBOL_OK);
+    nn_segmented_select(group, 1, true);
+    check(lv_obj_has_state(two, LV_STATE_CHECKED) && !lv_obj_is_hidden(lv_obj_get_child(two, 0)),
+          "Segmented pending shows desired and spinner");
+    nn_segmented_select(group, 0, false);
+    check(lv_obj_has_state(one, LV_STATE_CHECKED) && lv_obj_is_hidden(lv_obj_get_child(two, 0)),
+          "Segmented rollback clears spinner");
+    lv_obj_t *o = nn_bubble_create(parent, "You", NULL);
+    lv_obj_t *body = lv_obj_get_child(o, 1);
+    check(lv_obj_is_hidden(body) && !*lv_label_get_text(body), "Bubble hides a NULL body on creation");
+    nn_bubble_set_message(o, "You", "A");
+    check(!lv_obj_is_hidden(body), "Bubble reveals the first partial after a NULL body");
+    nn_bubble_set_message(o, "You", "Final");
+    check(lv_obj_get_child_count(o)==2 && !strcmp(lv_label_get_text(lv_obj_get_child(o,1)), "Final"), "Bubble replaces partial");
+    nn_bubble_set_message(o, NULL, NULL);
+    check(lv_obj_is_hidden(body) && !*lv_label_get_text(body) && !*lv_label_get_text(lv_obj_get_child(o, 0)),
+          "Bubble clears previous speaker and body on NULL update");
+    o = nn_progress_create(parent, "Save", -1, NULL, false);
+    nn_progress_set(o, 150, "Error", true);
+    lv_obj_t *bar = lv_obj_get_child(o,1);
+    check(lv_bar_get_value(bar)==lv_bar_get_max_value(bar) && lv_obj_has_state(bar,LV_STATE_USER_1),
+          "Progress stops and clamps on error");
+    o = nn_empty_state_create(parent, NN_EMPTY_STATE_LOADING, NULL, "Loading", NULL, "Retry", NULL, NULL);
+    check(lv_obj_get_child_count(o)==2, "EmptyState loading omits action");
+    o = nn_spinner_create_sized(parent, NN_SPINNER_SIZE_LG);
+    nn_spinner_set_spinning(o, false);
+    check(lv_obj_is_hidden(o), "Spinner stops");
+    check(!nn_qr_code_create(parent, "", NULL,NULL,NN_QR_CODE_READY,NULL,NULL,NULL), "QrCode rejects missing payload");
+    o = nn_qr_code_create(parent, "test", "Expired", "secret", NN_QR_CODE_EXPIRED, "New code", NULL,NULL);
+    check(o && lv_obj_get_child_count(lv_obj_get_child(o,1))==1 && nn_button_is(lv_obj_get_child(o,2)),
+          "QrCode expired omits manual code and shows refresh");
+    lv_obj_clean(parent);
+}
+
 int main(void)
 {
     lv_init();
@@ -1569,6 +1630,7 @@ int main(void)
     test_toast(parent);
     test_dialog(parent);
     test_shell_renderer(parent);
+    test_chat_parts(parent);
     lv_display_set_resolution(display, 800, 480);
     nn_ui_set_tokens(&nn_tokens_light_4in3);
     lv_obj_update_layout(parent);
@@ -1578,6 +1640,7 @@ int main(void)
     test_toast(parent);
     test_dialog(parent);
     test_shell_renderer(parent);
+    test_chat_parts(parent);
 
     printf("%s %d checks, %d failed\n", failures ? "FAIL" : "ok  ", checks, failures);
     return failures ? 1 : 0;

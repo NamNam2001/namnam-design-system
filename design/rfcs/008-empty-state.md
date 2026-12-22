@@ -1,6 +1,6 @@
 # RFC 008: EmptyState (empty, error, loading)
 
-Status: draft (Gate 2: specimen review)      Type: E (new widget; composes Button and Spinner)
+Status: Approved (2026-12-17) Type: E (new widget; composes Button and Spinner)
 
 **Problem.** A screen or a panel sometimes has nothing to show: no devices in an area yet, no alarms, no history; the
 data could not be loaded; or it is still loading and its shape is unknown. The Home and Alarms screen specs list

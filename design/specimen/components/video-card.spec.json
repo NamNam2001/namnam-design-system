@@ -1,0 +1,40 @@
+{
+  "name": "VideoCard",
+  "block": "video-card",
+  "layer": "widget",
+  "purpose": "Choose a video from the feed or results.",
+  "css": "video-card.css",
+  "specimen": "video-card.html",
+  "factory": "videoCard",
+  "elements": {
+    "image": "Decorative thumbnail or logo.",
+    "badge": "Optional metadata badge.",
+    "body": "Text stack.",
+    "title": "Clamped primary text.",
+    "meta": "Truncated secondary text."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": ":disabled"
+  },
+  "tokens": [
+    "video-card"
+  ],
+  "a11y": "A single labelled button with a decorative image.",
+  "dependsOn": [
+    "badge"
+  ],
+  "lvgl": {
+    "source": "ui-embedded/widgets/video-card/nn_video_card.c",
+    "create": "nn_video_card_create",
+    "states": {
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY",
+      "disabled": "LV_STATE_DISABLED"
+    }
+  }
+}

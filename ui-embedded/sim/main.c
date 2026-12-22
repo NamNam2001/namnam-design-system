@@ -27,6 +27,8 @@
 #include "nn_hal_lvgl.h"
 #include "nn_mock_hal.h"
 #include "sim_home.h"
+#include "sim_media.h"
+#include "sim_chatbot.h"
 #include "sim_parity.h"
 #include "sim_png.h"
 
@@ -56,7 +58,13 @@ static const page_t pages[] = {
     { "device-card-live", nn_specimen_device_card_live },
 };
 
+void nn_specimen_chat_parts(lv_obj_t *, const nn_specimen_config_t *);
 static const page_t compact_pages[] = {
+    { "media-youtube", sim_media_youtube },
+    { "media-tv", sim_media_tv },
+    { "media-player", sim_media_player },
+    { "media-live", sim_media_live },
+    { "chat-parts", nn_specimen_chat_parts },
     { "badge", nn_specimen_badge },
     { "status-dot", nn_specimen_status_dot },
     { "status-bar", nn_specimen_status_bar },
@@ -99,6 +107,26 @@ typedef struct {
 
 static face_t faces[64];
 static size_t face_count;
+
+/* The optional Vietnamese preview needs letters outside LVGL's Latin UI fonts.
+ * Preserve the original symbol coverage and use the bundled message face for missing glyphs. */
+LV_FONT_DECLARE(nn_font_chat_20);
+static const lv_font_t * preview_resolver(nn_font_role_t role, int32_t size_px, uint16_t weight)
+{
+    static const lv_font_t * original[32];
+    static lv_font_t fonts[32];
+    const lv_font_t * base = nn_ui_builtin_font(role, size_px, weight);
+    for(unsigned i = 0; i < sizeof fonts / sizeof *fonts; i++) {
+        if(original[i] == base) return &fonts[i];
+        if(!original[i]) {
+            original[i] = base;
+            fonts[i] = *base;
+            fonts[i].fallback = &nn_font_chat_20;
+            return &fonts[i];
+        }
+    }
+    return base;
+}
 
 static const lv_font_t * recording_resolver(nn_font_role_t role, int32_t size_px, uint16_t weight)
 {
@@ -220,8 +248,11 @@ static int run_headless(const char * out_dir, bool compact)
             lv_obj_t * screen = lv_obj_create(NULL);
             lv_screen_load(screen);
             if(previous != NULL) lv_obj_delete(previous);
+            const bool media = strncmp(page->name, "media-", 6) == 0;
+            if(media) nn_ui_set_font_resolver(preview_resolver);
             page->build(screen, layout);
             render();
+            if(media) nn_ui_set_font_resolver(recording_resolver);
 
             char where[64];
             snprintf(where, sizeof(where), "%s-%s%s", page->name, theme_names[t], compact ? "-4in3" : "");
@@ -269,6 +300,11 @@ static int run_headless(const char * out_dir, bool compact)
     const sim_parity_target_t target = { display, frame, width, height, render };
     for(size_t t = 0; t < 2; t++) {
         nn_ui_set_tokens(themes[t]);
+        if(compact) {
+            nn_ui_set_font_resolver(preview_resolver);
+            failures += sim_chatbot(&target, out_dir, theme_names[t]);
+            nn_ui_set_font_resolver(recording_resolver);
+        }
         failures += sim_parity_run(&target, out_dir, theme_names[t], compact);
     }
 
@@ -295,7 +331,7 @@ static int run_window(const char *name)
 {
     lv_tick_set_cb(windows_tick);
     lv_display_t * display =
-        lv_windows_create_display(L"NamNam simulator - " PANEL_NAME, PANEL_WIDTH, PANEL_HEIGHT, 100, false, true);
+        lv_windows_create_display(L"UI simulator - " PANEL_NAME, PANEL_WIDTH, PANEL_HEIGHT, 100, false, true);
     if(display == NULL) {
         fprintf(stderr, "FAIL could not open the window\n");
         return 1;

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chatbot · Assistant</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="../specimen/specimen.css">
+  <link rel="stylesheet" href="../specimen/components/base.css">
+  <link rel="stylesheet" href="../specimen/components/button.css">
+  <link rel="stylesheet" href="../specimen/components/toast.css">
+  <link rel="stylesheet" href="../specimen/components/badge.css">
+  <link rel="stylesheet" href="../specimen/components/status-bar.css">
+  <link rel="stylesheet" href="../specimen/components/bubble.css">
+  <link rel="stylesheet" href="../specimen/components/progress.css">
+  <link rel="stylesheet" href="../specimen/components/empty-state.css">
+  <link rel="stylesheet" href="../specimen/components/slider.css">
+  <link rel="stylesheet" href="../specimen/components/segmented.css">
+  <link rel="stylesheet" href="../specimen/components/list-item.css">
+  <link rel="stylesheet" href="../specimen/components/input.css">
+  <link rel="stylesheet" href="../specimen/components/keyboard.css">
+  <link rel="stylesheet" href="../specimen/components/dialog.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="../specimen/specimen.js"></script>
+  <script src="../specimen/components/widgets.js"></script>
+  <script src="../specimen/modules/chatbot.js"></script>
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="../specimen/components/toggle.css">
+  <link rel="stylesheet" href="assistant-nav.css">
+</head>
+<body data-study="chatbot">
+  <header class="ds-header">
+    <h1 class="ds-header__title">Assistant <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Assistant · 4.3-inch panel simulation</h2>
+      <div class="ds-frame-wrap" data-platform="embedded-4in3"><div class="nn-desk" id="panel">
+          <div class="nn-desk__page" id="route"></div>
+          <div class="nn-desk__layer" id="launcher" hidden></div>
+          <div class="nn-desk__layer" id="controls" hidden></div>
+        </div>
+      </div>
+      <h2>Simulate a screen state</h2>
+      <div class="bot-scenarios" id="scenes"></div>
+      <h2>Send a firmware report</h2>
+      <div class="bot-scenarios" id="events"></div>
+    </section>
+  </main>
+  <script src="chatbot.js"></script>
+  <script src="assistant-nav.js"></script>
+  <script src="assistant-nav-demo.js"></script>
+  <script src="chatbot-demo.js"></script>
+</body>
+</html>

@@ -424,6 +424,13 @@ int32_t nn_slider_get_value(lv_obj_t * slider)
     return d != NULL ? d->value : 0;
 }
 
+void nn_slider_set_track_border_color(lv_obj_t * slider, lv_color_t color)
+{
+    slider_data_t * d = checked_data(slider);
+    if(d == NULL) return;
+    lv_obj_set_style_border_color(d->track, color, LV_PART_MAIN);
+}
+
 void nn_slider_set_normal_range(lv_obj_t * slider, int32_t low, int32_t high)
 {
     slider_data_t * d = checked_data(slider);

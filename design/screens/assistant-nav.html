@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistant navigation · Gate 2</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block">
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="../specimen/specimen.css">
+  <link rel="stylesheet" href="../specimen/components/base.css">
+  <link rel="stylesheet" href="../specimen/components/button.css">
+  <link rel="stylesheet" href="../specimen/components/badge.css">
+  <link rel="stylesheet" href="../specimen/components/status-bar.css">
+  <link rel="stylesheet" href="../specimen/components/bubble.css">
+  <link rel="stylesheet" href="../specimen/components/progress.css">
+  <link rel="stylesheet" href="../specimen/components/empty-state.css">
+  <link rel="stylesheet" href="../specimen/components/slider.css">
+  <link rel="stylesheet" href="../specimen/components/segmented.css">
+  <link rel="stylesheet" href="../specimen/components/list-item.css">
+  <link rel="stylesheet" href="../specimen/components/input.css">
+  <link rel="stylesheet" href="../specimen/components/keyboard.css">
+  <link rel="stylesheet" href="../specimen/components/dialog.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="../specimen/specimen.js"></script>
+  <script src="../specimen/components/widgets.js"></script>
+  <script src="../specimen/modules/chatbot.js"></script>
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="../specimen/components/toggle.css">
+  <link rel="stylesheet" href="assistant-nav.css">
+
+  <link rel="stylesheet" href="../specimen/components/video-card.css">
+  <link rel="stylesheet" href="../specimen/components/channel-tile.css">
+  <link rel="stylesheet" href="media.css">
+  <script src="../contracts/media-mock.js"></script>
+  <script src="../specimen/modules/player.js"></script>
+  <script src="media.js"></script>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">Assistant navigation <nav class="ds-header__nav" id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+  <main class="ds-main">
+    <section class="ds-section">
+      <h2>Gate 2 · 4.3-inch panel · 800×480</h2>
+      <div class="ds-frame-wrap">
+        <div class="nn-desk" id="panel">
+          <div class="nn-desk__page" id="route"></div>
+          <div class="nn-desk__layer" id="launcher" hidden></div>
+          <div class="nn-desk__layer" id="controls" hidden></div>
+          <div class="nn-media" id="media" hidden></div>
+        </div>
+      </div>
+      <p>Pull down from the top for controls. Swipe up from the bottom bar for apps.
+        Swipe the calendar to change months or its footer to return to the clock. Escape goes back.</p>
+      <h2>Review a screen</h2>
+      <div class="bot-scenarios" id="scenes"></div>
+      <h2>Simulate a report</h2>
+      <div class="bot-scenarios" id="events"></div>
+      <p>Local fixtures only. Use Accept, Refuse or Expire after a control change. Calendar samples span November 2026 to January 2027.</p>
+    </section>
+  </main>
+  <script src="chatbot.js"></script>
+  <script src="assistant-nav.js"></script>
+  <script src="assistant-nav-demo.js"></script>
+</body>
+</html>

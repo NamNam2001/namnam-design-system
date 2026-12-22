@@ -11,11 +11,39 @@ get_filename_component(NN_TOKENS_DIR ${NN_UI_ROOT}/../build/embedded ABSOLUTE)
 file(GLOB NN_TOKEN_TABLES ${NN_TOKENS_DIR}/nn_tokens_*.c)
 
 set(NN_UI_SOURCES
+    ${NN_UI_ROOT}/widgets/nn_media_card.c
+    ${NN_UI_ROOT}/widgets/video-card/nn_video_card.c
+    ${NN_UI_ROOT}/widgets/channel-tile/nn_channel_tile.c
+    ${NN_UI_ROOT}/modules/player/nn_player.c
+    ${NN_UI_ROOT}/modules/player/nn_player_lvgl.c
+    ${NN_UI_ROOT}/modules/chatbot/nn_chatbot.c
+    ${NN_UI_ROOT}/modules/chatbot/nn_chat_calendar.c
+    ${NN_UI_ROOT}/modules/chatbot/nn_chat_gesture.c
+    ${NN_UI_ROOT}/modules/chatbot/nn_chat_text.c
     ${NN_UI_ROOT}/core/nn_ui.c
+    ${NN_UI_ROOT}/core/nn_font_clock_88.c
     ${NN_UI_ROOT}/core/nn_audit.c
     ${NN_UI_ROOT}/app/nn_hal_lvgl.c
+    ${NN_UI_ROOT}/app/nn_chat_app.c
+    ${NN_UI_ROOT}/app/nn_media_app.c
+    ${NN_UI_ROOT}/app/nn_chat_desk.c
+    ${NN_UI_ROOT}/app/nn_font_desk_24.c
+    ${NN_UI_ROOT}/app/nn_font_chat_stop_24.c
+    ${NN_UI_ROOT}/app/nn_font_lunar_vi_16.c
+    ${NN_UI_ROOT}/app/nn_font_network_28.c
+    ${NN_UI_ROOT}/app/nn_chat_keyboard.c
+    ${NN_UI_ROOT}/app/nn_font_weather_24.c
+    ${NN_UI_ROOT}/app/nn_font_weather_28.c
     ${NN_UI_ROOT}/app/nn_home.c
     ${NN_UI_ROOT}/app/nn_panel_app.c
+    ${NN_UI_ROOT}/widgets/bubble/nn_bubble.c
+    ${NN_UI_ROOT}/widgets/bubble/nn_font_chat_20.c
+    ${NN_UI_ROOT}/widgets/bubble/nn_font_chat_22.c
+    ${NN_UI_ROOT}/widgets/spinner/nn_spinner.c
+    ${NN_UI_ROOT}/widgets/empty-state/nn_empty_state.c
+    ${NN_UI_ROOT}/widgets/segmented/nn_segmented.c
+    ${NN_UI_ROOT}/widgets/progress/nn_progress.c
+    ${NN_UI_ROOT}/widgets/qr-code/nn_qr_code.c
     ${NN_UI_ROOT}/widgets/button/nn_button.c
     ${NN_UI_ROOT}/widgets/toggle/nn_toggle.c
     ${NN_UI_ROOT}/widgets/slider/nn_slider.c
@@ -35,6 +63,7 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/modules/connection/nn_connection_lvgl.c
     ${NN_UI_ROOT}/modules/app-shell/nn_app_shell.c
     ${NN_UI_ROOT}/modules/app-shell/nn_app_shell_lvgl.c
+    ${NN_UI_ROOT}/specimen/nn_specimen_chat_parts.c
     ${NN_UI_ROOT}/specimen/nn_specimen_kit.c
     ${NN_UI_ROOT}/specimen/nn_specimen_button.c
     ${NN_UI_ROOT}/specimen/nn_specimen_toggle.c
@@ -53,8 +82,19 @@ set(NN_UI_SOURCES
     ${NN_TOKEN_TABLES})
 
 set(NN_UI_INCLUDES
+    ${NN_UI_ROOT}/widgets
+    ${NN_UI_ROOT}/widgets/video-card
+    ${NN_UI_ROOT}/widgets/channel-tile
+    ${NN_UI_ROOT}/modules/player
+    ${NN_UI_ROOT}/modules/chatbot
     ${NN_UI_ROOT}/core
     ${NN_UI_ROOT}/app
+    ${NN_UI_ROOT}/widgets/bubble
+    ${NN_UI_ROOT}/widgets/spinner
+    ${NN_UI_ROOT}/widgets/empty-state
+    ${NN_UI_ROOT}/widgets/segmented
+    ${NN_UI_ROOT}/widgets/progress
+    ${NN_UI_ROOT}/widgets/qr-code
     ${NN_UI_ROOT}/widgets/button
     ${NN_UI_ROOT}/widgets/toggle
     ${NN_UI_ROOT}/widgets/slider
@@ -81,6 +121,9 @@ else()
     add_library(namnam_ui STATIC ${NN_UI_SOURCES})
     target_include_directories(namnam_ui PUBLIC ${NN_UI_INCLUDES})
     target_link_libraries(namnam_ui PUBLIC lvgl)
+    if(NOT MSVC)
+        target_link_libraries(namnam_ui PUBLIC m)
+    endif()
     if(MSVC)
         target_compile_options(namnam_ui PRIVATE /W4)
     else()

@@ -1,13 +1,13 @@
 /*
  * QrCode widget (BEM block: qr-code). RFC 021.
- * A QR code for a phone to scan (pair the panel, join its Wi-Fi, open a support page), always with words: what
+ * A QR code for a support case or product guide, always with words: what
  * scanning does (caption) and the same thing to type by hand (meta). Never the code alone.
  *   Elements:  qr-code__plate (the light square, qr-code.size), qr-code__code (<svg role=img>, whole pixels per module),
  *              qr-code__modules (one path of dark modules), qr-code__text (figcaption), qr-code__caption,
  *              qr-code__meta, qr-code__action (Refresh, only when expired)
  *   States (never in class names): [aria-busy='true'] (making the code: spinner on the plate), [data-expired]
  *     (dimmed code, the caption says so, Refresh shown).
- * Dark modules on a light plate in both themes (scan.*): many phone scanners fail on inverted codes. The 4-module
+ * Dark modules on a light plate in both themes (scan.*): many scanners fail on inverted codes. The 4-module
  * quiet zone is part of the plate. Flat, no shadow (embedded-first).
  */
 .nn-qr-code {

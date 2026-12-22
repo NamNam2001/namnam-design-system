@@ -66,6 +66,8 @@ const AUDIT = [
   { fg: 'component.toggle.off.track-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
   { fg: 'component.toggle.on.thumb', bg: 'component.toggle.on.track-bg', min: 3, kind: 'ui' },
   { fg: 'component.toggle.on.thumb', bg: 'component.toggle.on.track-bg', layer: 'component.toggle.on.thumb', layerAlpha: PRESSED, min: 3, kind: 'state' },
+  // scan.plate resolves to white in both themes, the brightest possible video frame.
+  { fg: 'on.accent', bg: 'scan.plate', layer: 'bg.scrim', layerAlpha: 'opacity.video-scrim', min: 4.5, kind: 'video scrim text and seek outline' },
   { fg: 'component.slider.track-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
   { fg: 'component.slider.fill-bg', bg: 'component.slider.track-bg', min: 3, kind: 'ui' },
   { fg: 'component.slider.thumb-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
@@ -155,6 +157,8 @@ const AUDIT = [
   { fg: 'component.empty-state.error-fg', bg: 'bg.surface-1', min: 3, kind: 'ui' },
   // Badge: its words on its own fill, and the fill against the surface it sits on. StatusDot on a surface: the words
   // (neutral, warning, critical are text) and the dot (ui).
+  { fg: 'component.bubble.speaker', bg: 'component.bubble.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.bubble.fg', bg: 'component.bubble.bg', min: 4.5, kind: 'text' },
   { fg: 'component.badge.neutral.fg', bg: 'component.badge.neutral.bg', min: 4.5, kind: 'text' },
   { fg: 'component.badge.accent.fg', bg: 'component.badge.accent.bg', min: 4.5, kind: 'text' },
   { fg: 'component.badge.critical.fg', bg: 'component.badge.critical.bg', min: 4.5, kind: 'text' },

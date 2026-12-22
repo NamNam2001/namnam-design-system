@@ -15,6 +15,7 @@ const constant = (name) => `NN_MODEL_${snake(name).toUpperCase()}`;
 function generateHeader() {
   const emitted = new Set();
   function typeOf(rule) {
+    if (Array.isArray(rule.type)) return typeOf({ ...rule, type: rule.type[0] });
     if (rule.$ref) {
       const name = refName(rule.$ref);
       assert(emitted.has(name), `C definition must precede its reference to ${name}`);
@@ -43,7 +44,7 @@ function generateHeader() {
       const fields = [];
       for (const [key, property] of Object.entries(rule.properties)) {
         const field = snake(key);
-        if (!rule.required.includes(key)) fields.push(`    bool has_${field};`);
+        if (!rule.required.includes(key) || property.type?.includes('null')) fields.push(`    bool has_${field};`);
         if ('const' in property) lines.push(`#define ${constant(name + '_' + key)} ${JSON.stringify(property.const)}`);
         if (property.type === 'array') {
           fields.push(`    const ${typeOf(property.items)} *${field};`, `    size_t ${field}_count;`);
@@ -75,6 +76,13 @@ function matches(rule, data) {
     }
     return valid;
   }
+  if (Array.isArray(rule.type)) {
+    return rule.type.some((type) => matches({ ...rule, type }, data));
+  }
+  if (rule.type === 'null') return data === null;
+  if (rule.type === 'string' && ([...String(data)].length < rule.minLength ||
+      [...String(data)].length > rule.maxLength)) return false;
+  if (rule.type === 'array' && data?.length > rule.maxItems) return false;
   if ('const' in rule && rule.const !== data) return false;
   if (rule.enum && !rule.enum.includes(data)) return false;
   if (rule.type === 'integer' && !Number.isSafeInteger(data)) return false;
@@ -194,4 +202,15 @@ valid({ type: 'report', deviceId: 'meeting-a.co2', reported: { at: clock, readin
 equal(matches(schema, { ...raise, deviceId: undefined }), false, 'device ID must be a string when present');
 equal(matches(schema, { type: 'alarm', kind: 'raise', at: clock, id: raise.id }), false, 'raise requires alarm detail');
 equal(matches(schema.$defs.Reading, { humidity: 101 }), false, 'percentage limit enforced');
+const video = { id: 'coffeeVN001', title: 'Coffee', channel: 'Kitchen Notes', duration_s: 213, live: false, thumb: 'video-1' };
+equal(matches(schema.$defs.VideoItem, video), true, 'VOD item with a HAL image handle');
+equal(matches(schema.$defs.VideoItem, { ...video, duration_s: null, live: true }), true, 'Live item has nullable duration');
+equal(matches(schema.$defs.VideoItem, { ...video, id: 'short' }), false, 'Video ID length is enforced');
+valid({ type: 'MEDIA_OPEN', kind: 'yt', id: video.id, source_rect: { x: 16, y: 120, width: 240, height: 135 } });
+valid({ type: 'MEDIA_SEEK_REL', delta_ms: -10000 });
+equal(matches(schema, { type: 'MEDIA_SEEK_REL', delta_ms: -1000 }), false, 'Relative seek uses 10 second steps');
+valid({ type: 'MEDIA_CHANNEL_STEP', step: 1 });
+equal(matches(schema, { type: 'MEDIA_CHANNEL_STEP', step: 0 }), false, 'Channel step uses a signed direction');
+valid({ kind: 'tv', id: 'vtv1', state: 'playing', position_ms: 0, duration_ms: null, buffering: false, error_code: null });
+
 console.log(`ok   data contract transport: ${checks} fixture, lifecycle and validation checks`);

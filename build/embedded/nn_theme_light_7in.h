@@ -19,6 +19,11 @@
 #define NN_TK_SPACE_2XL 48
 #define NN_TK_SPACE_3XL 64
 
+/* ---- gesture ---- */
+#define NN_TK_GESTURE_EDGE 24
+#define NN_TK_GESTURE_TRAVEL 48
+#define NN_TK_GESTURE_CROSS 32
+
 /* ---- radius ---- */
 #define NN_TK_RADIUS_SM 8
 #define NN_TK_RADIUS_MD 12
@@ -53,6 +58,10 @@
 #define NN_TK_OPACITY_STATE_PRESSED 31 /* lv_opa_t, 0.12 */
 
 /* ---- motion ---- */
+#define NN_TK_MOTION_DURATION_ZOOM 275 /* ms */
+#define NN_TK_MOTION_DURATION_VIDEO_SPINNER 400 /* ms */
+#define NN_TK_MOTION_DURATION_VIDEO_CONTROLS 3000 /* ms */
+#define NN_TK_MOTION_DURATION_VIDEO_LABEL 800 /* ms */
 #define NN_TK_MOTION_DURATION_MICRO 100 /* ms */
 #define NN_TK_MOTION_DURATION_EXIT 150 /* ms */
 #define NN_TK_MOTION_DURATION_ENTER 200 /* ms */
@@ -128,6 +137,7 @@
 #define NN_TK_FOCUS_RING_565 0x1B7A
 
 /* ---- opacity ---- */
+#define NN_TK_OPACITY_VIDEO_SCRIM 204 /* lv_opa_t, 0.8 */
 #define NN_TK_OPACITY_STATE_DISABLED 128 /* lv_opa_t, 0.5 */
 #define NN_TK_OPACITY_SCRIM 102 /* lv_opa_t, 0.4 */
 
@@ -288,6 +298,17 @@
 #define NN_TK_BANNER_STATUS_CRITICAL 0xC92A2A /* #C92A2A; use lv_color_hex(NN_TK_BANNER_STATUS_CRITICAL) */
 #define NN_TK_BANNER_STATUS_CRITICAL_565 0xC945
 
+/* ---- bubble ---- */
+#define NN_TK_BUBBLE_BG 0xFFFFFF /* #FFFFFF; use lv_color_hex(NN_TK_BUBBLE_BG) */
+#define NN_TK_BUBBLE_BG_565 0xFFFF
+#define NN_TK_BUBBLE_FG 0x15181C /* #15181C; use lv_color_hex(NN_TK_BUBBLE_FG) */
+#define NN_TK_BUBBLE_FG_565 0x10C3
+#define NN_TK_BUBBLE_SPEAKER 0x535A62 /* #535A62; use lv_color_hex(NN_TK_BUBBLE_SPEAKER) */
+#define NN_TK_BUBBLE_SPEAKER_565 0x52CC
+#define NN_TK_BUBBLE_RADIUS 12
+#define NN_TK_BUBBLE_PADDING 12
+#define NN_TK_BUBBLE_GAP 4
+
 /* ---- button ---- */
 #define NN_TK_BUTTON_RADIUS 12
 #define NN_TK_BUTTON_BORDER_WIDTH 1
@@ -370,6 +391,21 @@
 #define NN_TK_CALENDAR_STATE_LAYER 0x15181C /* #15181C; use lv_color_hex(NN_TK_CALENDAR_STATE_LAYER) */
 #define NN_TK_CALENDAR_STATE_LAYER_565 0x10C3
 #define NN_TK_CALENDAR_DISABLED_OPACITY 128 /* lv_opa_t, 0.5 */
+
+/* ---- channel-tile ---- */
+#define NN_TK_CHANNEL_TILE_BG 0xFFFFFF /* #FFFFFF; use lv_color_hex(NN_TK_CHANNEL_TILE_BG) */
+#define NN_TK_CHANNEL_TILE_BG_565 0xFFFF
+#define NN_TK_CHANNEL_TILE_BORDER 0xBCC1C7 /* #BCC1C7; use lv_color_hex(NN_TK_CHANNEL_TILE_BORDER) */
+#define NN_TK_CHANNEL_TILE_BORDER_565 0xBE18
+#define NN_TK_CHANNEL_TILE_RADIUS 12
+#define NN_TK_CHANNEL_TILE_FG 0x15181C /* #15181C; use lv_color_hex(NN_TK_CHANNEL_TILE_FG) */
+#define NN_TK_CHANNEL_TILE_FG_565 0x10C3
+#define NN_TK_CHANNEL_TILE_META 0x535A62 /* #535A62; use lv_color_hex(NN_TK_CHANNEL_TILE_META) */
+#define NN_TK_CHANNEL_TILE_META_565 0x52CC
+#define NN_TK_CHANNEL_TILE_PADDING 12
+#define NN_TK_CHANNEL_TILE_IMAGE_BG 0xF6F7F8 /* #F6F7F8; use lv_color_hex(NN_TK_CHANNEL_TILE_IMAGE_BG) */
+#define NN_TK_CHANNEL_TILE_IMAGE_BG_565 0xF7BF
+#define NN_TK_CHANNEL_TILE_HIT_AREA 48
 
 /* ---- checkbox ---- */
 #define NN_TK_CHECKBOX_BOX_SIZE 24
@@ -971,5 +1007,20 @@
 #define NN_TK_TOGGLE_ON_THUMB 0xFFFFFF /* #FFFFFF; use lv_color_hex(NN_TK_TOGGLE_ON_THUMB) */
 #define NN_TK_TOGGLE_ON_THUMB_565 0xFFFF
 #define NN_TK_TOGGLE_DISABLED_OPACITY 128 /* lv_opa_t, 0.5 */
+
+/* ---- video-card ---- */
+#define NN_TK_VIDEO_CARD_BG 0xFFFFFF /* #FFFFFF; use lv_color_hex(NN_TK_VIDEO_CARD_BG) */
+#define NN_TK_VIDEO_CARD_BG_565 0xFFFF
+#define NN_TK_VIDEO_CARD_BORDER 0xBCC1C7 /* #BCC1C7; use lv_color_hex(NN_TK_VIDEO_CARD_BORDER) */
+#define NN_TK_VIDEO_CARD_BORDER_565 0xBE18
+#define NN_TK_VIDEO_CARD_RADIUS 12
+#define NN_TK_VIDEO_CARD_FG 0x15181C /* #15181C; use lv_color_hex(NN_TK_VIDEO_CARD_FG) */
+#define NN_TK_VIDEO_CARD_FG_565 0x10C3
+#define NN_TK_VIDEO_CARD_META 0x535A62 /* #535A62; use lv_color_hex(NN_TK_VIDEO_CARD_META) */
+#define NN_TK_VIDEO_CARD_META_565 0x52CC
+#define NN_TK_VIDEO_CARD_PADDING 12
+#define NN_TK_VIDEO_CARD_IMAGE_BG 0xF6F7F8 /* #F6F7F8; use lv_color_hex(NN_TK_VIDEO_CARD_IMAGE_BG) */
+#define NN_TK_VIDEO_CARD_IMAGE_BG_565 0xF7BF
+#define NN_TK_VIDEO_CARD_HIT_AREA 48
 
 #endif /* NN_THEME_LIGHT_EMBEDDED_7IN_H */

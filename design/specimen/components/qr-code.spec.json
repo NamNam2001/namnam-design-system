@@ -2,7 +2,7 @@
   "name": "QrCode",
   "block": "qr-code",
   "layer": "widget",
-  "purpose": "A QR code for a phone to scan: pair the panel with the app, join its setup Wi-Fi, open a support page. Always with words: what scanning does and the same thing to type by hand. RFC 021.",
+  "purpose": "A QR code for a support case or product guide. Always with words: what scanning does and the same thing to type by hand. RFC 021.",
   "css": "qr-code.css",
   "specimen": "qr-code.html",
   "factory": "qrCode",
@@ -12,8 +12,8 @@
     "code": "<svg role=img> named by label; sized to a whole number of pixels per module (crisp edges, like lv_qrcode).",
     "modules": "One path of the dark modules (scan.module).",
     "text": "The figcaption: caption and meta.",
-    "caption": "What scanning does (\"Scan with the app to pair this panel\"); when expired, says so.",
-    "meta": "The same thing to type by hand: a pairing code, a network name. Hidden while expired.",
+    "caption": "What scanning does (\"View the support case\"); when expired, says so.",
+    "meta": "The same thing to type by hand: a case number or a short link. Hidden while expired.",
     "action": "The Refresh button (secondary, sm), shown only when expired."
   },
   "modifiers": {},
@@ -27,11 +27,11 @@
   ],
   "behavior": [
     "Encodes data as UTF-8 in byte mode, versions 1-40, error correction ecc (default M, raised when it costs no extra size), the mask with the lowest penalty: module for module the code lv_qrcode draws from the same text (tools/sim/qr-check.mjs).",
-    "Dark modules on a light plate in both themes (scan.*): many phone scanners fail on inverted codes.",
+    "Dark modules on a light plate in both themes (scan.*): many scanners fail on inverted codes.",
     "Whole pixels per module: the drawn code is the largest multiple of (modules + 8) inside the plate, centered.",
     "Never the code alone: a caption says what scanning does, meta gives the same thing to type by hand.",
     "Loading: a spinner on the plate (aria-busy) while the code is made or fetched.",
-    "Expired (a one-time pairing code): the code is dimmed, the caption says it has expired, meta is hidden, a Refresh button asks for a new one (onRefresh).",
+    "Expired (a temporary support code): the code is dimmed, the caption says it has expired, meta is hidden, a Refresh button asks for a new one (onRefresh).",
     "Data that does not fit a version 40 code draws an empty plate and warns in the console: a programming error, not a user state."
   ],
   "a11y": {
@@ -40,6 +40,12 @@
   },
   "lvgl": {
     "create": "nn_qr_code_create",
-    "notes": "Not ported yet: when the firmware needs it (PLAYBOOK §19, 2026-12-15). Plan: lv_qrcode (same qrcodegen, so the same modules) with lv_qrcode_set_size to a whole multiple of (modules + 8), set_dark_color / set_light_color from scan.module / scan.plate in both themes, lv_qrcode_set_quiet_zone; a label pair under it; an lv_spinner while loading."
+    "source": "ui-embedded/widgets/qr-code/nn_qr_code.c",
+    "specimen": "ui-embedded/specimen/nn_specimen_chat_parts.c",
+    "states": {
+      "loading": "nn_qr_code_create",
+      "expired": "nn_qr_code_create"
+    },
+    "enums": []
   }
 }

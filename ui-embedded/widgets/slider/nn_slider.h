@@ -40,6 +40,9 @@ void nn_slider_set_value(lv_obj_t * slider, int32_t value);
 
 int32_t nn_slider_get_value(lv_obj_t * slider);
 
+/** Sets the track outline for a host surface with its own contrast requirements. */
+void nn_slider_set_track_border_color(lv_obj_t * slider, lv_color_t color);
+
 /** Shows the normal operating range under the track (clamped to the range). */
 void nn_slider_set_normal_range(lv_obj_t * slider, int32_t low, int32_t high);
 

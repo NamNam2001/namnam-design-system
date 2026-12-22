@@ -6,6 +6,10 @@ major version and lists every old → new name. The version is `version` in `pac
 ## Unreleased
 
 Added:
+- VideoCard and ChannelTile component aliases, `motion.duration.zoom` (275 ms),
+  `motion.duration.video-spinner` (400 ms), `motion.duration.video-controls` (3000 ms),
+  `motion.duration.video-label` (800 ms) and `opacity.video-scrim` (0.8 in both themes) for F21.
+- `bubble.*` aliases for the two transcript roles (RFC 023).
 - `display.backlight.{full,dim,night,off}` (provisional duty percentages 100 / 40 / 10 / 0),
   `type.idle-clock.*` by platform, and `idle-face.*` component aliases (RFC 022). Three audit pairs cover the
   day time, date, and night time against the widget canvas.

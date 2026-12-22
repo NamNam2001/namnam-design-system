@@ -19,6 +19,8 @@
 #include "nn_status_bar.h"
 #include "nn_nav_rail.h"
 #include "nn_toggle.h"
+#include "nn_channel_tile.h"
+#include "nn_video_card.h"
 #include "nn_ui.h"
 #include "sim_png.h"
 
@@ -102,6 +104,7 @@ typedef enum {
     MEASURE_W = 1 << 1,    /* width: null when it depends on text */
     MEASURE_RING = 1 << 2, /* focus ring: off where LVGL draws something else with the outline (the slider's halo) */
     MEASURE_Y = 1 << 3,
+    MEASURE_SKIP_HEIGHT = 1 << 4, /* content height depends on platform font metrics */
     MEASURE_ALL = MEASURE_X | MEASURE_W | MEASURE_RING | MEASURE_Y,
 } measure_t;
 
@@ -123,11 +126,17 @@ static void part_measure(writer_t * w, const char * name, lv_obj_t * obj, unsign
     fprintf(w->f, ", \"w\": ");
     if(measure & MEASURE_W) fprintf(w->f, "%d", (int)lv_area_get_width(&a));
     else fprintf(w->f, "null");
+    /* The spinner draws a circular indicator arc. CSS uses a rounded border. */
+    const bool arc = lv_obj_check_type(obj, &lv_arc_class);
     int32_t border = lv_obj_get_style_border_width(obj, LV_PART_MAIN);
     if(lv_obj_get_style_border_opa(obj, LV_PART_MAIN) == LV_OPA_TRANSP) border = 0;
     if(!(lv_obj_get_style_border_side(obj, LV_PART_MAIN) & LV_BORDER_SIDE_LEFT)) border = 0;
-    fprintf(w->f, ", \"h\": %d, \"radius\": %d, \"border\": %d, \"ring\": ", (int)lv_area_get_height(&a),
-            (int)lv_obj_get_style_radius(obj, LV_PART_MAIN), (int)border);
+    fprintf(w->f, ", \"h\": ");
+    if(measure & MEASURE_SKIP_HEIGHT) fprintf(w->f, "null");
+    else fprintf(w->f, "%d", (int)lv_area_get_height(&a));
+    fprintf(w->f, ", \"radius\": %d, \"border\": %d, \"ring\": ",
+            arc ? LV_RADIUS_CIRCLE : (int)lv_obj_get_style_radius(obj, LV_PART_MAIN),
+            arc ? (int)lv_obj_get_style_arc_width(obj, LV_PART_INDICATOR) : (int)border);
     int32_t ring = lv_obj_get_style_outline_width(obj, LV_PART_MAIN);
     if((measure & MEASURE_RING) && ring > 0 && lv_obj_get_style_outline_opa(obj, LV_PART_MAIN) > LV_OPA_TRANSP) {
         fprintf(w->f, "[%d, %d] }", (int)ring, (int)lv_obj_get_style_outline_pad(obj, LV_PART_MAIN));
@@ -1046,7 +1055,117 @@ static void dialog_write(writer_t * w, const case_t * c)
     fprintf(w->f, " }");
 }
 
+/* RFC 006/008/009/021/023. Measure stable parts, independent of spinner phase. */
+#include "nn_progress.h"
+#include "nn_spinner.h"
+#include "nn_qr_code.h"
+#include "nn_empty_state.h"
+#include "nn_segmented.h"
+#include "nn_bubble.h"
+
+static size_t chat_cases(case_t *cases)
+{
+    for(int i=0;i<3;i++) cases[i]=(case_t){.value=i};
+    return 3;
+}
+
+static lv_obj_t *chat_part(lv_obj_t *screen,const case_t *c)
+{
+    int i=c->value;
+    lv_obj_t *o=NULL;
+    if(!strcmp(c->title,"bubble"))
+        o=nn_bubble_create(screen,i==0?"You":i==1?"Assistant":"You · Incomplete","Hello");
+    else if(!strcmp(c->title,"progress"))
+        o=nn_progress_create(screen,"Saving",i==1?-1:60,i==2?"Error":NULL,i==2);
+    else if(!strcmp(c->title,"empty-state"))
+        o=nn_empty_state_create(screen,(nn_empty_state_kind_t)i,NULL,"Status",NULL,NULL,NULL,NULL);
+    else if(!strcmp(c->title,"segmented")){
+        o=nn_segmented_create(screen,NN_SEGMENTED_WIDTH_FILL);
+        nn_segmented_add(o,"One",NULL);
+        nn_segmented_add(o,"Two",NULL);
+        nn_segmented_select(o,i==1,i==1);
+        if(i==2)lv_obj_add_state(lv_obj_get_child(o,0),LV_STATE_DISABLED);
+    }else if(!strcmp(c->title,"spinner"))
+        return nn_spinner_create_sized(screen,(nn_spinner_size_t)i);
+    else {
+        o=nn_qr_code_create(screen,"https://example.com/help","Scan",NULL,(nn_qr_code_state_t)i,NULL,NULL,NULL);
+        lv_obj_set_width(o,nn_square_width(nn_ui_tokens(),nn_ui_tokens()->qr_code_size));
+        return o;
+    }
+    lv_obj_set_width(o,340);
+    return o;
+}
+
+static void chat_write(writer_t*w,const case_t*c)
+{
+    lv_obj_t*o=c->obj;
+    const char *name=c->title;
+    fprintf(w->f,"\"props\": { \"index\": %d }, \"parts\": { ",(int)c->value);
+    w->first=true;
+    bool plate=!strcmp(name,"qr-code");
+    bool spin=!strcmp(name,"spinner");
+    bool track=!strcmp(name,"progress");
+    bool segment=!strcmp(name,"segmented");
+    if(plate)o=lv_obj_get_child(o,0);
+    part(w,"root",o,true);
+    if(track)part(w,"track",lv_obj_get_child(o,1),true);
+    if(segment)part_measure(w,"option",lv_obj_get_child(o,0),MEASURE_Y|MEASURE_X);
+    fprintf(w->f," }, \"samples\": { ");
+    w->first=true;
+    lv_area_t a;
+    lv_obj_get_coords(o,&a);
+    if(plate||!strcmp(name,"bubble")||segment)sample(w,"surface",true,a.x1+3,(a.y1+a.y2)/2);
+    if(segment)sample(w,"selected",true,a.x1+16,(a.y1+a.y2)/2);
+    if(track&&c->value!=1)sample(w,"fill",true,a.x1+20,a.y2-nn_ui_tokens()->progress_track_height/2);
+    if(spin)sample(w,"center",true,(a.x1+a.x2)/2,(a.y1+a.y2)/2);
+    fprintf(w->f," }, \"inks\": {}");
+}
+
+static size_t media_cases(case_t *cases)
+{
+    cases[0] = (case_t){ .value = 0 };
+    cases[1] = (case_t){ .value = 1 };
+    return 2;
+}
+
+static lv_obj_t *media_part(lv_obj_t *screen, const case_t *c)
+{
+    if(strcmp(c->title, "video-card") == 0) {
+        nn_model_video_item_t video = {
+            .title = "Morning walk", .channel = "NamNam", .has_duration_s = c->value == 0,
+            .duration_s = 195, .live = c->value == 1,
+        };
+        return nn_video_card_create(screen, 240, &video, NULL, false);
+    }
+    nn_model_channel_t channel = { .name = "Regional TV", .number = 3, .has_now = true, .now = "Morning news" };
+    return nn_channel_tile_create(screen, 240, &channel, NULL, c->value == 1, false);
+}
+
+static void media_write(writer_t *w, const case_t *c)
+{
+    lv_obj_t *plate = lv_obj_get_child(c->obj, 0);
+    fprintf(w->f, "\"props\": { \"index\": %d }, \"parts\": {", (int)c->value);
+    w->first = true;
+    part_measure(w, "root", c->obj, MEASURE_ALL | MEASURE_SKIP_HEIGHT);
+    part(w, "plate", plate, true);
+    fprintf(w->f, "}, \"samples\": {");
+    w->first = true;
+    lv_area_t a;
+    lv_obj_get_coords(plate, &a);
+    sample(w, "image surface", true, a.x1 + 12, a.y1 + 12);
+    sample(w, "body surface", true, a.x1 + 4, a.y2 + 5);
+    fprintf(w->f, "}, \"inks\": {}");
+}
+
 static const widget_t widgets[] = {
+    { "video-card", media_cases, media_part, media_write, 270, 220, 2, true },
+    { "channel-tile", media_cases, media_part, media_write, 270, 220, 2, true },
+    { "bubble", chat_cases, chat_part, chat_write, 370, 135, 2, true },
+    { "progress", chat_cases, chat_part, chat_write, 370, 100, 2, true },
+    { "empty-state", chat_cases, chat_part, chat_write, 370, 220, 2, true },
+    { "spinner", chat_cases, chat_part, chat_write, 80, 80, 3, true },
+    { "segmented", chat_cases, chat_part, chat_write, 370, 120, 2, true },
+    { "qr-code", chat_cases, chat_part, chat_write, 260, 350, 3, true },
     { "button", button_cases, button_create, button_write, 200, 110, 5, false },
     { "toggle", toggle_cases, toggle_create, toggle_write, 200, 110, 5, false },
     { "slider", slider_cases, slider_create, slider_write, 200, 110, 5, false },
@@ -1078,6 +1197,7 @@ static int run_widget(const sim_parity_target_t * target, const widget_t * widge
     lv_obj_set_style_bg_color(screen, nn_color(t->bg_canvas), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, LV_PART_MAIN);
     for(size_t i = 0; i < count; i++) {
+        if(widget->create == chat_part || widget->create == media_part) cases[i].title=widget->name;
         cases[i].obj = widget->create(screen, &cases[i]);
         int32_t column = (int32_t)i % widget->columns;
         int32_t row = (int32_t)i / widget->columns;

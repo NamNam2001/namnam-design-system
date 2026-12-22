@@ -8,14 +8,16 @@
 /* The 7" parallel-RGB panel is RGB565 (PLAYBOOK §13): render the same bit depth to see the same banding. */
 #define LV_COLOR_FORMAT_DEFAULT LV_COLOR_FORMAT_RGB565
 
-/* The PC has memory to spare: use the C library instead of LVGL's fixed pool. */
-#define LV_USE_STDLIB_MALLOC LV_STDLIB_CLIB
+/* Use a monitored pool so the simulator can measure live LVGL allocations. */
+#define LV_USE_STDLIB_MALLOC LV_STDLIB_BUILTIN
+#define LV_MEM_SIZE (16U * 1024U * 1024U)
 #define LV_USE_STDLIB_STRING LV_STDLIB_CLIB
 #define LV_USE_STDLIB_SPRINTF LV_STDLIB_CLIB
 
 /* Common 7" 1024x600 glass is about 169 x 177 ppi (PLAYBOOK §5). */
 #define LV_DPI_DEF 170
 
+#define LV_USE_QRCODE 1
 #define LV_USE_LOG 1
 #define LV_LOG_LEVEL LV_LOG_LEVEL_WARN
 #define LV_LOG_PRINTF 1

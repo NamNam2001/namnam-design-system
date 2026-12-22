@@ -19,6 +19,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateSync } from 'node:zlib';
+import { compareChatbot } from './chatbot-parity.mjs';
 import { compareHome } from './home-parity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -110,6 +111,55 @@ function parseCss(color) {
  * the block itself). The case lists come from the simulator (ui-embedded/sim/sim_parity.c).
  */
 const WIDGETS = {
+  'video-card': {
+    page: 'video-card.html', stretch: true,
+    create: ({ index }) => NN.videoCard({ title: 'Morning walk', channel: 'NamNam', duration_s: 195, live: index === 1 }),
+    parts: { root: '', plate: '.nn-video-card__image' },
+  },
+  'channel-tile': {
+    page: 'channel-tile.html', stretch: true,
+    create: ({ index }) => NN.channelTile({ name: 'Regional TV', number: 3, now: 'Morning news', last: index === 1 }),
+    parts: { root: '', plate: '.nn-channel-tile__image' },
+  },
+  bubble: {
+    page: 'bubble.html', stretch: true,
+    create: ({ index }) => NN.bubble({ speaker: ['You', 'Assistant', 'You · Incomplete'][index], text: 'Hello' }),
+    parts: { root: '' },
+  },
+  progress: {
+    page: 'progress.html', stretch: true,
+    create: ({ index }) => NN.progress({ label: 'Saving', value: index === 1 ? null : 0.6, status: index === 2 ? 'error' : null }),
+    parts: { root: '', track: '.nn-progress__track' },
+  },
+  'empty-state': {
+    page: 'empty-state.html', stretch: true,
+    create: ({ index }) => NN.emptyState({ title: 'Status', kind: ['empty', 'error', 'loading'][index] }),
+    parts: { root: '' },
+  },
+  spinner: {
+    page: 'progress.html',
+    create: ({ index }) => {
+      const node = NN.spinner({ size: ['sm', 'md', 'lg'][index] });
+      node.style.animation = 'none';
+      return node;
+    },
+    parts: { root: '' },
+  },
+  segmented: {
+    page: 'segmented.html', stretch: true,
+    create: ({ index }) => {
+      const node = NN.segmented({ fill: true, value: 0, options: [
+        { label: 'One', value: 0, disabled: index === 2 }, { label: 'Two', value: 1 },
+      ] });
+      return index === 1 ? node.setPending(1) : node;
+    },
+    parts: { root: '', option: '.nn-segmented__option' },
+  },
+  'qr-code': {
+    page: 'qr-code.html', stretch: true,
+    create: ({ index }) => NN.qrCode({ data: 'https://example.com/help', caption: 'Scan', state: ['ready', 'loading', 'expired'][index] }),
+    parts: { root: '.nn-qr-code__plate' },
+  },
   button: {
     page: 'button.html',
     create: (p, label) => window.NN.button({
@@ -307,7 +357,7 @@ const runs = [
 ];
 const files = runs.flatMap((run) => existsSync(run.dir) ? readdirSync(run.dir)
   .filter((file) => /^parity-[a-z-]+-(dark|light)\.json$/.test(file)).sort().map((file) => ({ ...run, file })) : []);
-const compactWidgets = ['badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
+const compactWidgets = ['video-card', 'channel-tile', 'bubble', 'progress', 'empty-state', 'segmented', 'spinner', 'qr-code', 'badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
 const missing = runs.flatMap(({ dir, platform }) => compactWidgets.flatMap((widget) => ['light', 'dark']
   .filter((theme) => !existsSync(join(dir, `parity-${widget}-${theme}.json`)))
   .map((theme) => `${platform}/${widget}-${theme}`)));
@@ -361,9 +411,9 @@ try {
         // LVGL lays out in whole pixels, the web in fractions: less than 1 px apart is the same place.
         const off = (a, b) => Math.abs(a - b) >= 1;
         if ((part.x !== null && off(got.x, part.x)) || (part.y !== null && off(got.y, part.y))) differ(`${name} position`, `${part.x ?? '-'},${part.y ?? '-'}`, `${round(got.x)},${round(got.y)}`);
-        if (off(got.h, part.h)) differ(`${name} height`, part.h, round(got.h));
+        if (part.h !== null && off(got.h, part.h)) differ(`${name} height`, part.h, round(got.h));
         if (part.w !== null && off(got.w, part.w)) differ(`${name} width`, part.w, round(got.w));
-        const [lvRadius, webRadius] = [radius(part.radius, part.w ?? got.w, part.h), radius(got.radius, got.w, got.h)];
+        const [lvRadius, webRadius] = [radius(part.radius, part.w ?? got.w, part.h ?? got.h), radius(got.radius, got.w, got.h)];
         if (lvRadius !== webRadius) differ(`${name} radius`, lvRadius, webRadius);
         if (got.border !== part.border) differ(`${name} border`, part.border, got.border);
         if (JSON.stringify(got.ring) !== JSON.stringify(part.ring)) differ(`${name} focus ring [width, offset]`, JSON.stringify(part.ring), JSON.stringify(got.ring));
@@ -392,6 +442,8 @@ try {
       }
     });
   }
+  const chatCount = await compareChatbot(browser, ROOT, differences, decodePng);
+  console.log('     Chatbot: ' + chatCount + ' screen cases at 800x480 including provisioning and individual keyboard targets');
   homeCount = await compareHome(browser, runs, ROOT, differences, decodePng);
 } finally {
   await browser.close();

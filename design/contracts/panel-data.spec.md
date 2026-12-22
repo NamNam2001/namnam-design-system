@@ -58,3 +58,19 @@ Define the contract from the existing screen fixtures and statecharts, then proj
 ## Risks and review
 
 Confirm the provisional device kinds, firmware limits for setpoints and fan modes, and command timeout with Nam and the firmware lead. Also confirm ownership of cross-panel acknowledgment, source clocks and reconnection replay. The built-in embedded font and other provisional production decisions are tracked in [the production checklist](../../docs/PRODUCTION.md).
+
+## F21 media
+
+The coordinator owns media-stream v1.1. YouTube reads /yt/home or /yt/search. TV reads /tv/channels. The app adapter resolves wire thumbnail and logo paths to opaque handles before delivery to NamNam. The UI requests no image URLs. The adapter handles image alignment, including the v1.1 width multiple of 16 and even height.
+
+| Record | Fields |
+| --- | --- |
+| VideoItem | id, title, channel, duration_s (null for live), live, thumb handle |
+| Channel | id, name, group, one-based number, logo handle, now (null without EPG) |
+| PlayerReport | kind (yt or tv), id, state, position_ms, duration_ms (null for live or unknown), buffering, error_code (null without an error) |
+
+Catalog order is supplied by the owner. The adapter publishes ordered reports for the current playback session and drops reports from superseded connections. Strings are NFC. C nullable fields have a has_* flag. An unset nullable string can also be represented by a null pointer. The HAL owns borrowed records and image storage.
+
+Desired intents are MEDIA_SEARCH(q), MEDIA_OPEN(kind,id,source_rect), MEDIA_TOGGLE_PAUSE, MEDIA_SEEK(position_ms), MEDIA_SEEK_REL(delta_ms), MEDIA_CHANNEL_STEP(step), MEDIA_CLOSE and MEDIA_RETRY. An empty search query means load the home feed. The source rectangle is display-relative and encloses the visible image. Seek reopens YouTube at the new position, and stepping reopens TV at the next channel. Relative seek is ±10000 ms and channel step is ±1. The host clamps the target position of MEDIA_SEEK_REL to [0, duration_ms]. The UI handles loading, empty, offline and error, and uses the reported player state for playback.
+
+See [the mock](media-mock.js) for simulated catalog, player and failure reports.
