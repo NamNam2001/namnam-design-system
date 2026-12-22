@@ -25,8 +25,9 @@ struct nn_player_lvgl {
     nn_model_tv_schedule_t schedule;
     nn_player_schedule_state_t schedule_state;
     /* TV controls, NULL while they are not painted. */
-    lv_obj_t *drawer, *programme, *star, *volume_action, *last_action, *bottom, *popover;
-    lv_obj_t *level[2], *readout[2], *mute, *sleep, *sleep_left; /* level: volume and brightness. */
+    lv_obj_t *drawer, *title, *programme, *star, *volume_action, *last_action, *bottom, *popover;
+    lv_obj_t *level[2], *readout[2], *mute, *sleep, *sleep_left, *schedule_title; /* level: volume and brightness. */
+    nn_player_overlay_t painted_popover;
     nn_channel_drawer_place_t place;
 };
 
@@ -45,14 +46,17 @@ lv_obj_t *nn_player_bar(lv_obj_t *parent, lv_align_t align);
 lv_obj_t *nn_player_action(nn_player_lvgl_t *ui, lv_obj_t *parent, const char *icon, const char *label, int command);
 void nn_player_on_button(lv_event_t *event);
 
+/* Another picture for the plate that covers the panel while the player opens or closes. */
+void nn_player_zoom_refresh(nn_player_lvgl_t *ui);
 lv_obj_t *nn_player_live(const nn_player_lvgl_t *ui, lv_obj_t *parent);
 
 void nn_player_tv_top(nn_player_lvgl_t *ui, lv_obj_t *top, lv_obj_t *labels);
 void nn_player_tv_paint(nn_player_lvgl_t *ui);
-/* The objects are gone. */
+/* The objects of the bars are gone. */
 void nn_player_tv_forget(nn_player_lvgl_t *ui);
 void nn_player_tv_opened(nn_player_lvgl_t *ui);
 /* The popovers, in nn_player_popover.c. */
 void nn_player_popover_paint(nn_player_lvgl_t *ui);
+void nn_player_popover_forget(nn_player_lvgl_t *ui);
 void nn_player_popover_refresh(nn_player_lvgl_t *ui);
 const nn_model_channel_t *nn_player_tv_channel(const nn_player_lvgl_t *ui);

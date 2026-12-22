@@ -47,11 +47,16 @@ static bool is_badge(lv_obj_t *obj)
     return lv_obj_get_user_data(obj) == (void *)nn_media_card_set_badge;
 }
 
-void nn_media_card_set_image(lv_obj_t *card, const lv_image_dsc_t *image, const char *glyph)
+void nn_media_plate_set_image(lv_obj_t *plate, const lv_image_dsc_t *image, const char *glyph)
 {
-    lv_obj_t *plate = nn_media_card_image(card), *old = lv_obj_get_child(plate, 0);
+    lv_obj_t *old = lv_obj_get_child(plate, 0);
     if (old && !is_badge(old)) lv_obj_delete(old);
     picture(plate, image, glyph);
+}
+
+void nn_media_card_set_image(lv_obj_t *card, const lv_image_dsc_t *image, const char *glyph)
+{
+    nn_media_plate_set_image(nn_media_card_image(card), image, glyph);
 }
 
 void nn_media_card_set_badge(lv_obj_t *card, const char *badge)

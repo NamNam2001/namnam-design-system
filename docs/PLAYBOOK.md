@@ -1212,6 +1212,7 @@ General principles when assigning work:
 | 2026-12-23 | **T32 TV controls**. Labelled actions at the bottom, a channel drawer that stays open, popovers for volume and more, and a banner after a swipe. The full-panel switching shade is gone. | Channels must be changed while watching. Each part is one small rectangle, because the host blends every painted one over the video. | User approved the design, Gate 2 pending |
 | 2026-12-23 | **T32 two drawer modes**. The channel drawer scrolls or moves by whole pages, chosen by the host. It creates rows for one view and reuses them. | Scrolling over live video may be too slow; the board measurement decides. | Pending board test |
 | 2026-12-23 | **T32 new widgets**. Chips and MediaAction are added, and ChannelTile gets a square logo with card and row layouts. | SegmentedControl cannot scroll, Button cannot stack its label or keep scrim colours, and logos are square. | Pending Gate 2 |
+| 2026-12-23 | **T32 data lifetimes**. `nn_media_app.h` lists what each call borrows and what releases it. A failed TV list during play is refused, and hide drops the TV state. The simulator overwrites released data to prove it. | A review found reads of freed lists. | Code review |
 
 ---
 

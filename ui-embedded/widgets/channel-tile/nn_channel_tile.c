@@ -125,11 +125,6 @@ lv_obj_t *nn_channel_tile_create(lv_obj_t *parent, nn_channel_tile_layout_t layo
     return o;
 }
 
-static void set_text(lv_obj_t *label, const char *text)
-{
-    if (strcmp(lv_label_get_text(label), text)) lv_label_set_text(label, text);
-}
-
 static void set_progress(lv_obj_t *tile, int progress)
 {
     lv_obj_t *column = body(tile), *track = lv_obj_get_child(column, 2);
@@ -178,14 +173,12 @@ void nn_channel_tile_set(lv_obj_t *tile, const nn_channel_tile_content_t *c)
     char number[24];
     lv_snprintf(number, sizeof(number), "%" PRIu64 "%s", c->number, row ? "" : ". ");
     if (row) {
-        set_text(lv_obj_get_child(tile, 0), number);
-        set_text(title, name);
-    } else {
-        const char *shown = lv_label_get_text(title);
-        const size_t digits = strlen(number);
-        if (strncmp(shown, number, digits) || strcmp(shown + digits, name)) lv_label_set_text_fmt(title, "%s%s", number, name);
+        nn_text_set(lv_obj_get_child(tile, 0), number);
+        nn_text_set(title, name);
+    } else if (nn_text_changed(title, nn_text_key(nn_text_key(NN_TEXT_KEY, number), name))) {
+        lv_label_set_text_fmt(title, "%s%s", number, name);
     }
-    set_text(meta, c->meta ? c->meta : "");
+    nn_text_set(meta, c->meta ? c->meta : "");
     lv_obj_set_hidden(meta, !c->meta || !*c->meta);
     if (!row) set_progress(tile, c->progress);
     if (c->current != lv_obj_has_state(tile, LV_STATE_CHECKED)) lv_obj_set_state(tile, LV_STATE_CHECKED, c->current);

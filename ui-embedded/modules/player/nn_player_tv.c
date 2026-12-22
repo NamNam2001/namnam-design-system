@@ -2,6 +2,7 @@
 #include "nn_player_internal.h"
 
 #include "nn_media_action.h"
+#include "nn_parts.h"
 
 #include <inttypes.h>
 #include <string.h>
@@ -44,13 +45,24 @@ static void programme_text(const nn_player_lvgl_t *ui, lv_obj_t *label)
     if (left >= 0) lv_snprintf(text, sizeof(text), nn_player_copy(ui, u8"%s \u00b7 %d min left", u8"%s \u00b7 c\u00f2n %d ph\u00fat"),
                                media.now, left);
     else lv_snprintf(text, sizeof(text), "%s", media.now ? media.now : "");
-    if (strcmp(lv_label_get_text(label), text)) lv_label_set_text(label, text);
+    nn_text_set(label, text);
+}
+
+static void title_text(const nn_player_lvgl_t *ui, lv_obj_t *label)
+{
+    const nn_player_media_t media = media_of(ui);
+    char number[24] = "";
+    if (media.number) lv_snprintf(number, sizeof(number), "%" PRIu64 ". ", media.number);
+    const char *name = media.title ? media.title : "";
+    if (nn_text_changed(label, nn_text_key(nn_text_key(NN_TEXT_KEY, number), name)))
+        lv_label_set_text_fmt(label, "%s%s", number, name);
 }
 
 static bool favorite(const nn_player_lvgl_t *ui) { return nn_tv_favorite(&ui->tv, ui->model.report.id); }
 
 static void refresh_actions(nn_player_lvgl_t *ui)
 {
+    if (ui->title) title_text(ui, ui->title);
     if (ui->programme) programme_text(ui, ui->programme);
     if (ui->star) nn_media_action_set_tone(ui->star, favorite(ui) ? NN_MEDIA_ACTION_TONE_FAVORITE :
                                                                      NN_MEDIA_ACTION_TONE_DEFAULT);
@@ -83,9 +95,7 @@ static void open_overlay(lv_event_t *event)
 void nn_player_tv_top(nn_player_lvgl_t *ui, lv_obj_t *top, lv_obj_t *labels)
 {
     const nn_tokens_t *t = nn_ui_tokens();
-    const nn_player_media_t media = media_of(ui);
-    if (media.number && media.title)
-        lv_label_set_text_fmt(lv_obj_get_child(labels, 0), "%" PRIu64 ". %s", media.number, media.title);
+    ui->title = lv_obj_get_child(labels, 0);
     ui->programme = nn_player_line(labels, "", t->type_caption_size, t->font_weight_regular);
     nn_player_live(ui, top);
     ui->star = nn_media_action_create(top, ICON_STAR, NULL);
@@ -184,22 +194,22 @@ void nn_player_tv_paint(nn_player_lvgl_t *ui)
         if (nn_player_banner(&ui->model)) paint_banner(ui);
         if (ui->model.overlay == NN_PLAYER_OVERLAY_CHANNELS) paint_drawer(ui);
     }
-    if (nn_player_popover(&ui->model)) nn_player_popover_paint(ui);
+    if (!nn_player_popover(&ui->model)) return;
+    if (ui->popover) lv_obj_move_foreground(ui->popover); /* The bars are new. */
+    else nn_player_popover_paint(ui);
 }
 
 void nn_player_tv_forget(nn_player_lvgl_t *ui)
 {
-    ui->programme = ui->star = ui->volume_action = ui->last_action = ui->bottom = ui->popover = NULL;
-    ui->level[0] = ui->level[1] = ui->readout[0] = ui->readout[1] = ui->mute = ui->sleep = ui->sleep_left = NULL;
+    ui->title = ui->programme = ui->star = ui->volume_action = ui->last_action = ui->bottom = NULL;
 }
 
 void nn_player_tv_opened(nn_player_lvgl_t *ui)
 {
     if (ui->model.overlay == NN_PLAYER_OVERLAY_CHANNELS) ui->place = (nn_channel_drawer_place_t){0};
-    if (ui->model.overlay == NN_PLAYER_OVERLAY_SCHEDULE) {
-        ui->schedule = (nn_model_tv_schedule_t){0};
-        ui->schedule_state = NN_PLAYER_SCHEDULE_LOADING;
-    }
+    /* Its texts are borrowed, so nothing stays when the schedule closes. */
+    ui->schedule = (nn_model_tv_schedule_t){0};
+    ui->schedule_state = NN_PLAYER_SCHEDULE_LOADING;
 }
 
 /* ---- Reported state ---- */
@@ -226,11 +236,21 @@ void nn_player_lvgl_set_schedule(nn_player_lvgl_t *ui, const char *id, nn_player
     ui->schedule_state = state;
     ui->schedule = schedule ? *schedule : (nn_model_tv_schedule_t){0};
     if (ui->popover) lv_obj_delete(ui->popover);
+    nn_player_popover_forget(ui);
     nn_player_popover_paint(ui);
+}
+
+void nn_player_lvgl_image_ready(nn_player_lvgl_t *ui, nn_model_image_handle_t handle)
+{
+    nn_player_zoom_refresh(ui);
+    if (!ui->drawer) return;
+    nn_channel_drawer_forget_picture(ui->drawer, handle);
+    nn_channel_drawer_refresh(ui->drawer);
 }
 
 void nn_player_lvgl_refresh(nn_player_lvgl_t *ui)
 {
     refresh_actions(ui);
-    if (ui->drawer) nn_channel_drawer_refresh(ui->drawer);
+    nn_player_popover_refresh(ui);
+    nn_player_lvgl_image_ready(ui, NULL);
 }

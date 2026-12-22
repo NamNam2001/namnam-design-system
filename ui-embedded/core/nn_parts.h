@@ -22,6 +22,29 @@ static inline lv_obj_t *nn_words(lv_obj_t *parent, const char *text, lv_style_t 
     lv_label_set_text(o, text ? text : "");
     return o;
 }
+/* Continues or starts (with NN_TEXT_KEY) a key of a text. */
+#define NN_TEXT_KEY 2166136261u
+static inline uint32_t nn_text_key(uint32_t key, const char *text)
+{
+    for (; *text; text++) key = (key ^ (unsigned char)*text) * 16777619u; /* FNV-1a */
+    return key;
+}
+
+/* True when the label does not show the text with this key yet, and remembers it. A label that ends in dots has
+ * overwritten its own text, so lv_label_get_text cannot tell. The label's user data belongs to this function. */
+static inline bool nn_text_changed(lv_obj_t *label, uint32_t key)
+{
+    if ((uint32_t)(uintptr_t)lv_obj_get_user_data(label) == key) return false;
+    lv_obj_set_user_data(label, (void *)(uintptr_t)key);
+    return true;
+}
+
+/* Sets a text only when it is new, so an unchanged report redraws nothing. */
+static inline void nn_text_set(lv_obj_t *label, const char *text)
+{
+    if (nn_text_changed(label, nn_text_key(NN_TEXT_KEY, text))) lv_label_set_text(label, text);
+}
+
 static inline void nn_styles(lv_style_t *styles, size_t count, bool *ready)
 {
     for (size_t i = 0; i < count; i++) {

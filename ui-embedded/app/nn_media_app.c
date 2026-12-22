@@ -204,6 +204,16 @@ static void closed_player(void *context)
     if (tv_list(app)) apply_filter(app); /* A star may have changed. */
 }
 
+/* Nothing of the lists and their pictures is used after this. */
+static void drop_catalogs(nn_media_app_t *app)
+{
+    app->feed = (nn_model_video_feed_t){0};
+    app->channels = (nn_model_channel_catalog_t){0};
+    app->groups = (nn_tv_groups_t){0};
+    app->channels_known = false;
+    app->opened_media = (nn_player_media_t){0};
+}
+
 static void load(nn_media_app_t *app)
 {
     if (app->keys) lv_obj_add_flag(app->keys, LV_OBJ_FLAG_HIDDEN);
@@ -382,7 +392,9 @@ void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind)
     app->kind = kind;
     app->field = app->keys = app->clear_button = app->chips = app->nothing = NULL;
     app->filter = NN_TV_FILTER_ALL;
-    if (kind == NN_MODEL_MEDIA_KIND_TV) app->channels_known = false;
+    drop_catalogs(app);
+    nn_player_lvgl_forget_source(app->player);
+    app->results = NULL;
     lv_obj_clean(app->catalog);
     lv_obj_remove_flag(app->root, LV_OBJ_FLAG_HIDDEN);
     lv_obj_remove_flag(app->catalog, LV_OBJ_FLAG_HIDDEN);
@@ -414,7 +426,6 @@ void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind)
     if (kind == NN_MODEL_MEDIA_KIND_TV) {
         app->chips = nn_chips_create(app->catalog);
         lv_obj_set_style_pad_hor(app->chips, t->space_md, 0);
-        app->channels = (nn_model_channel_catalog_t){0};
         build_chips(app);
     }
 
@@ -448,10 +459,9 @@ void nn_media_app_hide(nn_media_app_t *app)
     for (uint32_t i = 0; i < children; i++) lv_obj_delete_async(lv_obj_get_child(app->catalog, (int32_t)i));
     app->results = app->field = app->keys = app->clear_button = app->chips = app->nothing = NULL;
     app->time = app->network = NULL;
-    app->channels_known = false;
-    app->feed = (nn_model_video_feed_t){0};
-    app->channels = (nn_model_channel_catalog_t){0};
-    app->opened_media = (nn_player_media_t){0};
+    drop_catalogs(app);
+    app->tv = (nn_model_tv_state_t){0};
+    nn_player_lvgl_set_tv(app->player, NULL);
     app->state = NN_MEDIA_CATALOG_LOADING;
     app->adopted = false;
     if (app->config.left) app->config.left(app->config.ctx, app);
@@ -483,7 +493,7 @@ static bool accept_channels(nn_media_app_t *app, nn_media_catalog_state_t state,
 {
     const bool ready = state == NN_MEDIA_CATALOG_READY && next;
     const bool playing = nn_player_lvgl_model(app->player)->phase == NN_PLAYER_ACTIVE;
-    if (!ready && playing && app->channels.channels_count) return true; /* The list on screen is still good. */
+    if (!ready && playing && app->channels.channels_count) return false; /* The old list is better, and the host keeps it. */
     const bool shown = app->results && app->kind == NN_MODEL_MEDIA_KIND_TV;
     /* The ids of the old list must still be readable here. */
     const bool in_place = ready && tv_list(app) && same_channels(&app->channels, next);
@@ -531,7 +541,9 @@ void nn_media_app_image_ready(nn_media_app_t *app, nn_model_image_handle_t handl
         if (tv) nn_channel_tile_set_image(card, image(app, handle));
         else nn_media_card_set_image(card, image(app, handle), LV_SYMBOL_PLAY);
     }
-    nn_player_lvgl_refresh(app->player);
+    if (*app->session_id) app->opened_media.image =
+        catalog_media(app, nn_player_lvgl_model(app->player)->report.kind, app->session_id).image;
+    nn_player_lvgl_image_ready(app->player, handle);
 }
 
 bool nn_media_app_image_size(const nn_media_app_t *app, int32_t *width, int32_t *height)

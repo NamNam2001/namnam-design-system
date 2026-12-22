@@ -22,6 +22,8 @@ typedef struct {
     lv_obj_t *tile;
     int32_t bound; /* Position in the filtered list. */
     const lv_image_dsc_t *source;
+    nn_model_image_handle_t logo;
+    bool stale; /* The picture must be read again. */
     lv_image_dsc_t small;
 } slot_t;
 
@@ -99,8 +101,10 @@ static void bind(drawer_t *d, slot_t *slot, int32_t position)
     };
     nn_channel_tile_set(slot->tile, &content);
     const lv_image_dsc_t *image = channel->logo && d->config.image ? d->config.image(d->config.ctx, channel->logo) : NULL;
-    if (moved || image != slot->source) {
+    if (moved || slot->stale || image != slot->source || channel->logo != slot->logo) {
         slot->source = image;
+        slot->logo = channel->logo;
+        slot->stale = false;
         nn_channel_tile_set_image(slot->tile, image ?
             shrink(slot, image, nn_channel_tile_image_size(NN_CHANNEL_TILE_LAYOUT_ROW)) : NULL);
     }
@@ -376,6 +380,15 @@ lv_obj_t *nn_channel_drawer_create(lv_obj_t *parent, const nn_channel_drawer_con
     nn_channel_drawer_refresh(d->root);
     if (!config->paged && place->started) move_to(d, place->top);
     return d->root;
+}
+
+void nn_channel_drawer_forget_picture(lv_obj_t *root, nn_model_image_handle_t handle)
+{
+    drawer_t *d = lv_obj_get_user_data(root);
+    for (int32_t i = 0; i < d->slot_count; i++) {
+        slot_t *slot = d->slots + i;
+        slot->stale |= !handle || (slot->logo && !strcmp(slot->logo, handle));
+    }
 }
 
 size_t nn_channel_drawer_first(lv_obj_t *drawer)

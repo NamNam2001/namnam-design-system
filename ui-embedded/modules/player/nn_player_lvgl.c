@@ -178,14 +178,21 @@ static void paint_video_controls(nn_player_lvgl_t *ui, bool ready)
     nn_player_words(bottom, duration, t->type_caption_size, t->font_weight_regular);
 }
 
-/* The open drawer survives a rebuild, so it keeps its scroll position, filter and press state. */
-static void clean(nn_player_lvgl_t *ui, bool keep_drawer)
+/* The open panel, if it is painted already. It survives a rebuild and keeps its scroll position and a press. */
+static lv_obj_t *open_panel(const nn_player_lvgl_t *ui)
+{
+    if (ui->model.overlay == NN_PLAYER_OVERLAY_CHANNELS) return ui->drawer;
+    return nn_player_popover(&ui->model) && ui->painted_popover == ui->model.overlay ? ui->popover : NULL;
+}
+
+static void clean(nn_player_lvgl_t *ui, const lv_obj_t *keep)
 {
     for (int32_t i = (int32_t)lv_obj_get_child_count(ui->controls) - 1; i >= 0; i--) {
         lv_obj_t *child = lv_obj_get_child(ui->controls, i);
-        if (!keep_drawer || child != ui->drawer) lv_obj_delete(child);
+        if (child != keep) lv_obj_delete(child);
     }
-    if (!keep_drawer) ui->drawer = NULL;
+    if (ui->drawer != keep) ui->drawer = NULL;
+    if (ui->popover != keep) nn_player_popover_forget(ui);
     ui->slider = ui->elapsed = ui->skip = NULL;
     ui->painted_skip = 0;
     nn_player_tv_forget(ui);
@@ -203,7 +210,7 @@ static void rebuild_controls(nn_player_lvgl_t *ui)
     const nn_model_player_report_t *p = &ui->model.report;
     const bool tv = p->kind == NN_MODEL_MEDIA_KIND_TV;
     const bool ready = p->state == NN_MODEL_PLAYER_STATE_PLAYING || p->state == NN_MODEL_PLAYER_STATE_PAUSED;
-    clean(ui, ui->model.overlay == NN_PLAYER_OVERLAY_CHANNELS);
+    clean(ui, open_panel(ui));
     if (nn_player_bars(&ui->model)) {
         const nn_player_media_t media = lookup(ui, p->id);
         paint_top(ui, &media);
@@ -300,12 +307,20 @@ static void zoom_progress(void *context, int32_t value)
     placed(ui->zoom, &rect);
 }
 
+static const char *zoom_glyph(const nn_player_lvgl_t *ui)
+{
+    return ui->model.report.kind == NN_MODEL_MEDIA_KIND_TV ? LV_SYMBOL_VIDEO : LV_SYMBOL_PLAY;
+}
+
+void nn_player_zoom_refresh(nn_player_lvgl_t *ui)
+{
+    if (ui->zoom) nn_media_plate_set_image(ui->zoom, lookup(ui, ui->model.source_id).image, zoom_glyph(ui));
+}
+
 static void motion(nn_player_lvgl_t *ui)
 {
     if (ui->zoom) lv_obj_delete(ui->zoom);
-    nn_player_media_t media = lookup(ui, ui->model.source_id);
-    ui->zoom = nn_media_plate(ui->root, media.image, ui->model.report.kind == NN_MODEL_MEDIA_KIND_TV ?
-                            LV_SYMBOL_VIDEO : LV_SYMBOL_PLAY);
+    ui->zoom = nn_media_plate(ui->root, lookup(ui, ui->model.source_id).image, zoom_glyph(ui));
     lv_obj_set_user_data(ui->zoom, ui);
     lv_obj_move_to_index(ui->zoom, lv_obj_get_index(ui->controls));
     if (ui->config.reduced_motion) {
@@ -351,7 +366,7 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
         ui->tap_pending = false;
         lv_anim_delete(ui, zoom_progress);
         if (ui->zoom) { lv_obj_delete(ui->zoom); ui->zoom = NULL; }
-        clean(ui, false);
+        clean(ui, NULL);
         if (ui->backdrop) show(ui->backdrop, false);
         if (ui->config.exiting) ui->config.exiting(ui->config.ctx);
         if (!event.source_hidden) {
@@ -518,7 +533,7 @@ void nn_player_lvgl_set_plane(nn_player_lvgl_t *ui, lv_obj_t *plane)
     ui->started_touch = false;
     /* LVGL's labels register pending work on their display and look it up again later, so none may be
      * pending across the move: rebuild the controls and finish the layout of the rest. */
-    clean(ui, false);
+    clean(ui, NULL);
     lv_obj_mark_layout_as_dirty(ui->root);
     lv_obj_update_layout(ui->root);
     lv_obj_set_parent(ui->root, plane ? plane : ui->home);

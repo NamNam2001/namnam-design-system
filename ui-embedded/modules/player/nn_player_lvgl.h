@@ -69,14 +69,17 @@ void nn_player_lvgl_show(nn_player_lvgl_t *ui, nn_player_overlay_t overlay);
 /* Sends an intent of NN_PLAYER_REQUEST. The same path as the controls. */
 void nn_player_lvgl_request(nn_player_lvgl_t *ui, nn_player_intent_kind_t kind, const char *id, int value);
 /* Reported state. It is painted in place, so call these as often as a value changes. The device record is copied.
- * The texts of the TV state and the schedule stay borrowed until the next call. */
+ * The texts of the TV state stay borrowed until the next call, those of the schedule until the next call that is not
+ * ignored or until the schedule closes, also with the player. */
 void nn_player_lvgl_set_device(nn_player_lvgl_t *ui, const nn_model_media_device_t *device);
 void nn_player_lvgl_set_tv(nn_player_lvgl_t *ui, const nn_model_tv_state_t *state);
 /* Ignored unless id is the channel whose schedule is open. */
 void nn_player_lvgl_set_schedule(nn_player_lvgl_t *ui, const char *id, nn_player_schedule_state_t state,
                                  const nn_model_tv_schedule_t *schedule);
-/* The channel list or a picture changed. */
+/* There is another channel list. Nothing refers to the old one or its pictures after this. */
 void nn_player_lvgl_refresh(nn_player_lvgl_t *ui);
+/* The picture of this handle changed, possibly behind the same descriptor. */
+void nn_player_lvgl_image_ready(nn_player_lvgl_t *ui, nn_model_image_handle_t handle);
 /* NULL while the drawer is closed. */
 lv_obj_t *nn_player_lvgl_drawer(nn_player_lvgl_t *ui);
 void nn_player_lvgl_forget_source(nn_player_lvgl_t *ui);

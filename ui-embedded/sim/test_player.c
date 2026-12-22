@@ -6,6 +6,7 @@
 #include "nn_channel_drawer.h"
 #include "nn_channel_tile.h"
 #include "nn_media_action.h"
+#include "nn_empty_state.h"
 #include "nn_slider.h"
 
 #include <stdio.h>
@@ -237,6 +238,19 @@ static void test_tv_model(void)
     intent = request(NN_MEDIA_FAVORITE, "htv9", 1);
     CHECK(intent.kind == NN_MEDIA_FAVORITE && intent.value == 1);
     CHECK(request(NN_MEDIA_SEEK, NULL, 1).kind == NN_MEDIA_NONE); /* Has its own event. */
+
+    /* Another channel by voice or a button closes the schedule, which names the old one. A level may stay in use. */
+    show(NN_PLAYER_OVERLAY_SCHEDULE);
+    pass(times.controls * 2);
+    report(NN_MODEL_PLAYER_STATE_SWITCHING, "vtv3");
+    CHECK(!player.overlay && player.controls_visible);
+    report(NN_MODEL_PLAYER_STATE_PLAYING, NULL);
+    pass(times.controls - 1);
+    CHECK(player.controls_visible); /* The bars start their time again. */
+    show(NN_PLAYER_OVERLAY_VOLUME);
+    report(NN_MODEL_PLAYER_STATE_SWITCHING, "htv9");
+    CHECK(player.overlay == NN_PLAYER_OVERLAY_VOLUME);
+    report(NN_MODEL_PLAYER_STATE_PLAYING, NULL);
 
     /* A channel that fails must not trap the viewer. */
     report(NN_MODEL_PLAYER_STATE_ERROR, NULL);
@@ -971,6 +985,65 @@ static void tap(lv_obj_t *obj)
     swipe((area.x1 + area.x2) / 2, (area.y1 + area.y2) / 2, (area.y1 + area.y2) / 2, 0);
 }
 
+/* Every handle ends in a letter that names its picture. Each picture has one colour. "a" has not arrived. */
+enum { PICTURES = 7, PICTURE_SIDE = 80 };
+static uint16_t picture_pixels[PICTURES][PICTURE_SIDE * PICTURE_SIDE];
+static lv_image_dsc_t pictures[PICTURES];
+static const lv_image_dsc_t *picture_of[PICTURES];
+
+static void colour(int index, uint16_t value)
+{
+    for (int i = 0; i < PICTURE_SIDE * PICTURE_SIDE; i++) picture_pixels[index][i] = value;
+}
+
+static void prepare_pictures(void)
+{
+    for (int i = 0; i < PICTURES; i++) {
+        colour(i, (uint16_t)(0x1111 * (i + 1)));
+        pictures[i] = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565,
+            .w = PICTURE_SIDE, .h = PICTURE_SIDE, .stride = PICTURE_SIDE * 2 },
+            .data_size = sizeof(picture_pixels[i]), .data = (const uint8_t *)picture_pixels[i] };
+        picture_of[i] = i ? pictures + i : NULL;
+    }
+}
+
+static const lv_image_dsc_t *find_picture(void *ctx, nn_model_image_handle_t handle)
+{
+    LV_UNUSED(ctx);
+    return picture_of[handle[strlen(handle) - 1] - 'a'];
+}
+
+/* The first pixel of the picture on a tile, or -1 for the placeholder. */
+static int shown_colour(lv_obj_t *tile)
+{
+    lv_obj_t *photo = lv_obj_get_child(nn_channel_tile_image(tile), 0);
+    if (!lv_obj_check_type(photo, &lv_image_class)) return -1;
+    const lv_image_dsc_t *image = lv_image_get_src(photo);
+    return *(const uint16_t *)(const void *)image->data;
+}
+
+/* What check_rows expects of the rows. */
+static struct {
+    const nn_model_channel_t *channels;
+    const nn_model_tv_state_t *state;
+    nn_player_lvgl_t *ui;
+} guide;
+
+static void check_row(lv_obj_t *row, unsigned number)
+{
+    const nn_model_channel_t *channel = guide.channels + number - 1;
+    lv_obj_t *words = lv_obj_get_child(row, 2), *mark = lv_obj_get_child(row, 3);
+    CHECK(!strcmp(lv_label_get_text(lv_obj_get_child(words, 0)), channel->name));
+    CHECK(!strcmp(lv_label_get_text(lv_obj_get_child(words, 1)),
+                  channel->has_now ? channel->now : nn_tv_group_label(channel->group, false)));
+    const bool current = !strcmp(channel->id, nn_player_lvgl_model(guide.ui)->report.id);
+    CHECK(lv_obj_has_state(row, LV_STATE_CHECKED) == current);
+    const char *glyph = current ? u8"\ue01d" : guide.state && nn_tv_favorite(guide.state, channel->id) ? u8"\ue838" : NULL;
+    CHECK(glyph ? mark && !strcmp(lv_label_get_text(mark), glyph) : !mark);
+    const lv_image_dsc_t *image = find_picture(NULL, channel->logo);
+    CHECK(shown_colour(row) == (image ? *(const uint16_t *)(const void *)image->data : -1));
+}
+
 static unsigned number_of(lv_obj_t *row) { return (unsigned)atoi(lv_label_get_text(lv_obj_get_child(row, 0))); }
 
 /* Rows in view must follow each other without a hole or a double. Returns the first number. */
@@ -987,6 +1060,7 @@ static unsigned check_rows(lv_obj_t *list, bool consecutive, unsigned *count)
         if (area.y2 < view.y1 || area.y1 > view.y2) continue;
         const unsigned number = number_of(row);
         CHECK(number >= 1 && number <= DRAWER_CHANNELS && !seen[number]++);
+        check_row(row, number);
         first = LV_MIN(first, number);
         last = LV_MAX(last, number);
         rows++;
@@ -999,6 +1073,20 @@ static unsigned check_rows(lv_obj_t *list, bool consecutive, unsigned *count)
 static lv_obj_t *action(nn_player_lvgl_t *ui, int bar, int index)
 {
     return lv_obj_get_child(lv_obj_get_child(lv_obj_get_child(nn_player_lvgl_root(ui), -1), bar), index);
+}
+
+/* Answers with a state and returns its message, which must carry the title. */
+static lv_obj_t *schedule_status(nn_media_app_t *app, lv_obj_t *controls, nn_media_catalog_state_t state, const char *title)
+{
+    nn_media_app_schedule(app, "ch-0", state, NULL);
+    lv_obj_t *message = lv_obj_get_child(lv_obj_get_child(controls, 2), 1);
+    bool found = false;
+    for (uint32_t i = 0; i < lv_obj_get_child_count(message); i++) {
+        const lv_obj_t *child = lv_obj_get_child(message, (int32_t)i);
+        found |= lv_obj_check_type(child, &lv_label_class) && !strcmp(lv_label_get_text(child), title);
+    }
+    CHECK(found);
+    return message;
 }
 
 static void test_drawer(nn_player_list_t mode)
@@ -1015,20 +1103,26 @@ static void test_drawer(nn_player_list_t mode)
     lv_display_set_default(main_display);
     lv_indev_t *input = touch_device(display);
 
-    const nn_media_config_t config = { .reduced_motion = true, .send = keep_intent, .list = mode, .image = find_image };
+    const nn_media_config_t config = { .reduced_motion = true, .send = keep_intent, .list = mode, .image = find_picture };
     nn_media_app_t *app = nn_media_app_create(lv_layer_top(), &config);
     nn_model_channel_t channels[DRAWER_CHANNELS];
-    char ids[DRAWER_CHANNELS][8];
+    char ids[DRAWER_CHANNELS][8], names[DRAWER_CHANNELS][16];
+    static const char *const logos[PICTURES] = { "logo-a", "logo-b", "logo-c", "logo-d", "logo-e", "logo-f", "logo-g" };
+    prepare_pictures();
     for (int i = 0; i < DRAWER_CHANNELS; i++) {
         lv_snprintf(ids[i], sizeof(ids[i]), "ch-%d", i);
-        channels[i] = (nn_model_channel_t){ .id = ids[i], .name = "Channel", .number = (uint64_t)i + 1,
-            .group = i < 20 ? "VTV" : "Phim", .logo = i % 2 ? "logo-1" : "logo-x" };
+        lv_snprintf(names[i], sizeof(names[i]), "Channel %d", i);
+        channels[i] = (nn_model_channel_t){ .id = ids[i], .name = names[i], .number = (uint64_t)i + 1,
+            .group = i < 20 ? "VTV" : "Phim", .logo = logos[i % PICTURES], .has_now = i % 3 == 0, .now = "On air" };
     }
     const nn_model_channel_catalog_t catalog = { channels, DRAWER_CHANNELS };
     nn_media_app_show(app, NN_MODEL_MEDIA_KIND_TV);
     nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, &catalog);
     CHECK(nn_media_app_open(app, 30));
     nn_player_lvgl_t *ui = nn_media_app_player(app);
+    guide.channels = channels;
+    guide.state = NULL;
+    guide.ui = ui;
     nn_player_lvgl_set_plane(ui, plane);
     nn_model_player_report_t report = { .kind = NN_MODEL_MEDIA_KIND_TV, .id = "ch-30",
         .state = NN_MODEL_PLAYER_STATE_PLAYING };
@@ -1100,6 +1194,7 @@ static void test_drawer(nn_player_list_t mode)
     const char *const favorites[] = { "ch-59", "ch-3" };
     const nn_model_tv_state_t state = { .favorites = favorites, .favorites_count = 2, .has_last_id = true, .last_id = "ch-30" };
     nn_media_app_set_tv(app, &state);
+    guide.state = &state;
     CHECK(check_rows(list, false, &rows) == 4 && rows == 2);
 
     /* Another owner of the panel must find the same place. */
@@ -1114,7 +1209,9 @@ static void test_drawer(nn_player_list_t mode)
     channels[3].has_now = true;
     channels[3].now = "Fresh programme";
     CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, &catalog));
-    CHECK(nn_player_lvgl_drawer(ui) == drawer);
+    CHECK(nn_player_lvgl_drawer(ui) == drawer && check_rows(list, false, NULL) == 4);
+    tap(lv_obj_get_child(chips = lv_obj_get_child(drawer, 1), 0));
+    check_rows(list, true, NULL); /* All channels again, with the stars. */
 
     /* A tap on the picture closes it and hides everything. */
     swipe(100, 240, 240, 0);
@@ -1154,8 +1251,11 @@ static void test_drawer(nn_player_list_t mode)
     CHECK(!lv_obj_is_scrollable(lv_obj_get_child(lv_obj_get_child(controls, 2), 1)));
     nn_media_app_schedule(app, "ch-0", NN_MEDIA_CATALOG_READY, &schedule);
     CHECK(lv_obj_get_child_count(lv_obj_get_child(lv_obj_get_child(controls, 2), 1)) == 2);
-    nn_media_app_schedule(app, "ch-0", NN_MEDIA_CATALOG_ERROR, NULL);
-    nn_media_app_schedule(app, "ch-0", NN_MEDIA_CATALOG_EMPTY, NULL);
+    lv_obj_t *message = schedule_status(app, controls, NN_MEDIA_CATALOG_ERROR, "Could not load");
+    last_intent = (nn_player_intent_t){0};
+    tap(nn_empty_state_action(message));
+    CHECK(last_intent.kind == NN_MEDIA_SCHEDULE && !strcmp(last_intent.id, "ch-0"));
+    CHECK(!nn_empty_state_action(schedule_status(app, controls, NN_MEDIA_CATALOG_EMPTY, "No schedule for this channel")));
     advance(100);
     CHECK(check_blocks(ui) > 0);
     swipe(100, 240, 240, 0);
@@ -1225,6 +1325,342 @@ static void test_list(void)
     puts("ok   F21 TV list: three columns, progress, filters, favourites and reports in place");
 }
 
+/* ---- What the host may free, and when. Released data is overwritten, so that a late use shows. ---- */
+
+enum { OWNED_ROWS = 40 };
+typedef struct {
+    nn_model_channel_t channels[OWNED_ROWS];
+    char ids[OWNED_ROWS][8], names[OWNED_ROWS][320], now[OWNED_ROWS][320], logos[OWNED_ROWS][8], group[8];
+    nn_model_channel_catalog_t catalog;
+} owned_list_t;
+static owned_list_t old_list, new_list;
+static unsigned loads;
+
+static void count_load(void *ctx, nn_media_app_t *app, nn_model_media_kind_t kind, const char *query)
+{
+    LV_UNUSED(ctx);
+    LV_UNUSED(app);
+    LV_UNUSED(query);
+    loads += kind == NN_MODEL_MEDIA_KIND_TV;
+}
+
+static const nn_model_channel_catalog_t *fill_list(owned_list_t *list, const char *name, unsigned first_id)
+{
+    *list = (owned_list_t){ .group = "VTV" };
+    for (unsigned i = 0; i < OWNED_ROWS; i++) {
+        lv_snprintf(list->ids[i], sizeof(list->ids[i]), "ch-%u", first_id + i);
+        lv_snprintf(list->names[i], sizeof(list->names[i]), "%s %u", name, i);
+        lv_snprintf(list->now[i], sizeof(list->now[i]), "News %u", i);
+        lv_snprintf(list->logos[i], sizeof(list->logos[i]), "logo-%c", 'a' + (int)i % PICTURES);
+        list->channels[i] = (nn_model_channel_t){ .id = list->ids[i], .name = list->names[i], .number = i + 1,
+            .group = list->group, .logo = list->logos[i], .has_now = true, .now = list->now[i] };
+    }
+    list->catalog = (nn_model_channel_catalog_t){ list->channels, OWNED_ROWS };
+    return &list->catalog;
+}
+
+static void spoil(void *data, size_t size) { memset(data, 0xDD, size); }
+
+static nn_media_app_t *media_app(bool reduced_motion)
+{
+    prepare_pictures();
+    const nn_media_config_t config = { .reduced_motion = reduced_motion, .send = keep_intent, .load = count_load,
+        .image = find_picture };
+    return nn_media_app_create(lv_layer_top(), &config);
+}
+
+static void play(nn_media_app_t *app, const char *id, nn_model_player_state_t state)
+{
+    nn_media_app_report(app, &(nn_model_player_report_t){ .kind = NN_MODEL_MEDIA_KIND_TV, .id = id, .state = state });
+}
+
+/* The app with a list, playing one of its channels. */
+static nn_media_app_t *watching(const nn_model_channel_catalog_t *catalog, size_t index)
+{
+    nn_media_app_t *app = media_app(true);
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_TV);
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, catalog));
+    CHECK(nn_media_app_open(app, index));
+    play(app, catalog->channels[index].id, NN_MODEL_PLAYER_STATE_PLAYING);
+    return app;
+}
+
+static lv_obj_t *controls_of(nn_media_app_t *app)
+{
+    return lv_obj_get_child(nn_player_lvgl_root(nn_media_app_player(app)), -1);
+}
+
+/* The drawer's row with this number. */
+static lv_obj_t *drawer_row(nn_media_app_t *app, unsigned number)
+{
+    lv_obj_t *drawer = nn_player_lvgl_drawer(nn_media_app_player(app));
+    CHECK(drawer);
+    lv_obj_t *list = nn_channel_drawer_list(drawer);
+    for (uint32_t i = 1; i < lv_obj_get_child_count(list); i++) {
+        lv_obj_t *row = lv_obj_get_child(list, (int32_t)i);
+        if (lv_obj_check_type(row, &lv_button_class) && !lv_obj_is_hidden(row) && number_of(row) == number) return row;
+    }
+    CHECK(!"row in view");
+    return NULL;
+}
+
+static const char *tile_name(lv_obj_t *row) { return lv_label_get_text(lv_obj_get_child(lv_obj_get_child(row, 2), 0)); }
+
+/* A list that fails while TV plays is refused, so the host keeps the old one until it has a new one. */
+static void test_refused_list(void)
+{
+    nn_media_app_t *app = watching(fill_list(&old_list, "Old", 0), 3);
+    const nn_media_catalog_state_t states[] = { NN_MEDIA_CATALOG_LOADING, NN_MEDIA_CATALOG_EMPTY,
+        NN_MEDIA_CATALOG_OFFLINE, NN_MEDIA_CATALOG_ERROR };
+    for (size_t i = 0; i < sizeof(states) / sizeof(*states); i++)
+        CHECK(!nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, states[i], NULL, NULL));
+    nn_player_lvgl_show(nn_media_app_player(app), NN_PLAYER_OVERLAY_CHANNELS);
+    CHECK(!strcmp(tile_name(drawer_row(app, 4)), "Old 3"));
+
+    /* An accepted one releases it, whether its channels are the same or not. */
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, fill_list(&new_list, "New", 0)));
+    spoil(&old_list, sizeof(old_list));
+    nn_media_app_set_tv(app, NULL);
+    play(app, "ch-3", NN_MODEL_PLAYER_STATE_BUFFERING);
+    advance(100);
+    CHECK(!strcmp(tile_name(drawer_row(app, 4)), "New 3"));
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, fill_list(&old_list, "Third", 1)));
+    spoil(&new_list, sizeof(new_list));
+    nn_media_app_set_tv(app, NULL);
+    advance(100);
+    CHECK(!strcmp(tile_name(drawer_row(app, 4)), "Third 3"));
+    nn_player_lvgl_action(nn_media_app_player(app), NN_PLAYER_CLOSE, 0);
+    advance(times.fade + 60);
+    CHECK(nn_media_app_filter(app, 2) && nn_media_app_open(app, 0) && !strcmp(last_intent.id, "ch-1"));
+    nn_media_app_destroy(app);
+}
+
+/* Hiding releases the favourites, the last channel and the schedule. */
+static void test_hidden_state(void)
+{
+    static char texts[3][16];
+    static const char *favorites[1];
+    static nn_model_tv_programme_t programme[1];
+    strcpy(texts[0], "ch-3");
+    strcpy(texts[1], "ch-5");
+    strcpy(texts[2], "Film");
+    favorites[0] = texts[0];
+    programme[0] = (nn_model_tv_programme_t){ .title = texts[2], .start_s = 60 };
+    nn_media_app_t *app = watching(fill_list(&old_list, "Old", 0), 0);
+    nn_media_app_set_tv(app, &(nn_model_tv_state_t){ .favorites = favorites, .favorites_count = 1, .has_last_id = true,
+        .last_id = texts[1] });
+    nn_player_lvgl_show(nn_media_app_player(app), NN_PLAYER_OVERLAY_SCHEDULE);
+    nn_media_app_schedule(app, "ch-0", NN_MEDIA_CATALOG_READY, &(nn_model_tv_schedule_t){ .id = "ch-0", .items = programme,
+        .items_count = 1 });
+    nn_media_app_hide(app);
+    spoil(texts, sizeof(texts));
+    favorites[0] = "ch-1"; /* A reader of the released list would put a star here. */
+    spoil(programme, sizeof(programme));
+    spoil(&old_list, sizeof(old_list));
+
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_TV);
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, fill_list(&new_list, "New", 0)));
+    lv_obj_t *results = nn_media_app_results(app);
+    CHECK(lv_obj_get_child_count(lv_obj_get_child(results, 1)) == 2); /* Picture and words, no star. */
+    CHECK(nn_media_app_open(app, 1));
+    play(app, "ch-1", NN_MODEL_PLAYER_STATE_PLAYING);
+    CHECK(lv_obj_has_state(action(nn_media_app_player(app), 1, 3), LV_STATE_DISABLED)); /* No last channel. */
+    nn_player_lvgl_action(nn_media_app_player(app), NN_PLAYER_CLOSE, 0);
+    advance(times.fade + 60);
+    nn_media_app_destroy(app);
+}
+
+/* Another catalog on screen releases the TV list. A TV session that starts later asks for it again. */
+static void test_other_catalog(void)
+{
+    nn_media_app_t *app = media_app(true);
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_TV);
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, fill_list(&old_list, "Old", 0)));
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_YT);
+    spoil(&old_list, sizeof(old_list));
+    loads = 0;
+    CHECK(nn_media_app_adopt(app, NN_MODEL_MEDIA_KIND_TV, "ch-3", NULL) && loads == 1);
+    play(app, "ch-3", NN_MODEL_PLAYER_STATE_PLAYING);
+    nn_player_lvgl_show(nn_media_app_player(app), NN_PLAYER_OVERLAY_CHANNELS);
+    advance(50);
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, fill_list(&new_list, "New", 0)));
+    CHECK(!strcmp(tile_name(drawer_row(app, 4)), "New 3"));
+    nn_media_app_destroy(app);
+}
+
+/* The picture that covers the panel while a channel opens. */
+static void test_opening_picture(void)
+{
+    static lv_image_dsc_t released;
+    nn_media_app_t *app = media_app(false);
+    released = pictures[1];
+    picture_of[1] = &released;
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_TV);
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, fill_list(&old_list, "Old", 0)));
+    lv_obj_update_layout(nn_media_app_root(app));
+    CHECK(nn_media_app_open(app, 1));
+    lv_obj_t *plate = lv_obj_get_child(nn_player_lvgl_root(nn_media_app_player(app)), 1);
+    CHECK(lv_image_get_src(lv_obj_get_child(plate, 0)) == &released);
+    picture_of[1] = pictures + 1;
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, fill_list(&new_list, "New", 0)));
+    spoil(&released, sizeof(released));
+    spoil(&old_list, sizeof(old_list));
+    CHECK(lv_obj_get_child(nn_player_lvgl_root(nn_media_app_player(app)), 1) == plate); /* The zoom goes on. */
+    CHECK(lv_image_get_src(lv_obj_get_child(plate, 0)) == pictures + 1);
+    advance(100);
+
+    /* One that arrives during the opening appears too. */
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_TV);
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, &new_list.catalog));
+    lv_obj_update_layout(nn_media_app_root(app));
+    CHECK(nn_media_app_open(app, 0));
+    picture_of[0] = pictures;
+    nn_media_app_image_ready(app, "logo-a");
+    plate = lv_obj_get_child(nn_player_lvgl_root(nn_media_app_player(app)), 1);
+    CHECK(lv_image_get_src(lv_obj_get_child(plate, 0)) == pictures);
+    nn_media_app_destroy(app);
+}
+
+/* A cache uses the same descriptor for another picture. The small copies in the drawer must follow. */
+static void test_reused_picture(void)
+{
+    nn_media_app_t *app = watching(fill_list(&old_list, "Old", 0), 1);
+    nn_player_lvgl_show(nn_media_app_player(app), NN_PLAYER_OVERLAY_CHANNELS);
+    lv_obj_t *row = drawer_row(app, 2);
+    CHECK(shown_colour(row) == 0x2222);
+    colour(1, 0x0F0F);
+    nn_media_app_image_ready(app, "logo-b");
+    CHECK(shown_colour(row) == 0x0F0F);
+    colour(1, 0x7070);
+    nn_media_app_image_ready(app, "logo-c");
+    CHECK(shown_colour(row) == 0x0F0F); /* Another picture: this row is not painted again. */
+
+    fill_list(&new_list, "New", 50);
+    picture_of[2] = pictures + 1;
+    new_list.channels[1].logo = "logo-c";
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, &new_list.catalog));
+    CHECK(shown_colour(drawer_row(app, 2)) == 0x7070);
+    nn_media_app_destroy(app);
+}
+
+/* A slider under the finger and a scrolled schedule live on while the picture stalls. */
+static void test_kept_popover(void)
+{
+    nn_media_app_t *app = watching(fill_list(&old_list, "Old", 0), 0);
+    nn_player_lvgl_t *ui = nn_media_app_player(app);
+    lv_indev_t *input = touch_device(lv_display_get_default());
+    nn_media_app_set_device(app, &(nn_model_media_device_t){ .volume = { .ready = true, .value = 10, .max = 100, .step = 5 } });
+    nn_player_lvgl_show(ui, NN_PLAYER_OVERLAY_VOLUME);
+    lv_obj_t *controls = controls_of(app), *popover = lv_obj_get_child(controls, 2);
+    lv_obj_t *slider = lv_obj_get_child(lv_obj_get_child(popover, 0), 1);
+    unsigned deleted = 0;
+    lv_obj_add_event_cb(slider, count_delete, LV_EVENT_DELETE, &deleted);
+    lv_area_t area;
+    lv_obj_update_layout(popover);
+    lv_obj_get_coords(slider, &area);
+    touch.at = (lv_point_t){ (area.x1 + area.x2) / 2, (area.y1 + area.y2) / 2 };
+    touch.down = true;
+    advance(80);
+    play(app, "ch-0", NN_MODEL_PLAYER_STATE_BUFFERING);
+    CHECK(!deleted);
+    advance(80);
+    play(app, "ch-0", NN_MODEL_PLAYER_STATE_PLAYING);
+    CHECK(!deleted && lv_obj_has_state(slider, LV_STATE_PRESSED) && lv_obj_get_child(controls, 2) == popover);
+    last_intent = (nn_player_intent_t){0};
+    touch.at.x = area.x2 - 4;
+    advance(80);
+    touch.down = false;
+    advance(80);
+    CHECK(last_intent.kind == NN_MEDIA_VOLUME && last_intent.value >= 90);
+
+    nn_player_lvgl_show(ui, NN_PLAYER_OVERLAY_SCHEDULE);
+    CHECK(deleted == 1);
+    nn_model_tv_programme_t items[12];
+    for (int i = 0; i < 12; i++) items[i] = (nn_model_tv_programme_t){ .title = "Film", .start_s = (uint64_t)i * 3600 };
+    nn_media_app_schedule(app, "ch-0", NN_MEDIA_CATALOG_READY, &(nn_model_tv_schedule_t){ .id = "ch-0", .items = items,
+        .items_count = 12 });
+    lv_obj_t *list = lv_obj_get_child(lv_obj_get_child(controls, 2), 1);
+    lv_obj_update_layout(list);
+    lv_obj_scroll_to_y(list, 60, LV_ANIM_OFF);
+    play(app, "ch-0", NN_MODEL_PLAYER_STATE_BUFFERING);
+    advance(50);
+    play(app, "ch-0", NN_MODEL_PLAYER_STATE_PLAYING);
+    CHECK(lv_obj_get_child(lv_obj_get_child(controls, 2), 1) == list && lv_obj_get_scroll_y(list) == 60);
+
+    /* Another channel from outside closes it. */
+    play(app, "ch-7", NN_MODEL_PLAYER_STATE_SWITCHING);
+    CHECK(!nn_player_lvgl_model(ui)->overlay && lv_obj_get_child_count(controls) == 2);
+    lv_indev_delete(input);
+    nn_media_app_destroy(app);
+}
+
+/* Texts that end in dots must not count as new on every report. */
+static void test_long_texts(void)
+{
+    lv_display_t *main_display = lv_display_get_default();
+    lv_display_t *display = lv_display_create(WIDTH, HEIGHT);
+    lv_display_set_color_format(display, LV_COLOR_FORMAT_ARGB8888);
+    lv_display_set_buffers(display, plane_pixels, NULL, sizeof(plane_pixels), LV_DISPLAY_RENDER_MODE_DIRECT);
+    lv_display_set_flush_cb(display, flush_plane);
+    lv_obj_t *plane = lv_display_get_screen_active(display);
+    lv_obj_remove_style_all(plane);
+    lv_display_set_default(main_display);
+
+    fill_list(&old_list, "Old", 0);
+    for (int i = 0; i < OWNED_ROWS; i++) {
+        memset(old_list.names[i], 'n', 200);
+        memset(old_list.now[i], 'p', 300);
+        old_list.now[i][300] = old_list.names[i][200] = 0;
+    }
+    nn_media_app_t *app = watching(&old_list.catalog, 3);
+    nn_player_lvgl_t *ui = nn_media_app_player(app);
+    nn_player_lvgl_set_plane(ui, plane);
+    const char *const favorites[] = { "ch-3" };
+    const nn_model_tv_state_t state = { .favorites = favorites, .favorites_count = 1 };
+    nn_model_media_device_t device = { .has_now_s = true, .now_s = 6000 };
+    for (int drawer = 0; drawer < 2; drawer++) {
+        if (drawer) nn_player_lvgl_show(ui, NN_PLAYER_OVERLAY_CHANNELS);
+        nn_media_app_set_tv(app, &state);
+        nn_media_app_set_device(app, &device);
+        advance(200);
+        const unsigned before = plane_flushes;
+        for (int i = 0; i < 5; i++) {
+            device.now_s++;
+            nn_media_app_set_device(app, &device);
+            nn_media_app_set_tv(app, &state);
+            play(app, "ch-3", NN_MODEL_PLAYER_STATE_PLAYING);
+            advance(100);
+        }
+        CHECK(plane_flushes == before && nn_player_bars(nn_player_lvgl_model(ui)) == !drawer);
+    }
+    /* A change behind the dots still counts. */
+    lv_obj_t *words = lv_obj_get_child(drawer_row(app, 4), 2);
+    strcpy(old_list.names[3], "Short");
+    strcpy(old_list.now[3], "Film");
+    nn_media_app_set_tv(app, &state);
+    CHECK(!strcmp(lv_label_get_text(lv_obj_get_child(words, 0)), "Short"));
+    CHECK(!strcmp(lv_label_get_text(lv_obj_get_child(words, 1)), "Film"));
+    nn_player_lvgl_set_plane(ui, NULL);
+    nn_media_app_destroy(app);
+    lv_display_delete(display);
+}
+
+/* A session from elsewhere knows only an id until the list arrives. */
+static void test_late_title(void)
+{
+    nn_media_app_t *app = media_app(true);
+    CHECK(nn_media_app_adopt(app, NN_MODEL_MEDIA_KIND_TV, "ch-3", NULL));
+    play(app, "ch-3", NN_MODEL_PLAYER_STATE_PLAYING);
+    nn_player_lvgl_show(nn_media_app_player(app), NN_PLAYER_OVERLAY_SCHEDULE);
+    lv_obj_t *controls = controls_of(app);
+    lv_obj_t *title = lv_obj_get_child(lv_obj_get_child(lv_obj_get_child(controls, 0), 1), 0);
+    lv_obj_t *schedule = lv_obj_get_child(lv_obj_get_child(lv_obj_get_child(controls, 2), 0), 1);
+    CHECK(!strcmp(lv_label_get_text(title), "ch-3") && !strcmp(lv_label_get_text(schedule), "ch-3 schedule"));
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, fill_list(&new_list, "New", 0)));
+    CHECK(!strcmp(lv_label_get_text(title), "4. New 3") && !strcmp(lv_label_get_text(schedule), "New 3 schedule"));
+    nn_media_app_destroy(app);
+}
+
 static void test_content_font(void)
 {
     const uint32_t stacked = 0x1EA4; /* A with circumflex and acute. */
@@ -1259,6 +1695,16 @@ int main(void)
     test_drawer(NN_PLAYER_LIST_SCROLL);
     test_drawer(NN_PLAYER_LIST_PAGED);
     test_list();
+    test_refused_list();
+    test_hidden_state();
+    test_other_catalog();
+    test_opening_picture();
+    test_reused_picture();
+    puts("ok   F21 lifetimes: refused and accepted lists, hidden state, another catalog, opening and reused pictures");
+    test_kept_popover();
+    test_long_texts();
+    test_late_title();
+    puts("ok   F21 reports in place: open popover, long texts and a late list");
     test_content_font();
     return 0;
 }

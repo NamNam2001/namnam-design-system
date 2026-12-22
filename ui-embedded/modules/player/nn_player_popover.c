@@ -250,17 +250,26 @@ static void add_programme(nn_player_lvgl_t *ui, lv_obj_t *list, const nn_model_t
     lv_label_set_text_static(mark, ICON_ON_AIR);
 }
 
+/* The name of the channel may arrive after the schedule opened. */
+static void refresh_schedule_title(nn_player_lvgl_t *ui)
+{
+    if (!ui->schedule_title) return;
+    const nn_model_channel_t *channel = nn_player_tv_channel(ui);
+    const char *name = channel ? channel->name : ui->model.report.id;
+    if (nn_text_changed(ui->schedule_title, nn_text_key(NN_TEXT_KEY, name)))
+        lv_label_set_text_fmt(ui->schedule_title, nn_player_copy(ui, "%s schedule", u8"L\u1ecbch %s"), name);
+}
+
 static void paint_schedule(nn_player_lvgl_t *ui)
 {
     const nn_tokens_t *t = nn_ui_tokens();
-    const nn_model_channel_t *channel = nn_player_tv_channel(ui);
     lv_obj_t *head = line(ui->popover);
     icon_button(ui, head, NN_PLAYER_ICON_BACK, close_schedule);
     lv_obj_t *title = nn_player_line(head, "", t->type_body_size, t->font_weight_semibold);
     lv_obj_set_flex_grow(title, 1);
     lv_obj_set_style_text_color(title, nn_color(t->text_primary), 0);
-    lv_label_set_text_fmt(title, nn_player_copy(ui, "%s schedule", u8"L\u1ecbch %s"),
-                          channel ? channel->name : ui->model.report.id);
+    ui->schedule_title = title;
+    refresh_schedule_title(ui);
     if (ui->schedule_state == NN_PLAYER_SCHEDULE_READY && ui->schedule.items_count) {
         lv_obj_t *list = nn_stack(ui->popover, LV_FLEX_FLOW_COLUMN);
         lv_obj_set_style_pad_row(list, t->space_xs, 0);
@@ -289,6 +298,7 @@ void nn_player_popover_paint(nn_player_lvgl_t *ui)
 {
     const nn_tokens_t *t = nn_ui_tokens();
     ui->popover = nn_stack(ui->controls, LV_FLEX_FLOW_COLUMN);
+    ui->painted_popover = ui->model.overlay;
     lv_obj_t *box = ui->popover;
     lv_obj_add_flag(box, LV_OBJ_FLAG_CLICKABLE); /* A tap beside a control must not reach the picture. */
     lv_obj_set_width(box, t->layout_drawer_width);
@@ -311,8 +321,15 @@ void nn_player_popover_paint(nn_player_lvgl_t *ui)
     else paint_schedule(ui);
 }
 
+void nn_player_popover_forget(nn_player_lvgl_t *ui)
+{
+    ui->popover = ui->mute = ui->sleep = ui->sleep_left = ui->schedule_title = NULL;
+    ui->level[0] = ui->level[1] = ui->readout[0] = ui->readout[1] = NULL;
+}
+
 void nn_player_popover_refresh(nn_player_lvgl_t *ui)
 {
+    refresh_schedule_title(ui);
     refresh_level(ui, VOLUME);
     refresh_level(ui, BRIGHTNESS);
     refresh_sleep(ui);

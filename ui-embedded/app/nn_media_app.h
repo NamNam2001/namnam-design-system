@@ -25,27 +25,49 @@ typedef struct {
     void (*left)(void *ctx, nn_media_app_t *app);
 } nn_media_config_t;
 
-/* All methods run on the LVGL task. Catalog data and image descriptors must
- * remain valid until the next accepted catalog or until the app is hidden.
- * Video feeds are refused while the player is active or exiting, and TV lists
- * while it is exiting or plays a video. A refusal does not release the
- * previously accepted data. A TV list with the same channels updates in place. The player copies the report ID.
- * Any error code remains borrowed until the next accepted report or close. */
+/* All methods run on the LVGL task.
+ *
+ * Who owns what. Borrowed means: keep the records and every text they point to unchanged until the release. The release
+ * happens before the named call returns, so the old data may be freed right after it.
+ *
+ * Catalog (feed or channels)  Borrowed when nn_media_app_catalog returns true, whatever its state. Released by the next
+ *                             call that returns true, by nn_media_app_show of either kind, and by hide or destroy.
+ *                             After false the app keeps the data it had: free the refused data, not the older.
+ * Image descriptors, pixels   Borrowed when the image callback returns them, and released together with the catalog that
+ *                             names the handle. To change one earlier, put the new picture in place and call
+ *                             nn_media_app_image_ready in the same turn of the LVGL task, also when the descriptor is
+ *                             the same. The app then uses only what the callback returns now.
+ * TV state                    Borrowed by every nn_media_app_set_tv, even while the app is hidden. Released by the next
+ *                             nn_media_app_set_tv and by hide. So send it again after each show or adopt.
+ * Schedule                    Borrowed only if it answers the schedule that is open now. Released by the next
+ *                             nn_media_app_schedule for that channel, when the schedule or the player closes, when
+ *                             the channel changes, and by hide. Holding it until the next schedule or hide is safe.
+ * Device record               Copied.
+ * Player report               The id is copied. The error code is borrowed until the next report of the same session is
+ *                             accepted or the player closes.
+ * Title and id of adopt       Copied.
+ * Intents and queries         Borrowed by the host for the callback only.
+ *
+ * Hide also happens inside the app: on Back, when an adopted session closes, and when the assistant needs the screen.
+ * The left callback reports each one, after the release. Hiding an app that is hidden already does nothing.
+ *
+ * Refused catalogs. Video feeds: while the player is active or exiting. TV lists: while the player exits or plays a video,
+ * and while TV plays also every state other than READY, if there is a list already. All: while the app is hidden, or for
+ * the kind that is not on screen. A TV list with the same channels updates in place. */
 nn_media_app_t *nn_media_app_create(lv_obj_t *parent, const nn_media_config_t *config);
 void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind);
 void nn_media_app_hide(nn_media_app_t *app);
 void nn_media_app_destroy(nn_media_app_t *app);
-/* False when refused. Offer the catalog again once the player has closed. */
+/* False when refused, see above. Offer a refused list again once the player has closed. */
 bool nn_media_app_catalog(nn_media_app_t *app, nn_model_media_kind_t kind, nn_media_catalog_state_t state,
                           const nn_model_video_feed_t *feed, const nn_model_channel_catalog_t *channels);
-/* What the panel reports. Values are painted in place, so call these whenever something changes. The device record is
- * copied. The texts of the TV state and the schedule stay borrowed until the next call or until the app is hidden. */
+/* What the panel reports. Values are painted in place, so call these whenever something changes. NULL clears the TV state. */
 void nn_media_app_set_device(nn_media_app_t *app, const nn_model_media_device_t *device);
 void nn_media_app_set_tv(nn_media_app_t *app, const nn_model_tv_state_t *state);
 /* The answer to NN_MEDIA_SCHEDULE. Ignored unless that schedule is still open. */
 void nn_media_app_schedule(nn_media_app_t *app, const char *id, nn_media_catalog_state_t state,
                            const nn_model_tv_schedule_t *schedule);
-/* Updates the cards of this handle in place. */
+/* Updates the cards and drawer rows of this handle in place. */
 void nn_media_app_image_ready(nn_media_app_t *app, nn_model_image_handle_t handle);
 /* Panel pixels of a card's picture. An image of this size is drawn without scaling. False before show. */
 bool nn_media_app_image_size(const nn_media_app_t *app, int32_t *width, int32_t *height);

@@ -47,6 +47,10 @@ static void apply_report(nn_player_t *player, const nn_player_event_t *event,
     if (strcmp(player->report.id, report->id)) {
         player->opened_at = now;
         player->banner_until = now + times.banner;
+        if (player->overlay == NN_PLAYER_OVERLAY_SCHEDULE) { /* It names the old channel. */
+            player->overlay = NN_PLAYER_OVERLAY_NONE;
+            touch(player, now, times);
+        }
     } else if (player->report.state == NN_MODEL_PLAYER_STATE_SWITCHING && player->report.state != report->state) {
         player->banner_until = report->state == NN_MODEL_PLAYER_STATE_ERROR ? 0 : now + times.banner;
     }
