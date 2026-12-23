@@ -51,6 +51,19 @@ const nn_tokens_t * nn_ui_tokens(void);
 void nn_ui_register_styles(nn_style_builder_t builder);
 
 /**
+ * The shared styles of one widget family, all empty: call it first in a style builder and keep the result in place of
+ * `table`, which is NULL at first. The table is `size` bytes long and starts with `styles` lv_style_t objects; the rest
+ * is zero. It comes from lv_malloc on first use, not from static RAM, and stays for the life of the program.
+ *
+ * When memory is short the result is a blank table in flash. Widgets may use it and show without their look, but the
+ * builder must not write to it (see nn_style_table_blank). The next widget of the family tries again.
+ */
+void * nn_style_table(void * table, size_t size, size_t styles);
+
+/** True for the blank table that nn_style_table() returns when memory is short. */
+bool nn_style_table_blank(const void * table);
+
+/**
  * Replaces the font lookup. The default uses LVGL's built-in Montserrat, a placeholder until the
  * product font is chosen (PLAYBOOK §18 Q5): one weight only, and no Vietnamese glyphs.
  */

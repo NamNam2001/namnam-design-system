@@ -6,12 +6,11 @@ LV_FONT_DECLARE(nn_font_media_fill_20);
 #define STAR u8"\ue838"
 
 enum { ROW, CHIP, PILL, SELECT, PRESS, ON_PRESS, FOCUS, DISABLED, ICON, LABEL, COUNT };
-static lv_style_t st[COUNT];
-static bool ready;
+static lv_style_t *st;
 
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, COUNT, &ready);
+    if (!nn_style_array(&st, COUNT)) return;
     lv_style_set_pad_column(st + ROW, t->chips_gap);
     lv_style_set_min_height(st + ROW, t->chips_hit_area);
     lv_style_set_height(st + CHIP, t->chips_hit_area);

@@ -1214,6 +1214,7 @@ General principles when assigning work:
 | 2026-12-23 | **T32 no brightness over video**. More has a brightness row only when the host sets `video_brightness`, instead of a row that says it is not available. | The software dimmer sits below the video, so the row could never work on this board. | Code review |
 | 2026-12-23 | **T32 new widgets**. Chips and MediaAction are added, and ChannelTile gets a square logo with card and row layouts. | SegmentedControl cannot scroll, Button cannot stack its label or keep scrim colours, and logos are square. | Pending Gate 2 |
 | 2026-12-23 | **T32 data lifetimes**. `nn_media_app.h` lists what each call borrows and what releases it. A failed TV list during play is refused, and hide drops the TV state. Widgets, rows and panels keep positions, copies or keys, never pointers into a borrowed list, and the feed and the channels are separate borrows. `test_media_lifetime.c` moves released data out of reach and drives every input. | Two reviews found reads of freed lists. | Code review |
+| 2026-12-23 | **T32 style tables on the heap**. `nn_style_table` allocates the shared styles of a widget family on first use, and content font faces are allocated one by one. Without memory a widget shows without its look and the next one tries again. New widgets use it instead of a static array. | Static data takes internal SRAM, which is scarce while video plays. `lv_malloc` can use PSRAM. | Coordinator request |
 
 ---
 

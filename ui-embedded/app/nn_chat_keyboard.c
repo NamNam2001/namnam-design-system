@@ -4,8 +4,7 @@
 #include <string.h>
 
 enum { FIELD, TEXT, CURSOR, BOARD, KEY, PRESS, FOCUS, DISABLED, STYLES };
-static lv_style_t st[STYLES];
-static bool ready;
+static lv_style_t *st;
 
 /* Centers one line of this font in the field. */
 static int32_t field_inset(const nn_tokens_t *t, const lv_font_t *font)
@@ -15,7 +14,7 @@ static int32_t field_inset(const nn_tokens_t *t, const lv_font_t *font)
 
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, STYLES, &ready);
+    if (!nn_style_array(&st, STYLES)) return;
     nn_surface(st + FIELD, t->input_bg, t->input_radius);
     lv_style_set_border_width(st + FIELD, t->stroke_border);
     lv_style_set_border_color(st + FIELD, nn_color(t->input_border));

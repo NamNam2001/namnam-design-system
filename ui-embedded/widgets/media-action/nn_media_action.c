@@ -8,12 +8,11 @@ LV_FONT_DECLARE(nn_font_media_28);
 LV_FONT_DECLARE(nn_font_media_fill_28);
 
 enum { BASE, SELECT, PRESS, ON_PRESS, FOCUS, DISABLED, ICON, LABEL, FAVORITE, COUNT };
-static lv_style_t st[COUNT];
-static bool ready;
+static lv_style_t *st;
 
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, COUNT, &ready);
+    if (!nn_style_array(&st, COUNT)) return;
     lv_style_set_min_width(st + BASE, t->media_action_hit_area);
     lv_style_set_height(st + BASE, t->media_action_height);
     lv_style_set_radius(st + BASE, t->media_action_radius);

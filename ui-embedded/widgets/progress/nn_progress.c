@@ -10,11 +10,10 @@ enum {
     SEGMENT_UNITS = TRACK_UNITS / 3,
     SWEEP_END = TRACK_UNITS + SEGMENT_UNITS
 };
-static lv_style_t st[COUNT];
-static bool ready;
+static lv_style_t *st;
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, COUNT, &ready);
+    if (!nn_style_array(&st, COUNT)) return;
     lv_style_set_pad_row(st + ROOT, t->progress_gap);
     nn_type(st + LABEL, t->progress_label_size, t->font_weight_regular, t->progress_label_line,
             t->progress_label_fg);

@@ -1,17 +1,13 @@
 #include "nn_status_bar.h"
 #include "nn_ui.h"
 
-static struct {
+typedef struct {
     lv_style_t bar, items, item, time, label, icon, pressed, focus, disabled;
     lv_style_t icon_tone[NN_STATUS_BAR_STATUS_COUNT];
     lv_style_t label_tone[NN_STATUS_BAR_STATUS_COUNT];
-    bool ready;
-} styles;
+} bar_styles_t;
 
-static void style_begin(lv_style_t * style)
-{
-    if(styles.ready) lv_style_reset(style); else lv_style_init(style);
-}
+static bar_styles_t * styles;
 
 static void text_style(lv_style_t * style, const lv_font_t * font, int32_t line)
 {
@@ -24,58 +20,49 @@ static void text_style(lv_style_t * style, const lv_font_t * font, int32_t line)
 
 static void build_styles(const nn_tokens_t * t)
 {
-    style_begin(&styles.bar);
-    lv_style_set_height(&styles.bar, t->status_bar_height);
-    lv_style_set_bg_color(&styles.bar, nn_color(t->status_bar_bg));
-    lv_style_set_bg_opa(&styles.bar, LV_OPA_COVER);
-    lv_style_set_pad_left(&styles.bar, t->status_bar_padding_x);
-    lv_style_set_pad_right(&styles.bar, t->status_bar_padding_x);
-    lv_style_set_pad_column(&styles.bar, t->status_bar_gap);
-    style_begin(&styles.items);
-    lv_style_set_height(&styles.items, t->status_bar_height);
-    lv_style_set_pad_column(&styles.items, t->status_bar_gap);
-    style_begin(&styles.item);
-    lv_style_set_height(&styles.item, t->status_bar_height);
-    lv_style_set_min_width(&styles.item, LV_MAX(t->status_bar_height, t->hit_area_min));
-    lv_style_set_pad_left(&styles.item, t->status_bar_item_padding_x);
-    lv_style_set_pad_right(&styles.item, t->status_bar_item_padding_x);
-    lv_style_set_pad_column(&styles.item, t->status_bar_item_gap);
-    lv_style_set_radius(&styles.item, t->status_bar_item_radius);
+    styles = nn_style_table(styles, sizeof(*styles), sizeof(*styles) / sizeof(lv_style_t));
+    if(nn_style_table_blank(styles)) return;
+
+    lv_style_set_height(&styles->bar, t->status_bar_height);
+    lv_style_set_bg_color(&styles->bar, nn_color(t->status_bar_bg));
+    lv_style_set_bg_opa(&styles->bar, LV_OPA_COVER);
+    lv_style_set_pad_left(&styles->bar, t->status_bar_padding_x);
+    lv_style_set_pad_right(&styles->bar, t->status_bar_padding_x);
+    lv_style_set_pad_column(&styles->bar, t->status_bar_gap);
+    lv_style_set_height(&styles->items, t->status_bar_height);
+    lv_style_set_pad_column(&styles->items, t->status_bar_gap);
+    lv_style_set_height(&styles->item, t->status_bar_height);
+    lv_style_set_min_width(&styles->item, LV_MAX(t->status_bar_height, t->hit_area_min));
+    lv_style_set_pad_left(&styles->item, t->status_bar_item_padding_x);
+    lv_style_set_pad_right(&styles->item, t->status_bar_item_padding_x);
+    lv_style_set_pad_column(&styles->item, t->status_bar_item_gap);
+    lv_style_set_radius(&styles->item, t->status_bar_item_radius);
 
     const lv_font_t * font = nn_ui_font(NN_FONT_TEXT, t->status_bar_text_size, t->font_weight_medium);
-    style_begin(&styles.time);
-    text_style(&styles.time, font, t->status_bar_text_line);
-    lv_style_set_height(&styles.time, t->status_bar_text_line);
-    lv_style_set_text_color(&styles.time, nn_color(t->status_bar_fg));
-    style_begin(&styles.label);
-    text_style(&styles.label, font, t->status_bar_text_line);
-    lv_style_set_height(&styles.label, t->status_bar_text_line);
-    style_begin(&styles.icon);
-    text_style(&styles.icon, nn_ui_font(NN_FONT_ICON, t->status_bar_icon_size, t->font_weight_medium), t->status_bar_icon_size);
-    lv_style_set_width(&styles.icon, t->status_bar_icon_size);
-    lv_style_set_height(&styles.icon, t->status_bar_icon_size);
-    lv_style_set_text_align(&styles.icon, LV_TEXT_ALIGN_CENTER);
+    text_style(&styles->time, font, t->status_bar_text_line);
+    lv_style_set_height(&styles->time, t->status_bar_text_line);
+    lv_style_set_text_color(&styles->time, nn_color(t->status_bar_fg));
+    text_style(&styles->label, font, t->status_bar_text_line);
+    lv_style_set_height(&styles->label, t->status_bar_text_line);
+    text_style(&styles->icon, nn_ui_font(NN_FONT_ICON, t->status_bar_icon_size, t->font_weight_medium), t->status_bar_icon_size);
+    lv_style_set_width(&styles->icon, t->status_bar_icon_size);
+    lv_style_set_height(&styles->icon, t->status_bar_icon_size);
+    lv_style_set_text_align(&styles->icon, LV_TEXT_ALIGN_CENTER);
 
-    style_begin(&styles.pressed);
-    lv_style_set_bg_opa(&styles.pressed, LV_OPA_COVER);
-    lv_style_set_bg_color(&styles.pressed, nn_color_over(t->status_bar_label_fg, t->status_bar_bg, t->opacity_state_pressed));
-    style_begin(&styles.focus);
-    lv_style_set_outline_width(&styles.focus, t->stroke_focus);
-    lv_style_set_outline_pad(&styles.focus, -t->stroke_focus);
-    lv_style_set_outline_color(&styles.focus, nn_color(t->focus_ring));
-    lv_style_set_outline_opa(&styles.focus, LV_OPA_COVER);
-    style_begin(&styles.disabled);
-    lv_style_set_opa_layered(&styles.disabled, t->status_bar_disabled_opacity);
+    lv_style_set_bg_opa(&styles->pressed, LV_OPA_COVER);
+    lv_style_set_bg_color(&styles->pressed, nn_color_over(t->status_bar_label_fg, t->status_bar_bg, t->opacity_state_pressed));
+    lv_style_set_outline_width(&styles->focus, t->stroke_focus);
+    lv_style_set_outline_pad(&styles->focus, -t->stroke_focus);
+    lv_style_set_outline_color(&styles->focus, nn_color(t->focus_ring));
+    lv_style_set_outline_opa(&styles->focus, LV_OPA_COVER);
+    lv_style_set_opa_layered(&styles->disabled, t->status_bar_disabled_opacity);
 
     const uint32_t colors[] = { t->status_bar_fg, t->status_bar_status_info,
                                t->status_bar_status_warning, t->status_bar_status_critical };
     for(size_t i = 0; i < NN_STATUS_BAR_STATUS_COUNT; i++) {
-        style_begin(&styles.icon_tone[i]);
-        style_begin(&styles.label_tone[i]);
-        lv_style_set_text_color(&styles.icon_tone[i], nn_color(colors[i]));
-        lv_style_set_text_color(&styles.label_tone[i], nn_color(i ? t->status_bar_label_fg : t->status_bar_fg));
+        lv_style_set_text_color(&styles->icon_tone[i], nn_color(colors[i]));
+        lv_style_set_text_color(&styles->label_tone[i], nn_color(i ? t->status_bar_label_fg : t->status_bar_fg));
     }
-    styles.ready = true;
 }
 
 typedef struct {
@@ -117,20 +104,20 @@ static lv_obj_t * make_item(lv_obj_t * parent)
 {
     item_data_t * data = lv_malloc_zeroed(sizeof(*data));
     if(data == NULL) return NULL;
-    lv_obj_t * item = row(lv_button_create(parent), &styles.item);
+    lv_obj_t * item = row(lv_button_create(parent), &styles->item);
     lv_group_remove_obj(item);
     lv_obj_add_event_cb(item, item_event, LV_EVENT_ALL, data);
     lv_obj_set_state_trickle(item, true);
-    lv_obj_add_style(item, &styles.pressed, LV_STATE_PRESSED);
-    lv_obj_add_style(item, &styles.focus, LV_STATE_FOCUS_KEY);
+    lv_obj_add_style(item, &styles->pressed, LV_STATE_PRESSED);
+    lv_obj_add_style(item, &styles->focus, LV_STATE_FOCUS_KEY);
     lv_obj_t * icon = lv_label_create(item);
     lv_obj_t * label = lv_label_create(item);
     lv_obj_remove_style_all(icon);
     lv_obj_remove_style_all(label);
-    lv_obj_add_style(icon, &styles.icon, LV_PART_MAIN);
-    lv_obj_add_style(label, &styles.label, LV_PART_MAIN);
-    lv_obj_add_style(icon, &styles.disabled, LV_STATE_DISABLED);
-    lv_obj_add_style(label, &styles.disabled, LV_STATE_DISABLED);
+    lv_obj_add_style(icon, &styles->icon, LV_PART_MAIN);
+    lv_obj_add_style(label, &styles->label, LV_PART_MAIN);
+    lv_obj_add_style(icon, &styles->disabled, LV_STATE_DISABLED);
+    lv_obj_add_style(label, &styles->disabled, LV_STATE_DISABLED);
     lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_DOTS);
     return item;
 }
@@ -150,11 +137,11 @@ static void update_item(lv_obj_t * item, const nn_status_bar_item_t * props)
     lv_obj_t * icon = lv_obj_get_child(item, 0);
     lv_obj_t * label = lv_obj_get_child(item, 1);
     for(size_t i = 0; i < NN_STATUS_BAR_STATUS_COUNT; i++) {
-        lv_obj_remove_style(icon, &styles.icon_tone[i], LV_PART_MAIN);
-        lv_obj_remove_style(label, &styles.label_tone[i], LV_PART_MAIN);
+        lv_obj_remove_style(icon, &styles->icon_tone[i], LV_PART_MAIN);
+        lv_obj_remove_style(label, &styles->label_tone[i], LV_PART_MAIN);
     }
-    lv_obj_add_style(icon, &styles.icon_tone[status], LV_PART_MAIN);
-    lv_obj_add_style(label, &styles.label_tone[status], LV_PART_MAIN);
+    lv_obj_add_style(icon, &styles->icon_tone[status], LV_PART_MAIN);
+    lv_obj_add_style(label, &styles->label_tone[status], LV_PART_MAIN);
     lv_label_set_text(icon, props->icon ? props->icon : status ? LV_SYMBOL_WARNING : "");
     lv_label_set_text(label, words);
     lv_obj_set_hidden(label, !*words);
@@ -183,15 +170,15 @@ static void bar_resized(lv_event_t * e)
 lv_obj_t * nn_status_bar_create(lv_obj_t * parent)
 {
     nn_ui_register_styles(build_styles);
-    lv_obj_t * bar = row(lv_obj_create(parent), &styles.bar);
+    lv_obj_t * bar = row(lv_obj_create(parent), &styles->bar);
     lv_obj_set_width(bar, lv_pct(100));
     lv_obj_t * time = lv_label_create(bar);
     lv_obj_remove_style_all(time);
-    lv_obj_add_style(time, &styles.time, LV_PART_MAIN);
+    lv_obj_add_style(time, &styles->time, LV_PART_MAIN);
     lv_obj_set_flex_grow(time, 1);
     lv_label_set_long_mode(time, LV_LABEL_LONG_MODE_DOTS);
     lv_label_set_text(time, "");
-    row(lv_obj_create(bar), &styles.items);
+    row(lv_obj_create(bar), &styles->items);
     lv_obj_add_event_cb(bar, bar_resized, LV_EVENT_SIZE_CHANGED, NULL);
     lv_obj_add_event_cb(bar, bar_resized, LV_EVENT_STYLE_CHANGED, NULL);
     return bar;

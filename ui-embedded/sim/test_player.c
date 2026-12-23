@@ -1712,6 +1712,67 @@ static void test_content_font(void)
     puts("ok   F21 content font: Vietnamese letters keep the size of 18, 20, 22 and 28 px text");
 }
 
+/* The app may come and go for ever: only the first round allocates the shared tables. */
+static void test_tables_kept(void)
+{
+    size_t used[3];
+    for (int round = 0; round < 3; round++) {
+        nn_ui_init(&nn_tokens_light_4in3);
+        nn_ui_init(&nn_tokens_dark_4in3);
+        nn_media_app_t *app = watching(fill_list(&old_list, "Old", 0), 0);
+        nn_player_lvgl_show(nn_media_app_player(app), NN_PLAYER_OVERLAY_CHANNELS);
+        advance(100);
+        nn_player_lvgl_show(nn_media_app_player(app), NN_PLAYER_OVERLAY_VOLUME);
+        advance(100);
+        nn_media_app_destroy(app);
+        advance(100);
+        lv_mem_monitor_t memory;
+        lv_mem_monitor(&memory);
+        used[round] = memory.used_cnt; /* Allocations. Their padding differs by a few bytes. */
+    }
+    CHECK(used[1] == used[0] && used[2] == used[0]);
+}
+
+static lv_style_t *spare;
+static unsigned spare_builds;
+static void spare_styles(const nn_tokens_t *t)
+{
+    spare = nn_style_table(spare, 20 * sizeof(*spare), 20);
+    spare_builds++;
+    if (!nn_style_table_blank(spare)) lv_style_set_radius(spare + 19, t->radius_md);
+}
+
+/* Without memory for a table or a face a widget is plain, and the next one tries again. */
+static void test_short_memory(void)
+{
+    enum { LARGEST = 4096, SMALLEST = 8, BLOCKS = 20000, SIZE = 14 /* No other part asks for it. */ };
+    static void *blocks[BLOCKS];
+    size_t count = 0;
+    const lv_font_t *plain = nn_ui_font(NN_FONT_TEXT, SIZE, 600);
+    for (size_t size = LARGEST; size >= SMALLEST; size /= 2)
+        while (count < BLOCKS && (blocks[count] = lv_malloc(size)) != NULL) count++;
+    CHECK(count < BLOCKS); /* Not a byte is left. */
+    nn_ui_register_styles(spare_styles);
+    CHECK(spare_builds == 1 && nn_style_table_blank(spare) && nn_content_font(SIZE, 600) == plain);
+    while (count) lv_free(blocks[--count]);
+
+    lv_obj_t *obj = lv_obj_create(lv_screen_active());
+    const int32_t radius = lv_obj_get_style_radius(obj, 0);
+    lv_obj_add_style(obj, spare + 19, 0); /* Of a widget made without memory. */
+    CHECK(lv_obj_get_style_radius(obj, 0) == radius);
+    lv_obj_delete(obj);
+
+    nn_ui_register_styles(spare_styles);
+    nn_ui_register_styles(spare_styles); /* Built once now. */
+    CHECK(spare_builds == 2 && !nn_style_table_blank(spare) && nn_content_font(SIZE, 600) != plain);
+    lv_style_value_t value;
+    CHECK(lv_style_get_prop(spare + 19, LV_STYLE_RADIUS, &value) == LV_STYLE_RES_FOUND);
+    const lv_style_t *table = spare;
+    nn_ui_set_tokens(&nn_tokens_light_4in3);
+    CHECK(spare_builds == 3 && spare == table);
+    puts("ok   F21 shared tables: allocated once, kept over themes and rounds, plain look without memory");
+}
+
 int main(void)
 {
     times = nn_player_lvgl_timing(&nn_tokens_dark_4in3);
@@ -1737,5 +1798,7 @@ int main(void)
     test_late_title();
     puts("ok   F21 reports in place: open popover, long texts and a late list");
     test_content_font();
+    test_tables_kept();
+    test_short_memory();
     return 0;
 }

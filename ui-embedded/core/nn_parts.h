@@ -45,15 +45,11 @@ static inline void nn_text_set(lv_obj_t *label, const char *text)
     if (nn_text_changed(label, nn_text_key(NN_TEXT_KEY, text))) lv_label_set_text(label, text);
 }
 
-static inline void nn_styles(lv_style_t *styles, size_t count, bool *ready)
+/* Empties a family's styles, for its builder. Allocates them on first use. False: no memory, so do not write to them. */
+static inline bool nn_style_array(lv_style_t **styles, size_t count)
 {
-    for (size_t i = 0; i < count; i++) {
-        if (*ready)
-            lv_style_reset(styles + i);
-        else
-            lv_style_init(styles + i);
-    }
-    *ready = true;
+    *styles = nn_style_table(*styles, count * sizeof(**styles), count);
+    return !nn_style_table_blank(*styles);
 }
 static inline void nn_surface(lv_style_t *s, uint32_t color, int32_t radius)
 {

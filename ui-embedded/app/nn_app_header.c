@@ -9,12 +9,11 @@ LV_FONT_DECLARE(nn_font_desk_24);
 #define ICON_WIFI u8"\ue63e"
 
 enum { RULE, TITLE, DIM, ICON, N_STYLES };
-static lv_style_t st[N_STYLES];
-static bool styled;
+static lv_style_t *st;
 
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, N_STYLES, &styled);
+    if (!nn_style_array(&st, N_STYLES)) return;
     lv_style_set_border_width(st + RULE, t->stroke_border);
     lv_style_set_border_color(st + RULE, nn_color(t->border_default));
     lv_style_set_border_side(st + RULE, LV_BORDER_SIDE_BOTTOM);

@@ -13,12 +13,11 @@
 LV_FONT_DECLARE(nn_font_desk_24);
 LV_FONT_DECLARE(nn_font_network_28);
 enum { TEXT, DIM, HEADING, SURFACE, SCRIM, RULE, ICON, MARK, CURRENT, N_STYLES };
-static lv_style_t st[N_STYLES];
-static bool styled;
+static lv_style_t *st;
 
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, N_STYLES, &styled);
+    if (!nn_style_array(&st, N_STYLES)) return;
     nn_type(st + TEXT, t->type_body_size, t->font_weight_regular, t->type_body_line_height, t->text_primary);
     nn_type(st + DIM, t->type_caption_size, t->font_weight_regular, t->type_caption_line_height, t->text_secondary);
     nn_type(st + HEADING, t->type_title_size, t->font_weight_semibold, t->type_title_line_height, t->text_primary);

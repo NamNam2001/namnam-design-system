@@ -31,8 +31,7 @@ typedef struct {
     lv_style_transition_dsc_t transition;
 } button_styles_t;
 
-static button_styles_t styles;
-static bool styles_ready;
+static button_styles_t * styles;
 
 static const lv_style_prop_t transition_props[] = { LV_STYLE_BG_COLOR, LV_STYLE_BG_OPA, LV_STYLE_PROP_INV };
 
@@ -115,13 +114,6 @@ static size_tokens_t size_tokens(const nn_tokens_t * t, nn_button_size_t size)
     return s;
 }
 
-/** First build: init. Later builds (theme switch): reset in place, so objects keep pointing at the same style. */
-static void style_begin(lv_style_t * style)
-{
-    if(styles_ready) lv_style_reset(style);
-    else lv_style_init(style);
-}
-
 /**
  * A button is never narrower than it looks tall (panel pixels may not be square) nor than the touch minimum;
  * the touch minimum wins where the two disagree (sm on the 7" panel: 46 px would look square, 48 px is required).
@@ -133,11 +125,13 @@ static int32_t min_width(const nn_tokens_t * t, int32_t height)
 
 static void build_styles(const nn_tokens_t * t)
 {
-    lv_style_transition_dsc_init(&styles.transition, transition_props, nn_anim_path(&t->motion_easing_standard),
+    styles = nn_style_table(styles, sizeof(*styles), offsetof(button_styles_t, transition) / sizeof(lv_style_t));
+    if(nn_style_table_blank(styles)) return;
+
+    lv_style_transition_dsc_init(&styles->transition, transition_props, nn_anim_path(&t->motion_easing_standard),
                                  t->motion_duration_micro, 0, NULL);
 
-    lv_style_t * st = &styles.base;
-    style_begin(st);
+    lv_style_t * st = &styles->base;
     lv_style_set_radius(st, t->button_radius);
     lv_style_set_border_width(st, t->button_border_width);
     lv_style_set_border_opa(st, LV_OPA_COVER);
@@ -151,10 +145,9 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_flex_cross_place(st, LV_FLEX_ALIGN_CENTER);
     lv_style_set_flex_track_place(st, LV_FLEX_ALIGN_CENTER);
     lv_style_set_text_font(st, nn_ui_font(NN_FONT_TEXT, t->button_font_size, t->button_font_weight));
-    lv_style_set_transition(st, &styles.transition);
+    lv_style_set_transition(st, &styles->transition);
 
-    st = &styles.focus;
-    style_begin(st);
+    st = &styles->focus;
     lv_style_set_outline_width(st, t->stroke_focus);
     lv_style_set_outline_pad(st, t->stroke_focus_offset);
     lv_style_set_outline_color(st, nn_color(t->focus_ring));
@@ -163,27 +156,23 @@ static void build_styles(const nn_tokens_t * t)
     for(int i = 0; i < NN_BUTTON_SIZE_COUNT; i++) {
         size_tokens_t s = size_tokens(t, (nn_button_size_t)i);
 
-        st = &styles.size[i];
-        style_begin(st);
+        st = &styles->size[i];
         lv_style_set_height(st, s.height);
         lv_style_set_min_width(st, min_width(t, s.height));
         lv_style_set_pad_left(st, s.padding_x);
         lv_style_set_pad_right(st, s.padding_x);
 
-        st = &styles.icon_only[i];
-        style_begin(st);
+        st = &styles->icon_only[i];
         lv_style_set_width(st, min_width(t, s.height)); /* looks square on the panel */
         lv_style_set_pad_left(st, t->space_none);
         lv_style_set_pad_right(st, t->space_none);
 
-        st = &styles.icon[i];
-        style_begin(st);
+        st = &styles->icon[i];
         lv_style_set_width(st, s.icon);
         lv_style_set_text_font(st, nn_ui_font(NN_FONT_ICON, s.icon, (uint16_t)t->icon_weight)); /* web: wght icon.weight */
         lv_style_set_text_align(st, LV_TEXT_ALIGN_CENTER);
 
-        st = &styles.spinner_box[i];
-        style_begin(st);
+        st = &styles->spinner_box[i];
         lv_style_set_width(st, s.icon);
         lv_style_set_height(st, s.icon);
         lv_style_set_arc_opa(st, LV_OPA_TRANSP); /* no track: only the turning arc is visible */
@@ -192,8 +181,7 @@ static void build_styles(const nn_tokens_t * t)
     for(int i = 0; i < NN_BUTTON_VARIANT_COUNT; i++) {
         variant_tokens_t v = variant_tokens(t, (nn_button_variant_t)i);
 
-        st = &styles.variant[i];
-        style_begin(st);
+        st = &styles->variant[i];
         lv_style_set_bg_color(st, nn_color(v.bg));
         lv_style_set_border_color(st, nn_color(v.border));
         lv_style_set_text_color(st, nn_color(v.fg));
@@ -202,8 +190,7 @@ static void build_styles(const nn_tokens_t * t)
             lv_style_set_border_opa(st, LV_OPA_TRANSP);
         }
 
-        st = &styles.pressed[i];
-        style_begin(st);
+        st = &styles->pressed[i];
         if(v.filled) {
             lv_style_set_bg_color(st, nn_color_over(v.layer, v.bg, t->opacity_state_pressed));
         }
@@ -212,8 +199,7 @@ static void build_styles(const nn_tokens_t * t)
             lv_style_set_bg_opa(st, t->opacity_state_pressed);
         }
 
-        st = &styles.disabled[i];
-        style_begin(st);
+        st = &styles->disabled[i];
         if(v.filled) {
             lv_style_set_bg_color(st, nn_color(t->button_disabled_bg));
             lv_style_set_border_color(st, nn_color(t->button_disabled_border));
@@ -221,15 +207,12 @@ static void build_styles(const nn_tokens_t * t)
         lv_style_set_text_color(st, nn_color(t->button_disabled_fg));
         lv_style_set_text_opa(st, t->button_disabled_opacity);
 
-        st = &styles.spinner_arc[i];
-        style_begin(st);
+        st = &styles->spinner_arc[i];
         lv_style_set_arc_width(st, t->stroke_icon);
         lv_style_set_arc_color(st, nn_color(v.fg));
         lv_style_set_arc_opa(st, LV_OPA_COVER);
         lv_style_set_arc_rounded(st, false);
     }
-
-    styles_ready = true;
 }
 
 /* ---------------------------------------------------------------- per-button data */
@@ -286,32 +269,32 @@ static void apply_hit_area(lv_obj_t * button, const button_data_t * d)
 /** Re-attaches the shared styles that match variant, size and shape. Local styles of the application stay. */
 static void apply_styles(lv_obj_t * button, const button_data_t * d)
 {
-    lv_obj_remove_style(button, &styles.base, ANY_SELECTOR);
-    lv_obj_remove_style(button, &styles.focus, ANY_SELECTOR);
-    remove_styles(button, styles.size, NN_BUTTON_SIZE_COUNT);
-    remove_styles(button, styles.icon_only, NN_BUTTON_SIZE_COUNT);
-    remove_styles(button, styles.variant, NN_BUTTON_VARIANT_COUNT);
-    remove_styles(button, styles.pressed, NN_BUTTON_VARIANT_COUNT);
-    remove_styles(button, styles.disabled, NN_BUTTON_VARIANT_COUNT);
+    lv_obj_remove_style(button, &styles->base, ANY_SELECTOR);
+    lv_obj_remove_style(button, &styles->focus, ANY_SELECTOR);
+    remove_styles(button, styles->size, NN_BUTTON_SIZE_COUNT);
+    remove_styles(button, styles->icon_only, NN_BUTTON_SIZE_COUNT);
+    remove_styles(button, styles->variant, NN_BUTTON_VARIANT_COUNT);
+    remove_styles(button, styles->pressed, NN_BUTTON_VARIANT_COUNT);
+    remove_styles(button, styles->disabled, NN_BUTTON_VARIANT_COUNT);
 
     /* Later styles win for the same state: shape after size, so icon-only drops the side padding. */
-    lv_obj_add_style(button, &styles.base, LV_PART_MAIN);
-    lv_obj_add_style(button, &styles.size[d->size], LV_PART_MAIN);
-    if(is_icon_only(d)) lv_obj_add_style(button, &styles.icon_only[d->size], LV_PART_MAIN);
-    lv_obj_add_style(button, &styles.variant[d->variant], LV_PART_MAIN);
-    lv_obj_add_style(button, &styles.pressed[d->variant], LV_STATE_PRESSED);
-    lv_obj_add_style(button, &styles.disabled[d->variant], LV_STATE_DISABLED);
-    lv_obj_add_style(button, &styles.focus, LV_STATE_FOCUS_KEY);
+    lv_obj_add_style(button, &styles->base, LV_PART_MAIN);
+    lv_obj_add_style(button, &styles->size[d->size], LV_PART_MAIN);
+    if(is_icon_only(d)) lv_obj_add_style(button, &styles->icon_only[d->size], LV_PART_MAIN);
+    lv_obj_add_style(button, &styles->variant[d->variant], LV_PART_MAIN);
+    lv_obj_add_style(button, &styles->pressed[d->variant], LV_STATE_PRESSED);
+    lv_obj_add_style(button, &styles->disabled[d->variant], LV_STATE_DISABLED);
+    lv_obj_add_style(button, &styles->focus, LV_STATE_FOCUS_KEY);
 
     if(d->icon != NULL) {
-        remove_styles(d->icon, styles.icon, NN_BUTTON_SIZE_COUNT);
-        lv_obj_add_style(d->icon, &styles.icon[d->size], LV_PART_MAIN);
+        remove_styles(d->icon, styles->icon, NN_BUTTON_SIZE_COUNT);
+        lv_obj_add_style(d->icon, &styles->icon[d->size], LV_PART_MAIN);
     }
     if(d->spinner != NULL) {
-        remove_styles(d->spinner, styles.spinner_box, NN_BUTTON_SIZE_COUNT);
-        remove_styles(d->spinner, styles.spinner_arc, NN_BUTTON_VARIANT_COUNT);
-        lv_obj_add_style(d->spinner, &styles.spinner_box[d->size], LV_PART_MAIN);
-        lv_obj_add_style(d->spinner, &styles.spinner_arc[d->variant], LV_PART_INDICATOR);
+        remove_styles(d->spinner, styles->spinner_box, NN_BUTTON_SIZE_COUNT);
+        remove_styles(d->spinner, styles->spinner_arc, NN_BUTTON_VARIANT_COUNT);
+        lv_obj_add_style(d->spinner, &styles->spinner_box[d->size], LV_PART_MAIN);
+        lv_obj_add_style(d->spinner, &styles->spinner_arc[d->variant], LV_PART_INDICATOR);
     }
     apply_hit_area(button, d);
 }

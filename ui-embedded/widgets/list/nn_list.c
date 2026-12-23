@@ -40,16 +40,9 @@ typedef struct {
     lv_style_transition_dsc_t transition;
 } list_styles_t;
 
-static list_styles_t styles;
-static bool styles_ready;
+static list_styles_t * styles;
 
 static const lv_style_prop_t transition_props[] = { LV_STYLE_BG_OPA, LV_STYLE_PROP_INV };
-
-static void style_begin(lv_style_t * style)
-{
-    if(styles_ready) lv_style_reset(style);
-    else lv_style_init(style);
-}
 
 /** Text on a CSS line box: the font, and the half-leading as padding above and below (nn_line_box). */
 static void text_line(lv_style_t * st, const lv_font_t * font, int32_t line_height, int32_t pad_top_extra,
@@ -84,16 +77,18 @@ static void icon_box(lv_style_t * st, const nn_tokens_t * t)
 
 static void build_styles(const nn_tokens_t * t)
 {
+    styles = nn_style_table(styles, sizeof(*styles), offsetof(list_styles_t, transition) / sizeof(lv_style_t));
+    if(nn_style_table_blank(styles)) return;
+
     const lv_font_t * header_font = nn_ui_font(NN_FONT_TEXT, t->list_header_size, (uint16_t)t->font_weight_semibold);
     const lv_font_t * title_font = nn_ui_font(NN_FONT_TEXT, t->list_item_title_size, (uint16_t)t->font_weight_regular);
     const lv_font_t * subtitle_font = nn_ui_font(NN_FONT_TEXT, t->list_item_subtitle_size,
                                                  (uint16_t)t->font_weight_regular);
 
-    lv_style_transition_dsc_init(&styles.transition, transition_props, nn_anim_path(&t->motion_easing_standard),
+    lv_style_transition_dsc_init(&styles->transition, transition_props, nn_anim_path(&t->motion_easing_standard),
                                  t->motion_duration_micro, 0, NULL);
 
-    lv_style_t * st = &styles.list;
-    style_begin(st);
+    lv_style_t * st = &styles->list;
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_height(st, LV_SIZE_CONTENT);
     lv_style_set_bg_opa(st, LV_OPA_COVER);
@@ -108,8 +103,7 @@ static void build_styles(const nn_tokens_t * t)
 
     /* letter-spacing: font.tracking-caps em, in whole pixels */
     int32_t tracking = (int32_t)(t->font_tracking_caps * (float)t->list_header_size + 0.5f);
-    st = &styles.header;
-    style_begin(st);
+    st = &styles->header;
     text_line(st, header_font, t->list_header_line, t->space_sm, t->space_2xs);
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_pad_left(st, t->list_header_padding_x);
@@ -118,8 +112,7 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_text_letter_space(st, tracking);
 
     /* The divider's width and color; the list turns its top side on for every row after the first. */
-    st = &styles.row;
-    style_begin(st);
+    st = &styles->row;
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_height(st, LV_SIZE_CONTENT);
     lv_style_set_min_height(st, t->list_item_min_height);
@@ -139,47 +132,40 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_bg_color(st, nn_color(t->text_primary)); /* the state layer's color; transparent at rest */
     lv_style_set_bg_opa(st, LV_OPA_TRANSP);
     lv_style_set_text_color(st, nn_color(t->text_primary));
-    lv_style_set_transition(st, &styles.transition);
+    lv_style_set_transition(st, &styles->transition);
 
-    st = &styles.row_pressed;
-    style_begin(st);
+    st = &styles->row_pressed;
     lv_style_set_bg_opa(st, t->opacity_state_pressed);
 
     int32_t ring_inset = -t->stroke_focus;
-    st = &styles.row_focus;
-    style_begin(st);
+    st = &styles->row_focus;
     lv_style_set_outline_width(st, t->stroke_focus);
     lv_style_set_outline_pad(st, ring_inset);
     lv_style_set_outline_color(st, nn_color(t->focus_ring));
     lv_style_set_outline_opa(st, LV_OPA_COVER);
 
-    st = &styles.leading;
-    style_begin(st);
+    st = &styles->leading;
     icon_box(st, t);
     lv_style_set_text_color(st, nn_color(t->list_item_icon_fg));
 
     /* The row is as tall as its content but at least min-height, and LVGL places the tracks of a content-sized flex
        row at the top. So the content column takes the row's full content height (LVGL leaves a percentage child
        out of its parent's content size) and centers the texts itself; icon and trailing center on that track. */
-    st = &styles.content;
-    style_begin(st);
+    st = &styles->content;
     lv_style_set_flex_grow(st, 1);
     lv_style_set_height(st, lv_pct(100));
     lv_style_set_layout(st, LV_LAYOUT_FLEX);
     lv_style_set_flex_flow(st, LV_FLEX_FLOW_COLUMN);
     lv_style_set_flex_main_place(st, LV_FLEX_ALIGN_CENTER);
 
-    st = &styles.title;
-    style_begin(st);
+    st = &styles->title;
     single_line(st, title_font, t->list_item_title_line);
 
-    st = &styles.subtitle;
-    style_begin(st);
+    st = &styles->subtitle;
     single_line(st, subtitle_font, t->list_item_subtitle_line);
     lv_style_set_text_color(st, nn_color(t->list_item_subtitle_fg));
 
-    st = &styles.trailing;
-    style_begin(st);
+    st = &styles->trailing;
     lv_style_set_width(st, LV_SIZE_CONTENT);
     lv_style_set_height(st, LV_SIZE_CONTENT);
     lv_style_set_layout(st, LV_LAYOUT_FLEX);
@@ -189,19 +175,14 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_pad_column(st, t->space_xs);
     lv_style_set_text_color(st, nn_color(t->list_item_trailing_fg));
 
-    st = &styles.value;
-    style_begin(st);
+    st = &styles->value;
     text_line(st, title_font, t->list_item_title_line, 0, 0);
 
-    st = &styles.chevron;
-    style_begin(st);
+    st = &styles->chevron;
     icon_box(st, t);
 
-    st = &styles.faded;
-    style_begin(st);
+    st = &styles->faded;
     lv_style_set_opa_layered(st, t->list_item_disabled_opacity);
-
-    styles_ready = true;
 }
 
 /* ---------------------------------------------------------------- per-object data */
@@ -325,7 +306,7 @@ lv_obj_t * nn_list_create(lv_obj_t * parent)
     LV_ASSERT_MALLOC(d);
     if(d == NULL) return NULL;
 
-    lv_obj_t * list = box_create(parent, &styles.list);
+    lv_obj_t * list = box_create(parent, &styles->list);
     lv_obj_add_event_cb(list, list_event_cb, LV_EVENT_ALL, d);
     return list;
 }
@@ -340,7 +321,7 @@ void nn_list_set_header(lv_obj_t * list, const char * text)
         return;
     }
     if(d->header == NULL) {
-        d->header = label_create(list, &styles.header, false);
+        d->header = label_create(list, &styles->header, false);
         lv_obj_move_to_index(d->header, 0);
     }
     /* text-transform: uppercase, on a copy so the caller's text stays as it is */
@@ -422,25 +403,25 @@ lv_obj_t * nn_list_item_create(lv_obj_t * parent, nn_list_item_behavior_t behavi
     lv_obj_remove_style_all(row); /* NamNam styles only: drop whatever the LVGL theme added */
     lv_obj_set_scrollable(row, false);
     lv_obj_set_clickable(row, interactive);
-    lv_obj_add_style(row, &styles.row, LV_PART_MAIN);
+    lv_obj_add_style(row, &styles->row, LV_PART_MAIN);
     if(interactive) {
-        lv_obj_add_style(row, &styles.row_pressed, LV_STATE_PRESSED);
-        lv_obj_add_style(row, &styles.row_focus, LV_STATE_FOCUS_KEY);
+        lv_obj_add_style(row, &styles->row_pressed, LV_STATE_PRESSED);
+        lv_obj_add_style(row, &styles->row_focus, LV_STATE_FOCUS_KEY);
     }
 
-    d->leading = label_create(row, &styles.leading, true);
-    d->content = box_create(row, &styles.content);
-    d->title = label_create(d->content, &styles.title, false);
+    d->leading = label_create(row, &styles->leading, true);
+    d->content = box_create(row, &styles->content);
+    d->title = label_create(d->content, &styles->title, false);
     lv_label_set_long_mode(d->title, LV_LABEL_LONG_MODE_DOTS);
-    d->subtitle = label_create(d->content, &styles.subtitle, true);
+    d->subtitle = label_create(d->content, &styles->subtitle, true);
     lv_label_set_long_mode(d->subtitle, LV_LABEL_LONG_MODE_DOTS);
-    d->trailing = box_create(row, &styles.trailing);
-    d->value = label_create(d->trailing, &styles.value, true);
-    d->chevron = label_create(d->trailing, &styles.chevron, !interactive);
+    d->trailing = box_create(row, &styles->trailing);
+    d->value = label_create(d->trailing, &styles->value, true);
+    d->chevron = label_create(d->trailing, &styles->chevron, !interactive);
     lv_label_set_text(d->chevron, LV_SYMBOL_RIGHT); /* chevron_right until the icon font exists */
     lv_obj_t * parts[] = { d->leading, d->content, d->trailing };
     for(size_t i = 0; i < sizeof(parts) / sizeof(parts[0]); i++) {
-        lv_obj_add_style(parts[i], &styles.faded, LV_STATE_DISABLED);
+        lv_obj_add_style(parts[i], &styles->faded, LV_STATE_DISABLED);
     }
 
     lv_obj_add_event_cb(row, item_event_cb, LV_EVENT_ALL, d);

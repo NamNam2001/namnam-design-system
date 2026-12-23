@@ -5,11 +5,10 @@
 #include "nn_content_font.h"
 #include "nn_spinner.h"
 enum { ROOT, ICON, FAULT, TITLE, BODY, COUNT };
-static lv_style_t st[COUNT];
-static bool ready;
+static lv_style_t *st;
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, COUNT, &ready);
+    if (!nn_style_array(&st, COUNT)) return;
     lv_style_set_max_width(st + ROOT, t->empty_state_max_width);
     lv_style_set_pad_all(st + ROOT, t->empty_state_padding);
     lv_style_set_pad_row(st + ROOT, t->empty_state_gap);

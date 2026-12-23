@@ -13,8 +13,7 @@ LV_FONT_DECLARE(nn_font_media_fill_20);
  * number before the picture. */
 enum { CARD, CARD_NOW, ROW, ROW_NOW, PRESS, ROW_NOW_PRESS, FOCUS, DISABLED, IMAGE, IMAGE_ROW, PHOTO, BODY, NUMBER, TITLE,
        META, ON_NOW, TRACK, FILL, MARK, COUNT };
-static lv_style_t st[COUNT];
-static bool ready;
+static lv_style_t *st;
 
 static void line_font(lv_style_t *style, int32_t size, uint16_t weight, int32_t height)
 {
@@ -28,7 +27,7 @@ static void line_font(lv_style_t *style, int32_t size, uint16_t weight, int32_t 
 
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, COUNT, &ready);
+    if (!nn_style_array(&st, COUNT)) return;
     nn_surface(st + CARD, t->channel_tile_bg, t->channel_tile_radius);
     lv_style_set_border_width(st + CARD, t->stroke_border);
     lv_style_set_border_color(st + CARD, nn_color(t->channel_tile_border));

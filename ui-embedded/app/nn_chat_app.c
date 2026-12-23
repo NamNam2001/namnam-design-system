@@ -21,8 +21,7 @@
 
 enum { CANVAS, BODY, CAPTION, LUNAR_VI, TITLE, CLOCK, TEMP, WEATHER_ICON, NETWORK_ICON, DIVIDER, HORIZONTAL,
        TODAY, FIRST, HEADER_RULE, STYLES };
-static lv_style_t st[STYLES];
-static bool styled;
+static lv_style_t *st;
 
 LV_FONT_DECLARE(nn_font_network_28);
 LV_FONT_DECLARE(nn_font_lunar_vi_16);
@@ -33,7 +32,7 @@ LV_FONT_DECLARE(nn_font_chat_stop_24);
 
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, STYLES, &styled);
+    if (!nn_style_array(&st, STYLES)) return;
     nn_surface(st + CANVAS, t->bg_canvas, 0);
     nn_type(st + BODY, t->type_body_size, t->font_weight_regular, t->type_body_line_height, t->text_primary);
     nn_type(st + CAPTION, t->type_caption_size, t->font_weight_regular, t->type_caption_line_height,
