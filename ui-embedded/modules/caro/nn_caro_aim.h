@@ -11,6 +11,8 @@ typedef struct {
     bool down, moved;
 } nn_caro_aim_t;
 
+/* The cell under a touch, taken or not. NN_CARO_NONE outside the board. */
+int16_t nn_caro_cell_at(int32_t pitch, int32_t x, int32_t y);
 /* The empty cell for a touch at x, y in pixels from the top left of the board: the cell itself, or the nearest empty
  * neighbour if it is taken and the middle of that neighbour is at most one cell away. Otherwise, and outside the board,
  * NN_CARO_NONE. */
@@ -19,7 +21,10 @@ int16_t nn_caro_pick(const uint8_t cells[NN_CARO_CELLS], int32_t pitch, int32_t 
 void nn_caro_aim_clear(nn_caro_aim_t *aim);
 void nn_caro_aim_press(nn_caro_aim_t *aim, int16_t cell);
 void nn_caro_aim_move(nn_caro_aim_t *aim, int16_t cell);
-/* True when this touch was a second tap on the aimed cell: play it. */
+/* The cell really under the finger, after each press and move. A touch that was ever outside the aimed cell, such as one
+ * on a piece beside it, does not play. */
+void nn_caro_aim_under(nn_caro_aim_t *aim, int16_t cell);
+/* True when this touch was a second tap inside the aimed cell: play it. */
 bool nn_caro_aim_release(nn_caro_aim_t *aim);
 void nn_caro_aim_cancel(nn_caro_aim_t *aim);
 

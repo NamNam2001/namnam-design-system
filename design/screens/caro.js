@@ -20,6 +20,7 @@
       // An aim that can still be played stays, for example when only the level is new.
       if (state.phase !== 'yours' || (aim.cell !== null && state.cells[aim.cell])) aim = NNCaro.clear();
       if (aim.before !== null && state.cells[aim.before]) aim = { ...aim, before: null };
+      if (!NNCaro.running(state)) dialog?.close(); // Its question is about a running game.
       paint();
     }
 
@@ -38,7 +39,7 @@
         if (released.play) return play();
       } else {
         if (state.phase !== 'yours' || waiting) return;
-        aim = NNCaro[type](aim, NNCaro.pick(state.cells, x, y));
+        aim = NNCaro.under(NNCaro[type](aim, NNCaro.pick(state.cells, x, y)), NNCaro.cellAt(x, y));
       }
       paint();
     }
@@ -59,16 +60,23 @@
       }
     }
 
+    /** Undo and New game: the aim belongs to the position that goes away. */
+    function changeGame(kind) {
+      aim = NNCaro.clear();
+      paint();
+      mock.send({ kind });
+    }
+
     function newGame() {
-      if (!NNCaro.running(state)) return mock.send({ kind: 'new' });
+      if (!NNCaro.running(state)) return changeGame('new');
       dialog = NN.dialog({ title: t('leave'), body: t('leaveBody'), actions: [
         { label: t('keep'), dismiss: true, value: 'keep' }, { label: t('new'), variant: 'primary', value: 'new' }] });
       const open = dialog;
       open.onclose = () => {
         const chosen = open.isConnected && open.returnValue === 'new';
         open.remove();
-        dialog = null;
-        if (chosen) mock.send({ kind: 'new' });
+        if (dialog === open) dialog = null;
+        if (chosen) changeGame('new');
       };
       host.append(open);
       open.showModal();
@@ -80,7 +88,7 @@
         spinner: NN.spinner({ size: 'sm', decorative: true }),
         title: el('span', { class: 'nn-caro__title', role: 'status' }), hint: box('hint'),
         play: NN.button({ label: t('play'), onClick: play }),
-        undo: NN.button({ label: t('undo'), size: 'sm', variant: 'secondary', onClick: () => mock.send({ kind: 'undo' }) }),
+        undo: NN.button({ label: t('undo'), size: 'sm', variant: 'secondary', onClick: () => changeGame('undo') }),
         fresh: NN.button({ label: t('new'), size: 'sm', variant: 'secondary', onClick: newGame }),
         levels: NN.segmented({ label: t('level'), fill: true, options: NNCaro.LEVELS.map((value) => ({ value, label: t(value) })),
           onChange: (level) => mock.send({ kind: 'level', level }) }),

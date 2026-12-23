@@ -1164,9 +1164,11 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
             transcript(a, lv_obj_get_scroll_bottom(a->log) <= 1, lv_obj_get_scroll_y(a->log));
     }
     if (a->theme_dirty) nn_chat_refresh_theme(a);
-    /* A session that starts elsewhere raises the media app. */
-    if (media && a->shade && !a->plane && lv_obj_get_index(a->shade) < lv_obj_get_index(nn_media_app_root(a->media)))
-        lv_obj_move_foreground(a->shade);
+    /* A session that starts elsewhere raises the media app, and the host may show the game. */
+    const lv_obj_t *cover = nn_caro_app_visible(a->caro) ? nn_caro_app_root(a->caro) :
+                            media && !a->plane ? nn_media_app_root(a->media) : NULL;
+    if (cover && a->shade && lv_obj_get_parent(a->shade) == lv_obj_get_parent(cover) &&
+        lv_obj_get_index(a->shade) < lv_obj_get_index(cover)) lv_obj_move_foreground(a->shade);
     const bool later = a->dirty && held && !covered;
     bool place_toast = a->dirty || a->theme_dirty;
     if (s->route == NN_CHAT_CHAT && s->stop_error && !a->stop_toast_shown) {

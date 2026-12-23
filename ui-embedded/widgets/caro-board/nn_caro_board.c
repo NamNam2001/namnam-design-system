@@ -5,6 +5,8 @@
 
 /* What a cell looks like: its piece in the low bits, and marks. */
 enum { PIECE = 0x03, LAST = 0x04, WIN = 0x08 };
+/* LVGL keeps 32 areas by default and repaints the whole display when they run out. */
+enum { MANY_CELLS = 16 };
 
 typedef struct {
     uint8_t look[NN_CARO_CELLS];
@@ -180,11 +182,11 @@ void nn_caro_board_set(lv_obj_t *board, const nn_caro_state_t *state)
     memcpy(look, state->cells, sizeof(look));
     if (state->last != NN_CARO_NONE) look[state->last] |= LAST;
     for (unsigned i = 0; i < state->line_count; i++) look[state->line[i]] |= WIN;
-    for (int32_t cell = 0; cell < NN_CARO_CELLS; cell++) {
-        if (look[cell] == data->look[cell]) continue;
-        data->look[cell] = look[cell];
-        repaint(board, cell);
-    }
+    unsigned changed = 0;
+    for (int32_t cell = 0; cell < NN_CARO_CELLS; cell++) changed += look[cell] != data->look[cell];
+    if (changed > MANY_CELLS) lv_obj_invalidate(board);
+    else for (int32_t cell = 0; cell < NN_CARO_CELLS; cell++) if (look[cell] != data->look[cell]) repaint(board, cell);
+    memcpy(data->look, look, sizeof(look));
 }
 
 static void repaint_aim(lv_obj_t *board, int16_t cell)
@@ -214,4 +216,11 @@ int16_t nn_caro_board_pick(lv_obj_t *board, const lv_point_t *point)
     lv_area_t a;
     lv_obj_get_coords(board, &a);
     return nn_caro_pick(cells, nn_ui_tokens()->caro_board_cell, point->x - a.x1, point->y - a.y1);
+}
+
+int16_t nn_caro_board_cell_at(lv_obj_t *board, const lv_point_t *point)
+{
+    lv_area_t a;
+    lv_obj_get_coords(board, &a);
+    return nn_caro_cell_at(nn_ui_tokens()->caro_board_cell, point->x - a.x1, point->y - a.y1);
 }

@@ -8,12 +8,15 @@
   const CELLS = SIZE * SIZE;
   const LEVELS = ['easy', 'medium', 'hard'];
 
+  /** The cell under a touch, taken or not. null outside the board. */
+  const cellAt = (x, y) => (x >= 0 && y >= 0 && x < SIZE && y < SIZE ? Math.floor(y) * SIZE + Math.floor(x) : null);
+
   /** The empty cell for a touch at x, y (in cells from the top left): the cell itself, or the nearest empty neighbour
    *  if it is taken and the middle of that neighbour is at most one cell away. null otherwise. */
   function pick(cells, x, y) {
-    if (!(x >= 0 && y >= 0 && x < SIZE && y < SIZE)) return null;
+    const at = cellAt(x, y);
+    if (at === null || !cells[at]) return at;
     const row = Math.floor(y), column = Math.floor(x);
-    if (!cells[row * SIZE + column]) return row * SIZE + column;
     let best = null, nearest = 1;
     for (let r = row - 1; r <= row + 1; r++) for (let c = column - 1; c <= column + 1; c++) {
       if (r < 0 || c < 0 || r >= SIZE || c >= SIZE || cells[r * SIZE + c]) continue;
@@ -28,7 +31,10 @@
   const clear = () => ({ cell: null, before: null, down: false, moved: false });
   const press = (aim, cell) => ({ cell: cell ?? aim.cell, before: aim.cell, down: true, moved: cell === null || cell !== aim.cell });
   const move = (aim, cell) => (!aim.down || cell === null || cell === aim.cell ? aim : { ...aim, cell, moved: true });
-  /** play: this touch was a second tap on the aimed cell. */
+  /** The cell really under the finger, after each press and move. A touch that was ever outside the aimed cell, such as
+   *  one on a piece beside it, does not play. */
+  const under = (aim, cell) => (cell === aim.cell ? aim : { ...aim, moved: true });
+  /** play: this touch was a second tap inside the aimed cell. */
   const release = (aim) => ({ aim: { ...aim, down: false }, play: aim.down && !aim.moved });
   const cancel = (aim) => (aim.down ? { ...aim, cell: aim.before, down: false } : aim);
 
@@ -36,5 +42,5 @@
   /** A game that New game would throw away. */
   const running = (state) => ['yours', 'thinking'].includes(state.phase) && state.cells.includes('x');
 
-  globalThis.NNCaro = { SIZE, CELLS, LEVELS, pick, clear, press, move, release, cancel, over, running };
+  globalThis.NNCaro = { SIZE, CELLS, LEVELS, cellAt, pick, clear, press, move, under, release, cancel, over, running };
 })();

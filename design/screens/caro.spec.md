@@ -19,10 +19,11 @@ A cell is 27 px wide at 800 × 480. The smallest comfortable target in this syst
 | Case | Result |
 |---|---|
 | Tap on another cell | the aim moves there; nothing is played, however near it is |
-| Tap on a taken cell | the nearest empty neighbour, if its middle is at most one cell away |
-| Finger slides, also back to where it began | aims only |
+| Tap on a taken cell | aims at the nearest empty neighbour, if its middle is at most one cell away; never plays, also when that neighbour is aimed already |
+| Finger leaves the aimed cell, also when it comes back | aims only |
 | Touch is cancelled | the aim from before the touch returns |
 | Report while the finger is down | the aim stays unless its cell was taken |
+| Undo, or New game once it is confirmed | the aim goes away |
 
 Rejected: playing at the first tap (a wrong move ends games), a magnifier (it hides the board, and dragging it needs large repaints), and a tolerance around the aimed cell for the second tap (a tap on the neighbour is more often a correction). Play and New game never swap places, so a double tap on Play at the winning move cannot start a new game.
 
@@ -37,7 +38,7 @@ Rejected: playing at the first tap (a wrong move ends games), a magnifier (it hi
 | Won, lost, draw | You won, The machine won, Draw | New game to play again | New game is primary; the line is highlighted |
 | Failed | Machine cannot play | New game to try again | New game is primary |
 
-The result stands in the side panel, so nothing covers the winning line. New game asks first, with a Dialog, only when the player has a piece on the board of a running game. The level changes when a report says so. Undo is enabled when the host allows it, also after the end.
+The result stands in the side panel, so nothing covers the winning line. New game asks first, with a Dialog, only when the player has a piece on the board of a running game. The Dialog closes by itself if a report ends that game. The level changes when a report says so. Undo is enabled when the host allows it, also after the end.
 
 A conversation or a system operation takes the display and closes the screen. The host keeps the game, and Games shows it again.
 

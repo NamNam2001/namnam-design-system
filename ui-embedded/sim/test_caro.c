@@ -3,6 +3,7 @@
 #include "nn_button.h"
 #include "nn_caro_aim.h"
 #include "nn_caro_app.h"
+#include "nn_caro_board.h"
 #include "nn_dialog.h"
 #include "../app/nn_chat_internal.h"
 
@@ -19,6 +20,7 @@ static struct {
     const nn_caro_state_t *answer; /* Sent from inside the callback. */
 } sent;
 static size_t painted;
+static unsigned areas;
 
 static void keep(void *ctx, nn_caro_app_t *app, const nn_caro_intent_t *intent)
 {
@@ -40,6 +42,7 @@ static void add_area(lv_event_t *event)
 {
     const lv_area_t *area = lv_event_get_param(event);
     painted += lv_area_get_size(area);
+    areas++;
 }
 
 static nn_caro_state_t new_game(void)
@@ -90,6 +93,34 @@ static void test_aim(void)
     CHECK(a.cell == 7 && !nn_caro_aim_release(&a));
     nn_caro_aim_press(&a, NN_CARO_NONE);
     CHECK(a.cell == 7 && !nn_caro_aim_release(&a));
+}
+
+/* A touch on a piece is redirected to the free cell beside it. It may aim there, but it never plays. */
+static void test_redirect(void)
+{
+    enum { P = 27, PIECE = NN_CARO_CELL(5, 5), X = 5 * P + 24, Y = 5 * P + 13 };
+    uint8_t cells[NN_CARO_CELLS] = { [PIECE] = NN_CARO_O };
+    CHECK(nn_caro_cell_at(P, X, Y) == PIECE && nn_caro_cell_at(P, -1, 0) == NN_CARO_NONE);
+    const int16_t beside = nn_caro_pick(cells, P, X, Y);
+    nn_caro_aim_t a;
+    nn_caro_aim_clear(&a);
+    for (int tap = 0; tap < 3; tap++) {
+        nn_caro_aim_press(&a, beside);
+        nn_caro_aim_under(&a, PIECE);
+        CHECK(!nn_caro_aim_release(&a) && a.cell == beside);
+    }
+    /* Neither does a finger that begins inside the aimed cell and slides over the piece or off the board. */
+    const int16_t strays[] = { PIECE, NN_CARO_NONE };
+    for (int i = 0; i < 2; i++) {
+        nn_caro_aim_press(&a, beside);
+        nn_caro_aim_under(&a, beside);
+        nn_caro_aim_move(&a, i ? NN_CARO_NONE : beside);
+        nn_caro_aim_under(&a, strays[i]);
+        CHECK(!nn_caro_aim_release(&a));
+    }
+    nn_caro_aim_press(&a, beside);
+    nn_caro_aim_under(&a, beside);
+    CHECK(nn_caro_aim_release(&a));
 }
 
 static void test_state(void)
@@ -275,6 +306,94 @@ static void test_screen(void)
     test_advance(100);
 }
 
+static unsigned checked(lv_obj_t *root)
+{
+    unsigned count = 0;
+    const char *const names[] = { "Easy", "Medium", "Hard" };
+    for (int i = 0; i < 3; i++) count += lv_obj_has_state(button(root, names[i]), LV_STATE_CHECKED);
+    return count;
+}
+
+static void test_review(void)
+{
+    const nn_caro_config_t config = { .ctx = &sent, .send = keep };
+    nn_caro_app_t *app = nn_caro_app_create(lv_layer_top(), &config);
+    lv_obj_t *root = nn_caro_app_root(app);
+    nn_caro_app_show(app);
+    sent.count = 0;
+    enum { TAKEN = NN_CARO_CELL(7, 7), FREE = NN_CARO_CELL(3, 3) };
+    nn_caro_state_t s = new_game();
+    s.cells[TAKEN] = NN_CARO_O;
+    s.cells[0] = NN_CARO_X;
+    s.can_undo = true;
+    s.level = NN_CARO_HARD;
+    CHECK(nn_caro_app_set_state(app, &s) && checked(root) == 1);
+    lv_obj_t *play = button(root, "Play");
+
+    for (int i = 0; i < 3; i++) tap(app, TAKEN); /* Taps on a piece aim beside it. */
+    CHECK(!sent.count && !lv_obj_has_state(play, LV_STATE_DISABLED));
+
+    /* Undo and New game drop the aim, a question that is refused does not. */
+    test_tap(button(root, "Undo"));
+    CHECK(got(NN_CARO_UNDO, NN_CARO_NONE) && lv_obj_has_state(play, LV_STATE_DISABLED));
+    tap(app, FREE);
+    test_tap(button(root, "New game"));
+    test_advance(500);
+    test_tap(button(nn_dialog_active(), "Keep playing"));
+    CHECK(!sent.count && !lv_obj_has_state(play, LV_STATE_DISABLED));
+    test_tap(button(root, "New game"));
+    test_advance(500);
+    test_tap(button(nn_dialog_active(), "New game"));
+    CHECK(got(NN_CARO_NEW_GAME, NN_CARO_NONE) && lv_obj_has_state(play, LV_STATE_DISABLED));
+
+    /* The question goes away with the game that it is about, and stays through any other report. */
+    test_tap(button(root, "New game"));
+    s.wins++;
+    CHECK(nn_caro_app_set_state(app, &s) && nn_dialog_is_open());
+    s.phase = NN_CARO_LOST;
+    CHECK(nn_caro_app_set_state(app, &s) && !nn_dialog_is_open() && !sent.count);
+
+    /* No level is lit while a game loads, whatever level the state has. */
+    s.phase = NN_CARO_LOADING;
+    s.level = NN_CARO_EASY;
+    CHECK(nn_caro_app_set_state(app, &s) && checked(root) == 0);
+
+    /* A touch that the display takes away puts the aim back. */
+    s.phase = NN_CARO_YOUR_TURN;
+    CHECK(nn_caro_app_set_state(app, &s) && checked(root) == 1);
+    touch(app, FREE, true);
+    lv_obj_send_event(board_of(app), LV_EVENT_PRESS_LOST, NULL);
+    CHECK(lv_obj_has_state(play, LV_STATE_DISABLED));
+    touch(app, FREE, false);
+    tap(app, FREE);
+    CHECK(!sent.count);
+    touch(app, FREE, true); /* The confirming tap, taken away. */
+    lv_obj_send_event(board_of(app), LV_EVENT_PRESS_LOST, NULL);
+    touch(app, FREE, false);
+    CHECK(!sent.count && !lv_obj_has_state(play, LV_STATE_DISABLED));
+
+    /* The theme changes while a cell is aimed at. */
+    nn_ui_set_tokens(&nn_tokens_light_4in3);
+    test_advance(100);
+    CHECK(!sent.count && find(root, "Tap it again or press Play") && !lv_obj_has_state(play, LV_STATE_DISABLED));
+    CHECK(lv_obj_get_width(board_of(app)) == 15 * 27 + 1);
+    nn_ui_set_tokens(&nn_tokens_dark_4in3);
+    tap(app, FREE);
+    CHECK(got(NN_CARO_PLACE, FREE));
+
+    /* No answer came. Back and in again releases the board without a new state. */
+    tap(app, FREE + 1);
+    CHECK(!sent.count && !nn_caro_app_aim(app, FREE));
+    nn_caro_app_hide(app);
+    CHECK(got(NN_CARO_CLOSED, NN_CARO_NONE));
+    nn_caro_app_show(app);
+    CHECK(got(NN_CARO_OPENED, NN_CARO_NONE));
+    tap(app, FREE);
+    tap(app, FREE);
+    CHECK(got(NN_CARO_PLACE, FREE));
+    nn_caro_app_destroy(app);
+}
+
 /* How much a report repaints, in pixels. A cell with its lines is 28 x 28. */
 static size_t cost(nn_caro_app_t *app, const nn_caro_state_t *state)
 {
@@ -303,6 +422,22 @@ static void test_repaint(void)
     CHECK(cost(app, &s) == 2 * cell); /* The new move, and the mark of the one before. */
     s.last = NN_CARO_NONE;
     CHECK(cost(app, &s) == cell);
+    /* The end of a game costs its five cells, beside the words. A new game costs the board once, not a cell at a time. */
+    lv_obj_t *board = nn_caro_board_create(nn_caro_app_root(app));
+    nn_caro_board_set(board, &s);
+    lv_refr_now(NULL);
+    s.line_count = 5;
+    for (int i = 0; i < 5; i++) s.line[i] = (int16_t)(60 + i);
+    painted = areas = 0;
+    nn_caro_board_set(board, &s);
+    CHECK(painted == 5 * cell && areas == 5);
+    lv_refr_now(NULL);
+    const nn_caro_state_t empty = new_game();
+    painted = areas = 0;
+    nn_caro_board_set(board, &empty);
+    CHECK(painted == 406 * 406 && areas == 1);
+    s.line_count = 0;
+    lv_obj_delete(board);
     CHECK(nn_caro_app_aim(app, 101));
     lv_refr_now(NULL);
     painted = 0;
@@ -363,6 +498,10 @@ static void test_launcher(void)
     test_tap(lv_obj_get_child(lv_obj_get_child(nn_caro_app_root(app), 0), -1));
     poll(chat);
     CHECK(chat->shade && lv_obj_get_index(chat->shade) > lv_obj_get_index(nn_caro_app_root(app)));
+    nn_caro_app_show(app); /* The host may raise the game at any time. */
+    CHECK(lv_obj_get_index(chat->shade) < lv_obj_get_index(nn_caro_app_root(app)));
+    poll(chat);
+    CHECK(chat->shade && lv_obj_get_index(chat->shade) > lv_obj_get_index(nn_caro_app_root(app)));
     nn_chat_app_event(chat, &(nn_chat_event_t){ .kind = NN_CHAT_BACK }, lv_tick_get());
     poll(chat);
     CHECK(!chat->shade && nn_caro_app_visible(app));
@@ -404,6 +543,7 @@ void test_caro(void)
 {
     test_pick();
     test_aim();
+    test_redirect();
     test_state();
     puts("ok   Caro: pick, aim and state checks");
     lv_indev_t *input;
@@ -412,6 +552,7 @@ void test_caro(void)
     lv_display_delete(display);
     lv_screen_load(lv_obj_create(NULL)); /* The media screen of an earlier test would keep redrawing. */
     test_screen();
+    test_review();
     test_repaint();
     test_launcher();
     lv_indev_delete(input);

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import '../../design/specimen/modules/caro.js';
 
-const { SIZE, CELLS, pick, clear, press, move, release, cancel, running, over } = globalThis.NNCaro;
+const { SIZE, CELLS, cellAt, under, pick, clear, press, move, release, cancel, running, over } = globalThis.NNCaro;
 const at = (row, column) => row * SIZE + column;
 
 // The same cases as ui-embedded/sim/test_caro.c.
@@ -33,6 +33,19 @@ aim = move(press(release(aim).aim, 9), null);
 assert.equal(aim.cell, 9);
 assert.equal(cancel(aim).cell, 7);
 assert.equal(release(press(cancel(aim), null)).play, false);
+// A touch on a piece is redirected to the free cell beside it. It may aim there, but it never plays.
+const beside = pick(cells, 5.9, 5.5);
+assert.equal(cellAt(5.9, 5.5), at(5, 5));
+assert.equal(cellAt(15, 1), null);
+let near = clear();
+for (let i = 0; i < 3; i++) {
+  near = release(under(press(near, beside), at(5, 5)));
+  assert.equal(near.play, false);
+  near = near.aim;
+  assert.equal(near.cell, beside);
+}
+for (const stray of [at(5, 5), null]) assert.equal(release(under(under(press(near, beside), beside), stray)).play, false);
+assert.equal(release(under(press(near, beside), beside)).play, true);
 assert.equal(running({ phase: 'yours', cells: ['o'] }), false);
 assert.equal(running({ phase: 'thinking', cells: ['x'] }), true);
 assert.equal(over({ phase: 'draw' }), true);
@@ -119,6 +132,17 @@ async function play() {
   await button('Undo').click();
   assert.equal((await state()).cells.filter(Boolean).length, 2);
 
+  // Taps on a piece never play. Undo drops the aim.
+  const taken = (await state()).cells.findIndex(Boolean);
+  for (let i = 0; i < 3; i++) await tap(taken);
+  assert.notEqual(await page.evaluate(() => window.caroStudy.aim), null);
+  assert.equal(await sent('place'), 2);
+  await button('Undo').click();
+  assert.equal(await page.evaluate(() => window.caroStudy.aim), null);
+  await tap(at(7, 7));
+  await tap(at(7, 7));
+  await phase('yours');
+
   // An update touches only the cells that changed.
   await page.evaluate(() => {
     window.changes = 0;
@@ -131,7 +155,7 @@ async function play() {
 
   await board.press('ArrowRight');
   await board.press('Enter');
-  assert.equal(await sent('place'), 3);
+  assert.equal(await sent('place'), 4);
   await phase('yours');
 
   // New game asks while a game runs, and only then.
@@ -142,7 +166,11 @@ async function play() {
   await panel.getByRole('dialog').getByRole('button', { name: 'New game' }).click();
   await page.waitForFunction(() => !window.caroStudy.mock.state.cells.some(Boolean));
   assert.equal(await sent('new'), 1);
-  await scene('won');
+  await scene('yours');
+  await button('New game').click();
+  await scene('won'); // The question goes away with the game that it is about.
+  await panel.getByRole('dialog').waitFor({ state: 'detached' });
+  assert.equal(await sent('new'), 1);
   assert(await panel.getByText('You won', { exact: true }).isVisible());
   assert.equal(await panel.locator('[data-mark=win]').count(), 5);
   await button('New game').click();

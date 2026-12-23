@@ -114,8 +114,11 @@ static void paint_controls(nn_caro_app_t *app)
     if (nn_button_get_variant(app->fresh) != next) nn_button_set_variant(app->fresh, next);
     for (int i = 0; i < NN_CARO_LEVEL_COUNT; i++) lv_obj_set_state(lv_obj_get_child(app->levels, i), LV_STATE_DISABLED, loading);
     /* No level is known before the first state. */
-    if (lv_obj_has_state(lv_obj_get_child(app->levels, s->level), LV_STATE_CHECKED) == loading)
-        nn_segmented_select(app->levels, loading ? -1 : (int32_t)s->level, false);
+    const int32_t level = loading ? -1 : (int32_t)s->level;
+    bool stale = false;
+    for (int32_t i = 0; i < NN_CARO_LEVEL_COUNT; i++)
+        stale |= lv_obj_has_state(lv_obj_get_child(app->levels, i), LV_STATE_CHECKED) != (i == level);
+    if (stale) nn_segmented_select(app->levels, level, false);
 }
 
 static void paint(nn_caro_app_t *app)
@@ -169,8 +172,17 @@ static void touch(lv_event_t *event)
         const int16_t cell = nn_caro_board_pick(app->board, &point);
         if (code == LV_EVENT_PRESSED) nn_caro_aim_press(&app->aim, cell);
         else nn_caro_aim_move(&app->aim, cell);
+        nn_caro_aim_under(&app->aim, nn_caro_board_cell_at(app->board, &point));
     } else return;
     paint(app);
+}
+
+/* Undo and New game: the aim belongs to the position that goes away. */
+static void change_game(nn_caro_app_t *app, nn_caro_intent_kind_t kind)
+{
+    nn_caro_aim_clear(&app->aim);
+    paint(app);
+    request(app, kind);
 }
 
 static void close_dialog(nn_caro_app_t *app)
@@ -184,7 +196,7 @@ static void answered(nn_dialog_result_t result, void *context)
 {
     nn_caro_app_t *app = context;
     app->dialog = NULL;
-    if (result == NN_DIALOG_RESULT_CONFIRMED) request(app, NN_CARO_NEW_GAME);
+    if (result == NN_DIALOG_RESULT_CONFIRMED) change_game(app, NN_CARO_NEW_GAME);
 }
 
 static lv_obj_t *label_of(lv_obj_t *button)
@@ -238,10 +250,10 @@ static void clicked(lv_event_t *event)
     nn_caro_app_t *app = lv_event_get_user_data(event);
     const lv_obj_t *target = lv_event_get_current_target(event);
     if (target == app->play) play(app);
-    else if (target == app->undo) request(app, NN_CARO_UNDO);
+    else if (target == app->undo) change_game(app, NN_CARO_UNDO);
     else if (target != app->fresh) return;
     else if (nn_caro_running(&app->state)) ask_new(app);
-    else request(app, NN_CARO_NEW_GAME);
+    else change_game(app, NN_CARO_NEW_GAME);
 }
 
 static void choose_level(lv_event_t *event)
@@ -439,6 +451,7 @@ bool nn_caro_app_set_state(nn_caro_app_t *app, const nn_caro_state_t *state)
     app->state = *state;
     app->waiting = false;
     if (!nn_caro_over(state)) app->state.line_count = 0;
+    if (!nn_caro_running(state)) close_dialog(app); /* Its question is about a running game. */
     /* An aim that can still be played stays, for example when only the level is new. */
     if (state->phase != NN_CARO_YOUR_TURN || (app->aim.cell != NN_CARO_NONE && state->cells[app->aim.cell]))
         nn_caro_aim_clear(&app->aim);

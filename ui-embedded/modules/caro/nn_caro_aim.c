@@ -1,10 +1,16 @@
 #include "nn_caro_aim.h"
 
-int16_t nn_caro_pick(const uint8_t cells[NN_CARO_CELLS], int32_t pitch, int32_t x, int32_t y)
+int16_t nn_caro_cell_at(int32_t pitch, int32_t x, int32_t y)
 {
     if (pitch <= 0 || x < 0 || y < 0 || x >= pitch * NN_CARO_SIZE || y >= pitch * NN_CARO_SIZE) return NN_CARO_NONE;
-    const int32_t row = y / pitch, column = x / pitch;
-    if (!cells[NN_CARO_CELL(row, column)]) return NN_CARO_CELL(row, column);
+    return NN_CARO_CELL(y / pitch, x / pitch);
+}
+
+int16_t nn_caro_pick(const uint8_t cells[NN_CARO_CELLS], int32_t pitch, int32_t x, int32_t y)
+{
+    const int16_t at = nn_caro_cell_at(pitch, x, y);
+    if (at == NN_CARO_NONE || !cells[at]) return at;
+    const int32_t row = at / NN_CARO_SIZE, column = at % NN_CARO_SIZE;
     int16_t best = NN_CARO_NONE;
     int32_t nearest = 4 * pitch * pitch + 1; /* Twice the distance, squared, so that half pixels count. */
     for (int32_t r = row - 1; r <= row + 1; r++) for (int32_t c = column - 1; c <= column + 1; c++) {
@@ -34,6 +40,11 @@ void nn_caro_aim_move(nn_caro_aim_t *aim, int16_t cell)
     if (!aim->down || cell == NN_CARO_NONE || cell == aim->cell) return;
     aim->cell = cell;
     aim->moved = true;
+}
+
+void nn_caro_aim_under(nn_caro_aim_t *aim, int16_t cell)
+{
+    if (cell != aim->cell) aim->moved = true;
 }
 
 bool nn_caro_aim_release(nn_caro_aim_t *aim)
