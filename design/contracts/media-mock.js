@@ -2,15 +2,23 @@
 (function () {
   'use strict';
 
+  // id, title, title in Vietnamese, channel, seconds (null while live), topics
   const videos = [
-    ['walkHanoi01', 'A morning walk through H\u00e0 N\u1ed9i', 'City Walks', 742],
-    ['coffeeVN001', 'Vietnamese coffee at home', 'Kitchen Notes', 213],
-    ['coastal0001', 'Live from the coast', 'Coast Watch', null],
-    ['gardenVN001', 'A small balcony garden', 'Green Spaces', 426],
-    ['riverVN0001', 'Along the Mekong', 'Field Notes', 3751],
-    ['railway0001', 'The train to \u0110\u00e0 N\u1eb5ng', 'Field Notes', 1280],
-  ].map(([id, title, channel, duration_s], index) =>
-    ({ id, title, channel, duration_s, live: duration_s === null, thumb: 'video-' + index }));
+    ['walkHanoi01', 'A morning walk through H\u00e0 N\u1ed9i', '\u0110i\u1ec3m h\u1eb9n b\u1ea3n s\u1eafc: bu\u1ed5i s\u00e1ng \u1edf ph\u1ed1 c\u1ed5 H\u00e0 N\u1ed9i', 'City Walks', 742, 'travel'],
+    ['coffeeVN001', 'Vietnamese coffee at home', 'C\u00e0 ph\u00ea s\u1eefa \u0111\u00e1 pha t\u1ea1i nh\u00e0', 'Kitchen Notes', 213, 'cooking'],
+    ['coastal0001', 'Live from the coast', 'Tr\u1ef1c ti\u1ebfp t\u1eeb bi\u1ec3n Nha Trang', 'Coast Watch', null, 'news'],
+    ['gardenVN001', 'A small balcony garden', 'Khu v\u01b0\u1eddn nh\u1ecf tr\u00ean ban c\u00f4ng', 'Green Spaces', 426, 'cooking'],
+    ['riverVN0001', 'Along the Mekong', 'D\u1ecdc d\u00f2ng M\u00ea K\u00f4ng', 'Field Notes', 3751, 'travel'],
+    ['railway0001', 'The train to \u0110\u00e0 N\u1eb5ng', 'Chuy\u1ebfn t\u00e0u \u0111\u1ebfn \u0110\u00e0 N\u1eb5ng', 'Field Notes', 1280, 'travel'],
+  ];
+  const videoRows = (vi) => videos.map(([id, title, title_vi, channel, duration_s], index) =>
+    ({ id, title: vi ? title_vi : title, channel, duration_s, live: duration_s === null, thumb: 'video-' + index }));
+  const topicIds = Object.fromEntries(videos.map(([id, , , , , topic]) => [id, topic]));
+  const searchable = Object.fromEntries(videos.map(([id, ...words]) => [id, words.slice(0, 3).join(' ').toLowerCase()]));
+  // The host names its topics in the language of the panel. No sample video has the last one.
+  const TOPICS = [['cooking', 'Cooking', 'N\u1ea5u \u0103n'], ['travel', 'Travel', 'Du l\u1ecbch'], ['news', 'News', 'Tin t\u1ee9c'], ['kids', 'Kids', 'Thi\u1ebfu nhi']];
+  const RECENT = '@recent';
+  const RESUME_NOTICE_MS = 4000, NEXT_SECONDS = 5, STILL_SECONDS = 45, WATCHED_END = 95;
 
   const NOW_S = 1792853000;
   const PROGRAMME_S = 3600;
@@ -27,9 +35,16 @@
   ].map(([id, name, number, group, now, started]) => ({ id, name, number, group, logo: 'channel-' + id, now,
     now_start_s: now ? NOW_S - started * 60 : null, now_end_s: now ? NOW_S - started * 60 + PROGRAMME_S : null }));
 
-  const item = (kind, id) => (kind === 'tv' ? channels : videos).find((row) => row.id === id);
-
-  function create({ receive = () => {}, schedule = setTimeout, cancel = clearTimeout } = {}) {
+  function create({ receive = () => {}, schedule = setTimeout, cancel = clearTimeout, vi = false } = {}) {
+    const rows = videoRows(vi);
+    const item = (kind, id) => (kind === 'tv' ? channels : rows).find((row) => row.id === id);
+    const topics = TOPICS.map(([id, en, name]) => ({ id, title: vi ? name : en }));
+    let watched = { walkHanoi01: 34, gardenVN001: 78, riverVN0001: 100 };
+    let recent = ['walkHanoi01', 'gardenVN001', 'riverVN0001'];
+    let video = { autoplay: true, previous: false, next: false };
+    let resumeAt = null;
+    let notice = null;
+    let noticing, nexting;
     let report = null;
     let pending, listing, saving, scheduling;
     let tv = { favorites: ['vtv1', 'htv7'], last_id: 'vtv3', sleep_minutes: 0, sleep_end_s: null };
@@ -38,7 +53,7 @@
       brightness: level(80) };
     let online = true;
     let fail = false;
-    let request = { kind: 'yt', q: '' };
+    let request = { kind: 'yt', q: '', topic: '' };
 
     function emit(state, patch = {}) {
       report = { ...report, ...patch, state, buffering: state === 'buffering' };
@@ -83,16 +98,83 @@
       start('tv', id, 'switching');
     }
 
-    function list(kind, q = '') {
-      request = { kind, q };
+    const inTopic = (topic) => topic === RECENT ? recent.map((id) => item('yt', id))
+      : rows.filter(({ id }) => !topic || topicIds[id] === topic);
+
+    function list(kind, q = '', topic = '') {
+      request = { kind, q, topic };
       cancel(listing);
       receive({ type: 'catalog', kind, state: 'loading', items: [] });
       listing = schedule(() => {
-        const rows = kind === 'tv' ? channels : videos.filter(({ title, channel }) =>
-          (title + ' ' + channel).toLowerCase().includes(q.trim().toLowerCase()));
-        const state = !online ? 'offline' : fail ? 'error' : rows.length ? 'ready' : 'empty';
-        receive({ type: 'catalog', kind, state, items: state === 'ready' ? rows : [] });
+        const words = q.trim().toLowerCase();
+        const found = kind === 'tv' ? channels : words ? rows.filter(({ id }) => searchable[id].includes(words)) : inTopic(topic);
+        const state = !online ? 'offline' : fail ? 'error' : found.length ? 'ready' : 'empty';
+        receive({ type: 'catalog', kind, state, items: state === 'ready' ? found : [] });
       }, 250);
+    }
+
+    // ----------------------------------------------------------- Videos: the host owns every time and list.
+
+    const queue = (id) => rows.slice(rows.findIndex((row) => row.id === id) + 1);
+
+    function setVideo(next) {
+      video = { ...video, ...next };
+      receive({ type: 'video', video });
+    }
+
+    function tell(next) {
+      cancel(noticing);
+      notice = next;
+      receive({ type: 'notice', notice });
+    }
+
+    /* Counts a notice down in place. */
+    function count(next, done) {
+      tell(next);
+      noticing = schedule(() => (notice.seconds > 1 ? count({ ...notice, seconds: notice.seconds - 1 }, done) : done()), 1000);
+    }
+
+    function remember() {
+      if (report?.kind !== 'yt') return;
+      const { id, position_ms, duration_ms } = report;
+      recent = [id, ...recent.filter((other) => other !== id)];
+      if (duration_ms) watched = { ...watched, [id]: Math.round(position_ms / duration_ms * 100) };
+    }
+
+    function watch(id, state) {
+      const row = item('yt', id);
+      if (!row) return;
+      remember();
+      tell(null);
+      if (report) receive({ type: 'switch', video: row });
+      const percent = watched[id] ?? 0;
+      resumeAt = row.duration_s && percent > 0 && percent < WATCHED_END ? Math.round(row.duration_s * percent / 100) * 1000 : null;
+      setVideo({ previous: rows[0].id !== id, next: queue(id).length > 0 });
+      start('yt', id, state, resumeAt ?? 0);
+    }
+
+    function change(id) {
+      if (report?.kind === 'yt' && id && id !== report.id) watch(id, 'switching');
+    }
+
+    function finish() {
+      const [next] = queue(report.id);
+      if (!video.autoplay || !next) return emit('ended');
+      emit('paused');
+      count({ kind: 'next', title: next.title, seconds: NEXT_SECONDS }, () => change(next.id));
+    }
+
+    function askStillWatching() {
+      if (report?.kind === 'yt') count({ kind: 'still_watching', seconds: STILL_SECONDS }, () => emit('ended'));
+    }
+
+    function loadNext(id) {
+      cancel(nexting);
+      receive({ type: 'next', id, state: 'loading', items: [] });
+      nexting = schedule(() => {
+        const items = online && !fail ? queue(id) : [];
+        receive({ type: 'next', id, items, state: !online || fail ? 'error' : items.length ? 'ready' : 'empty' });
+      }, 400);
     }
 
     function start(kind, id, state, position_ms = 0) {
@@ -105,6 +187,10 @@
       pending = schedule(() => {
         if (!online || fail) return emit('error', { error_code: online ? 'stream_failed' : 'offline' });
         emit('playing');
+        if (kind !== 'yt' || resumeAt === null) return;
+        tell({ kind: 'resumed', position_ms: resumeAt });
+        resumeAt = null;
+        noticing = schedule(() => tell(null), RESUME_NOTICE_MS);
       }, 650);
     }
 
@@ -119,16 +205,30 @@
         case 'MEDIA_SEARCH':
           if (typeof intent.q === 'string' && [...intent.q].length <= 100) list('yt', intent.q);
           break;
-        case 'MEDIA_OPEN': start(intent.kind, intent.id, 'opening'); break;
+        case 'MEDIA_TOPIC': list('yt', '', intent.topic); break;
+        case 'MEDIA_VIDEO_STEP':
+          if (report?.kind === 'yt') change(rows[rows.findIndex(({ id }) => id === report.id) + intent.step]?.id);
+          break;
+        case 'MEDIA_PLAY': change(intent.id); break;
+        case 'MEDIA_NEXT_LIST': loadNext(intent.id); break;
+        case 'MEDIA_AUTOPLAY': setVideo({ autoplay: intent.on }); break;
+        case 'MEDIA_CANCEL_NEXT':
+        case 'MEDIA_STILL_WATCHING': tell(null); break;
+        case 'MEDIA_OPEN':
+          if (intent.kind === 'yt') watch(intent.id, 'opening');
+          else start(intent.kind, intent.id, 'opening');
+          break;
         case 'MEDIA_CLOSE':
           cancel(pending);
           if (report?.kind === 'tv') patch({ tv: { last_id: report.id } });
+          remember();
+          tell(null);
           report = null;
           receive({ type: 'player', report });
           break;
         case 'MEDIA_RETRY':
           if (report?.state === 'error') start(report.kind, report.id, 'opening', report.position_ms);
-          else if (!report) list(request.kind, request.q);
+          else if (!report) list(request.kind, request.q, request.topic);
           break;
         case 'MEDIA_TOGGLE_PAUSE':
           if (report?.kind === 'yt' && ['playing', 'paused'].includes(report.state)) {
@@ -166,7 +266,8 @@
     function advance(ms) {
       if (report?.state !== 'playing' || report.duration_ms === null || ms <= 0) return;
       const position_ms = Math.min(report.duration_ms, report.position_ms + ms);
-      emit(position_ms === report.duration_ms ? 'ended' : 'playing', { position_ms });
+      emit('playing', { position_ms });
+      if (position_ms === report.duration_ms) finish();
     }
 
     function simulate(state) {
@@ -175,7 +276,9 @@
       emit(state, { error_code: state === 'error' ? 'stream_failed' : null });
     }
 
-    return { list, send, advance, simulate, item, patch, state: () => ({ device, tv }),
+    return { list, send, advance, simulate, item, patch, askStillWatching, state: () => ({ device, tv, topics, video }),
+      watched: (id) => watched[id] ?? 0,
+      setRecent: (ids) => { recent = ids; },
       setOnline: (value) => { online = value; device = { ...device, online: value }; },
       setFailure: (value) => { fail = value; } };
   }

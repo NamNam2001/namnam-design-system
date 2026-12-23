@@ -1,5 +1,5 @@
 /* Generated from design/contracts/panel-data.schema.json by tools/contracts/check.mjs.
- * Schema SHA-256: 5700b0a7fa13740a8fd4ed04f016d0968c62690412aa97d0d0e2a333356ad2a2
+ * Schema SHA-256: c0ae920a7613bcecda03f30ad51312c68b69c96ec46e5607101f448cca39ee78
  * Text and array storage are borrowed. Optional fields are read only when has_* is true.
  * Adapters enforce schema bounds and cross-field rules before handing records to consumers. */
 #ifndef NN_MODEL_H
@@ -400,5 +400,76 @@ typedef struct {
 typedef struct {
     const char *type;
 } nn_model_media_quick_controls_t;
+
+typedef struct {
+    const char *id;
+    const char *title;
+} nn_model_video_topic_t;
+
+typedef struct {
+    const nn_model_video_topic_t *topics;
+    size_t topics_count;
+} nn_model_video_topics_t;
+
+typedef struct {
+    bool autoplay;
+    bool previous;
+    bool next;
+} nn_model_video_state_t;
+
+typedef enum {
+    NN_MODEL_MEDIA_NOTICE_KIND_NONE,
+    NN_MODEL_MEDIA_NOTICE_KIND_RESUMED,
+    NN_MODEL_MEDIA_NOTICE_KIND_NEXT,
+    NN_MODEL_MEDIA_NOTICE_KIND_STILL_WATCHING,
+} nn_model_media_notice_kind_t;
+
+typedef struct {
+    nn_model_media_notice_kind_t kind;
+    bool has_title;
+    const char *title;
+    uint64_t position_ms;
+    uint64_t seconds;
+} nn_model_media_notice_t;
+
+#define NN_MODEL_MEDIA_TOPIC_TYPE "MEDIA_TOPIC"
+typedef struct {
+    const char *type;
+    const char *topic;
+} nn_model_media_topic_t;
+
+#define NN_MODEL_MEDIA_VIDEO_STEP_TYPE "MEDIA_VIDEO_STEP"
+typedef struct {
+    const char *type;
+    int64_t step;
+} nn_model_media_video_step_t;
+
+#define NN_MODEL_MEDIA_PLAY_TYPE "MEDIA_PLAY"
+typedef struct {
+    const char *type;
+    const char *id;
+} nn_model_media_play_t;
+
+#define NN_MODEL_MEDIA_NEXT_LIST_TYPE "MEDIA_NEXT_LIST"
+typedef struct {
+    const char *type;
+    const char *id;
+} nn_model_media_next_list_t;
+
+#define NN_MODEL_MEDIA_AUTOPLAY_TYPE "MEDIA_AUTOPLAY"
+typedef struct {
+    const char *type;
+    bool on;
+} nn_model_media_autoplay_t;
+
+#define NN_MODEL_MEDIA_CANCEL_NEXT_TYPE "MEDIA_CANCEL_NEXT"
+typedef struct {
+    const char *type;
+} nn_model_media_cancel_next_t;
+
+#define NN_MODEL_MEDIA_STILL_WATCHING_TYPE "MEDIA_STILL_WATCHING"
+typedef struct {
+    const char *type;
+} nn_model_media_still_watching_t;
 
 #endif /* NN_MODEL_H */

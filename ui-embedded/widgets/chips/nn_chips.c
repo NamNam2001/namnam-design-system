@@ -1,9 +1,9 @@
 #include "nn_chips.h"
 #include "nn_content_font.h"
 #include "nn_parts.h"
+#include <string.h>
 
 LV_FONT_DECLARE(nn_font_media_fill_20);
-#define STAR u8"\ue838"
 
 enum { ROW, CHIP, PILL, SELECT, PRESS, ON_PRESS, FOCUS, DISABLED, ICON, LABEL, COUNT };
 static lv_style_t *st;
@@ -51,6 +51,11 @@ lv_obj_t *nn_chips_create(lv_obj_t *parent)
 
 lv_obj_t *nn_chips_add(lv_obj_t *chips, const char *label, bool star)
 {
+    return nn_chips_add_icon(chips, label, star ? NN_CHIPS_STAR : NULL);
+}
+
+lv_obj_t *nn_chips_add_icon(lv_obj_t *chips, const char *label, const char *icon)
+{
     lv_obj_t *o = lv_button_create(chips);
     lv_obj_remove_style_all(o);
     lv_obj_set_scrollable(o, false);
@@ -73,15 +78,36 @@ lv_obj_t *nn_chips_add(lv_obj_t *chips, const char *label, bool star)
     lv_obj_add_style(pill, st + ON_PRESS, LV_STATE_PRESSED | LV_STATE_CHECKED);
     lv_obj_add_style(pill, st + FOCUS, LV_STATE_FOCUS_KEY);
     lv_obj_add_style(pill, st + DISABLED, LV_STATE_DISABLED);
-    if (star) {
+    if (icon) {
         lv_obj_t *mark = lv_label_create(pill);
         lv_obj_add_style(mark, st + ICON, 0);
-        lv_label_set_text_static(mark, STAR);
+        lv_label_set_text_static(mark, icon);
     }
     lv_obj_t *text = lv_label_create(pill);
     lv_obj_add_style(text, st + LABEL, 0);
     lv_label_set_text(text, label);
     return o;
+}
+
+static const char *words(const lv_obj_t *chip) { return lv_label_get_text(lv_obj_get_child(lv_obj_get_child(chip, 0), -1)); }
+
+lv_obj_t *nn_chips_put(lv_obj_t *chips, size_t index, const char *label, const char *icon, bool *added)
+{
+    const size_t count = lv_obj_get_child_count(chips);
+    lv_obj_t *chip = NULL;
+    for (size_t i = index; i < count && !chip; i++) {
+        lv_obj_t *candidate = lv_obj_get_child(chips, (int32_t)i);
+        if (!strcmp(words(candidate), label)) chip = candidate;
+    }
+    *added = !chip;
+    if (!chip) chip = nn_chips_add_icon(chips, label, icon);
+    if (lv_obj_get_index(chip) != (int32_t)index) lv_obj_move_to_index(chip, (int32_t)index);
+    return chip;
+}
+
+void nn_chips_trim(lv_obj_t *chips, size_t count)
+{
+    while (lv_obj_get_child_count(chips) > count) lv_obj_delete(lv_obj_get_child(chips, -1));
 }
 
 void nn_chips_select(lv_obj_t *chips, size_t index)

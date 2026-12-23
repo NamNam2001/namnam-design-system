@@ -21,6 +21,7 @@ enum { SCHEDULE_ROWS = 6 }; /* In view at once. The others scroll. */
 #define ICON_SLEEP u8"\uef44"
 #define ICON_SCHEDULE u8"\uebcc"
 #define ICON_BRIGHTNESS u8"\ue3ab"
+#define ICON_RESTART u8"\ue042"
 #define ICON_ON_AIR u8"\ue01d"
 
 enum { VOLUME, BRIGHTNESS };
@@ -157,6 +158,13 @@ static void choose_sleep(lv_event_t *event)
     nn_player_lvgl_request(ui, NN_MEDIA_SLEEP, NULL, sleep_choices[index]);
 }
 
+static void restart(lv_event_t *event)
+{
+    nn_player_lvgl_t *ui = lv_event_get_user_data(event);
+    nn_player_lvgl_show(ui, NN_PLAYER_OVERLAY_NONE);
+    nn_player_lvgl_seek(ui, 0);
+}
+
 static void open_schedule(lv_event_t *event)
 {
     nn_player_lvgl_show(lv_event_get_user_data(event), NN_PLAYER_OVERLAY_SCHEDULE);
@@ -179,6 +187,26 @@ static void refresh_sleep(nn_player_lvgl_t *ui)
     if (strcmp(lv_label_get_text(ui->sleep_left), text)) lv_label_set_text(ui->sleep_left, text);
 }
 
+static lv_obj_t *add_row(nn_player_lvgl_t *ui, const char *glyph, const char *title, lv_event_cb_t click)
+{
+    lv_obj_t *list = nn_list_create(ui->popover);
+    lv_obj_t *item = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_INTERACTIVE);
+    /* The popover is the card already. */
+    lv_obj_set_style_border_width(list, 0, 0);
+    lv_obj_set_style_pad_hor(item, 0, 0);
+    nn_list_item_set_icon(item, glyph);
+    lv_obj_set_style_text_font(lv_obj_get_child(item, 0), &nn_font_media_28, 0);
+    nn_list_item_set_title(item, title);
+    /* The names may be Vietnamese. The title is the first label of the box after the icon. */
+    lv_obj_t *label = lv_obj_get_child(lv_obj_get_child(item, 1), 0);
+    const lv_font_t *font = nn_content_font(nn_ui_tokens()->list_item_title_size, nn_ui_tokens()->font_weight_regular);
+    lv_obj_set_style_text_font(label, font, 0);
+    lv_obj_set_style_pad_ver(label, 0, 0);
+    lv_obj_set_height(label, lv_font_get_line_height(font)); /* The accents need a higher line than the list has. */
+    lv_obj_add_event_cb(item, click, LV_EVENT_CLICKED, ui);
+    return item;
+}
+
 static void paint_more(nn_player_lvgl_t *ui)
 {
     const nn_tokens_t *t = nn_ui_tokens();
@@ -197,15 +225,9 @@ static void paint_more(nn_player_lvgl_t *ui)
     refresh_sleep(ui);
 
     if (ui->model.report.kind == NN_MODEL_MEDIA_KIND_TV) {
-        lv_obj_t *list = nn_list_create(ui->popover);
-        lv_obj_t *item = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_INTERACTIVE);
-        /* The popover is the card already. */
-        lv_obj_set_style_border_width(list, 0, 0);
-        lv_obj_set_style_pad_hor(item, 0, 0);
-        nn_list_item_set_icon(item, ICON_SCHEDULE);
-        lv_obj_set_style_text_font(lv_obj_get_child(item, 0), &nn_font_media_28, 0);
-        nn_list_item_set_title(item, nn_player_copy(ui, "Schedule", u8"L\u1ecbch ph\u00e1t s\u00f3ng"));
-        lv_obj_add_event_cb(item, open_schedule, LV_EVENT_CLICKED, ui);
+        add_row(ui, ICON_SCHEDULE, nn_player_copy(ui, "Schedule", u8"L\u1ecbch ph\u00e1t s\u00f3ng"), open_schedule);
+    } else if (ui->model.report.has_duration_ms) {
+        nn_list_item_set_chevron(add_row(ui, ICON_RESTART, nn_player_copy(ui, "Play from the start", u8"Ph\u00e1t l\u1ea1i t\u1eeb \u0111\u1ea7u"), restart), false);
     }
 
     if (!ui->config.video_brightness) return;
@@ -322,8 +344,16 @@ void nn_player_popover_paint(nn_player_lvgl_t *ui)
     else paint_schedule(ui);
 }
 
+void nn_player_schedule_paint(nn_player_lvgl_t *ui)
+{
+    if (ui->popover) lv_obj_delete(ui->popover);
+    nn_player_popover_forget(ui);
+    nn_player_popover_paint(ui);
+}
+
 void nn_player_popover_forget(nn_player_lvgl_t *ui)
 {
+    ui->schedule_late = false;
     ui->popover = ui->mute = ui->sleep = ui->sleep_left = ui->schedule_title = NULL;
     ui->level[0] = ui->level[1] = ui->readout[0] = ui->readout[1] = NULL;
 }

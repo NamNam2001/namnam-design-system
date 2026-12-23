@@ -41,6 +41,8 @@
     "sheet-width":      { "$value": "420px", "$description": "Provisional width of an end-edge Sheet on 800x480." },
     "drawer-width": { "$value": "344px" },
     "media-row": { "$value": "64px" },
+    "media-thumb": { "$value": "72px", "$description": "Height of a 16:9 picture in a row of videos. The width must be a multiple of 16 for the hardware decoder: 128." },
+    "media-row":   { "$value": "80px", "$description": "A row of videos: the picture and its gap." },
     "sheet-max-height": { "$type": "number", "$value": 0.85, "$description": "Provisional max height of a bottom Sheet (leaves >= 72 px context above on 480 px)." }
   },
   "display": {

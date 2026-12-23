@@ -3,20 +3,6 @@
 
 #include <string.h>
 
-static const nn_model_video_item_t videos[] = {
-    { .id = "walkHanoi01", .title = u8"A morning walk through H\u00e0 N\u1ed9i", .channel = "City Walks",
-      .has_duration_s = true, .duration_s = 742, .thumb = "video-0" },
-    { .id = "coffeeVN001", .title = "Vietnamese coffee at home", .channel = "Kitchen Notes",
-      .has_duration_s = true, .duration_s = 213, .thumb = "video-1" },
-    { .id = "coastal0001", .title = "Live from the coast", .channel = "Coast Watch", .live = true, .thumb = "video-2" },
-    { .id = "gardenVN001", .title = "A small balcony garden", .channel = "Green Spaces",
-      .has_duration_s = true, .duration_s = 426, .thumb = "video-3" },
-    { .id = "riverVN0001", .title = "Along the Mekong", .channel = "Field Notes",
-      .has_duration_s = true, .duration_s = 3751, .thumb = "video-4" },
-    { .id = "railway0001", .title = u8"The train to \u0110\u00e0 N\u1eb5ng", .channel = "Field Notes",
-      .has_duration_s = true, .duration_s = 1280, .thumb = "video-5" },
-};
-
 /* 21:43 in Viet Nam. Times are UTC seconds. */
 #define NOW_S 1766500980u
 #define FROM(minutes) .has_now_start_s = true, .now_start_s = NOW_S - (minutes) * 60
@@ -77,7 +63,6 @@ typedef enum { LIST, FAVORITES, PLAYER, DRAWER, DRAWER_FAVORITES, BANNER, VOLUME
 typedef struct {
     nn_media_app_t *app;
     nn_model_player_report_t report;
-    nn_model_video_item_t results[sizeof(videos) / sizeof(*videos)];
     lv_timer_t *timer;
     scene_t scene;
     nn_model_media_device_t device;
@@ -113,17 +98,10 @@ static const lv_image_dsc_t *logo(void *context, nn_model_image_handle_t handle)
 
 static void load(void *context, nn_media_app_t *app, nn_model_media_kind_t kind, const char *query)
 {
-    fixture_t *mock = context;
-    nn_model_video_feed_t feed = { .items = mock->results };
-    for (size_t i = 0; i < sizeof(videos) / sizeof(*videos); i++) {
-        if (strstr(videos[i].title, query) || strstr(videos[i].channel, query)) {
-            mock->results[feed.items_count++] = videos[i];
-        }
-    }
+    (void)context;
+    (void)query;
     const nn_model_channel_catalog_t tv = { .channels = channels, .channels_count = CHANNELS };
-    nn_media_catalog_state_t state = kind == NN_MODEL_MEDIA_KIND_TV || feed.items_count ?
-        NN_MEDIA_CATALOG_READY : NN_MEDIA_CATALOG_EMPTY;
-    nn_media_app_catalog(app, kind, state, &feed, &tv);
+    nn_media_app_catalog(app, kind, NN_MEDIA_CATALOG_READY, NULL, &tv);
 }
 
 static void show_frame(fixture_t *mock)
@@ -184,31 +162,8 @@ static void playback(void *context, nn_media_app_t *app, const nn_player_intent_
     switch (intent->kind) {
     case NN_MEDIA_OPEN:
         mock->report = (nn_model_player_report_t){ .kind = intent->media_kind, .id = intent->id };
-        if (intent->media_kind == NN_MODEL_MEDIA_KIND_YT) {
-            for (size_t i = 0; i < sizeof(videos) / sizeof(*videos); i++) {
-                if (!strcmp(videos[i].id, intent->id)) {
-                    mock->report.has_duration_ms = videos[i].has_duration_s;
-                    mock->report.duration_ms = videos[i].duration_s * 1000;
-                }
-            }
-        }
         stream(mock, NN_MODEL_PLAYER_STATE_OPENING);
         break;
-    case NN_MEDIA_TOGGLE_PAUSE:
-        mock->report.state = mock->report.state == NN_MODEL_PLAYER_STATE_PLAYING ?
-            NN_MODEL_PLAYER_STATE_PAUSED : NN_MODEL_PLAYER_STATE_PLAYING;
-        nn_media_app_report(app, &mock->report);
-        break;
-    case NN_MEDIA_SEEK:
-    case NN_MEDIA_SEEK_REL: {
-        int64_t desired = intent->kind == NN_MEDIA_SEEK ? (int64_t)intent->position_ms :
-            (int64_t)mock->report.position_ms + intent->delta;
-        if (desired < 0) desired = 0;
-        if ((uint64_t)desired > mock->report.duration_ms) desired = (int64_t)mock->report.duration_ms;
-        mock->report.position_ms = (uint64_t)desired;
-        stream(mock, NN_MODEL_PLAYER_STATE_BUFFERING);
-        break;
-    }
     case NN_MEDIA_CHANNEL_STEP:
         for (int i = 0; i < CHANNELS; i++) {
             if (strcmp(mock->report.id, channels[i].id)) continue;
@@ -273,7 +228,7 @@ static void enter(fixture_t *mock)
         lv_obj_send_event(lv_obj_get_child(lv_obj_get_child(nn_player_lvgl_drawer(player), 1), 1), LV_EVENT_CLICKED, NULL);
 }
 
-static void build(lv_obj_t *screen, bool tv, scene_t scene, bool vi)
+static void build(lv_obj_t *screen, scene_t scene, bool vi)
 {
     const nn_tokens_t *t = nn_ui_tokens();
     lv_obj_remove_style_all(screen);
@@ -304,34 +259,32 @@ static void build(lv_obj_t *screen, bool tv, scene_t scene, bool vi)
     mock->app = nn_media_app_create(screen, &config);
     nn_media_app_set_device(mock->app, &mock->device);
     nn_media_app_set_tv(mock->app, &mock->tv);
-    nn_media_app_show(mock->app, tv ? NN_MODEL_MEDIA_KIND_TV : NN_MODEL_MEDIA_KIND_YT);
+    nn_media_app_show(mock->app, NN_MODEL_MEDIA_KIND_TV);
     if (scene == FAVORITES) nn_media_app_filter(mock->app, 1);
     if (scene < PLAYER) return;
     lv_obj_update_layout(screen);
     const bool first = scene == PLAYER || scene >= VOLUME;
-    nn_media_app_open(mock->app, !tv || first ? 0 : 7);
+    nn_media_app_open(mock->app, first ? 0 : 7);
     enter(mock);
 }
 
-#define SCENE(name, tv, scene, vi) \
-    void sim_media_##name(lv_obj_t *screen, const nn_specimen_config_t *config) { (void)config; build(screen, tv, scene, vi); }
+#define SCENE(name, scene, vi) \
+    void sim_media_##name(lv_obj_t *screen, const nn_specimen_config_t *config) { (void)config; build(screen, scene, vi); }
 
-SCENE(youtube, false, LIST, false)
-SCENE(player, false, PLAYER, false)
-SCENE(tv, true, LIST, false)
-SCENE(tv_vi, true, LIST, true)
-SCENE(favorites, true, FAVORITES, false)
-SCENE(live, true, PLAYER, false)
-SCENE(live_vi, true, PLAYER, true)
-SCENE(banner, true, BANNER, true)
-SCENE(drawer, true, DRAWER, false)
-SCENE(drawer_vi, true, DRAWER, true)
-SCENE(drawer_favorites, true, DRAWER_FAVORITES, true)
-SCENE(volume, true, VOLUME, true)
-SCENE(more, true, MORE, false)
-SCENE(more_vi, true, MORE, true)
-SCENE(more_dimmer, true, MORE_DIMMER, true)
-SCENE(schedule, true, SCHEDULE, true)
-SCENE(schedule_loading, true, SCHEDULE_LOADING, false)
-SCENE(schedule_empty, true, SCHEDULE_EMPTY, true)
-SCENE(schedule_error, true, SCHEDULE_ERROR, true)
+SCENE(tv, LIST, false)
+SCENE(tv_vi, LIST, true)
+SCENE(favorites, FAVORITES, false)
+SCENE(live, PLAYER, false)
+SCENE(live_vi, PLAYER, true)
+SCENE(banner, BANNER, true)
+SCENE(drawer, DRAWER, false)
+SCENE(drawer_vi, DRAWER, true)
+SCENE(drawer_favorites, DRAWER_FAVORITES, true)
+SCENE(volume, VOLUME, true)
+SCENE(more, MORE, false)
+SCENE(more_vi, MORE, true)
+SCENE(more_dimmer, MORE_DIMMER, true)
+SCENE(schedule, SCHEDULE, true)
+SCENE(schedule_loading, SCHEDULE_LOADING, false)
+SCENE(schedule_empty, SCHEDULE_EMPTY, true)
+SCENE(schedule_error, SCHEDULE_ERROR, true)

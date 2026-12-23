@@ -14,6 +14,12 @@
       "fg": { "$value": "{on.accent}" },
       "state-layer": { "$value": "{on.accent}" },
       "favorite": { "$value": "{favorite.on-scrim}" },
+      "round": {
+        "bg": { "$value": "{bg.scrim}" },
+        "size": { "$value": "{control.height.md}" },
+        "lg-size": { "$value": "{control.height.lg}" },
+        "icon-size": { "$value": "{icon.size.xl}" }
+      },
       "selected": {
         "bg": { "$value": "{bg.on-scrim}" },
         "fg": { "$value": "{accent.on-scrim}" }

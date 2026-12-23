@@ -124,7 +124,8 @@
   --nn-layout-toast-width: 480px;
   --nn-layout-sheet-width: 420px;
   --nn-layout-drawer-width: 360px;
-  --nn-layout-media-row: 56px;
+  --nn-layout-media-row: 80px;
+  --nn-layout-media-thumb: 72px;
   --nn-layout-sheet-max-height: 0.85;
   --nn-display-pixel-aspect: 1;
   --nn-arc-size: 220px;
@@ -266,7 +267,7 @@
   --nn-channel-tile-track-bg: #262B31;
   --nn-channel-tile-track-fill: #5AA9FF;
   --nn-channel-tile-track-height: 4px;
-  --nn-channel-tile-row-height: 56px;
+  --nn-channel-tile-row-height: 80px;
   --nn-channel-tile-row-image-size: 48px;
   --nn-channel-tile-row-current-bg: #1F6FD1;
   --nn-channel-tile-row-current-fg: #FFFFFF;
@@ -464,6 +465,10 @@
   --nn-media-action-fg: #FFFFFF;
   --nn-media-action-state-layer: #FFFFFF;
   --nn-media-action-favorite: #FFC24D;
+  --nn-media-action-round-bg: #0E1013;
+  --nn-media-action-round-size: 40px;
+  --nn-media-action-round-lg-size: 48px;
+  --nn-media-action-round-icon-size: 32px;
   --nn-media-action-selected-bg: #262B31;
   --nn-media-action-selected-fg: #5AA9FF;
   --nn-nav-rail-item-size: 48px;
@@ -710,6 +715,11 @@
   --nn-video-card-padding: 12px;
   --nn-video-card-image-bg: #1D2126;
   --nn-video-card-hit-area: 24px;
+  --nn-video-card-track-bg: #262B31;
+  --nn-video-card-track-fill: #5AA9FF;
+  --nn-video-card-track-height: 4px;
+  --nn-video-card-row-height: 80px;
+  --nn-video-card-row-image-height: 72px;
 }
 
 [data-theme="dark"][data-platform="embedded-7in"],
@@ -834,7 +844,8 @@
   --nn-layout-toast-width: 640px;
   --nn-layout-sheet-width: 480px;
   --nn-layout-drawer-width: 400px;
-  --nn-layout-media-row: 60px;
+  --nn-layout-media-row: 80px;
+  --nn-layout-media-thumb: 72px;
   --nn-layout-sheet-max-height: 0.85;
   --nn-display-pixel-aspect: 1.052;
   --nn-arc-size: 300px;
@@ -976,7 +987,7 @@
   --nn-channel-tile-track-bg: #262B31;
   --nn-channel-tile-track-fill: #5AA9FF;
   --nn-channel-tile-track-height: 4px;
-  --nn-channel-tile-row-height: 60px;
+  --nn-channel-tile-row-height: 80px;
   --nn-channel-tile-row-image-size: 48px;
   --nn-channel-tile-row-current-bg: #1F6FD1;
   --nn-channel-tile-row-current-fg: #FFFFFF;
@@ -1174,6 +1185,10 @@
   --nn-media-action-fg: #FFFFFF;
   --nn-media-action-state-layer: #FFFFFF;
   --nn-media-action-favorite: #FFC24D;
+  --nn-media-action-round-bg: #0E1013;
+  --nn-media-action-round-size: 60px;
+  --nn-media-action-round-lg-size: 72px;
+  --nn-media-action-round-icon-size: 40px;
   --nn-media-action-selected-bg: #262B31;
   --nn-media-action-selected-fg: #5AA9FF;
   --nn-nav-rail-item-size: 72px;
@@ -1420,6 +1435,11 @@
   --nn-video-card-padding: 12px;
   --nn-video-card-image-bg: #1D2126;
   --nn-video-card-hit-area: 48px;
+  --nn-video-card-track-bg: #262B31;
+  --nn-video-card-track-fill: #5AA9FF;
+  --nn-video-card-track-height: 4px;
+  --nn-video-card-row-height: 80px;
+  --nn-video-card-row-image-height: 72px;
 }
 
 [data-theme="dark"][data-platform="embedded-4in3"],
@@ -1544,7 +1564,8 @@
   --nn-layout-toast-width: 640px;
   --nn-layout-sheet-width: 420px;
   --nn-layout-drawer-width: 344px;
-  --nn-layout-media-row: 64px;
+  --nn-layout-media-row: 80px;
+  --nn-layout-media-thumb: 72px;
   --nn-layout-sheet-max-height: 0.85;
   --nn-display-pixel-aspect: 1.059;
   --nn-arc-size: 292px;
@@ -1686,7 +1707,7 @@
   --nn-channel-tile-track-bg: #262B31;
   --nn-channel-tile-track-fill: #5AA9FF;
   --nn-channel-tile-track-height: 4px;
-  --nn-channel-tile-row-height: 64px;
+  --nn-channel-tile-row-height: 80px;
   --nn-channel-tile-row-image-size: 48px;
   --nn-channel-tile-row-current-bg: #1F6FD1;
   --nn-channel-tile-row-current-fg: #FFFFFF;
@@ -1884,6 +1905,10 @@
   --nn-media-action-fg: #FFFFFF;
   --nn-media-action-state-layer: #FFFFFF;
   --nn-media-action-favorite: #FFC24D;
+  --nn-media-action-round-bg: #0E1013;
+  --nn-media-action-round-size: 72px;
+  --nn-media-action-round-lg-size: 80px;
+  --nn-media-action-round-icon-size: 44px;
   --nn-media-action-selected-bg: #262B31;
   --nn-media-action-selected-fg: #5AA9FF;
   --nn-nav-rail-item-size: 80px;
@@ -2130,6 +2155,11 @@
   --nn-video-card-padding: 12px;
   --nn-video-card-image-bg: #1D2126;
   --nn-video-card-hit-area: 64px;
+  --nn-video-card-track-bg: #262B31;
+  --nn-video-card-track-fill: #5AA9FF;
+  --nn-video-card-track-height: 4px;
+  --nn-video-card-row-height: 80px;
+  --nn-video-card-row-image-height: 72px;
 }
 
 [data-theme="light"][data-platform="web"],
@@ -2254,7 +2284,8 @@
   --nn-layout-toast-width: 480px;
   --nn-layout-sheet-width: 420px;
   --nn-layout-drawer-width: 360px;
-  --nn-layout-media-row: 56px;
+  --nn-layout-media-row: 80px;
+  --nn-layout-media-thumb: 72px;
   --nn-layout-sheet-max-height: 0.85;
   --nn-display-pixel-aspect: 1;
   --nn-arc-size: 220px;
@@ -2396,7 +2427,7 @@
   --nn-channel-tile-track-bg: #ECEEF0;
   --nn-channel-tile-track-fill: #1A57A3;
   --nn-channel-tile-track-height: 4px;
-  --nn-channel-tile-row-height: 56px;
+  --nn-channel-tile-row-height: 80px;
   --nn-channel-tile-row-image-size: 48px;
   --nn-channel-tile-row-current-bg: #1F6FD1;
   --nn-channel-tile-row-current-fg: #FFFFFF;
@@ -2594,6 +2625,10 @@
   --nn-media-action-fg: #FFFFFF;
   --nn-media-action-state-layer: #FFFFFF;
   --nn-media-action-favorite: #FFC24D;
+  --nn-media-action-round-bg: #0E1013;
+  --nn-media-action-round-size: 40px;
+  --nn-media-action-round-lg-size: 48px;
+  --nn-media-action-round-icon-size: 32px;
   --nn-media-action-selected-bg: #262B31;
   --nn-media-action-selected-fg: #5AA9FF;
   --nn-nav-rail-item-size: 48px;
@@ -2840,6 +2875,11 @@
   --nn-video-card-padding: 12px;
   --nn-video-card-image-bg: #F6F7F8;
   --nn-video-card-hit-area: 24px;
+  --nn-video-card-track-bg: #ECEEF0;
+  --nn-video-card-track-fill: #1A57A3;
+  --nn-video-card-track-height: 4px;
+  --nn-video-card-row-height: 80px;
+  --nn-video-card-row-image-height: 72px;
 }
 
 [data-theme="light"][data-platform="embedded-7in"] {
@@ -2963,7 +3003,8 @@
   --nn-layout-toast-width: 640px;
   --nn-layout-sheet-width: 480px;
   --nn-layout-drawer-width: 400px;
-  --nn-layout-media-row: 60px;
+  --nn-layout-media-row: 80px;
+  --nn-layout-media-thumb: 72px;
   --nn-layout-sheet-max-height: 0.85;
   --nn-display-pixel-aspect: 1.052;
   --nn-arc-size: 300px;
@@ -3105,7 +3146,7 @@
   --nn-channel-tile-track-bg: #ECEEF0;
   --nn-channel-tile-track-fill: #1A57A3;
   --nn-channel-tile-track-height: 4px;
-  --nn-channel-tile-row-height: 60px;
+  --nn-channel-tile-row-height: 80px;
   --nn-channel-tile-row-image-size: 48px;
   --nn-channel-tile-row-current-bg: #1F6FD1;
   --nn-channel-tile-row-current-fg: #FFFFFF;
@@ -3303,6 +3344,10 @@
   --nn-media-action-fg: #FFFFFF;
   --nn-media-action-state-layer: #FFFFFF;
   --nn-media-action-favorite: #FFC24D;
+  --nn-media-action-round-bg: #0E1013;
+  --nn-media-action-round-size: 60px;
+  --nn-media-action-round-lg-size: 72px;
+  --nn-media-action-round-icon-size: 40px;
   --nn-media-action-selected-bg: #262B31;
   --nn-media-action-selected-fg: #5AA9FF;
   --nn-nav-rail-item-size: 72px;
@@ -3549,6 +3594,11 @@
   --nn-video-card-padding: 12px;
   --nn-video-card-image-bg: #F6F7F8;
   --nn-video-card-hit-area: 48px;
+  --nn-video-card-track-bg: #ECEEF0;
+  --nn-video-card-track-fill: #1A57A3;
+  --nn-video-card-track-height: 4px;
+  --nn-video-card-row-height: 80px;
+  --nn-video-card-row-image-height: 72px;
 }
 
 [data-theme="light"][data-platform="embedded-4in3"] {
@@ -3672,7 +3722,8 @@
   --nn-layout-toast-width: 640px;
   --nn-layout-sheet-width: 420px;
   --nn-layout-drawer-width: 344px;
-  --nn-layout-media-row: 64px;
+  --nn-layout-media-row: 80px;
+  --nn-layout-media-thumb: 72px;
   --nn-layout-sheet-max-height: 0.85;
   --nn-display-pixel-aspect: 1.059;
   --nn-arc-size: 292px;
@@ -3814,7 +3865,7 @@
   --nn-channel-tile-track-bg: #ECEEF0;
   --nn-channel-tile-track-fill: #1A57A3;
   --nn-channel-tile-track-height: 4px;
-  --nn-channel-tile-row-height: 64px;
+  --nn-channel-tile-row-height: 80px;
   --nn-channel-tile-row-image-size: 48px;
   --nn-channel-tile-row-current-bg: #1F6FD1;
   --nn-channel-tile-row-current-fg: #FFFFFF;
@@ -4012,6 +4063,10 @@
   --nn-media-action-fg: #FFFFFF;
   --nn-media-action-state-layer: #FFFFFF;
   --nn-media-action-favorite: #FFC24D;
+  --nn-media-action-round-bg: #0E1013;
+  --nn-media-action-round-size: 72px;
+  --nn-media-action-round-lg-size: 80px;
+  --nn-media-action-round-icon-size: 44px;
   --nn-media-action-selected-bg: #262B31;
   --nn-media-action-selected-fg: #5AA9FF;
   --nn-nav-rail-item-size: 80px;
@@ -4258,4 +4313,9 @@
   --nn-video-card-padding: 12px;
   --nn-video-card-image-bg: #F6F7F8;
   --nn-video-card-hit-area: 64px;
+  --nn-video-card-track-bg: #ECEEF0;
+  --nn-video-card-track-fill: #1A57A3;
+  --nn-video-card-track-height: 4px;
+  --nn-video-card-row-height: 80px;
+  --nn-video-card-row-image-height: 72px;
 }

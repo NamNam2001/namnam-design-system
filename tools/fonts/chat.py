@@ -27,11 +27,10 @@ text = check_output(["node", "tools/fonts/glyphs.mjs"], text=True).splitlines()[
 for size in (20, 22):
     convert(f"nn_font_chat_{size}", "widgets/bubble", size, "Montserrat.ttf", {"wght": 400}, text)
 
-# Letters and punctuation that LVGL's built-in Montserrat lacks, at its Medium weight. They extend the
-# built-in face for text that people wrote (nn_content_font), so Basic Latin is not stored twice.
-extra = text.removeprefix("0x20-0x7E,")
-for size in (18, 28):
-    convert(f"nn_font_content_{size}", "widgets", size, "Montserrat.ttf", {"wght": 500}, extra)
+# The other sizes of text that people wrote (nn_content_font), at Medium weight. Each face has every letter, plain and
+# accented: a word that takes its letters from two faces shows two sizes when the firmware lacks one of them.
+for size in (16, 18, 28):
+    convert(f"nn_font_content_{size}", "widgets", size, "Montserrat.ttf", {"wght": 500}, text)
 
 # Material Symbols Rounded, lock and network_wifi at four strengths.
 convert("nn_font_network_28", "app", 28, "Icons.ttf",
@@ -47,12 +46,17 @@ convert("nn_font_chat_stop_24", "app", 24, "Icons.ttf",
         {"wght": 500, "FILL": 1, "GRAD": 0, "opsz": 24}, "0xe047")
 
 # TV player and channel list: list, skip_previous, skip_next, swap_horiz, volume_up, volume_off, more_horiz, arrow_back,
-# close, chevron_right, bedtime, calendar_month, brightness_medium, search, star.
+# close, chevron_right, bedtime, calendar_month, brightness_medium, search, star, playlist_play, autoplay, replay.
 convert("nn_font_media_28", "widgets", 28, "Icons.ttf",
         {"wght": 500, "FILL": 0, "GRAD": 0, "opsz": 28},
-        "0xe896,0xe045,0xe044,0xe8d4,0xe050,0xe04f,0xe5d3,0xe5c4,0xe5cd,0xe5cc,0xef44,0xebcc,0xe3ab,0xe8b6,0xe838")
+        "0xe896,0xe045,0xe044,0xe8d4,0xe050,0xe04f,0xe5d3,0xe5c4,0xe5cd,0xe5cc,0xef44,0xebcc,0xe3ab,0xe8b6,0xe838,"
+        "0xe05f,0xf6b5,0xe042")
 
-# Filled star for favourites and the bars that mark the running channel.
-for size in (20, 28):
+# Filled star for favourites, the bars that mark the running channel, and history for the recent videos.
+for size, icons in ((20, "0xe838,0xe01d,0xe889"), (28, "0xe838,0xe01d")):
     convert(f"nn_font_media_fill_{size}", "widgets", size, "Icons.ttf",
-            {"wght": 500, "FILL": 1, "GRAD": 0, "opsz": size}, "0xe838,0xe01d")
+            {"wght": 500, "FILL": 1, "GRAD": 0, "opsz": size}, icons)
+
+# The middle of the video player: replay_10, forward_10, pause, play_arrow.
+convert("nn_font_media_fill_40", "widgets", 40, "Icons.ttf",
+        {"wght": 500, "FILL": 1, "GRAD": 0, "opsz": 40}, "0xe059,0xe056,0xe034,0xe037")

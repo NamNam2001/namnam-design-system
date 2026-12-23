@@ -1,8 +1,9 @@
 /*
  * MediaAction widget (BEM block: media-action). RFC 032. An action on the dark scrim over video, in both themes.
  *   Elements:  media-action__icon, media-action__label
- *   Modifier:  media-action--favorite (a filled icon in the colour of the user's star)
- *   States (never in class names): aria-expanded="true" (its panel is open), :hover, :active, :focus-visible,
+ *   Modifiers: media-action--favorite (a filled icon in the colour of the user's star)
+ *              media-action--round | --round-lg (a round plate in the middle of the picture, with a large filled icon)
+ *   States (never in class names): aria-expanded="true" (its panel is open), aria-pressed="true" (on), :hover, :active, :focus-visible,
  *   :disabled; data-state forces one in specimens.
  */
 .nn-media-action {
@@ -20,14 +21,29 @@
 .nn-media-action--favorite .nn-media-action__icon {
   color: var(--nn-media-action-favorite); font-variation-settings: 'FILL' 1;
 }
-.nn-media-action[aria-expanded='true'] {
+.nn-media-action:is(.nn-media-action--round, .nn-media-action--round-lg) {
+  isolation: isolate; width: calc(var(--nn-media-action-round-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-media-action-round-size); padding: 0; border-radius: var(--nn-radius-pill);
+}
+.nn-media-action.nn-media-action--round-lg {
+  width: calc(var(--nn-media-action-round-lg-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-media-action-round-lg-size);
+}
+.nn-media-action:is(.nn-media-action--round, .nn-media-action--round-lg)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--nn-media-action-round-bg);
+  opacity: var(--nn-opacity-video-scrim);
+}
+.nn-media-action:is(.nn-media-action--round, .nn-media-action--round-lg) .nn-media-action__icon {
+  font-size: var(--nn-media-action-round-icon-size); font-variation-settings: 'FILL' 1;
+}
+.nn-media-action:is([aria-expanded='true'], [aria-pressed='true']:not(.nn-media-action--favorite)) {
   background: var(--nn-media-action-selected-bg); color: var(--nn-media-action-selected-fg);
 }
 .nn-media-action::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: var(--nn-media-action-state-layer);
 }
-.nn-media-action[aria-expanded='true']::after { background: var(--nn-media-action-selected-fg); }
+.nn-media-action:is([aria-expanded='true'], [aria-pressed='true']:not(.nn-media-action--favorite))::after { background: var(--nn-media-action-selected-fg); }
 @media (hover: hover) {
   .nn-media-action:hover:not(:disabled)::after { opacity: var(--nn-opacity-state-hover); }
 }

@@ -38,9 +38,9 @@ file(WRITE "${CMAKE_BINARY_DIR}/lvgl-source.txt" "${nn_lvgl_source_dir}\n")
 
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/.. ${CMAKE_BINARY_DIR}/namnam_ui)
 
-add_executable(nn_sim main.c sim_media.c sim_chatbot.c sim_parity.c sim_png.c sim_home.c nn_mock_hal.c)
+add_executable(nn_sim main.c sim_media.c sim_media_video.c sim_chatbot.c sim_parity.c sim_png.c sim_home.c nn_mock_hal.c)
 add_executable(nn_test test_widgets.c)
-add_executable(nn_test_player test_player.c test_media_lifetime.c)
+add_executable(nn_test_player test_player.c test_media_lifetime.c test_media_video.c test_press.c)
 add_executable(nn_test_modules test_modules.c)
 add_executable(nn_test_home test_home.c nn_mock_hal.c)
 add_executable(nn_test_chatbot test_chatbot.c)

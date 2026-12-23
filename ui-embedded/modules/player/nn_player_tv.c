@@ -103,9 +103,10 @@ void nn_player_tv_top(nn_player_lvgl_t *ui, lv_obj_t *top, lv_obj_t *labels)
     refresh_actions(ui);
 }
 
-static lv_obj_t *overlay_action(nn_player_lvgl_t *ui, const char *icon, const char *label, nn_player_overlay_t overlay)
+lv_obj_t *nn_player_panel_action(nn_player_lvgl_t *ui, lv_obj_t *parent, const char *icon, const char *label,
+                                 nn_player_overlay_t overlay)
 {
-    lv_obj_t *action = nn_media_action_create(ui->bottom, icon, label);
+    lv_obj_t *action = nn_media_action_create(parent, icon, label);
     lv_obj_set_user_data(action, (void *)(intptr_t)overlay);
     lv_obj_add_event_cb(action, open_overlay, LV_EVENT_CLICKED, ui);
     const bool open = ui->model.overlay == overlay ||
@@ -114,22 +115,28 @@ static lv_obj_t *overlay_action(nn_player_lvgl_t *ui, const char *icon, const ch
     return action;
 }
 
+void nn_player_panel_actions(nn_player_lvgl_t *ui, lv_obj_t *parent)
+{
+    ui->volume_action = nn_player_panel_action(ui, parent, ui->device.muted ? ICON_MUTED : ICON_VOLUME,
+        nn_player_copy(ui, "Volume", u8"\u00c2m l\u01b0\u1ee3ng"), NN_PLAYER_OVERLAY_VOLUME);
+    nn_player_panel_action(ui, parent, ICON_MORE, nn_player_copy(ui, "More", u8"Th\u00eam"), NN_PLAYER_OVERLAY_MORE);
+    const uint32_t count = lv_obj_get_child_count(parent);
+    for (uint32_t i = 0; i < count; i++) lv_obj_set_flex_grow(lv_obj_get_child(parent, (int32_t)i), 1);
+}
+
 static void paint_bottom(nn_player_lvgl_t *ui)
 {
     const nn_tokens_t *t = nn_ui_tokens();
     ui->bottom = nn_player_bar(ui->controls, LV_ALIGN_BOTTOM_MID);
     lv_obj_set_style_pad_ver(ui->bottom, t->space_xs, 0);
     lv_obj_set_style_pad_column(ui->bottom, t->space_xs, 0);
-    overlay_action(ui, ICON_CHANNELS, nn_player_copy(ui, "Channels", u8"K\u00eanh"), NN_PLAYER_OVERLAY_CHANNELS);
+    nn_player_panel_action(ui, ui->bottom, ICON_CHANNELS, nn_player_copy(ui, "Channels", u8"K\u00eanh"),
+                           NN_PLAYER_OVERLAY_CHANNELS);
     nn_player_action(ui, ui->bottom, ICON_PREVIOUS, nn_player_copy(ui, "Previous", u8"L\u00f9i k\u00eanh"), -1);
     nn_player_action(ui, ui->bottom, ICON_NEXT, nn_player_copy(ui, "Next", u8"K\u00eanh k\u1ebf"), NN_PLAYER_STEP);
     ui->last_action = nn_media_action_create(ui->bottom, ICON_LAST, nn_player_copy(ui, "Last", u8"V\u1eeba xem"));
     lv_obj_add_event_cb(ui->last_action, last_channel, LV_EVENT_CLICKED, ui);
-    ui->volume_action = overlay_action(ui, ICON_VOLUME, nn_player_copy(ui, "Volume", u8"\u00c2m l\u01b0\u1ee3ng"),
-                                       NN_PLAYER_OVERLAY_VOLUME);
-    overlay_action(ui, ICON_MORE, nn_player_copy(ui, "More", u8"Th\u00eam"), NN_PLAYER_OVERLAY_MORE);
-    const uint32_t count = lv_obj_get_child_count(ui->bottom);
-    for (uint32_t i = 0; i < count; i++) lv_obj_set_flex_grow(lv_obj_get_child(ui->bottom, (int32_t)i), 1);
+    nn_player_panel_actions(ui, ui->bottom);
     refresh_actions(ui);
 }
 
@@ -163,7 +170,7 @@ static const nn_model_channel_catalog_t *drawer_channels(void *ctx)
     const nn_player_lvgl_t *ui = ctx;
     return ui->config.channels ? ui->config.channels(ui->config.ctx) : NULL;
 }
-static const lv_image_dsc_t *drawer_image(void *ctx, nn_model_image_handle_t handle)
+const lv_image_dsc_t *nn_player_drawer_image(void *ctx, nn_model_image_handle_t handle)
 {
     const nn_player_lvgl_t *ui = ctx;
     return ui->config.image ? ui->config.image(ui->config.ctx, handle) : NULL;
@@ -181,7 +188,7 @@ static void paint_drawer(nn_player_lvgl_t *ui)
     }
     const nn_channel_drawer_config_t config = {
         .vi = ui->config.vi, .ctx = ui,
-        .channels = drawer_channels, .image = drawer_image, .current = drawer_current, .state = drawer_state,
+        .channels = drawer_channels, .image = nn_player_drawer_image, .current = drawer_current, .state = drawer_state,
         .pick = drawer_pick, .close = drawer_close,
     };
     ui->drawer = nn_channel_drawer_create(ui->controls, &config, &ui->place);
@@ -206,7 +213,7 @@ void nn_player_tv_forget(nn_player_lvgl_t *ui)
 
 void nn_player_tv_opened(nn_player_lvgl_t *ui)
 {
-    if (ui->model.overlay == NN_PLAYER_OVERLAY_CHANNELS) ui->place = (nn_channel_drawer_place_t){0};
+    if (nn_player_drawer(ui->model.overlay)) ui->place = (nn_channel_drawer_place_t){0};
     /* Its texts are borrowed, so nothing stays when the schedule closes. */
     ui->schedule = (nn_model_tv_schedule_t){0};
     ui->schedule_state = NN_PLAYER_SCHEDULE_LOADING;
@@ -235,9 +242,8 @@ void nn_player_lvgl_set_schedule(nn_player_lvgl_t *ui, const char *id, nn_player
     if (ui->model.overlay != NN_PLAYER_OVERLAY_SCHEDULE || !id || strcmp(id, ui->model.report.id)) return;
     ui->schedule_state = state;
     ui->schedule = schedule ? *schedule : (nn_model_tv_schedule_t){0};
-    if (ui->popover) lv_obj_delete(ui->popover);
-    nn_player_popover_forget(ui);
-    nn_player_popover_paint(ui);
+    if (nn_press_hold(&ui->hold)) ui->schedule_late = true;
+    else nn_player_schedule_paint(ui);
 }
 
 void nn_player_lvgl_image_ready(nn_player_lvgl_t *ui, nn_model_image_handle_t handle)

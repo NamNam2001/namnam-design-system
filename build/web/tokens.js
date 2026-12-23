@@ -857,9 +857,16 @@ window.DS_TOKENS = {
       "layout.media-row": {
         "type": "dimension",
         "layer": "semantic",
-        "css": "56px",
+        "css": "80px",
         "cssVar": "--nn-layout-media-row",
         "c": "NN_TK_LAYOUT_MEDIA_ROW"
+      },
+      "layout.media-thumb": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "72px",
+        "cssVar": "--nn-layout-media-thumb",
+        "c": "NN_TK_LAYOUT_MEDIA_THUMB"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -1851,7 +1858,7 @@ window.DS_TOKENS = {
       "channel-tile.row.height": {
         "type": "dimension",
         "layer": "component",
-        "css": "56px",
+        "css": "80px",
         "cssVar": "--nn-channel-tile-row-height",
         "c": "NN_TK_CHANNEL_TILE_ROW_HEIGHT"
       },
@@ -3233,6 +3240,34 @@ window.DS_TOKENS = {
         "css": "#FFC24D",
         "cssVar": "--nn-media-action-favorite",
         "c": "NN_TK_MEDIA_ACTION_FAVORITE"
+      },
+      "media-action.round.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-media-action-round-bg",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_BG"
+      },
+      "media-action.round.size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "40px",
+        "cssVar": "--nn-media-action-round-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_SIZE"
+      },
+      "media-action.round.lg-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-media-action-round-lg-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_LG_SIZE"
+      },
+      "media-action.round.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-media-action-round-icon-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_ICON_SIZE"
       },
       "media-action.selected.bg": {
         "type": "color",
@@ -4955,6 +4990,41 @@ window.DS_TOKENS = {
         "css": "24px",
         "cssVar": "--nn-video-card-hit-area",
         "c": "NN_TK_VIDEO_CARD_HIT_AREA"
+      },
+      "video-card.track-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-video-card-track-bg",
+        "c": "NN_TK_VIDEO_CARD_TRACK_BG"
+      },
+      "video-card.track-fill": {
+        "type": "color",
+        "layer": "component",
+        "css": "#5AA9FF",
+        "cssVar": "--nn-video-card-track-fill",
+        "c": "NN_TK_VIDEO_CARD_TRACK_FILL"
+      },
+      "video-card.track-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-video-card-track-height",
+        "c": "NN_TK_VIDEO_CARD_TRACK_HEIGHT"
+      },
+      "video-card.row.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "80px",
+        "cssVar": "--nn-video-card-row-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_HEIGHT"
+      },
+      "video-card.row.image-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-video-card-row-image-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
       }
     },
     "dark/embedded-7in": {
@@ -5794,9 +5864,16 @@ window.DS_TOKENS = {
       "layout.media-row": {
         "type": "dimension",
         "layer": "semantic",
-        "css": "60px",
+        "css": "80px",
         "cssVar": "--nn-layout-media-row",
         "c": "NN_TK_LAYOUT_MEDIA_ROW"
+      },
+      "layout.media-thumb": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "72px",
+        "cssVar": "--nn-layout-media-thumb",
+        "c": "NN_TK_LAYOUT_MEDIA_THUMB"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -6788,7 +6865,7 @@ window.DS_TOKENS = {
       "channel-tile.row.height": {
         "type": "dimension",
         "layer": "component",
-        "css": "60px",
+        "css": "80px",
         "cssVar": "--nn-channel-tile-row-height",
         "c": "NN_TK_CHANNEL_TILE_ROW_HEIGHT"
       },
@@ -8170,6 +8247,34 @@ window.DS_TOKENS = {
         "css": "#FFC24D",
         "cssVar": "--nn-media-action-favorite",
         "c": "NN_TK_MEDIA_ACTION_FAVORITE"
+      },
+      "media-action.round.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-media-action-round-bg",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_BG"
+      },
+      "media-action.round.size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "60px",
+        "cssVar": "--nn-media-action-round-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_SIZE"
+      },
+      "media-action.round.lg-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-media-action-round-lg-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_LG_SIZE"
+      },
+      "media-action.round.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "40px",
+        "cssVar": "--nn-media-action-round-icon-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_ICON_SIZE"
       },
       "media-action.selected.bg": {
         "type": "color",
@@ -9892,6 +9997,41 @@ window.DS_TOKENS = {
         "css": "48px",
         "cssVar": "--nn-video-card-hit-area",
         "c": "NN_TK_VIDEO_CARD_HIT_AREA"
+      },
+      "video-card.track-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-video-card-track-bg",
+        "c": "NN_TK_VIDEO_CARD_TRACK_BG"
+      },
+      "video-card.track-fill": {
+        "type": "color",
+        "layer": "component",
+        "css": "#5AA9FF",
+        "cssVar": "--nn-video-card-track-fill",
+        "c": "NN_TK_VIDEO_CARD_TRACK_FILL"
+      },
+      "video-card.track-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-video-card-track-height",
+        "c": "NN_TK_VIDEO_CARD_TRACK_HEIGHT"
+      },
+      "video-card.row.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "80px",
+        "cssVar": "--nn-video-card-row-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_HEIGHT"
+      },
+      "video-card.row.image-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-video-card-row-image-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
       }
     },
     "dark/embedded-4in3": {
@@ -10731,9 +10871,16 @@ window.DS_TOKENS = {
       "layout.media-row": {
         "type": "dimension",
         "layer": "semantic",
-        "css": "64px",
+        "css": "80px",
         "cssVar": "--nn-layout-media-row",
         "c": "NN_TK_LAYOUT_MEDIA_ROW"
+      },
+      "layout.media-thumb": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "72px",
+        "cssVar": "--nn-layout-media-thumb",
+        "c": "NN_TK_LAYOUT_MEDIA_THUMB"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -11725,7 +11872,7 @@ window.DS_TOKENS = {
       "channel-tile.row.height": {
         "type": "dimension",
         "layer": "component",
-        "css": "64px",
+        "css": "80px",
         "cssVar": "--nn-channel-tile-row-height",
         "c": "NN_TK_CHANNEL_TILE_ROW_HEIGHT"
       },
@@ -13107,6 +13254,34 @@ window.DS_TOKENS = {
         "css": "#FFC24D",
         "cssVar": "--nn-media-action-favorite",
         "c": "NN_TK_MEDIA_ACTION_FAVORITE"
+      },
+      "media-action.round.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-media-action-round-bg",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_BG"
+      },
+      "media-action.round.size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-media-action-round-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_SIZE"
+      },
+      "media-action.round.lg-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "80px",
+        "cssVar": "--nn-media-action-round-lg-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_LG_SIZE"
+      },
+      "media-action.round.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "44px",
+        "cssVar": "--nn-media-action-round-icon-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_ICON_SIZE"
       },
       "media-action.selected.bg": {
         "type": "color",
@@ -14829,6 +15004,41 @@ window.DS_TOKENS = {
         "css": "64px",
         "cssVar": "--nn-video-card-hit-area",
         "c": "NN_TK_VIDEO_CARD_HIT_AREA"
+      },
+      "video-card.track-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-video-card-track-bg",
+        "c": "NN_TK_VIDEO_CARD_TRACK_BG"
+      },
+      "video-card.track-fill": {
+        "type": "color",
+        "layer": "component",
+        "css": "#5AA9FF",
+        "cssVar": "--nn-video-card-track-fill",
+        "c": "NN_TK_VIDEO_CARD_TRACK_FILL"
+      },
+      "video-card.track-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-video-card-track-height",
+        "c": "NN_TK_VIDEO_CARD_TRACK_HEIGHT"
+      },
+      "video-card.row.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "80px",
+        "cssVar": "--nn-video-card-row-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_HEIGHT"
+      },
+      "video-card.row.image-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-video-card-row-image-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
       }
     },
     "light/web": {
@@ -15668,9 +15878,16 @@ window.DS_TOKENS = {
       "layout.media-row": {
         "type": "dimension",
         "layer": "semantic",
-        "css": "56px",
+        "css": "80px",
         "cssVar": "--nn-layout-media-row",
         "c": "NN_TK_LAYOUT_MEDIA_ROW"
+      },
+      "layout.media-thumb": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "72px",
+        "cssVar": "--nn-layout-media-thumb",
+        "c": "NN_TK_LAYOUT_MEDIA_THUMB"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -16662,7 +16879,7 @@ window.DS_TOKENS = {
       "channel-tile.row.height": {
         "type": "dimension",
         "layer": "component",
-        "css": "56px",
+        "css": "80px",
         "cssVar": "--nn-channel-tile-row-height",
         "c": "NN_TK_CHANNEL_TILE_ROW_HEIGHT"
       },
@@ -18044,6 +18261,34 @@ window.DS_TOKENS = {
         "css": "#FFC24D",
         "cssVar": "--nn-media-action-favorite",
         "c": "NN_TK_MEDIA_ACTION_FAVORITE"
+      },
+      "media-action.round.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-media-action-round-bg",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_BG"
+      },
+      "media-action.round.size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "40px",
+        "cssVar": "--nn-media-action-round-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_SIZE"
+      },
+      "media-action.round.lg-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "48px",
+        "cssVar": "--nn-media-action-round-lg-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_LG_SIZE"
+      },
+      "media-action.round.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "32px",
+        "cssVar": "--nn-media-action-round-icon-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_ICON_SIZE"
       },
       "media-action.selected.bg": {
         "type": "color",
@@ -19766,6 +20011,41 @@ window.DS_TOKENS = {
         "css": "24px",
         "cssVar": "--nn-video-card-hit-area",
         "c": "NN_TK_VIDEO_CARD_HIT_AREA"
+      },
+      "video-card.track-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-video-card-track-bg",
+        "c": "NN_TK_VIDEO_CARD_TRACK_BG"
+      },
+      "video-card.track-fill": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1A57A3",
+        "cssVar": "--nn-video-card-track-fill",
+        "c": "NN_TK_VIDEO_CARD_TRACK_FILL"
+      },
+      "video-card.track-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-video-card-track-height",
+        "c": "NN_TK_VIDEO_CARD_TRACK_HEIGHT"
+      },
+      "video-card.row.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "80px",
+        "cssVar": "--nn-video-card-row-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_HEIGHT"
+      },
+      "video-card.row.image-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-video-card-row-image-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
       }
     },
     "light/embedded-7in": {
@@ -20605,9 +20885,16 @@ window.DS_TOKENS = {
       "layout.media-row": {
         "type": "dimension",
         "layer": "semantic",
-        "css": "60px",
+        "css": "80px",
         "cssVar": "--nn-layout-media-row",
         "c": "NN_TK_LAYOUT_MEDIA_ROW"
+      },
+      "layout.media-thumb": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "72px",
+        "cssVar": "--nn-layout-media-thumb",
+        "c": "NN_TK_LAYOUT_MEDIA_THUMB"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -21599,7 +21886,7 @@ window.DS_TOKENS = {
       "channel-tile.row.height": {
         "type": "dimension",
         "layer": "component",
-        "css": "60px",
+        "css": "80px",
         "cssVar": "--nn-channel-tile-row-height",
         "c": "NN_TK_CHANNEL_TILE_ROW_HEIGHT"
       },
@@ -22981,6 +23268,34 @@ window.DS_TOKENS = {
         "css": "#FFC24D",
         "cssVar": "--nn-media-action-favorite",
         "c": "NN_TK_MEDIA_ACTION_FAVORITE"
+      },
+      "media-action.round.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-media-action-round-bg",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_BG"
+      },
+      "media-action.round.size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "60px",
+        "cssVar": "--nn-media-action-round-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_SIZE"
+      },
+      "media-action.round.lg-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-media-action-round-lg-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_LG_SIZE"
+      },
+      "media-action.round.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "40px",
+        "cssVar": "--nn-media-action-round-icon-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_ICON_SIZE"
       },
       "media-action.selected.bg": {
         "type": "color",
@@ -24703,6 +25018,41 @@ window.DS_TOKENS = {
         "css": "48px",
         "cssVar": "--nn-video-card-hit-area",
         "c": "NN_TK_VIDEO_CARD_HIT_AREA"
+      },
+      "video-card.track-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-video-card-track-bg",
+        "c": "NN_TK_VIDEO_CARD_TRACK_BG"
+      },
+      "video-card.track-fill": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1A57A3",
+        "cssVar": "--nn-video-card-track-fill",
+        "c": "NN_TK_VIDEO_CARD_TRACK_FILL"
+      },
+      "video-card.track-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-video-card-track-height",
+        "c": "NN_TK_VIDEO_CARD_TRACK_HEIGHT"
+      },
+      "video-card.row.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "80px",
+        "cssVar": "--nn-video-card-row-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_HEIGHT"
+      },
+      "video-card.row.image-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-video-card-row-image-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
       }
     },
     "light/embedded-4in3": {
@@ -25542,9 +25892,16 @@ window.DS_TOKENS = {
       "layout.media-row": {
         "type": "dimension",
         "layer": "semantic",
-        "css": "64px",
+        "css": "80px",
         "cssVar": "--nn-layout-media-row",
         "c": "NN_TK_LAYOUT_MEDIA_ROW"
+      },
+      "layout.media-thumb": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "72px",
+        "cssVar": "--nn-layout-media-thumb",
+        "c": "NN_TK_LAYOUT_MEDIA_THUMB"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -26536,7 +26893,7 @@ window.DS_TOKENS = {
       "channel-tile.row.height": {
         "type": "dimension",
         "layer": "component",
-        "css": "64px",
+        "css": "80px",
         "cssVar": "--nn-channel-tile-row-height",
         "c": "NN_TK_CHANNEL_TILE_ROW_HEIGHT"
       },
@@ -27918,6 +28275,34 @@ window.DS_TOKENS = {
         "css": "#FFC24D",
         "cssVar": "--nn-media-action-favorite",
         "c": "NN_TK_MEDIA_ACTION_FAVORITE"
+      },
+      "media-action.round.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#0E1013",
+        "cssVar": "--nn-media-action-round-bg",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_BG"
+      },
+      "media-action.round.size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-media-action-round-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_SIZE"
+      },
+      "media-action.round.lg-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "80px",
+        "cssVar": "--nn-media-action-round-lg-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_LG_SIZE"
+      },
+      "media-action.round.icon-size": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "44px",
+        "cssVar": "--nn-media-action-round-icon-size",
+        "c": "NN_TK_MEDIA_ACTION_ROUND_ICON_SIZE"
       },
       "media-action.selected.bg": {
         "type": "color",
@@ -29640,6 +30025,41 @@ window.DS_TOKENS = {
         "css": "64px",
         "cssVar": "--nn-video-card-hit-area",
         "c": "NN_TK_VIDEO_CARD_HIT_AREA"
+      },
+      "video-card.track-bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-video-card-track-bg",
+        "c": "NN_TK_VIDEO_CARD_TRACK_BG"
+      },
+      "video-card.track-fill": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1A57A3",
+        "cssVar": "--nn-video-card-track-fill",
+        "c": "NN_TK_VIDEO_CARD_TRACK_FILL"
+      },
+      "video-card.track-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-video-card-track-height",
+        "c": "NN_TK_VIDEO_CARD_TRACK_HEIGHT"
+      },
+      "video-card.row.height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "80px",
+        "cssVar": "--nn-video-card-row-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_HEIGHT"
+      },
+      "video-card.row.image-height": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "72px",
+        "cssVar": "--nn-video-card-row-image-height",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
       }
     }
   },
@@ -29983,6 +30403,16 @@ window.DS_TOKENS = {
     {
       "fg": "component.channel-tile.track-fill",
       "bg": "component.channel-tile.track-bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 5.81,
+      "panel": 5.95,
+      "pass": true
+    },
+    {
+      "fg": "component.video-card.track-fill",
+      "bg": "component.video-card.track-bg",
       "min": 3,
       "kind": "ui",
       "theme": "dark",
@@ -32043,6 +32473,16 @@ window.DS_TOKENS = {
     {
       "fg": "component.channel-tile.track-fill",
       "bg": "component.channel-tile.track-bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6.15,
+      "panel": 6.28,
+      "pass": true
+    },
+    {
+      "fg": "component.video-card.track-fill",
+      "bg": "component.video-card.track-bg",
       "min": 3,
       "kind": "ui",
       "theme": "light",

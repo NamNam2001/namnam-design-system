@@ -113,7 +113,8 @@ function parseCss(color) {
 const WIDGETS = {
   'video-card': {
     page: 'video-card.html', stretch: true,
-    create: ({ index }) => NN.videoCard({ title: 'Morning walk', channel: 'NamNam', duration_s: 195, live: index === 1 }),
+    create: ({ index }) => NN.videoCard({ title: 'Morning walk', channel: 'NamNam', duration_s: 195, live: index === 1,
+      watched: index === 2 ? 40 : 0, layout: index === 3 ? 'row' : 'card' }),
     parts: { root: '', plate: '.nn-video-card__image' },
   },
   'channel-tile': {
@@ -129,7 +130,8 @@ const WIDGETS = {
   },
   'media-action': {
     page: 'media-action.html',
-    create: ({ index }) => NN.mediaAction(index ? { glyph: 'list', ariaLabel: 'Channels', expanded: true }
+    create: ({ index }) => NN.mediaAction(index > 1 ? { glyph: 'pause', ariaLabel: 'Pause', shape: index === 3 ? 'round-lg' : 'round' }
+      : index ? { glyph: 'list', ariaLabel: 'Channels', expanded: true }
       : { glyph: 'list', label: 'Channels' }),
     parts: { root: '' },
   },

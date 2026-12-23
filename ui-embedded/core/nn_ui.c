@@ -8,13 +8,14 @@
 #endif
 
 /** Widget families that can register a style builder (one per widget block). */
-#define NN_UI_MAX_BUILDERS 32
+#define NN_UI_MAX_BUILDERS 32 /* At most the bits of `incomplete`. */
 
 static const nn_tokens_t * active_tokens;
 static nn_style_builder_t builders[NN_UI_MAX_BUILDERS];
 static uint32_t builder_count;
 static nn_font_resolver_t font_resolver;
-static bool short_of_memory; /* A style table could not be allocated. */
+static bool short_of_memory; /* Set by a builder that lacked something. */
+static uint32_t incomplete;  /* One bit per builder that lacked something. It runs again for the next widget. */
 
 /* Stands in for any style table, so it has as many styles as the largest one. */
 #if LV_USE_ASSERT_STYLE
@@ -124,12 +125,20 @@ void nn_ui_init(const nn_tokens_t * tokens)
     nn_ui_set_tokens(tokens);
 }
 
+static void build(uint32_t index)
+{
+    short_of_memory = false;
+    builders[index](active_tokens);
+    if(short_of_memory) incomplete |= 1u << index;
+    else incomplete &= ~(1u << index);
+}
+
 void nn_ui_set_tokens(const nn_tokens_t * tokens)
 {
     LV_ASSERT_MSG(tokens != NULL, "nn_ui_set_tokens: tokens must not be NULL");
     if(font_resolver == NULL) font_resolver = nn_ui_builtin_font;
     active_tokens = tokens;
-    for(uint32_t i = 0; i < builder_count; i++) builders[i](tokens);
+    for(uint32_t i = 0; i < builder_count; i++) build(i);
     /* Shared styles changed in place: every object that uses them, on every display, re-reads them. */
     lv_obj_report_style_change(NULL);
 }
@@ -164,13 +173,21 @@ void nn_ui_register_styles(nn_style_builder_t builder)
 {
     LV_ASSERT_NULL(builder);
     for(uint32_t i = 0; i < builder_count; i++) {
-        if(builders[i] == builder) return;
+        if(builders[i] != builder) continue;
+        if(!(incomplete & 1u << i)) return;
+        build(i);
+        lv_obj_report_style_change(NULL); /* Widgets that show already may use these styles. */
+        return;
     }
     LV_ASSERT_MSG(builder_count < NN_UI_MAX_BUILDERS, "nn_ui_register_styles: raise NN_UI_MAX_BUILDERS");
-    builders[builder_count++] = builder;
-    short_of_memory = false;
-    builder(nn_ui_tokens());
-    if(short_of_memory) builder_count--; /* Try again for the next widget. */
+    builders[builder_count] = builder;
+    LV_ASSERT_MSG(active_tokens != NULL, "call nn_ui_init() before creating NamNam widgets");
+    build(builder_count++);
+}
+
+void nn_ui_short_of_memory(void)
+{
+    short_of_memory = true;
 }
 
 bool nn_style_table_blank(const void * table)

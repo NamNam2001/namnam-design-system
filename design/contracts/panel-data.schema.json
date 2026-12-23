@@ -29,7 +29,17 @@
     {"$ref":"#/$defs/MediaBrightness"},
     {"$ref":"#/$defs/MediaSleep"},
     {"$ref":"#/$defs/MediaSchedule"},
-    {"$ref":"#/$defs/MediaQuickControls"}
+    {"$ref":"#/$defs/MediaQuickControls"},
+    {"$ref":"#/$defs/VideoTopics"},
+    {"$ref":"#/$defs/VideoState"},
+    {"$ref":"#/$defs/MediaNotice"},
+    {"$ref":"#/$defs/MediaTopic"},
+    {"$ref":"#/$defs/MediaVideoStep"},
+    {"$ref":"#/$defs/MediaPlay"},
+    {"$ref":"#/$defs/MediaNextList"},
+    {"$ref":"#/$defs/MediaAutoplay"},
+    {"$ref":"#/$defs/MediaCancelNext"},
+    {"$ref":"#/$defs/MediaStillWatching"}
   ],
   "$defs": {
     "Id": {"type":"string", "pattern":"^[a-z0-9][a-z0-9._-]*$"},
@@ -237,6 +247,18 @@
     "MediaBrightness": {"type":"object","properties":{"type":{"const":"MEDIA_BRIGHTNESS","type":"string"},"value":{"type":"integer","minimum":0,"maximum":100}},"required":["type","value"],"additionalProperties":false},
     "MediaSleep": {"type":"object","properties":{"type":{"const":"MEDIA_SLEEP","type":"string"},"minutes":{"type":"integer","minimum":0,"maximum":1440}},"required":["type","minutes"],"additionalProperties":false},
     "MediaSchedule": {"type":"object","properties":{"type":{"const":"MEDIA_SCHEDULE","type":"string"},"id":{"type":"string","minLength":1,"maxLength":120}},"required":["type","id"],"additionalProperties":false},
-    "MediaQuickControls": {"type":"object","properties":{"type":{"const":"MEDIA_QUICK_CONTROLS","type":"string"}},"required":["type"],"additionalProperties":false}
+    "MediaQuickControls": {"type":"object","properties":{"type":{"const":"MEDIA_QUICK_CONTROLS","type":"string"}},"required":["type"],"additionalProperties":false},
+    "VideoTopic": {"type":"object","properties":{"id":{"type":"string","pattern":"^[a-z0-9_-]{1,16}$"},"title":{"type":"string","minLength":1,"maxLength":24}},"required":["id","title"],"additionalProperties":false},
+    "VideoTopics": {"type":"object","properties":{"topics":{"type":"array","items":{"$ref":"#/$defs/VideoTopic"},"maxItems":8}},"required":["topics"],"additionalProperties":false},
+    "VideoState": {"type":"object","properties":{"autoplay":{"type":"boolean"},"previous":{"type":"boolean"},"next":{"type":"boolean"}},"required":["autoplay","previous","next"],"additionalProperties":false},
+    "MediaNoticeKind": {"type":"string","enum":["none","resumed","next","still_watching"]},
+    "MediaNotice": {"type":"object","properties":{"kind":{"$ref":"#/$defs/MediaNoticeKind"},"title":{"type":["string","null"],"minLength":1,"maxLength":120},"position_ms":{"type":"integer","minimum":0,"maximum":4294967295},"seconds":{"type":"integer","minimum":0,"maximum":3600}},"required":["kind","title","position_ms","seconds"],"additionalProperties":false},
+    "MediaTopic": {"type":"object","properties":{"type":{"const":"MEDIA_TOPIC","type":"string"},"topic":{"type":"string","pattern":"^([a-z0-9_-]{0,16}|@recent)$"}},"required":["type","topic"],"additionalProperties":false},
+    "MediaVideoStep": {"type":"object","properties":{"type":{"const":"MEDIA_VIDEO_STEP","type":"string"},"step":{"type":"integer","oneOf":[{"const":-1},{"const":1}]}},"required":["type","step"],"additionalProperties":false},
+    "MediaPlay": {"type":"object","properties":{"type":{"const":"MEDIA_PLAY","type":"string"},"id":{"type":"string","minLength":1,"maxLength":120}},"required":["type","id"],"additionalProperties":false},
+    "MediaNextList": {"type":"object","properties":{"type":{"const":"MEDIA_NEXT_LIST","type":"string"},"id":{"type":"string","minLength":1,"maxLength":120}},"required":["type","id"],"additionalProperties":false},
+    "MediaAutoplay": {"type":"object","properties":{"type":{"const":"MEDIA_AUTOPLAY","type":"string"},"on":{"type":"boolean"}},"required":["type","on"],"additionalProperties":false},
+    "MediaCancelNext": {"type":"object","properties":{"type":{"const":"MEDIA_CANCEL_NEXT","type":"string"}},"required":["type"],"additionalProperties":false},
+    "MediaStillWatching": {"type":"object","properties":{"type":{"const":"MEDIA_STILL_WATCHING","type":"string"}},"required":["type"],"additionalProperties":false}
   }
 }

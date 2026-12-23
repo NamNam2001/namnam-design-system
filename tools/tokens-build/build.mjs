@@ -72,6 +72,7 @@ const AUDIT = [
   { fg: 'component.media-action.selected.fg', bg: 'component.media-action.selected.bg', min: 4.5, kind: 'text' },
   { fg: 'component.channel-tile.favorite', bg: 'component.channel-tile.bg', min: 3, kind: 'ui' },
   { fg: 'component.channel-tile.track-fill', bg: 'component.channel-tile.track-bg', min: 3, kind: 'ui' },
+  { fg: 'component.video-card.track-fill', bg: 'component.video-card.track-bg', min: 3, kind: 'ui' },
   { fg: 'component.channel-tile.row.current-fg', bg: 'component.channel-tile.row.current-bg', layer: 'component.channel-tile.row.current-state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
   { fg: 'component.chips.fg', bg: 'component.chips.bg', layer: 'component.chips.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
   { fg: 'component.chips.selected.fg', bg: 'component.chips.selected.bg', layer: 'component.chips.selected.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },

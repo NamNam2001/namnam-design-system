@@ -2,6 +2,7 @@
 #include "nn_chat_app.h"
 #include "nn_chat_copy.h"
 #include "nn_chat_gesture.h"
+#include "nn_press.h"
 
 typedef struct {
     nn_chat_app_t *app;
@@ -32,6 +33,7 @@ struct nn_chat_app {
     lv_obj_t *plane; /* Holds the player and the quick controls while video has the panel. */
     nn_chat_gesture_t gesture;
     bool suppress_click, dragging;
+    nn_press_hold_t hold;
     nn_chat_action_t actions[24];
     unsigned action_count;
     nn_chat_app_id_t apps[NN_CHAT_APP_COUNT];

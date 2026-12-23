@@ -8,7 +8,7 @@
 #include "nn_media_action.h"
 #include "nn_empty_state.h"
 #include "nn_slider.h"
-#include "test_media_lifetime.h"
+#include "test_player.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,7 +67,7 @@ static void test_model(void)
     CHECK(send(NN_PLAYER_SKIP, -1, 0).delta == -10000 && player.label == -10);
     CHECK(send(NN_PLAYER_SKIP, 1, 0).delta == 10000 && player.label == 10);
     CHECK(send(NN_PLAYER_SKIP, 0, 0).kind == NN_MEDIA_NONE);
-    CHECK(send(NN_PLAYER_STEP, 1, 0).kind == NN_MEDIA_NONE);
+    CHECK(send(NN_PLAYER_STEP, 1, 0).kind == NN_MEDIA_VIDEO_STEP);
     /* Paused, but a new position still loads: Play stays in reach and takes the place of the spinner. */
     player.report.buffering = true;
     report(NN_MODEL_PLAYER_STATE_PAUSED, NULL);
@@ -274,6 +274,77 @@ static void test_tv_model(void)
     puts("ok   F21 TV player: drawer, popovers, banner, tune, last channel, favourite, volume, sleep timer and schedule");
 }
 
+static void notice(nn_model_media_notice_kind_t kind)
+{
+    nn_player_reduce(&player, (nn_player_event_t){ .kind = NN_PLAYER_NOTICE, .notice = kind }, now, times);
+}
+
+static void test_video_model(void)
+{
+    player = (nn_player_t){0};
+    notice(NN_MODEL_MEDIA_NOTICE_KIND_RESUMED);
+    CHECK(!player.notice);
+    open_player(NN_MODEL_MEDIA_KIND_YT, "a");
+    CHECK(send(NN_PLAYER_STEP, 1, 0).kind == NN_MEDIA_VIDEO_STEP); /* A video that does not load must not trap the viewer. */
+    CHECK(!nn_player_middle(&player, now, times));
+    report(NN_MODEL_PLAYER_STATE_PLAYING, NULL);
+    CHECK(nn_player_middle(&player, now, times));
+
+    /* Taps in a row add up on the label. Each one asks for its own ten seconds. */
+    CHECK(send(NN_PLAYER_SKIP, 1, 0).delta == 10000 && player.label == 10);
+    CHECK(send(NN_PLAYER_SKIP, 1, 0).delta == 10000 && player.label == 20);
+    CHECK(send(NN_PLAYER_SKIP, -1, 0).delta == -10000 && player.label == -10);
+    pass(times.label);
+    CHECK(send(NN_PLAYER_SKIP, -1, 0).delta == -10000 && player.label == -10);
+
+    nn_player_intent_t intent = send(NN_PLAYER_STEP, -1, 0);
+    CHECK(intent.kind == NN_MEDIA_VIDEO_STEP && intent.delta == -1 && send(NN_PLAYER_SWIPE, 1, 0).kind == NN_MEDIA_NONE);
+    CHECK(request(NN_MEDIA_AUTOPLAY, NULL, 1).value == 1 && request(NN_MEDIA_AUTOPLAY, NULL, -1).kind == NN_MEDIA_NONE);
+
+    /* The drawer asks for its list, and a choice frees the picture. */
+    intent = show(NN_PLAYER_OVERLAY_NEXT);
+    CHECK(intent.kind == NN_MEDIA_NEXT_LIST && !strcmp(intent.id, "a") && !nn_player_bars(&player));
+    CHECK(!nn_player_middle(&player, now, times));
+    CHECK(request(NN_MEDIA_PLAY, "a", 0).kind == NN_MEDIA_NONE && request(NN_MEDIA_PLAY, NULL, 0).kind == NN_MEDIA_NONE);
+    CHECK(player.overlay == NN_PLAYER_OVERLAY_NEXT);
+    CHECK(request(NN_MEDIA_PLAY, "b", 0).kind == NN_MEDIA_PLAY && !player.overlay && nn_player_bars(&player));
+    notice(NN_MODEL_MEDIA_NOTICE_KIND_RESUMED);
+    CHECK(nn_player_middle(&player, now, times));
+    report(NN_MODEL_PLAYER_STATE_SWITCHING, "b");
+    CHECK(!strcmp(player.report.id, "b") && !player.notice && !nn_player_banner(&player));
+    CHECK(!nn_player_spinner(&player, now, times) && nn_player_spinner(&player, now + times.spinner, times));
+    report(NN_MODEL_PLAYER_STATE_PLAYING, "a"); /* Late. */
+    CHECK(player.report.state == NN_MODEL_PLAYER_STATE_SWITCHING);
+    report(NN_MODEL_PLAYER_STATE_PLAYING, NULL);
+    show(NN_PLAYER_OVERLAY_NEXT);
+    intent = report(NN_MODEL_PLAYER_STATE_SWITCHING, "c"); /* By autoplay, under the open drawer. */
+    CHECK(intent.kind == NN_MEDIA_NEXT_LIST && !strcmp(intent.id, "c") && player.overlay == NN_PLAYER_OVERLAY_NEXT);
+    show(NN_PLAYER_OVERLAY_NEXT);
+    report(NN_MODEL_PLAYER_STATE_PLAYING, NULL);
+
+    /* A question takes the place of the middle. Its button sends one answer. */
+    CHECK(request(NN_MEDIA_CANCEL_NEXT, NULL, 0).kind == NN_MEDIA_NONE);
+    notice(NN_MODEL_MEDIA_NOTICE_KIND_NEXT);
+    send(NN_PLAYER_INTERACT, 0, 0);
+    CHECK(!nn_player_middle(&player, now, times) && request(NN_MEDIA_STILL_WATCHING, NULL, 0).kind == NN_MEDIA_NONE);
+    CHECK(request(NN_MEDIA_CANCEL_NEXT, NULL, 0).kind == NN_MEDIA_CANCEL_NEXT && !player.notice);
+    CHECK(request(NN_MEDIA_CANCEL_NEXT, NULL, 0).kind == NN_MEDIA_NONE);
+    notice(NN_MODEL_MEDIA_NOTICE_KIND_STILL_WATCHING);
+    CHECK(request(NN_MEDIA_STILL_WATCHING, NULL, 0).kind == NN_MEDIA_STILL_WATCHING && !player.notice);
+    notice(NN_MODEL_MEDIA_NOTICE_KIND_NEXT);
+    send(NN_PLAYER_CLOSE, 0, 0);
+    CHECK(!player.notice);
+    pass(times.zoom);
+
+    open_player(NN_MODEL_MEDIA_KIND_TV, "vtv1");
+    report(NN_MODEL_PLAYER_STATE_PLAYING, NULL);
+    notice(NN_MODEL_MEDIA_NOTICE_KIND_NEXT);
+    CHECK(!player.notice && show(NN_PLAYER_OVERLAY_NEXT).kind == NN_MEDIA_NONE && !player.overlay);
+    CHECK(request(NN_MEDIA_PLAY, "b", 0).kind == NN_MEDIA_NONE && request(NN_MEDIA_AUTOPLAY, NULL, 1).kind == NN_MEDIA_NONE);
+    player = (nn_player_t){0};
+    puts("ok   F21 video player: steps, skips, next list, choice, autoplay, notices and late reports");
+}
+
 static void test_guide(void)
 {
     const nn_model_channel_t channels[] = {
@@ -404,7 +475,7 @@ static void test_lvgl(void)
 
     lv_obj_t *controls = lv_obj_get_child(root, -1);
     CHECK(lv_obj_get_child_count(root) == 2);
-    CHECK(lv_obj_get_child_count(controls) == 3); /* Top, Pause and Seek. */
+    CHECK(lv_obj_get_child_count(controls) == 3); /* Top, bottom and middle. */
     lv_obj_t *parts[3];
     unsigned deleted = 0;
     for (unsigned i = 0; i < 3; i++) {
@@ -413,7 +484,8 @@ static void test_lvgl(void)
     }
     lv_obj_update_layout(root);
     CHECK(lv_obj_get_height(parts[0]) <= nn_tokens_dark_4in3.media_action_height);
-    CHECK(lv_obj_get_height(parts[2]) <= nn_tokens_dark_4in3.control_height_sm);
+    CHECK(lv_obj_get_height(parts[1]) <= nn_tokens_dark_4in3.media_action_height + nn_tokens_dark_4in3.control_height_sm +
+          2 * nn_tokens_dark_4in3.space_xs);
     const uint32_t report_interval = 250; /* Four reports per second. */
     for (uint32_t elapsed = report_interval; elapsed + times.fade + 20 < times.controls; elapsed += report_interval) {
         advance(report_interval);
@@ -964,7 +1036,11 @@ static void keep_intent(void *ctx, nn_media_app_t *app, const nn_player_intent_t
 {
     LV_UNUSED(ctx);
     LV_UNUSED(app);
+    static char id[64];
     last_intent = *intent;
+    if (!intent->id) return;
+    lv_strlcpy(id, intent->id, sizeof(id)); /* Borrowed for this call only. */
+    last_intent.id = id;
 }
 
 static void swipe(int32_t x, int32_t from, int32_t to, uint32_t hold_ms)
@@ -987,6 +1063,31 @@ static void tap(lv_obj_t *obj)
     lv_obj_get_coords(obj, &area);
     swipe((area.x1 + area.x2) / 2, (area.y1 + area.y2) / 2, (area.y1 + area.y2) / 2, 0);
 }
+
+lv_display_t *test_plane_open(lv_indev_t **input)
+{
+    lv_display_t *main_display = lv_display_get_default();
+    lv_display_t *display = lv_display_create(WIDTH, HEIGHT);
+    lv_display_set_color_format(display, LV_COLOR_FORMAT_ARGB8888);
+    lv_display_set_buffers(display, plane_pixels, NULL, sizeof(plane_pixels), LV_DISPLAY_RENDER_MODE_DIRECT);
+    lv_display_set_flush_cb(display, flush_plane);
+    lv_obj_t *plane = lv_display_get_screen_active(display);
+    lv_obj_remove_style_all(plane);
+    lv_obj_remove_flag(plane, LV_OBJ_FLAG_SCROLLABLE);
+    lv_display_set_default(main_display);
+    *input = touch_device(display);
+    return display;
+}
+unsigned test_plane_redraws(void) { return plane_flushes; }
+size_t test_check_blocks(nn_player_lvgl_t *ui) { return check_blocks(ui); }
+void test_tap(lv_obj_t *obj) { tap(obj); }
+void test_finger(int32_t x, int32_t y, bool down)
+{
+    touch.at = (lv_point_t){ x, y };
+    touch.down = down;
+    advance(120); /* At least one turn of the player's timer. */
+}
+void test_tap_at(int32_t x, int32_t y) { swipe(x, y, y, 0); }
 
 /* Every handle ends in a letter that names its picture. Each picture has one colour. "a" has not arrived. */
 enum { PICTURES = 7, PICTURE_SIDE = 80 };
@@ -1176,9 +1277,30 @@ static void test_drawer(void)
     CHECK(lv_obj_has_state(lv_obj_get_child(list, 1), LV_STATE_CHECKED) ||
           lv_obj_has_state(lv_obj_get_child(list, 2), LV_STATE_CHECKED));
 
-    /* Favourites: empty, then filled in place. */
+    /* So it does in the middle of a group. */
     lv_obj_t *chips = lv_obj_get_child(drawer, 1);
     CHECK(lv_obj_get_child_count(chips) == 4);
+    tap(lv_obj_get_child(chips, 2));
+    swipe(x, 420, 220, 300);
+    advance(1500);
+    const int32_t place = lv_obj_get_scroll_y(list);
+    CHECK(place > 0);
+    swipe(x, 300, 300, 0);
+    CHECK(last_intent.kind == NN_MEDIA_TUNE && strcmp(last_intent.id, "ch-0"));
+    static char tuned[8];
+    lv_strlcpy(tuned, last_intent.id, sizeof(tuned));
+    for (int i = 0; i < 2; i++) {
+        report.id = i ? "ch-0" : tuned;
+        report.state = NN_MODEL_PLAYER_STATE_SWITCHING;
+        nn_media_app_report(app, &report);
+        report.state = NN_MODEL_PLAYER_STATE_PLAYING;
+        nn_media_app_report(app, &report);
+        advance(100);
+        CHECK(nn_player_lvgl_drawer(ui) == drawer && lv_obj_get_scroll_y(list) == place);
+        CHECK(lv_obj_has_state(lv_obj_get_child(chips, 2), LV_STATE_CHECKED));
+    }
+
+    /* Favourites: empty, then filled in place. */
     tap(lv_obj_get_child(chips, 1));
     check_rows(list, false, &rows);
     CHECK(rows == 0 && check_blocks(ui) > 0);
@@ -1691,25 +1813,49 @@ static void test_late_title(void)
     nn_media_app_destroy(app);
 }
 
+/* A capital and a small letter with and without marks. The mark of the last two is below, so the heights are comparable. */
+static void check_letters(const lv_font_t *font)
+{
+    static const uint32_t pairs[][2] = { { 'a', 0x1EA1 }, { 'e', 0x1EB9 }, { 'D', 0x0110 }, { 'A', 0x1EA4 }, { 'o', 0x1EDD } };
+    for (size_t i = 0; i < sizeof(pairs) / sizeof(*pairs); i++) {
+        lv_font_glyph_dsc_t plain = {0}, marked = {0};
+        CHECK(lv_font_get_glyph_dsc(font, &plain, pairs[i][0], 0) && !plain.is_placeholder);
+        CHECK(lv_font_get_glyph_dsc(font, &marked, pairs[i][1], 0) && !marked.is_placeholder);
+        CHECK(plain.resolved_font == marked.resolved_font); /* One size, weight and baseline. */
+        CHECK(pairs[i][0] == 'o' || abs((int)plain.adv_w - (int)marked.adv_w) <= 1);
+        if (i < 2) CHECK(plain.box_h + plain.ofs_y == marked.box_h + marked.ofs_y); /* The x-height. */
+        if (pairs[i][0] == 'D') CHECK(plain.box_h == marked.box_h && plain.ofs_y == marked.ofs_y);
+        CHECK(marked.box_h + marked.ofs_y <= font->line_height - font->base_line); /* The line holds the accents. */
+    }
+}
+
 static void test_content_font(void)
 {
-    const uint32_t stacked = 0x1EA4; /* A with circumflex and acute. */
-    const int32_t sizes[] = { 18, 20, 22, 28 };
-    for (size_t i = 0; i < sizeof(sizes) / sizeof(*sizes); i++) {
-        const lv_font_t *font = nn_content_font(sizes[i], 600);
-        CHECK(font == nn_content_font(sizes[i], 600));
-        lv_font_glyph_dsc_t accented = {0}, plain = {0}, symbol = {0};
-        CHECK(lv_font_get_glyph_dsc(font, &accented, stacked, 0) && !accented.is_placeholder);
-        CHECK(lv_font_get_glyph_dsc(font, &plain, 'A', 0) && !plain.is_placeholder);
-        CHECK(lv_font_get_glyph_dsc(font, &symbol, 0xF00C, 0) && !symbol.is_placeholder); /* LV_SYMBOL_OK */
-        /* Same size: the letter below the accents matches the plain one, and the line box holds them all. */
-        CHECK(accented.adv_w + 1 >= plain.adv_w && accented.adv_w <= plain.adv_w + 1);
-        CHECK(accented.box_h + accented.ofs_y <= font->line_height - font->base_line);
-        const int32_t baseline = font->line_height - font->base_line + nn_content_font_center_shift(font);
-        const int32_t above = baseline - plain.ofs_y - plain.box_h, below = font->line_height - baseline + plain.ofs_y;
-        CHECK(abs(above - below) <= 2);
+    const nn_tokens_t *profiles[] = { &nn_tokens_dark_7in, &nn_tokens_dark_4in3 };
+    for (size_t p = 0; p < 2; p++) {
+        const nn_tokens_t *t = profiles[p];
+        const struct { int32_t size; uint16_t weight; } styles[] = {
+            { t->type_caption_size, t->font_weight_regular }, { t->type_caption_size, t->font_weight_medium },
+            { t->type_body_size, t->font_weight_medium }, { t->type_title_size, t->font_weight_semibold },
+            { t->badge_font_size, t->badge_font_weight }, { t->chips_font_size, t->chips_font_weight },
+            { t->button_font_size, t->button_font_weight }, { t->segmented_font_size, t->segmented_font_weight },
+            { t->media_action_font_size, t->media_action_font_weight }, { t->list_item_title_size, t->font_weight_regular },
+            { t->empty_state_title_size, t->font_weight_semibold }, { t->empty_state_body_size, t->font_weight_regular },
+            { t->input_font_size, t->font_weight_regular },
+        };
+        for (size_t i = 0; i < sizeof(styles) / sizeof(*styles); i++) {
+            const lv_font_t *font = nn_content_font(styles[i].size, styles[i].weight);
+            CHECK(font == nn_content_font(styles[i].size, styles[i].weight));
+            check_letters(font);
+            lv_font_glyph_dsc_t capital = {0}, symbol = {0};
+            CHECK(lv_font_get_glyph_dsc(font, &symbol, 0xF00C, 0) && !symbol.is_placeholder); /* LV_SYMBOL_OK */
+            lv_font_get_glyph_dsc(font, &capital, 'A', 0);
+            const int32_t baseline = font->line_height - font->base_line + nn_content_font_center_shift(font);
+            const int32_t above = baseline - capital.ofs_y - capital.box_h, below = font->line_height - baseline + capital.ofs_y;
+            CHECK(abs(above - below) <= 2);
+        }
     }
-    puts("ok   F21 content font: Vietnamese letters keep the size of 18, 20, 22 and 28 px text");
+    puts("ok   F21 content font: plain and accented letters of every text style have one face, in both profiles");
 }
 
 /* The app may come and go for ever: only the first round allocates the shared tables. */
@@ -1743,18 +1889,44 @@ static void spare_styles(const nn_tokens_t *t)
 }
 
 /* Without memory for a table or a face a widget is plain, and the next one tries again. */
+/* Its table has memory, but its font has not. */
+static const lv_font_t *spare_font;
+static unsigned font_builds;
+static lv_style_t *font_table;
+static void count_restyle(lv_event_t *event) { ++*(unsigned *)lv_event_get_user_data(event); }
+static void font_styles(const nn_tokens_t *t)
+{
+    font_table = nn_style_table(font_table, sizeof(*font_table), 1);
+    spare_font = nn_content_font(14, 600);
+    font_builds++;
+    if (nn_style_table_blank(font_table)) return;
+    lv_style_set_radius(font_table, t->radius_md);
+}
+
 static void test_short_memory(void)
 {
     enum { LARGEST = 4096, SMALLEST = 8, BLOCKS = 20000, SIZE = 14 /* No other part asks for it. */ };
     static void *blocks[BLOCKS];
     size_t count = 0;
-    const lv_font_t *plain = nn_ui_font(NN_FONT_TEXT, SIZE, 600);
+    font_table = lv_malloc_zeroed(sizeof(*font_table)); /* Before memory runs out. */
+    lv_style_init(font_table);
     for (size_t size = LARGEST; size >= SMALLEST; size /= 2)
         while (count < BLOCKS && (blocks[count] = lv_malloc(size)) != NULL) count++;
     CHECK(count < BLOCKS); /* Not a byte is left. */
     nn_ui_register_styles(spare_styles);
-    CHECK(spare_builds == 1 && nn_style_table_blank(spare) && nn_content_font(SIZE, 600) == plain);
+    CHECK(spare_builds == 1 && nn_style_table_blank(spare) && nn_content_font(SIZE, 600) == nn_content_font(SIZE, 600));
+    const lv_font_t *letters = nn_content_font(SIZE, 600); /* Without the symbols of the host. */
+    nn_ui_register_styles(font_styles);
+    nn_ui_register_styles(font_styles);
+    CHECK(font_builds == 2 && spare_font == letters);
+    /* A table in use follows the theme, although its font is still missing. */
+    nn_ui_set_tokens(&nn_tokens_light_4in3);
+    CHECK(font_builds == 3 && spare_font == letters);
     while (count) lv_free(blocks[--count]);
+    lv_obj_t *live = lv_obj_create(lv_screen_active());
+    lv_obj_add_style(live, font_table, 0);
+    unsigned restyled = 0;
+    lv_obj_add_event_cb(live, count_restyle, LV_EVENT_STYLE_CHANGED, &restyled);
 
     lv_obj_t *obj = lv_obj_create(lv_screen_active());
     const int32_t radius = lv_obj_get_style_radius(obj, 0);
@@ -1764,12 +1936,18 @@ static void test_short_memory(void)
 
     nn_ui_register_styles(spare_styles);
     nn_ui_register_styles(spare_styles); /* Built once now. */
-    CHECK(spare_builds == 2 && !nn_style_table_blank(spare) && nn_content_font(SIZE, 600) != plain);
+    CHECK(spare_builds == 3 && !nn_style_table_blank(spare));
+    restyled = 0;
+    nn_ui_register_styles(font_styles);
+    nn_ui_register_styles(font_styles);
+    CHECK(font_builds == 4 && spare_font != letters && spare_font->fallback);
+    CHECK(restyled > 0); /* The styles that it wears were built anew. */
+    lv_obj_delete(live);
     lv_style_value_t value;
     CHECK(lv_style_get_prop(spare + 19, LV_STYLE_RADIUS, &value) == LV_STYLE_RES_FOUND);
     const lv_style_t *table = spare;
     nn_ui_set_tokens(&nn_tokens_light_4in3);
-    CHECK(spare_builds == 3 && spare == table);
+    CHECK(spare_builds == 4 && spare == table);
     puts("ok   F21 shared tables: allocated once, kept over themes and rounds, plain look without memory");
 }
 
@@ -1778,6 +1956,7 @@ int main(void)
     times = nn_player_lvgl_timing(&nn_tokens_dark_4in3);
     test_model();
     test_tv_model();
+    test_video_model();
     test_guide();
     test_lvgl();
     test_plane();
@@ -1793,6 +1972,8 @@ int main(void)
     test_reused_picture();
     puts("ok   F21 lifetimes: refused and accepted lists, hidden state, another catalog, opening and reused pictures");
     test_media_lifetime();
+    test_media_video();
+    test_press();
     test_kept_popover();
     test_long_texts();
     test_late_title();

@@ -1,4 +1,5 @@
-/* TV parts of the media screen: filters, tiles, player bars, banner, channel drawer and popovers. Every function
+/* TV parts of the media screen: filters, tiles, player bars, banner, channel drawer and popovers. Videos use the volume
+ * and More popovers too. Every function
  * reads a context that the media screen owns: { channels, device, tv, filter, send(intent), show(overlay), ... }. */
 (function () {
   'use strict';
@@ -67,18 +68,26 @@
     return left === null ? now : now + ' \u00b7 ' + t('minutes_left', { n: NN.num(left) });
   }
 
+  function panelAction(ctx, view, glyph, label, overlay) {
+    return NN.mediaAction({ glyph, label: t(label),
+      expanded: view.overlay === overlay || (overlay === 'more' && view.overlay === SCHEDULE_ACTION),
+      onClick: () => ctx.show(overlay) });
+  }
+
+  /** Volume and More end the bar of both players. */
+  const panelActions = (ctx, view) => [
+    panelAction(ctx, view, ctx.device?.muted ? 'volume_off' : 'volume_up', 'volume', 'volume'),
+    panelAction(ctx, view, 'more_horiz', 'more', 'more')];
+
   function bottom(ctx, view) {
     const last = ctx.tv.last_id;
     const usable = last && last !== view.report.id;
-    const panel = (glyph, label, overlay) => NN.mediaAction({ glyph, label: t(label),
-      expanded: view.overlay === overlay || (overlay === 'more' && view.overlay === SCHEDULE_ACTION),
-      onClick: () => ctx.show(overlay) });
-    return box('bottom', panel('list', 'channels', 'channels'),
+    return box('bottom', panelAction(ctx, view, 'list', 'channels', 'channels'),
       NN.mediaAction({ glyph: 'skip_previous', label: t('step_back'), onClick: steps(ctx, -1) }),
       NN.mediaAction({ glyph: 'skip_next', label: t('step'), onClick: steps(ctx, 1) }),
       NN.mediaAction({ glyph: 'swap_horiz', label: t('recent'), state: usable ? 'default' : 'disabled',
         onClick: () => ctx.send({ type: 'MEDIA_LAST_CHANNEL', id: last }) }),
-      panel(ctx.device?.muted ? 'volume_off' : 'volume_up', 'volume', 'volume'), panel('more_horiz', 'more', 'more'));
+      ...panelActions(ctx, view));
   }
 
   function banner(ctx, channel) {
@@ -151,8 +160,10 @@
     };
     return { update, nodes: [
       box('line', NN.icon('bedtime', 'nn-media__glyph'), el('span', { class: 'nn-media__grow', text: t('sleep') }), left),
-      sleep, NN.listItem({ icon: 'calendar_month', title: t('schedule'), interactive: true,
-        onClick: () => ctx.show(SCHEDULE_ACTION) }),
+      sleep, ...(ctx.kind === 'yt' ? ctx.restart ? [NN.listItem({ icon: 'replay', title: t('restart'), interactive: true,
+        chevron: false, onClick: ctx.restart })] : []
+        : [NN.listItem({ icon: 'calendar_month', title: t('schedule'), interactive: true,
+          onClick: () => ctx.show(SCHEDULE_ACTION) })]),
       ...(light ? [box('line', NN.icon('brightness_6', 'nn-media__glyph'), ...light.nodes)] : [])] };
   }
 
@@ -196,5 +207,5 @@
     return root;
   }
 
-  globalThis.NNMediaTv = { chips, channels, star, programme, bottom, banner, drawer, popover };
+  globalThis.NNMediaTv = { chips, channels, star, programme, bottom, panelAction, panelActions, banner, drawer, popover };
 })();

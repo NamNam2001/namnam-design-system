@@ -5,6 +5,7 @@
 #include "nn_channel_drawer.h"
 #include "nn_channel_tile.h"
 #include "nn_media_app.h"
+#include "nn_video_card.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,10 +56,11 @@ typedef struct {
 } plan_t;
 
 static struct {
-    list_t *channels, *feed, *offered;
+    list_t *channels, *feed, *next, *offered;
     tv_t *tv;
     plan_t *plan;
-    unsigned serial, loads;
+    unsigned serial, loads, topic_loads, names; /* names: not 0 gives the lists the texts of this serial. */
+    char topic[TEXT];
     char current[TEXT];
     nn_model_media_kind_t playing;
     nn_model_media_device_t device;
@@ -74,8 +76,8 @@ static list_t *make_list(size_t count, unsigned first_id)
     strcpy(list->groups[1], "Phim");
     for (unsigned i = 0; i < count; i++) {
         lv_snprintf(list->ids[i], TEXT, "ch-%u", first_id + i);
-        lv_snprintf(list->names[i], TEXT, "L%u-%u", list->serial, i);
-        lv_snprintf(list->now[i], TEXT, "N%u-%u", list->serial, i);
+        lv_snprintf(list->names[i], TEXT, "L%u-%u", host.names ? host.names : list->serial, i);
+        lv_snprintf(list->now[i], TEXT, "N%u-%u", host.names ? host.names : list->serial, i);
         lv_snprintf(list->logos[i], TEXT, "%u-%c", list->serial, 'a' + (int)i % LETTERS);
         list->channels[i] = (nn_model_channel_t){ .id = list->ids[i], .name = list->names[i], .number = i + 1,
             .group = list->groups[i % 2], .logo = list->logos[i], .has_now = i % 3 > 0, .now = list->now[i],
@@ -102,8 +104,8 @@ static const lv_image_dsc_t *find(void *ctx, nn_model_image_handle_t handle)
     LV_UNUSED(ctx);
     const unsigned serial = (unsigned)strtoul(handle, NULL, 10);
     const int letter = strchr(handle, '-')[1] - 'a';
-    list_t *const lists[] = { host.channels, host.feed, host.offered };
-    for (size_t i = 0; i < 3; i++) if (letter && lists[i] && lists[i]->serial == serial) return lists[i]->pictures + letter;
+    list_t *const lists[] = { host.channels, host.feed, host.next, host.offered };
+    for (size_t i = 0; i < 4; i++) if (letter && lists[i] && lists[i]->serial == serial) return lists[i]->pictures + letter;
     return NULL;
 }
 
@@ -114,6 +116,21 @@ static void count_load(void *ctx, nn_media_app_t *app, nn_model_media_kind_t kin
     LV_UNUSED(kind);
     LV_UNUSED(query);
     host.loads++;
+}
+
+static void count_topic(void *ctx, nn_media_app_t *app, const char *topic)
+{
+    LV_UNUSED(ctx);
+    LV_UNUSED(app);
+    host.topic_loads++;
+    strcpy(host.topic, topic);
+}
+
+/* Reads the id, which must be of a list that is still here. */
+static int watched(void *ctx, const char *id)
+{
+    LV_UNUSED(ctx);
+    return atoi(id + 3) * 7 % 101;
 }
 
 static nn_player_lvgl_t *ui_of(nn_media_app_t *app) { return nn_media_app_player(app); }
@@ -161,10 +178,13 @@ static void send_schedule(nn_media_app_t *app)
 /* A picture of a list the host still has, or a row's own smaller copy of one. */
 static bool current_picture(const lv_image_dsc_t *shown, bool row)
 {
-    list_t *const lists[] = { host.channels, host.feed };
-    for (size_t i = 0; i < 2; i++) for (int letter = 1; lists[i] && letter < LETTERS; letter++) {
+    list_t *const lists[] = { host.channels, host.feed, host.next };
+    int32_t width, height;
+    nn_video_card_row_image_size(&width, &height);
+    for (size_t i = 0; i < 3; i++) for (int letter = 1; lists[i] && letter < LETTERS; letter++) {
         if (shown == lists[i]->pictures + letter) return true;
-        if (row && shown->header.w == (uint32_t)nn_channel_tile_image_size(NN_CHANNEL_TILE_LAYOUT_ROW) &&
+        if (row && (shown->header.w == (uint32_t)nn_channel_tile_image_size(NN_CHANNEL_TILE_LAYOUT_ROW) ||
+                    (shown->header.w == (uint32_t)width && shown->header.h == (uint32_t)height)) &&
             *(const uint16_t *)(const void *)shown->data == lists[i]->pixels[letter][0]) return true;
     }
     return false;
@@ -205,6 +225,13 @@ static void check_content(nn_media_app_t *app)
     for (uint32_t i = 1; rows && i < lv_obj_get_child_count(rows); i++) {
         lv_obj_t *row = lv_obj_get_child(rows, (int32_t)i);
         if (!lv_obj_check_type(row, &lv_button_class) || lv_obj_has_flag(row, LV_OBJ_FLAG_HIDDEN)) continue;
+        if (host.playing == NN_MODEL_MEDIA_KIND_YT) {
+            const char *title = lv_label_get_text(lv_obj_get_child(lv_obj_get_child(row, 1), 0));
+            const size_t at = (size_t)atoi(strchr(title, '-') + 1);
+            CHECK(host.next && at < host.next->feed.items_count);
+            check_item(row, host.next, at, 1, host.next->names[at], true);
+            continue;
+        }
         const size_t index = (size_t)atoi(lv_label_get_text(lv_obj_get_child(row, 0))) - 1;
         CHECK(host.channels && index < host.channels->catalog.channels_count);
         check_item(row, host.channels, index, 2, host.channels->names[index], true);
@@ -300,6 +327,7 @@ static void show(nn_media_app_t *app, nn_model_media_kind_t kind)
     nn_media_app_show(app, kind);
     RELEASE(host.channels);
     RELEASE(host.feed);
+    RELEASE(host.next);
     RELEASE(host.plan);
     exercise(app);
 }
@@ -309,6 +337,7 @@ static void hide(nn_media_app_t *app)
     nn_media_app_hide(app);
     RELEASE(host.channels);
     RELEASE(host.feed);
+    RELEASE(host.next);
     RELEASE(host.plan);
     RELEASE(host.tv);
     exercise(app);
@@ -325,6 +354,7 @@ static void close_player(nn_media_app_t *app)
 {
     nn_player_lvgl_action(ui_of(app), NN_PLAYER_CLOSE, 0);
     RELEASE(host.plan);
+    RELEASE(host.next);
     test_advance(1000);
     CHECK(nn_player_lvgl_model(ui_of(app))->phase == NN_PLAYER_CLOSED);
     exercise(app);
@@ -453,13 +483,136 @@ static void both_kinds(nn_media_app_t *app)
     CHECK(host.loads == 1);
 }
 
+static void send_topics(nn_media_app_t *app, unsigned count)
+{
+    typedef struct { char ids[8][TEXT], titles[8][TEXT]; nn_model_video_topic_t topics[8]; nn_model_video_topics_t all; } own_t;
+    own_t *own = take(sizeof(*own));
+    for (unsigned i = 0; i < count; i++) {
+        lv_snprintf(own->ids[i], TEXT, "topic-%u", i);
+        lv_snprintf(own->titles[i], TEXT, "Topic %u", i);
+        own->topics[i] = (nn_model_video_topic_t){ .id = own->ids[i], .title = own->titles[i] };
+    }
+    own->all = (nn_model_video_topics_t){ .topics = own->topics, .topics_count = count };
+    nn_media_app_set_topics(app, &own->all);
+    lose(own, sizeof(*own));
+    exercise(app);
+}
+
+static bool next_videos(nn_media_app_t *app, const char *id, nn_media_catalog_state_t state, size_t count)
+{
+    list_t *next = host.offered = make_list(count, 20);
+    char *own = take(TEXT);
+    strcpy(own, id);
+    const bool accepted = nn_media_app_next(app, own, state, state == NN_MEDIA_CATALOG_READY ? &next->feed : NULL);
+    lose(own, TEXT);
+    host.offered = NULL;
+    if (accepted) {
+        RELEASE(host.next);
+        host.next = next;
+    } else {
+        RELEASE(next);
+    }
+    exercise(app);
+    return accepted;
+}
+
+static void switch_video(nn_media_app_t *app, unsigned id)
+{
+    list_t *one = make_list(1, id);
+    CHECK(nn_media_app_switch(app, one->videos));
+    RELEASE(host.next);
+    strcpy(host.current, one->ids[0]);
+    RELEASE(one);
+    CHECK(!strcmp(host.current, nn_player_lvgl_model(ui_of(app))->report.id));
+    exercise(app);
+}
+
+static void send_notice(nn_media_app_t *app, nn_model_media_notice_kind_t kind, uint64_t seconds)
+{
+    char *title = take(TEXT);
+    strcpy(title, "Another one");
+    nn_model_media_notice_t *notice = take(sizeof(*notice));
+    *notice = (nn_model_media_notice_t){ .kind = kind, .has_title = true, .title = title, .seconds = seconds };
+    nn_media_app_notice(app, notice);
+    lose(title, TEXT);
+    lose(notice, sizeof(*notice));
+}
+
+/* The feed, the next videos and everything that is copied for a video. */
+static void video_screen(nn_media_app_t *app)
+{
+    const nn_model_media_kind_t yt = NN_MODEL_MEDIA_KIND_YT;
+    const nn_media_catalog_state_t ready = NN_MEDIA_CATALOG_READY;
+    send_topics(app, 8);
+    show(app, yt);
+    STEP; CHECK(offer(app, yt, ready, 12, 0) && offer(app, yt, ready, 60, 0) && offer(app, yt, ready, 12, 0));
+    host.names = host.serial;
+    STEP; CHECK(offer(app, yt, ready, 12, 0));
+    lv_obj_t *card = lv_obj_get_child(nn_media_app_results(app), 5);
+    STEP; CHECK(offer(app, yt, ready, 12, 0)); /* The same videos with other pictures, in place. */
+    CHECK(card == lv_obj_get_child(nn_media_app_results(app), 5));
+    STEP; CHECK(offer(app, yt, ready, 11, 0) && offer(app, yt, ready, 12, 0));
+    host.names = 0;
+    for (int i = 0; i < FAILURES; i++) { STEP; CHECK(offer(app, yt, failures[i], 0, 0) && offer(app, yt, ready, 12, 0)); }
+    STEP; CHECK(nn_media_app_filter(app, 9) && !strcmp(host.topic, "topic-7"));
+    exercise(app);
+    STEP; CHECK(offer(app, yt, ready, 12, 0));
+    send_topics(app, 3); /* The topic on screen is gone. */
+    CHECK(!*host.topic);
+    STEP; CHECK(offer(app, yt, ready, 12, 0));
+
+    lv_obj_update_layout(nn_media_app_root(app));
+    CHECK(nn_media_app_open(app, 1));
+    started(app, yt);
+    STEP; CHECK(next_videos(app, "ch-1", ready, 40) && !next_videos(app, "ch-2", ready, 3)); /* While it zooms. */
+    nn_player_lvgl_show(ui_of(app), NN_PLAYER_OVERLAY_NEXT);
+    exercise(app);
+    STEP; CHECK(next_videos(app, "ch-1", ready, 40) && next_videos(app, "ch-1", ready, 3) && next_videos(app, "ch-1", ready, 60));
+    for (int i = 0; i < FAILURES; i++) {
+        STEP; CHECK(next_videos(app, "ch-1", failures[i], 0) && next_videos(app, "ch-1", ready, 12));
+    }
+    STEP; switch_video(app, 7); /* Under the open drawer. */
+    STEP; CHECK(!next_videos(app, "ch-1", ready, 3) && next_videos(app, "ch-7", ready, 9));
+    STEP; CHECK(!offer(app, yt, ready, 3, 0));
+    for (int kind = NN_MODEL_MEDIA_NOTICE_KIND_NONE; kind <= NN_MODEL_MEDIA_NOTICE_KIND_STILL_WATCHING; kind++) {
+        STEP; send_notice(app, (nn_model_media_notice_kind_t)kind, 5);
+        exercise(app);
+        send_notice(app, (nn_model_media_notice_kind_t)kind, 4);
+        exercise(app);
+    }
+    nn_player_lvgl_show(ui_of(app), NN_PLAYER_OVERLAY_NEXT);
+    exercise(app);
+    STEP; switch_video(app, 8);
+    STEP; CHECK(next_videos(app, "ch-8", ready, 9));
+    nn_player_lvgl_show(ui_of(app), NN_PLAYER_OVERLAY_NEXT);
+    nn_media_app_filter(app, 0);
+    exercise(app);
+    STEP; close_player(app);
+    CHECK(nn_media_app_info(app).count == 12);
+    CHECK(nn_media_app_filter(app, 1)); /* The recent videos are asked for again after a video. */
+    STEP; CHECK(offer(app, yt, ready, 12, 0));
+    CHECK(nn_media_app_open(app, 0));
+    started(app, yt);
+    host.topic_loads = 0;
+    STEP; CHECK(next_videos(app, "ch-0", ready, 9));
+    nn_player_lvgl_show(ui_of(app), NN_PLAYER_OVERLAY_NEXT);
+    STEP; close_player(app);
+    CHECK(host.topic_loads == 1 && nn_media_app_info(app).count == 12);
+    STEP; CHECK(offer(app, yt, ready, 12, 0) && nn_media_app_open(app, 0));
+    started(app, yt);
+    STEP; CHECK(next_videos(app, "ch-0", ready, 9));
+    nn_player_lvgl_show(ui_of(app), NN_PLAYER_OVERLAY_NEXT);
+    send_notice(app, NN_MODEL_MEDIA_NOTICE_KIND_NEXT, 5);
+    STEP; hide(app); /* In the middle of everything. */
+}
+
 void test_media_lifetime(void)
 {
     for (int variant = 0; variant < 2; variant++) {
         memset(&host, 0, sizeof(host));
         host.device = (nn_model_media_device_t){ .has_now_s = true, .now_s = 600, .online = true,
             .volume = { .ready = true, .max = 100, .step = 5 } };
-        const nn_media_config_t config = { .image = find, .load = count_load, .reduced_motion = variant };
+        const nn_media_config_t config = { .image = find, .load = count_load, .load_topic = count_topic, .watched = watched, .reduced_motion = variant };
         nn_media_app_t *app = nn_media_app_create(lv_layer_top(), &config);
         STEP; exercise(app); /* Hidden. */
         list_screen(app);
@@ -474,6 +627,7 @@ void test_media_lifetime(void)
         nn_media_app_hide(app); /* Hidden already, so the TV state stays borrowed and is used below. */
         both_kinds(app);
         STEP; hide(app);
+        video_screen(app);
         STEP; show(app, NN_MODEL_MEDIA_KIND_TV);
         nn_media_app_destroy(app);
         RELEASE(host.tv);

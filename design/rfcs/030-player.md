@@ -23,7 +23,17 @@ More → Schedule (asks MEDIA_SCHEDULE) → back → More
 swipe ↕ → channel step without bars → banner while switching and 2.5 s after → nothing
 ```
 
-A channel chosen in the player closes a popover and keeps the drawer. A channel changed from outside, by voice or a button, closes only the schedule, because that one names the old channel. An open panel lives on when the bars are painted again, so a drag, a scroll position and focus survive a stall. Bars do not hide while a popover is open. The banner names the channel only when no bar does. A switching channel shows the spinner after the usual delay instead of a dimmed logo card, which repainted the whole panel. Channel steps and choices also work from the error state. YouTube can open Volume and More but not the channel panels; its controls for them come in a later round.
+A channel chosen in the player closes a popover and keeps the drawer. A channel changed from outside, by voice or a button, closes only the schedule, because that one names the old channel. An open panel lives on when the bars are painted again, so a drag, a scroll position and focus survive a stall. Bars do not hide while a popover is open. The banner names the channel only when no bar does. A switching channel shows the spinner after the usual delay instead of a dimmed logo card, which repainted the whole panel. Channel steps and choices also work from the error state. YouTube opens Volume and More but not the channel panels.
+
+The second round of T32 gives videos their own controls.
+
+```text
+bars → Up next → drawer (asks MEDIA_NEXT_LIST; bars hidden) → choosing a video → MEDIA_PLAY, bars
+Previous | Next → MEDIA_VIDEO_STEP → switching (new id) → playing
+notice: none → resumed | next | still watching → its button, another video, the host or closing → none
+```
+
+A video chosen in the drawer closes it, because the choice is made; a channel is often one of several tries. Previous, Next and Autoplay follow what the host reports, in place. The three buttons in the middle give way to a panel, to the spinner and to a notice that has a button of its own. Taps on the 10 second steps add up in one label, and each is its own intent. A notice is one box above the bar, and its seconds are written in place, so a countdown redraws one line per second. The host owns every timer. After a change of video, closing fades instead of zooming, because the card that opened the player shows another video.
 
 The drawer is one opaque block at the right edge, so the host blends one rectangle. On LVGL it creates rows for one view only and reuses them. It scrolls with the finger. On the board that kept live TV at 25 fps with no dropped frame, so the page mode that was the fallback is gone.
 

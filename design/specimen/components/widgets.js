@@ -18,6 +18,26 @@
     en: {
       'media.live': 'LIVE',
       'media.last': 'Last watched',
+      'media.suggested': 'Suggested',
+      'media.recent_videos': 'Recent',
+      'media.no_recent': 'Nothing watched yet',
+      'media.no_recent_hint': 'Videos you watch appear here',
+      'media.previous_video': 'Previous',
+      'media.next_video': 'Next',
+      'media.up_next': 'Up next',
+      'media.autoplay': 'Autoplay',
+      'media.no_next': 'Nothing comes next',
+      'media.rewind': 'Back 10 seconds',
+      'media.forward': 'Forward 10 seconds',
+      'media.resumed': 'Continues from {time}',
+      'media.plays_in': 'Plays in {n} s',
+      'media.cancel': 'Cancel',
+      'media.still_watching': 'Still watching?',
+      'media.stops_in': 'Stops in {n} s',
+      'media.continue': 'Continue',
+      'media.restart': 'Play from the start',
+      'media.topics': 'Topics',
+      'media.watched': '{n}% watched',
       'media.channels': 'Channels',
       'media.choose': 'Channels',
       'media.step_back': 'Previous',
@@ -298,6 +318,26 @@
     vi: {
       'media.live': 'Trực tiếp',
       'media.last': 'Đã xem',
+      'media.suggested': 'Gợi ý',
+      'media.recent_videos': 'Xem gần đây',
+      'media.no_recent': 'Chưa xem video nào',
+      'media.no_recent_hint': 'Video đã xem sẽ hiện ở đây',
+      'media.previous_video': 'Bài trước',
+      'media.next_video': 'Bài sau',
+      'media.up_next': 'Tiếp theo',
+      'media.autoplay': 'Tự phát',
+      'media.no_next': 'Chưa có bài tiếp theo',
+      'media.rewind': 'Lùi 10 giây',
+      'media.forward': 'Tới 10 giây',
+      'media.resumed': 'Xem tiếp từ {time}',
+      'media.plays_in': 'Phát sau {n} giây',
+      'media.cancel': 'Hủy',
+      'media.still_watching': 'Bạn còn xem không?',
+      'media.stops_in': 'Tự dừng sau {n} giây',
+      'media.continue': 'Xem tiếp',
+      'media.restart': 'Phát lại từ đầu',
+      'media.topics': 'Chủ đề',
+      'media.watched': 'Đã xem {n}%',
       'media.channels': 'Kênh',
       'media.choose': 'Chọn kênh',
       'media.step_back': 'Lùi kênh',
@@ -3176,24 +3216,33 @@
     return (hours ? num(hours) + ':' + pair(minutes) : num(minutes)) + ':' + pair(total % 60);
   }
 
-  function mediaCard(block, { title, meta, badgeText, image, glyph, state = 'default', onOpen }) {
-    const imageClass = 'nn-' + block + '__image';
-    const plate = el('span', { class: imageClass });
-    if (image) plate.append(el('img', { class: imageClass, src: image, alt: '' }));
-    else plate.append(icon(glyph, ''));
-    if (badgeText) plate.append(el('span', { class: 'nn-' + block + '__badge' }, badge({ text: badgeText })));
-    const body = el('span', { class: 'nn-' + block + '__body' },
-      el('span', { class: 'nn-' + block + '__title', text: title }),
-      meta ? el('span', { class: 'nn-' + block + '__meta', text: meta }) : '');
-    const root = el('button', { class: 'nn-' + block, type: 'button',
-      disabled: state === 'disabled', 'data-state': FORCED.includes(state) ? state : null }, plate, body);
+  /** A video as a card, or as a row in the list of the next videos (RFC 028). update({ image, watched }) works in place. */
+  function videoCard({ layout = 'card', state = 'default', title, channel, duration_s, live, onOpen, ...props }) {
+    const row = layout === 'row';
+    const part = (name, ...children) => el('span', { class: 'nn-video-card__' + name }, ...children);
+    const length = live ? t('media.live') : duration_s == null ? '' : duration(duration_s * 1000);
+    const meta = row ? length : channel;
+    const plate = part('image');
+    const chip = !row && length ? part('badge', badge({ text: length })) : '';
+    const track = part('track');
+    const root = el('button', { class: 'nn-video-card' + (row ? ' nn-video-card--row' : ''), type: 'button',
+      disabled: state === 'disabled', 'data-state': FORCED.includes(state) ? state : null },
+      plate, part('body', el('span', { class: 'nn-video-card__title', text: title }),
+        meta ? el('span', { class: 'nn-video-card__meta', text: meta }) : ''));
+    root.update = (next) => {
+      props = { ...props, ...next };
+      const { image, watched } = props;
+      plate.replaceChildren(image ? el('img', { class: 'nn-video-card__image', src: image, alt: '' }) : icon('play_circle', ''),
+        ...(chip ? [chip] : []));
+      root.removeAttribute('aria-label');
+      if (row || !(watched > 0)) return;
+      track.style.setProperty('--_watched', Math.min(watched, 100) + '%');
+      plate.append(track);
+      root.setAttribute('aria-label', [title, meta, length, t('media.watched', { n: num(watched) })].filter(Boolean).join(', '));
+    };
+    root.update({});
     if (onOpen) root.addEventListener('click', () => onOpen(plate));
     return root;
-  }
-
-  function videoCard({ title, channel, duration_s, live, ...props }) {
-    return mediaCard('video-card', { ...props, title, meta: channel, glyph: 'play_circle',
-      badgeText: live ? t('media.live') : duration_s == null ? '' : duration(duration_s * 1000) });
   }
 
   /** A channel as a card or a row (RFC 033). update(props) works in place and keeps the picture. */
@@ -3279,10 +3328,13 @@
     return root;
   }
 
-  /** An action on the scrim over video (RFC 032). expanded: null when it opens nothing. */
-  function mediaAction({ glyph, label, ariaLabel, expanded = null, favorite = null, state = 'default', onClick } = {}) {
+  /**
+   * An action on the scrim over video (RFC 032). expanded: null when it opens nothing. on: null when it does not switch.
+   * shape: 'round' or 'round-lg' for the buttons in the middle of the picture.
+   */
+  function mediaAction({ glyph, label, ariaLabel, expanded = null, favorite = null, on = null, shape = null, state = 'default', onClick } = {}) {
     const mark = icon(glyph, 'nn-media-action__icon');
-    const root = el('button', { class: 'nn-media-action', type: 'button', disabled: state === 'disabled',
+    const root = el('button', { class: 'nn-media-action' + (shape ? ' nn-media-action--' + shape : ''), type: 'button', disabled: state === 'disabled',
       'aria-label': label ? null : ariaLabel, 'data-state': FORCED.includes(state) ? state : null,
       onclick: onClick }, mark, label ? el('span', { class: 'nn-media-action__label', text: label }) : '');
     root.update = (next = {}) => {
@@ -3290,7 +3342,9 @@
       if ('expanded' in next) expanded = next.expanded;
       if ('favorite' in next) favorite = next.favorite;
       if (expanded !== null) root.setAttribute('aria-expanded', String(expanded));
-      if (favorite !== null) root.setAttribute('aria-pressed', String(favorite));
+      if ('on' in next) on = next.on;
+      if ('disabled' in next) root.disabled = next.disabled;
+      if ((favorite ?? on) !== null) root.setAttribute('aria-pressed', String(favorite ?? on));
       root.classList.toggle('nn-media-action--favorite', Boolean(favorite));
     };
     root.update();

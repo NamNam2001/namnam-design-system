@@ -1117,6 +1117,8 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
                 nn_status_bar_set_time(a->bar, hm);
         }
     }
+    /* A rebuild deletes the control under the finger, and its click with it. */
+    const bool held = nn_press_hold(&a->hold);
     if (a->dragging && !s->operation) return;
     const bool covered = media_visible(a);
     if (a->behind && !covered) {
@@ -1125,7 +1127,7 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     }
     if (a->dirty && covered)
         compose_above_media(a);
-    else if (a->dirty)
+    else if (a->dirty && !held)
         compose(a, &date);
     else {
         if (a->network_dirty) refresh_network(a);
@@ -1136,6 +1138,7 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     /* A session that starts elsewhere raises the media app. */
     if (covered && a->shade && !a->plane && lv_obj_get_index(a->shade) < lv_obj_get_index(nn_media_app_root(a->media)))
         lv_obj_move_foreground(a->shade);
+    const bool later = a->dirty && held && !covered;
     bool place_toast = a->dirty || a->theme_dirty;
     if (s->route == NN_CHAT_CHAT && s->stop_error && !a->stop_toast_shown) {
         a->stop_toast_shown = true;
@@ -1149,5 +1152,6 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
         int32_t nav_height = a->footer ? lv_obj_get_height(a->footer) : 0;
         lv_obj_set_y(a->toast, -(nav_height + nn_ui_tokens()->toast_margin));
     }
-    a->messages = a->dirty = a->theme_dirty = a->network_dirty = false;
+    a->messages = a->theme_dirty = a->network_dirty = false;
+    a->dirty = later;
 }

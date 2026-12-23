@@ -550,10 +550,9 @@ flash, so the set is derived, not guessed:
   then register a resolver with `nn_ui_set_font_resolver()` that maps (role, size, weight) to the converted fonts and
   falls back to `nn_ui_builtin_font()`.
 - **Text that people wrote** (video titles, channel and programme names) can be Vietnamese in an English UI. Until the
-  product font exists, take its font from `nn_content_font(size, weight)`. It extends the host face with the Vietnamese
-  letters nearest to that size, so accented letters never drop to a smaller fallback. Two subsets of Montserrat Medium
-  (18 and 28 px, about 44 KiB of flash together) join the chat faces at 20 and 22 px. A host font that already has the
-  letters is used unchanged.
+  product font exists, take its font from `nn_content_font(size, weight)`. It takes every letter from one
+  face of Montserrat Medium that ships with the component (16, 18, 20, 22 or 28 px, the largest that is not larger than
+  the style), so plain and accented letters have one size, weight and baseline. The host font only adds LVGL symbols.
 
 ---
 
@@ -1215,6 +1214,10 @@ General principles when assigning work:
 | 2026-12-23 | **T32 new widgets**. Chips and MediaAction are added, and ChannelTile gets a square logo with card and row layouts. | SegmentedControl cannot scroll, Button cannot stack its label or keep scrim colours, and logos are square. | Pending Gate 2 |
 | 2026-12-23 | **T32 data lifetimes**. `nn_media_app.h` lists what each call borrows and what releases it. A failed TV list during play is refused, and hide drops the TV state. Widgets, rows and panels keep positions, copies or keys, never pointers into a borrowed list, and the feed and the channels are separate borrows. `test_media_lifetime.c` moves released data out of reach and drives every input. | Two reviews found reads of freed lists. | Code review |
 | 2026-12-23 | **T32 style tables on the heap**. `nn_style_table` allocates the shared styles of a widget family on first use, and content font faces are allocated one by one. Without memory a widget shows without its look and the next one tries again. New widgets use it instead of a static array. | Static data takes internal SRAM, which is scarce while video plays. `lv_malloc` can use PSRAM. | Coordinator request |
+| 2026-12-23 | **T32 video controls**. YouTube gets topics, a recent list, watched bars, steps and play in the middle, Previous, Next, Up next, Autoplay and three notices. The host owns queue, positions and timers. Choosing a video closes the drawer, unlike choosing a channel. The watched bar uses the accent colour instead of the red of the mockup. | A viewer picks one video but tries several channels. Red is kept for abnormal states (§2). | User approved the design, Gate 2 pending |
+| 2026-12-23 | **T32 one face per content style**. Content 16, 18 and 28 are complete, and `nn_content_font()` takes every letter from one of them. This replaces the subsets of T27b. | The host face is the largest enabled built-in size, which can be smaller than the style. Accented letters then looked larger than the plain ones beside them. It costs about 36 KiB of flash. | Pending Gate 2 |
+| 2026-12-23 | **T32 taps outlive rebuilds**. A rebuild waits while a finger is down (`core/nn_press.h`), for at most 5 seconds, and runs right after the release: assistant screens, player controls, schedule and alarm banner. Lists and chips keep the pressed card or chip as an object and build the others around it. | LVGL sends a click only to the object that got the press. On the simulator with the real firmware 2 of 102 taps were lost to a rebuild of Home. A list cannot wait, because its host may free the old one when the call returns. A drawer row that got another item under the finger chooses nothing. | Coordinator request |
+| 2026-12-23 | **T32 square pictures in the video drawer**. The picture of a video row has square corners and no plate behind it once it is loaded. Its radius token is gone. | Scrolling redraws every row. In the simulator the pictures took half of the redraw; without the mask and the plate they cost 27 % less. Corners painted over the picture were slower than the mask. | Code review |
 
 ---
 
