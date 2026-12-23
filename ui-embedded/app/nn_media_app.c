@@ -796,9 +796,14 @@ bool nn_media_app_switch(nn_media_app_t *app, const nn_model_video_item_t *video
     const size_t length = strlen(video->id);
     if (player->phase != NN_PLAYER_ACTIVE || player->report.kind != NN_MODEL_MEDIA_KIND_YT || length >= sizeof(app->session_id))
         return false;
+    const bool again = !strcmp(video->id, player->report.id);
+    /* The report below does this for another video. */
+    if (again) nn_player_lvgl_set_next(app->player, video->id, NN_PLAYER_SCHEDULE_LOADING, NULL);
     name_session(app, video->id, length, (nn_player_media_t){ .title = video->title, .now = video->channel, .live = video->live });
     nn_media_app_report(app, &(nn_model_player_report_t){ .kind = NN_MODEL_MEDIA_KIND_YT, .id = app->session_id,
         .state = NN_MODEL_PLAYER_STATE_SWITCHING });
+    if (again && player->overlay == NN_PLAYER_OVERLAY_NEXT)
+        nn_player_lvgl_request(app->player, NN_MEDIA_NEXT_LIST, app->session_id, 0);
     return true;
 }
 

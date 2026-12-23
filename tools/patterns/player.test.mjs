@@ -521,15 +521,52 @@ try {
     await named('radio', 'Recent', 'Xem g\u1ea7n \u0111\u00e2y').click();
     assert.equal(await search.inputValue(), '');
     const cards = media.locator('.nn-video-card');
+    // Another word in the same list is another list.
+    assert.deepEqual(await page.evaluate(() => {
+      const item = { id: 'a', title: 'Title', channel: 'Channel', live: false, duration_s: 60, thumb: 'video-0' };
+      const list = NNMediaVideo.cards({ watched: () => 0 }, [item], () => {});
+      return [{}, { title: 'Other' }, { channel: 'Other' }, { live: true }, { duration_s: 61 }].map((next) => list.shows([{ ...item, ...next }]));
+    }), [true, false, false, false, false]);
     await page.waitForFunction(() => document.querySelectorAll('.nn-video-card').length === 5);
     assert.equal(await media.locator('.nn-video-card__track').count(), 5);
     await cards.nth(1).click();
     await playerState('playing');
     const opened = (await model()).id;
+    // A notice that comes during a drag on the position does not take the seek away.
+    const track = await media.getByRole('slider').boundingBox();
+    const at = (part) => [track.x + track.width * part, track.y + track.height / 2];
+    await page.mouse.move(...at(0.3));
+    await page.mouse.down();
+    await page.evaluate(() => mediaStudy.mock.askStillWatching());
+    await page.waitForFunction(() => mediaStudy.model.notice === 'still_watching');
+    // Neither does a report of the device.
+    await page.evaluate(() => mediaStudy.mock.patch({ device: { now_s: 1792853060 } }));
+    await page.waitForTimeout(120);
+    await page.mouse.move(...at(0.7));
+    const asking = media.locator('.nn-media__notice[data-kind=still_watching]');
+    assert.equal(await asking.count(), 0);
+    await page.mouse.up();
+    await asking.waitFor();
+    const { position_ms, duration_ms } = await model();
+    assert.ok(Math.abs(position_ms / duration_ms - 0.7) < 0.05, 'The drag moved the video');
     await page.keyboard.press('Escape');
     await media.locator('.nn-media__player').waitFor({ state: 'detached' });
     await page.waitForFunction((id) => document.querySelector('.nn-video-card__title').textContent === mediaStudy.mock.item('yt', id).title, opened);
     await screenshot('recent');
+    // A topic that is chosen before the quiet answer of Recent shows that it loads.
+    await cards.nth(1).click();
+    await playerState('playing');
+    await page.keyboard.press('Escape');
+    assert.ok(await page.evaluate((label) => new Promise((resolve, reject) => {
+      const poll = () => {
+        if (document.querySelector('.nn-media__player')) return requestAnimationFrame(poll);
+        const topic = [...document.querySelectorAll('.nn-media__chips [role=radio]')].find((node) => node.textContent.includes(label));
+        if (!topic) return reject(new Error('No topic ' + label));
+        topic.click();
+        resolve(!!document.querySelector('.nn-media__grid[aria-busy=true]'));
+      };
+      poll();
+    }), locale === 'vi' ? 'N\u1ea5u \u0103n' : 'Cooking'));
     await named('radio', 'Kids', 'Thi\u1ebfu nhi').click();
     await media.locator('.nn-empty-state').waitFor();
     await page.evaluate(() => mediaStudy.mock.setRecent([]));

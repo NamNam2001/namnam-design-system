@@ -21,7 +21,8 @@
     const nodes = items.map((item) => [item.id, NN.videoCard({ ...item, watched: ctx.watched(item.id),
       onOpen: (image) => onOpen(item, image) })]);
     const root = el('div', { class: 'nn-media__grid', 'data-kind': 'yt' }, ...nodes.map(([, node]) => node));
-    root.shows = (other) => other.length === nodes.length && other.every(({ id }, i) => id === nodes[i][0]);
+    root.shows = (other) => other.length === items.length &&
+      other.every((item, i) => ['id', 'title', 'channel', 'live', 'duration_s'].every((key) => item[key] === items[i][key]));
     root.update = () => nodes.forEach(([id, node]) => node.update({ watched: ctx.watched(id) }));
     return root;
   }

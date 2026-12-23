@@ -1036,7 +1036,11 @@ static void keep_intent(void *ctx, nn_media_app_t *app, const nn_player_intent_t
 {
     LV_UNUSED(ctx);
     LV_UNUSED(app);
+    static char id[64];
     last_intent = *intent;
+    if (!intent->id) return;
+    lv_strlcpy(id, intent->id, sizeof(id)); /* Borrowed for this call only. */
+    last_intent.id = id;
 }
 
 static void swipe(int32_t x, int32_t from, int32_t to, uint32_t hold_ms)
@@ -1081,7 +1085,7 @@ void test_finger(int32_t x, int32_t y, bool down)
 {
     touch.at = (lv_point_t){ x, y };
     touch.down = down;
-    advance(60);
+    advance(120); /* At least one turn of the player's timer. */
 }
 void test_tap_at(int32_t x, int32_t y) { swipe(x, y, y, 0); }
 
@@ -1273,9 +1277,30 @@ static void test_drawer(void)
     CHECK(lv_obj_has_state(lv_obj_get_child(list, 1), LV_STATE_CHECKED) ||
           lv_obj_has_state(lv_obj_get_child(list, 2), LV_STATE_CHECKED));
 
-    /* Favourites: empty, then filled in place. */
+    /* So it does in the middle of a group. */
     lv_obj_t *chips = lv_obj_get_child(drawer, 1);
     CHECK(lv_obj_get_child_count(chips) == 4);
+    tap(lv_obj_get_child(chips, 2));
+    swipe(x, 420, 220, 300);
+    advance(1500);
+    const int32_t place = lv_obj_get_scroll_y(list);
+    CHECK(place > 0);
+    swipe(x, 300, 300, 0);
+    CHECK(last_intent.kind == NN_MEDIA_TUNE && strcmp(last_intent.id, "ch-0"));
+    static char tuned[8];
+    lv_strlcpy(tuned, last_intent.id, sizeof(tuned));
+    for (int i = 0; i < 2; i++) {
+        report.id = i ? "ch-0" : tuned;
+        report.state = NN_MODEL_PLAYER_STATE_SWITCHING;
+        nn_media_app_report(app, &report);
+        report.state = NN_MODEL_PLAYER_STATE_PLAYING;
+        nn_media_app_report(app, &report);
+        advance(100);
+        CHECK(nn_player_lvgl_drawer(ui) == drawer && lv_obj_get_scroll_y(list) == place);
+        CHECK(lv_obj_has_state(lv_obj_get_child(chips, 2), LV_STATE_CHECKED));
+    }
+
+    /* Favourites: empty, then filled in place. */
     tap(lv_obj_get_child(chips, 1));
     check_rows(list, false, &rows);
     CHECK(rows == 0 && check_blocks(ui) > 0);
@@ -1867,11 +1892,15 @@ static void spare_styles(const nn_tokens_t *t)
 /* Its table has memory, but its font has not. */
 static const lv_font_t *spare_font;
 static unsigned font_builds;
+static lv_style_t *font_table;
+static void count_restyle(lv_event_t *event) { ++*(unsigned *)lv_event_get_user_data(event); }
 static void font_styles(const nn_tokens_t *t)
 {
-    LV_UNUSED(t);
+    font_table = nn_style_table(font_table, sizeof(*font_table), 1);
     spare_font = nn_content_font(14, 600);
     font_builds++;
+    if (nn_style_table_blank(font_table)) return;
+    lv_style_set_radius(font_table, t->radius_md);
 }
 
 static void test_short_memory(void)
@@ -1879,6 +1908,8 @@ static void test_short_memory(void)
     enum { LARGEST = 4096, SMALLEST = 8, BLOCKS = 20000, SIZE = 14 /* No other part asks for it. */ };
     static void *blocks[BLOCKS];
     size_t count = 0;
+    font_table = lv_malloc_zeroed(sizeof(*font_table)); /* Before memory runs out. */
+    lv_style_init(font_table);
     for (size_t size = LARGEST; size >= SMALLEST; size /= 2)
         while (count < BLOCKS && (blocks[count] = lv_malloc(size)) != NULL) count++;
     CHECK(count < BLOCKS); /* Not a byte is left. */
@@ -1888,7 +1919,14 @@ static void test_short_memory(void)
     nn_ui_register_styles(font_styles);
     nn_ui_register_styles(font_styles);
     CHECK(font_builds == 2 && spare_font == letters);
+    /* A table in use follows the theme, although its font is still missing. */
+    nn_ui_set_tokens(&nn_tokens_light_4in3);
+    CHECK(font_builds == 3 && spare_font == letters);
     while (count) lv_free(blocks[--count]);
+    lv_obj_t *live = lv_obj_create(lv_screen_active());
+    lv_obj_add_style(live, font_table, 0);
+    unsigned restyled = 0;
+    lv_obj_add_event_cb(live, count_restyle, LV_EVENT_STYLE_CHANGED, &restyled);
 
     lv_obj_t *obj = lv_obj_create(lv_screen_active());
     const int32_t radius = lv_obj_get_style_radius(obj, 0);
@@ -1898,15 +1936,18 @@ static void test_short_memory(void)
 
     nn_ui_register_styles(spare_styles);
     nn_ui_register_styles(spare_styles); /* Built once now. */
-    CHECK(spare_builds == 2 && !nn_style_table_blank(spare));
+    CHECK(spare_builds == 3 && !nn_style_table_blank(spare));
+    restyled = 0;
     nn_ui_register_styles(font_styles);
     nn_ui_register_styles(font_styles);
-    CHECK(font_builds == 3 && spare_font != letters && spare_font->fallback);
+    CHECK(font_builds == 4 && spare_font != letters && spare_font->fallback);
+    CHECK(restyled > 0); /* The styles that it wears were built anew. */
+    lv_obj_delete(live);
     lv_style_value_t value;
     CHECK(lv_style_get_prop(spare + 19, LV_STYLE_RADIUS, &value) == LV_STYLE_RES_FOUND);
     const lv_style_t *table = spare;
     nn_ui_set_tokens(&nn_tokens_light_4in3);
-    CHECK(spare_builds == 3 && spare == table);
+    CHECK(spare_builds == 4 && spare == table);
     puts("ok   F21 shared tables: allocated once, kept over themes and rounds, plain look without memory");
 }
 

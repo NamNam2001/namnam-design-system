@@ -15,6 +15,7 @@
     let preview, frame, overlay, slider, elapsed, seekLabel, controlsKey;
     let pointer, singleTap, lastTap, zoom;
     let announcement, status, tv, tiles, topics, bar, notice, noticeKey;
+    let pressing = false, paintedId; // A repaint would take the control from under the finger, and its click or seek.
     let quiet = false; // The list on screen stays until the answer.
     const mock = NNMediaMock.create({ receive, vi: NN.locale().startsWith('vi') });
     const LOADING = { state: 'loading', items: [] };
@@ -39,6 +40,7 @@
 
     function search(value) {
       query = value.trim();
+      quiet = false; // Another list was asked for, so the old one goes.
       keys.hidden = true;
       topics.select(query ? null : tv.topic);
       mock.send(query ? { type: 'MEDIA_SEARCH', q: query } : { type: 'MEDIA_TOPIC', topic: tv.topic });
@@ -245,7 +247,7 @@
     }
 
     function mountPlayer(times) {
-      controlsKey = null;
+      controlsKey = paintedId = null;
       frame = art('nn-media__frame', kind);
       overlay = box('overlay');
       preview = box('player', box('surface', frame), overlay);
@@ -254,6 +256,7 @@
       host.append(preview);
       host.firstElementChild.inert = true;
       motion(false, sourceVisible(), times);
+      preview.addEventListener('pointerdown', () => { pressing = true; }, true);
       preview.addEventListener('pointerdown', (event) => {
         if (!event.isPrimary || event.target.closest('button,[role=slider],.nn-media__drawer,.nn-media__popover,.nn-media__notice')) return;
         pointer = { x: event.clientX, y: event.clientY, id: event.pointerId };
@@ -332,7 +335,8 @@
       overlay.dataset.overlay = view.overlay ?? '';
       const key = [report.id, report.state, report.duration_ms, view.bars, view.banner, view.overlay, view.spinner,
         view.middle, view.notice, tv.notice?.title].join();
-      if (key !== controlsKey) {
+      if (key !== controlsKey && !(pressing && paintedId === report.id)) {
+        paintedId = report.id;
         controlsKey = key;
         slider = elapsed = bar = null;
         const parts = [];
@@ -413,6 +417,9 @@
       if (result.intent) mock.send(result.intent);
     }
 
+    for (const type of ['pointerup', 'pointercancel']) {
+      document.addEventListener(type, () => { pressing = false; }, true);
+    }
     let lastProgress = performance.now();
     setInterval(() => {
       if (player.phase !== 'closed') dispatch({ type: 'tick' });

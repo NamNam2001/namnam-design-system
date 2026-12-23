@@ -69,7 +69,9 @@ typedef struct {
  * Device record               Copied.
  * Player report               Copied. The error code is not kept.
  * Title and id of adopt       Copied.
- * Intents and queries         Borrowed by the host for the callback only.
+ * Intents and queries         Borrowed by the host for the callback only. The id of an intent is a copy that lives until
+ *                             the callback returns, so the callback may replace or free the list it was chosen from, for
+ *                             example with nn_media_app_switch for NN_MEDIA_PLAY.
  *
  * Hide also happens inside the app: on Back, when an adopted session closes, and when the assistant needs the screen.
  * The left callback reports each one, after the release. Hiding an app that is hidden already does nothing and releases nothing: a TV state

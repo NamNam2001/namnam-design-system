@@ -720,7 +720,6 @@
   --nn-video-card-track-height: 4px;
   --nn-video-card-row-height: 80px;
   --nn-video-card-row-image-height: 72px;
-  --nn-video-card-row-image-radius: 8px;
 }
 
 [data-theme="dark"][data-platform="embedded-7in"],
@@ -1441,7 +1440,6 @@
   --nn-video-card-track-height: 4px;
   --nn-video-card-row-height: 80px;
   --nn-video-card-row-image-height: 72px;
-  --nn-video-card-row-image-radius: 8px;
 }
 
 [data-theme="dark"][data-platform="embedded-4in3"],
@@ -2162,7 +2160,6 @@
   --nn-video-card-track-height: 4px;
   --nn-video-card-row-height: 80px;
   --nn-video-card-row-image-height: 72px;
-  --nn-video-card-row-image-radius: 8px;
 }
 
 [data-theme="light"][data-platform="web"],
@@ -2883,7 +2880,6 @@
   --nn-video-card-track-height: 4px;
   --nn-video-card-row-height: 80px;
   --nn-video-card-row-image-height: 72px;
-  --nn-video-card-row-image-radius: 8px;
 }
 
 [data-theme="light"][data-platform="embedded-7in"] {
@@ -3603,7 +3599,6 @@
   --nn-video-card-track-height: 4px;
   --nn-video-card-row-height: 80px;
   --nn-video-card-row-image-height: 72px;
-  --nn-video-card-row-image-radius: 8px;
 }
 
 [data-theme="light"][data-platform="embedded-4in3"] {
@@ -4323,5 +4318,4 @@
   --nn-video-card-track-height: 4px;
   --nn-video-card-row-height: 80px;
   --nn-video-card-row-image-height: 72px;
-  --nn-video-card-row-image-radius: 8px;
 }

@@ -258,9 +258,24 @@ static void check_player(nn_media_app_t *app)
     CHECK(sent.count == 1 && sent.kind == NN_MEDIA_CANCEL_NEXT);
     test_advance(100);
 
-    /* A drag on the position does not move the next video. */
+    /* A long drag on the position keeps its seek, although a notice comes in between. */
     lv_obj_t *slider = ui->slider;
     unsigned deleted = 0;
+    lv_obj_add_event_cb(slider, count_delete, LV_EVENT_DELETE, &deleted);
+    press(slider);
+    nn_media_app_notice(app, &(nn_model_media_notice_t){ .kind = NN_MODEL_MEDIA_NOTICE_KIND_STILL_WATCHING, .seconds = 9 });
+    test_advance(NN_PRESS_HOLD_MS + 500);
+    nn_media_app_notice(app, NULL);
+    CHECK(!deleted);
+    lift();
+    CHECK(sent.count == 1 && sent.kind == NN_MEDIA_SEEK && deleted == 1);
+    report.state = NN_MODEL_PLAYER_STATE_PLAYING;
+    nn_media_app_report(app, &report);
+    test_advance(100);
+
+    /* But it does not move the next video. */
+    slider = ui->slider;
+    deleted = 0;
     lv_obj_add_event_cb(slider, count_delete, LV_EVENT_DELETE, &deleted);
     press(slider);
     CHECK(nn_media_app_switch(app, videos[0] + 1));
@@ -268,6 +283,48 @@ static void check_player(nn_media_app_t *app)
     lift();
     CHECK(!sent.count);
     nn_player_lvgl_abort(ui);
+}
+
+/* The host changes the video, and gives the list up, while it handles the choice from that list. */
+static nn_model_video_item_t borrowed[2];
+static char borrowed_ids[2][8];
+static void switch_at_once(void *ctx, nn_media_app_t *app, const nn_player_intent_t *intent)
+{
+    keep(ctx, app, intent);
+    if (intent->kind != NN_MEDIA_PLAY) return;
+    CHECK(nn_media_app_switch(app, borrowed));
+    memset(borrowed_ids, 'x', sizeof(borrowed_ids));
+    memset(borrowed, 0, sizeof(borrowed));
+    CHECK(!strcmp(intent->id, "next-0"));
+}
+
+static void check_choice(void)
+{
+    const nn_media_config_t config = { .reduced_motion = true, .send = switch_at_once };
+    nn_media_app_t *app = nn_media_app_create(lv_layer_top(), &config);
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_YT);
+    CHECK(offer(app, NN_MODEL_MEDIA_KIND_YT, 0) && nn_media_app_open(app, 0));
+    nn_player_lvgl_t *ui = nn_media_app_player(app);
+    nn_media_app_report(app, &(nn_model_player_report_t){ .kind = NN_MODEL_MEDIA_KIND_YT, .id = names[0],
+        .state = NN_MODEL_PLAYER_STATE_PLAYING });
+    for (int i = 0; i < 2; i++) {
+        lv_snprintf(borrowed_ids[i], sizeof(borrowed_ids[i]), "next-%d", i);
+        borrowed[i] = (nn_model_video_item_t){ .id = borrowed_ids[i], .title = "Next" };
+    }
+    nn_player_lvgl_show(ui, NN_PLAYER_OVERLAY_NEXT);
+
+    /* The same video again gives the list up, and the open drawer asks for another. */
+    CHECK(nn_media_app_next(app, names[0], NN_MEDIA_CATALOG_READY, &(nn_model_video_feed_t){ borrowed, 2 }));
+    sent.count = 0;
+    CHECK(nn_media_app_switch(app, videos[0]));
+    CHECK(!ui->next_videos.items && sent.count == 1 && sent.kind == NN_MEDIA_NEXT_LIST && !strcmp(sent.id, names[0]));
+
+    CHECK(nn_media_app_next(app, names[0], NN_MEDIA_CATALOG_READY, &(nn_model_video_feed_t){ borrowed, 2 }));
+    test_advance(100);
+    press(lv_obj_get_child(nn_channel_drawer_list(ui->drawer), 1));
+    lift();
+    CHECK(sent.kind == NN_MEDIA_PLAY && !strcmp(ui->model.report.id, "next-0") && !ui->next_videos.items);
+    nn_media_app_destroy(app);
 }
 
 static void check_schedule(nn_media_app_t *app)
@@ -307,6 +364,7 @@ void test_press(void)
     check_retry(app);
     check_player(app);
     check_schedule(app);
+    check_choice();
     nn_media_app_destroy(app);
     lv_indev_delete(input);
     puts("ok   taps outlive reports: Home, lists, topics, Retry, player, notice and schedule, with a bounded hold");

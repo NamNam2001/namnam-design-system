@@ -780,5 +780,4 @@ const nn_tokens_t nn_tokens_dark_7in = {
     .video_card_track_height = 4,
     .video_card_row_height = 80,
     .video_card_row_image_height = 72,
-    .video_card_row_image_radius = 8,
 };

@@ -253,7 +253,8 @@ void nn_player_video_changed(nn_player_lvgl_t *ui)
 {
     ui->next_videos = (nn_model_video_feed_t){0};
     ui->next_state = NN_PLAYER_SCHEDULE_LOADING;
-    ui->place = (nn_channel_drawer_place_t){0};
+    /* The channel drawer stays open over a change of channel, with its filter and position. */
+    if (ui->model.report.kind == NN_MODEL_MEDIA_KIND_YT) ui->place = (nn_channel_drawer_place_t){0};
 }
 
 /* ---- Reported state ---- */

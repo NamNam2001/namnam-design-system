@@ -247,7 +247,9 @@ static void paint(nn_player_lvgl_t *ui, bool rebuild)
 /* Paints the controls anew, or after the release: their buttons must outlive a press. */
 static bool postpone(nn_player_lvgl_t *ui, bool drawer)
 {
-    if (!nn_press_hold(&ui->hold)) return false;
+    /* A drag on the position may take longer than any tap, and its seek comes with the release. */
+    const bool seeking = ui->slider && lv_obj_has_state(ui->slider, LV_STATE_PRESSED);
+    if (!nn_press_hold(&ui->hold) && !seeking) return false;
     ui->late = true;
     /* It keeps its rows, but must let go of a list that was released. */
     if (drawer && ui->drawer) nn_channel_drawer_refresh(ui->drawer);
@@ -352,6 +354,19 @@ static void faded(lv_anim_t *anim)
     lv_obj_delete(obj);
 }
 
+/* The id may stand in a list that the host replaces while it handles the intent. */
+static void send_intent(const nn_player_lvgl_t *ui, nn_player_intent_t intent)
+{
+    char id[sizeof(ui->report_id)];
+    if (intent.id) {
+        const size_t length = strlen(intent.id);
+        if (length >= sizeof(id)) return; /* No report could name it either. */
+        memcpy(id, intent.id, length + 1);
+        intent.id = id;
+    }
+    ui->config.send(ui->config.ctx, &intent);
+}
+
 static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
 {
     uint32_t tick = lv_tick_get();
@@ -417,7 +432,7 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
     if (ui->model.overlay != before.overlay) nn_player_tv_opened(ui);
     if (stays && rebuild && !seeking && postpone(ui, event.kind != NN_PLAYER_TICK)) rebuild = false;
     paint(ui, rebuild);
-    if (intent.kind && !ui->adopting && ui->config.send) ui->config.send(ui->config.ctx, &intent);
+    if (intent.kind && !ui->adopting && ui->config.send) send_intent(ui, intent);
 }
 
 static void tick_player(lv_timer_t *timer)
