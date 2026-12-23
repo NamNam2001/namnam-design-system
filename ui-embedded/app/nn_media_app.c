@@ -643,7 +643,7 @@ static bool accept_channels(nn_media_app_t *app, nn_media_catalog_state_t state,
     const bool shown = app->results && app->kind == NN_MODEL_MEDIA_KIND_TV;
     /* The ids of the old list must still be readable here. */
     const bool in_place = ready && tv_list(app) && same_channels(&app->channels, next);
-    const bool same_status = shown && !ready && state == app->state; /* Its Retry may be under a finger. */
+    const bool same_status = shown && state != NN_MEDIA_CATALOG_READY && state == app->state; /* Its Retry may be under a finger. */
     const kept_t kept = ready && tv_list(app) ? pressed_card(app, NULL, next) : (kept_t){0};
     app->channels = ready ? *next : (nn_model_channel_catalog_t){0};
     app->channels_known = state != NN_MEDIA_CATALOG_LOADING;

@@ -327,6 +327,48 @@ static void check_choice(void)
     nn_media_app_destroy(app);
 }
 
+/* A refresh that gives the pressed row another item makes the tap choose nothing. */
+static void check_row(nn_media_app_t *app, nn_model_media_kind_t kind)
+{
+    nn_media_app_show(app, kind);
+    CHECK(offer(app, kind, 0) && nn_media_app_open(app, 0));
+    nn_player_lvgl_t *ui = nn_media_app_player(app);
+    nn_media_app_report(app, &(nn_model_player_report_t){ .kind = kind, .id = names[0],
+        .state = NN_MODEL_PLAYER_STATE_PLAYING });
+    test_advance(EXIT_MS);
+    const bool tv = kind == NN_MODEL_MEDIA_KIND_TV;
+    for (int list = 0; list < 2; list++) { /* The same list again, then another. */
+        const nn_model_video_feed_t feed[2] = { { videos[0], ITEMS }, { videos[1], ITEMS } };
+        if (tv) CHECK(offer(app, kind, 0));
+        else CHECK(nn_media_app_next(app, names[0], NN_MEDIA_CATALOG_READY, feed));
+        nn_player_lvgl_show(ui, tv ? NN_PLAYER_OVERLAY_CHANNELS : NN_PLAYER_OVERLAY_NEXT);
+        test_advance(EXIT_MS);
+        press(lv_obj_get_child(nn_channel_drawer_list(ui->drawer), 2)); /* After the spacer: the second row. */
+        if (tv) CHECK(offer(app, kind, list));
+        else CHECK(nn_media_app_next(app, names[0], NN_MEDIA_CATALOG_READY, feed + list));
+        lift();
+        if (list) CHECK(!sent.count);
+        else CHECK(sent.count && sent.kind == (tv ? NN_MEDIA_TUNE : NN_MEDIA_PLAY) && !strcmp(sent.id, names[1]));
+        nn_player_lvgl_show(ui, NN_PLAYER_OVERLAY_NONE);
+        test_advance(100);
+    }
+    nn_player_lvgl_abort(ui);
+    nn_media_app_hide(app);
+}
+
+/* A ready answer without a list takes the old one away, whatever was there. */
+static void check_no_list(nn_media_app_t *app)
+{
+    nn_media_app_show(app, NN_MODEL_MEDIA_KIND_TV);
+    CHECK(offer(app, NN_MODEL_MEDIA_KIND_TV, 0));
+    lv_obj_t *tile = lv_obj_get_child(nn_media_app_results(app), 1);
+    unsigned deleted = 0;
+    lv_obj_add_event_cb(tile, count_delete, LV_EVENT_DELETE, &deleted);
+    CHECK(nn_media_app_catalog(app, NN_MODEL_MEDIA_KIND_TV, NN_MEDIA_CATALOG_READY, NULL, NULL));
+    CHECK(deleted == 1);
+    nn_media_app_hide(app);
+}
+
 static void check_schedule(nn_media_app_t *app)
 {
     nn_media_app_show(app, NN_MODEL_MEDIA_KIND_TV);
@@ -365,6 +407,9 @@ void test_press(void)
     check_player(app);
     check_schedule(app);
     check_choice();
+    check_row(app, NN_MODEL_MEDIA_KIND_YT);
+    check_row(app, NN_MODEL_MEDIA_KIND_TV);
+    check_no_list(app);
     nn_media_app_destroy(app);
     lv_indev_delete(input);
     puts("ok   taps outlive reports: Home, lists, topics, Retry, player, notice and schedule, with a bounded hold");

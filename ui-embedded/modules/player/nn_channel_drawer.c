@@ -24,6 +24,7 @@ typedef struct {
     uintptr_t source;
     uint32_t logo;
     bool stale; /* The picture must be read again. */
+    uint32_t pressed; /* Key of the id that the finger went down on, or 0. */
     lv_image_dsc_t small;
 } slot_t;
 
@@ -191,17 +192,21 @@ static void scrolled(lv_event_t *event)
     bind_all(d);
 }
 
+/* A row stays under the finger while a refresh may give it another item. Such a tap chooses nothing. */
 static void picked(lv_event_t *event)
 {
     drawer_t *d = lv_event_get_user_data(event);
     const lv_obj_t *tile = lv_event_get_current_target(event);
-    for (int32_t i = 0; i < d->slot_count; i++) {
-        if (d->slots[i].tile != tile || d->slots[i].bound == UNBOUND) continue;
-        const nn_model_video_item_t *item = video(d) ? video_at(d, d->slots[i].bound) : NULL;
-        const nn_model_channel_t *channel = video(d) ? NULL : channel_at(d, d->slots[i].bound);
-        if (item || channel) d->config.pick(d->config.ctx, item ? item->id : channel->id);
-        return; /* The owner may have closed the drawer. */
-    }
+    int32_t i = 0;
+    while (i < d->slot_count && d->slots[i].tile != tile) i++;
+    if (i == d->slot_count) return;
+    slot_t *slot = d->slots + i;
+    const nn_model_video_item_t *item = video(d) ? video_at(d, slot->bound) : NULL;
+    const nn_model_channel_t *channel = video(d) ? NULL : channel_at(d, slot->bound);
+    const char *id = item ? item->id : channel ? channel->id : NULL;
+    const uint32_t key = id ? nn_text_key(NN_TEXT_KEY, id) : 0;
+    if (lv_event_get_code(event) == LV_EVENT_PRESSED) slot->pressed = key;
+    else if (id && key == slot->pressed) d->config.pick(d->config.ctx, id); /* The owner may close the drawer. */
 }
 
 static void build_rows(drawer_t *d)
@@ -215,6 +220,7 @@ static void build_rows(drawer_t *d)
         lv_obj_t *tile = d->slots[i].tile = video(d) ? nn_video_card_row_create(d->list) :
             nn_channel_tile_create(d->list, NN_CHANNEL_TILE_LAYOUT_ROW);
         d->slots[i].bound = UNBOUND;
+        lv_obj_add_event_cb(tile, picked, LV_EVENT_PRESSED, d);
         lv_obj_add_event_cb(tile, picked, LV_EVENT_CLICKED, d);
     }
 }
