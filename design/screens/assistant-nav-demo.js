@@ -40,6 +40,7 @@
       ['wifi', 'wifi', 'Wi-Fi'], ['calendar', 'calendar_month', t('calendar')],
     ];
     if (name !== 'Nine apps' && window.NNMediaScreen) items.push(['yt', 'play_circle', 'YouTube'], ['tv', 'tv', NN.t('media.tv')]);
+    if (name !== 'Nine apps' && window.NNCaroScreen) items.push(['games', 'sports_esports', t('games')]);
     if (name === 'Nine apps') items.push(['clock', 'schedule', t('clock')],
       ['controls', 'tune', DS.L({ en: 'Controls', vi: 'Điều khiển' })], ['volume', 'volume_up', bot('volume')],
       ['brightness', 'brightness_6', t('brightness')], ['mute', 'volume_off', t('mute')]);
@@ -49,6 +50,9 @@
   const legacy = document.body.dataset.study === 'chatbot';
   const media = window.NNMediaScreen?.mount(document.getElementById('media'), {
     videoBrightness: new URLSearchParams(location.search).has('videoBrightness'), onControls: () => send('controls') });
+  const caro = window.NNCaroScreen?.mount(document.getElementById('caro'), { onControls: () => send('controls'),
+    onLeave: () => { s.appsOpen = true; render(); }, device: { time: clock.time, online: true } });
+  const app = () => [media, caro].find((one) => one?.active); // The app that covers the assistant.
   let s, now;
   const event = (type, data = {}) => { s = M.reduce(s, { type, ...data }, now); };
   const report = (phase, data) => event('setup', { id: s.setup.id, phase, ...data });
@@ -129,6 +133,7 @@
       media.browse(id, () => { s.appsOpen = true; render(); });
       return;
     }
+    if (caro && id === 'games') return caro.open();
     if (id === 'home') s.calendar = false;
     s.appsOpen = s.panel = false;
     if (id === 'wifi') event('ask');
@@ -170,12 +175,12 @@
     }
     render();
   }
-  // Media reports must not rebuild the pages behind it. Quick controls open over it.
+  // Reports of an app must not rebuild the pages behind it. Quick controls open over it.
   const render = () => {
     const controls = document.getElementById('controls');
-    if (media?.active && !s.panel && controls.hidden) return;
+    if (app() && !s.panel && controls.hidden) return;
     renderNavigation(s, send);
-    if (media?.active) media.cover(s.panel);
+    app()?.cover(s.panel);
   };
   if (legacy) window.chatStudy = {
     get state() { return s; },
@@ -197,7 +202,7 @@
   root.addEventListener('pointerdown', e => {
     start = null;
     suppress = false;
-    if ((media?.active && !s.panel) || !e.isPrimary || e.button !== 0 || s.confirm || root.querySelector('input') ||
+    if ((app() && !s.panel) || !e.isPrimary || e.button !== 0 || s.confirm || root.querySelector('input') ||
         e.target.closest('[role=slider],[role=switch],.bot-scroll')) return;
     const length = name => parseFloat(getComputedStyle(root).getPropertyValue('--nn-' + name));
     const bounds = root.getBoundingClientRect();
@@ -234,10 +239,11 @@
     if (suppress && e.detail) e.stopImmediatePropagation();
     suppress = false;
   }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !s.confirm) { if (media?.active && !s.panel) media.leave(); else send('back'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !s.confirm) { if (app() && !s.panel) app().leave(); else send('back'); } });
 
   if (legacy) return;
   window.mediaStudy = media;
+  window.caroStudy = caro;
   const events = {
     Accept: () => respond(true), Refuse: () => respond(false),
     Expire: () => { now += s.requestMs; event('tick'); },
@@ -253,6 +259,7 @@
     'Scan results': networks, Canceled: () => report('canceled'),
     Joined: () => report('success', { ssid: s.setup.ssid, joined: true, saved: true }),
     'Wake / PLAY': () => {
+      caro?.close(); // A conversation needs the display.
       event('turn', { session: s.session + 1, turn: 1, phase: 'listening' });
       if (M.active(s)) s.panel = s.appsOpen = false;
     },
@@ -270,6 +277,7 @@
     }
     add('events', 'Media still watching', () => media.mock.askStillWatching());
   }
+  if (caro) for (const name of ['new', 'yours', 'thinking', 'won', 'lost', 'failed']) add('events', 'Caro ' + name, () => caro.mock.scene(name));
   const initial = new URLSearchParams(location.search).get('scene');
   scene(scenes.includes(initial) ? initial : 'Home');
 })();

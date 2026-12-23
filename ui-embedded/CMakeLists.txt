@@ -21,6 +21,7 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/widgets/channel-tile/nn_channel_tile.c
     ${NN_UI_ROOT}/widgets/chips/nn_chips.c
     ${NN_UI_ROOT}/widgets/media-action/nn_media_action.c
+    ${NN_UI_ROOT}/widgets/caro-board/nn_caro_board.c
     ${NN_UI_ROOT}/widgets/nn_font_media_28.c
     ${NN_UI_ROOT}/widgets/nn_font_media_fill_20.c
     ${NN_UI_ROOT}/widgets/nn_font_media_fill_28.c
@@ -33,6 +34,7 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/modules/player/nn_channel_drawer.c
     ${NN_UI_ROOT}/modules/player/nn_tv_guide.c
     ${NN_UI_ROOT}/modules/player/nn_tv_parts.c
+    ${NN_UI_ROOT}/modules/caro/nn_caro_aim.c
     ${NN_UI_ROOT}/app/nn_app_header.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chatbot.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chat_calendar.c
@@ -45,6 +47,7 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/app/nn_hal_lvgl.c
     ${NN_UI_ROOT}/app/nn_chat_app.c
     ${NN_UI_ROOT}/app/nn_media_app.c
+    ${NN_UI_ROOT}/app/nn_caro_app.c
     ${NN_UI_ROOT}/app/nn_chat_desk.c
     ${NN_UI_ROOT}/app/nn_font_desk_24.c
     ${NN_UI_ROOT}/app/nn_font_chat_stop_24.c
@@ -107,6 +110,8 @@ set(NN_UI_INCLUDES
     ${NN_UI_ROOT}/widgets/chips
     ${NN_UI_ROOT}/widgets/media-action
     ${NN_UI_ROOT}/modules/player
+    ${NN_UI_ROOT}/widgets/caro-board
+    ${NN_UI_ROOT}/modules/caro
     ${NN_UI_ROOT}/modules/chatbot
     ${NN_UI_ROOT}/core
     ${NN_UI_ROOT}/app

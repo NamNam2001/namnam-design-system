@@ -129,6 +129,7 @@ The panel composes these widgets over the [data contract](design/contracts/panel
 | ChannelTile | `nn-channel-tile` | `channel-tile.html` | nn_channel_tile | card or row: square logo, number and name, programme with progress, favourite star, current channel |
 | Chips | `nn-chips` | `chips.html` | `nn_chips` (7" and 4.3" sim, [RFC 031](design/rfcs/031-chips.md)) | filter row of any length that scrolls sideways |
 | MediaAction | `nn-media-action` | `media-action.html` | `nn_media_action` (7" and 4.3" sim, [RFC 032](design/rfcs/032-media-action.md)) | icon with an optional word on the scrim over video; favourite tone; open and on states; round shape for the middle of the picture |
+| CaroBoard | `nn-caro-board` | `caro-board.html` | `nn_caro_board` (7" and 4.3" sim, [RFC 034](design/rfcs/034-caro-board.md)) | 15 × 15 board drawn by one object: pieces, newest move, winning line, aimed cell |
 | Skeleton | `nn-skeleton` | `progress.html` | when the firmware needs it (RFC 006) | text (one type role's line box) / block / circle; static, no shimmer |
 | Badge | `nn-badge` | `badge.html` | `nn_badge` (7" and 4.3" sim, [RFC 007](design/rfcs/007-badge-status-dot.md)) | neutral / accent / critical; count with 99+ |
 | StatusDot | `nn-status-dot` | `badge.html` | `nn_status_dot` (7" and 4.3" sim, RFC 007) | ok / warning / critical / info / offline; dot + words |

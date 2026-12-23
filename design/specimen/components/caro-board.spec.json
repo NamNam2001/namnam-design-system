@@ -1,0 +1,36 @@
+{
+  "name": "CaroBoard",
+  "block": "caro-board",
+  "layer": "widget",
+  "purpose": "The 15 x 15 board of Caro: pieces, the newest move, the winning line and the cell that would be played. RFC 034.",
+  "css": "caro-board.css",
+  "specimen": "caro-board.html",
+  "factory": "caroBoard",
+  "elements": {
+    "cell": "A cell with a piece or the aim. Empty cells have no element.",
+    "piece": "X or O.",
+    "line": "The row and the column of the aim, visible beside the finger."
+  },
+  "modifiers": {},
+  "defaults": {},
+  "states": {
+    "focused": ":focus-visible",
+    "disabled": "[aria-disabled='true']"
+  },
+  "tokens": ["caro-board"],
+  "behavior": [
+    "Reports where it is touched. The module design/specimen/modules/caro.js turns touches into an aim and a move.",
+    "Aimed: a ring, a pale X and two lines through the row and the column.",
+    "Newest move: a grey cell with an outline. Winning line: filled cells, which replace the outline.",
+    "Disabled only stops the aim. The board stays as readable as before.",
+    "X and O differ in shape as well as in colour."
+  ],
+  "a11y": "role=application with a label that names the aimed cell. Arrow keys move the aim, Enter and Space play it.",
+  "lvgl": {
+    "source": "ui-embedded/widgets/caro-board/nn_caro_board.c",
+    "create": "nn_caro_board_create",
+    "states": {},
+    "todo": ["focused", "disabled"],
+    "enums": []
+  }
+}

@@ -1,6 +1,7 @@
 /* Generated from widgets.js by tools/patterns/chatbot-copy.mjs --write. */
 #pragma once
 typedef enum {
+    DESK_GAMES,
     DESK_APPS,
     DESK_CONTROLS,
     DESK_CALENDAR,
@@ -126,6 +127,7 @@ typedef enum {
     BOT_MONTH,
 } bot_key_t;
 static const char *const bot_copy[][2] = {
+    {u8"Games", u8"Tr\u00f2 ch\u01a1i"},
     {u8"Apps", u8"\u1ee8ng d\u1ee5ng"},
     {u8"Quick controls", u8"\u0110i\u1ec1u khi\u1ec3n nhanh"},
     {u8"Calendar", u8"L\u1ecbch"},

@@ -100,7 +100,7 @@
 
   const PAGES = [
     ['video-card.html', 'VideoCard'], ['channel-tile.html', 'ChannelTile'],
-    ['chips.html', 'Chips'], ['media-action.html', 'MediaAction'],
+    ['chips.html', 'Chips'], ['media-action.html', 'MediaAction'], ['caro-board.html', 'CaroBoard'],
     ['index.html', 'Index'],
     ['foundations.html', 'Foundations'],
     ['button.html', 'Button'],

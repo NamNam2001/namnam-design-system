@@ -58,6 +58,7 @@ typedef struct {
     int32_t stroke_focus;
     int32_t stroke_focus_offset;
     int32_t stroke_icon;
+    int32_t stroke_piece;
     /* ---- font ---- */
     const char * font_family;
     uint16_t font_weight_regular;
@@ -73,6 +74,7 @@ typedef struct {
     float display_backlight_night;
     float display_backlight_off;
     /* ---- opacity ---- */
+    uint8_t opacity_aim;
     uint8_t opacity_state_hover;
     uint8_t opacity_state_pressed;
     /* ---- motion ---- */
@@ -180,6 +182,7 @@ typedef struct {
     int32_t layout_drawer_width;
     int32_t layout_media_row;
     int32_t layout_media_thumb;
+    int32_t layout_board_cell;
     float layout_sheet_max_height;
     /* ---- display ---- */
     float display_pixel_aspect;
@@ -313,6 +316,24 @@ typedef struct {
     int32_t calendar_radius;
     uint32_t calendar_state_layer;
     uint8_t calendar_disabled_opacity;
+    /* ---- caro-board ---- */
+    uint32_t caro_board_bg;
+    uint32_t caro_board_grid;
+    int32_t caro_board_grid_width;
+    int32_t caro_board_cell;
+    int32_t caro_board_piece_inset;
+    int32_t caro_board_piece_width;
+    uint32_t caro_board_x;
+    uint32_t caro_board_o;
+    uint32_t caro_board_last_bg;
+    uint32_t caro_board_last_border;
+    int32_t caro_board_last_border_width;
+    uint32_t caro_board_aim_border;
+    uint32_t caro_board_aim_line;
+    int32_t caro_board_aim_line_width;
+    uint8_t caro_board_aim_opacity;
+    uint32_t caro_board_win_bg;
+    uint32_t caro_board_win_fg;
     /* ---- channel-tile ---- */
     uint32_t channel_tile_bg;
     uint32_t channel_tile_border;

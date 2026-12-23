@@ -33,7 +33,7 @@ Put the upstream Montserrat variable font and Material Symbols Rounded variable 
 | Content 16 | 14,984 | 16.8 KiB |
 | Content 18 | 19,011 | 20.7 KiB |
 | Content 28 | 41,462 | 42.6 KiB |
-| Desk 24 | 3,073 | 3.3 KiB |
+| Desk 24 | 3,249 | 3.5 KiB |
 | Network 28 | 1,300 | 1.4 KiB |
 
 Estimates include 8-byte glyph descriptors (241 per text face), sparse indexes (110 bytes per text face), cmaps and font headers. Both message faces are linked for runtime mode switching. Content 16 is the caption of the 7-inch profile. A 4.3-inch build can leave it out with `NN_CONTENT_FONT_16=0`. Confirm padding and LVGL configuration in the firmware map.

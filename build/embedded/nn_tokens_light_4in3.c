@@ -27,6 +27,7 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .stroke_focus = 2,
     .stroke_focus_offset = 2,
     .stroke_icon = 2,
+    .stroke_piece = 3,
     /* ---- font ---- */
     .font_family = "Inter",
     .font_weight_regular = 400,
@@ -42,6 +43,7 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .display_backlight_night = 10.0f,
     .display_backlight_off = 0.0f,
     /* ---- opacity ---- */
+    .opacity_aim = 153, /* 0.6 */
     .opacity_state_hover = 20, /* 0.08 */
     .opacity_state_pressed = 31, /* 0.12 */
     /* ---- motion ---- */
@@ -149,6 +151,7 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .layout_drawer_width = 344,
     .layout_media_row = 80,
     .layout_media_thumb = 72,
+    .layout_board_cell = 27,
     .layout_sheet_max_height = 0.85f,
     /* ---- display ---- */
     .display_pixel_aspect = 1.059f,
@@ -282,6 +285,24 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .calendar_radius = NN_RADIUS_CIRCLE,
     .calendar_state_layer = 0x15181C, /* #15181C */
     .calendar_disabled_opacity = 128, /* 0.5 */
+    /* ---- caro-board ---- */
+    .caro_board_bg = 0xFFFFFF, /* #FFFFFF */
+    .caro_board_grid = 0xBCC1C7, /* #BCC1C7 */
+    .caro_board_grid_width = 1,
+    .caro_board_cell = 27,
+    .caro_board_piece_inset = 4,
+    .caro_board_piece_width = 3,
+    .caro_board_x = 0x1A57A3, /* #1A57A3 */
+    .caro_board_o = 0x15181C, /* #15181C */
+    .caro_board_last_bg = 0xECEEF0, /* #ECEEF0 */
+    .caro_board_last_border = 0x707780, /* #707780 */
+    .caro_board_last_border_width = 2,
+    .caro_board_aim_border = 0x1A57A3, /* #1A57A3 */
+    .caro_board_aim_line = 0x707780, /* #707780 */
+    .caro_board_aim_line_width = 2,
+    .caro_board_aim_opacity = 153, /* 0.6 */
+    .caro_board_win_bg = 0x1F6FD1, /* #1F6FD1 */
+    .caro_board_win_fg = 0xFFFFFF, /* #FFFFFF */
     /* ---- channel-tile ---- */
     .channel_tile_bg = 0xFFFFFF, /* #FFFFFF */
     .channel_tile_border = 0xD9DCE0, /* #D9DCE0 */

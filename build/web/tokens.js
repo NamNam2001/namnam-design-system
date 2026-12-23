@@ -161,6 +161,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-stroke-icon",
         "c": "NN_TK_STROKE_ICON"
       },
+      "stroke.piece": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "3px",
+        "cssVar": "--nn-stroke-piece",
+        "c": "NN_TK_STROKE_PIECE"
+      },
       "font.family": {
         "type": "fontFamily",
         "layer": "semantic",
@@ -237,6 +244,13 @@ window.DS_TOKENS = {
         "css": "0",
         "cssVar": "--nn-display-backlight-off",
         "c": "NN_TK_DISPLAY_BACKLIGHT_OFF"
+      },
+      "opacity.aim": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.6",
+        "cssVar": "--nn-opacity-aim",
+        "c": "NN_TK_OPACITY_AIM"
       },
       "opacity.state.hover": {
         "type": "number",
@@ -867,6 +881,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-layout-media-thumb",
         "c": "NN_TK_LAYOUT_MEDIA_THUMB"
+      },
+      "layout.board-cell": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "36px",
+        "cssVar": "--nn-layout-board-cell",
+        "c": "NN_TK_LAYOUT_BOARD_CELL"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -1742,6 +1763,125 @@ window.DS_TOKENS = {
         "css": "0.38",
         "cssVar": "--nn-calendar-disabled-opacity",
         "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
+      },
+      "caro-board.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-caro-board-bg",
+        "c": "NN_TK_CARO_BOARD_BG"
+      },
+      "caro-board.grid": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-caro-board-grid",
+        "c": "NN_TK_CARO_BOARD_GRID"
+      },
+      "caro-board.grid-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "1px",
+        "cssVar": "--nn-caro-board-grid-width",
+        "c": "NN_TK_CARO_BOARD_GRID_WIDTH"
+      },
+      "caro-board.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-caro-board-cell",
+        "c": "NN_TK_CARO_BOARD_CELL"
+      },
+      "caro-board.piece-inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-caro-board-piece-inset",
+        "c": "NN_TK_CARO_BOARD_PIECE_INSET"
+      },
+      "caro-board.piece-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "3px",
+        "cssVar": "--nn-caro-board-piece-width",
+        "c": "NN_TK_CARO_BOARD_PIECE_WIDTH"
+      },
+      "caro-board.x": {
+        "type": "color",
+        "layer": "component",
+        "css": "#5AA9FF",
+        "cssVar": "--nn-caro-board-x",
+        "c": "NN_TK_CARO_BOARD_X"
+      },
+      "caro-board.o": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-caro-board-o",
+        "c": "NN_TK_CARO_BOARD_O"
+      },
+      "caro-board.last.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-caro-board-last-bg",
+        "c": "NN_TK_CARO_BOARD_LAST_BG"
+      },
+      "caro-board.last.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-last-border",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER"
+      },
+      "caro-board.last.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-last-border-width",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER_WIDTH"
+      },
+      "caro-board.aim.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#5AA9FF",
+        "cssVar": "--nn-caro-board-aim-border",
+        "c": "NN_TK_CARO_BOARD_AIM_BORDER"
+      },
+      "caro-board.aim.line": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-aim-line",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE"
+      },
+      "caro-board.aim.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-aim-line-width",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE_WIDTH"
+      },
+      "caro-board.aim.opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-caro-board-aim-opacity",
+        "c": "NN_TK_CARO_BOARD_AIM_OPACITY"
+      },
+      "caro-board.win.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-caro-board-win-bg",
+        "c": "NN_TK_CARO_BOARD_WIN_BG"
+      },
+      "caro-board.win.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-caro-board-win-fg",
+        "c": "NN_TK_CARO_BOARD_WIN_FG"
       },
       "channel-tile.bg": {
         "type": "color",
@@ -5175,6 +5315,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-stroke-icon",
         "c": "NN_TK_STROKE_ICON"
       },
+      "stroke.piece": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "3px",
+        "cssVar": "--nn-stroke-piece",
+        "c": "NN_TK_STROKE_PIECE"
+      },
       "font.family": {
         "type": "fontFamily",
         "layer": "semantic",
@@ -5251,6 +5398,13 @@ window.DS_TOKENS = {
         "css": "0",
         "cssVar": "--nn-display-backlight-off",
         "c": "NN_TK_DISPLAY_BACKLIGHT_OFF"
+      },
+      "opacity.aim": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.6",
+        "cssVar": "--nn-opacity-aim",
+        "c": "NN_TK_OPACITY_AIM"
       },
       "opacity.state.hover": {
         "type": "number",
@@ -5881,6 +6035,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-layout-media-thumb",
         "c": "NN_TK_LAYOUT_MEDIA_THUMB"
+      },
+      "layout.board-cell": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "36px",
+        "cssVar": "--nn-layout-board-cell",
+        "c": "NN_TK_LAYOUT_BOARD_CELL"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -6756,6 +6917,125 @@ window.DS_TOKENS = {
         "css": "0.38",
         "cssVar": "--nn-calendar-disabled-opacity",
         "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
+      },
+      "caro-board.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-caro-board-bg",
+        "c": "NN_TK_CARO_BOARD_BG"
+      },
+      "caro-board.grid": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-caro-board-grid",
+        "c": "NN_TK_CARO_BOARD_GRID"
+      },
+      "caro-board.grid-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "1px",
+        "cssVar": "--nn-caro-board-grid-width",
+        "c": "NN_TK_CARO_BOARD_GRID_WIDTH"
+      },
+      "caro-board.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-caro-board-cell",
+        "c": "NN_TK_CARO_BOARD_CELL"
+      },
+      "caro-board.piece-inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-caro-board-piece-inset",
+        "c": "NN_TK_CARO_BOARD_PIECE_INSET"
+      },
+      "caro-board.piece-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "3px",
+        "cssVar": "--nn-caro-board-piece-width",
+        "c": "NN_TK_CARO_BOARD_PIECE_WIDTH"
+      },
+      "caro-board.x": {
+        "type": "color",
+        "layer": "component",
+        "css": "#5AA9FF",
+        "cssVar": "--nn-caro-board-x",
+        "c": "NN_TK_CARO_BOARD_X"
+      },
+      "caro-board.o": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-caro-board-o",
+        "c": "NN_TK_CARO_BOARD_O"
+      },
+      "caro-board.last.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-caro-board-last-bg",
+        "c": "NN_TK_CARO_BOARD_LAST_BG"
+      },
+      "caro-board.last.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-last-border",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER"
+      },
+      "caro-board.last.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-last-border-width",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER_WIDTH"
+      },
+      "caro-board.aim.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#5AA9FF",
+        "cssVar": "--nn-caro-board-aim-border",
+        "c": "NN_TK_CARO_BOARD_AIM_BORDER"
+      },
+      "caro-board.aim.line": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-aim-line",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE"
+      },
+      "caro-board.aim.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-aim-line-width",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE_WIDTH"
+      },
+      "caro-board.aim.opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-caro-board-aim-opacity",
+        "c": "NN_TK_CARO_BOARD_AIM_OPACITY"
+      },
+      "caro-board.win.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-caro-board-win-bg",
+        "c": "NN_TK_CARO_BOARD_WIN_BG"
+      },
+      "caro-board.win.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-caro-board-win-fg",
+        "c": "NN_TK_CARO_BOARD_WIN_FG"
       },
       "channel-tile.bg": {
         "type": "color",
@@ -10189,6 +10469,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-stroke-icon",
         "c": "NN_TK_STROKE_ICON"
       },
+      "stroke.piece": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "3px",
+        "cssVar": "--nn-stroke-piece",
+        "c": "NN_TK_STROKE_PIECE"
+      },
       "font.family": {
         "type": "fontFamily",
         "layer": "semantic",
@@ -10265,6 +10552,13 @@ window.DS_TOKENS = {
         "css": "0",
         "cssVar": "--nn-display-backlight-off",
         "c": "NN_TK_DISPLAY_BACKLIGHT_OFF"
+      },
+      "opacity.aim": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.6",
+        "cssVar": "--nn-opacity-aim",
+        "c": "NN_TK_OPACITY_AIM"
       },
       "opacity.state.hover": {
         "type": "number",
@@ -10895,6 +11189,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-layout-media-thumb",
         "c": "NN_TK_LAYOUT_MEDIA_THUMB"
+      },
+      "layout.board-cell": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "27px",
+        "cssVar": "--nn-layout-board-cell",
+        "c": "NN_TK_LAYOUT_BOARD_CELL"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -11770,6 +12071,125 @@ window.DS_TOKENS = {
         "css": "0.38",
         "cssVar": "--nn-calendar-disabled-opacity",
         "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
+      },
+      "caro-board.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-caro-board-bg",
+        "c": "NN_TK_CARO_BOARD_BG"
+      },
+      "caro-board.grid": {
+        "type": "color",
+        "layer": "component",
+        "css": "#3A4047",
+        "cssVar": "--nn-caro-board-grid",
+        "c": "NN_TK_CARO_BOARD_GRID"
+      },
+      "caro-board.grid-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "1px",
+        "cssVar": "--nn-caro-board-grid-width",
+        "c": "NN_TK_CARO_BOARD_GRID_WIDTH"
+      },
+      "caro-board.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "27px",
+        "cssVar": "--nn-caro-board-cell",
+        "c": "NN_TK_CARO_BOARD_CELL"
+      },
+      "caro-board.piece-inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-caro-board-piece-inset",
+        "c": "NN_TK_CARO_BOARD_PIECE_INSET"
+      },
+      "caro-board.piece-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "3px",
+        "cssVar": "--nn-caro-board-piece-width",
+        "c": "NN_TK_CARO_BOARD_PIECE_WIDTH"
+      },
+      "caro-board.x": {
+        "type": "color",
+        "layer": "component",
+        "css": "#5AA9FF",
+        "cssVar": "--nn-caro-board-x",
+        "c": "NN_TK_CARO_BOARD_X"
+      },
+      "caro-board.o": {
+        "type": "color",
+        "layer": "component",
+        "css": "#F6F7F8",
+        "cssVar": "--nn-caro-board-o",
+        "c": "NN_TK_CARO_BOARD_O"
+      },
+      "caro-board.last.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#262B31",
+        "cssVar": "--nn-caro-board-last-bg",
+        "c": "NN_TK_CARO_BOARD_LAST_BG"
+      },
+      "caro-board.last.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-last-border",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER"
+      },
+      "caro-board.last.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-last-border-width",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER_WIDTH"
+      },
+      "caro-board.aim.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#5AA9FF",
+        "cssVar": "--nn-caro-board-aim-border",
+        "c": "NN_TK_CARO_BOARD_AIM_BORDER"
+      },
+      "caro-board.aim.line": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-aim-line",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE"
+      },
+      "caro-board.aim.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-aim-line-width",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE_WIDTH"
+      },
+      "caro-board.aim.opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-caro-board-aim-opacity",
+        "c": "NN_TK_CARO_BOARD_AIM_OPACITY"
+      },
+      "caro-board.win.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-caro-board-win-bg",
+        "c": "NN_TK_CARO_BOARD_WIN_BG"
+      },
+      "caro-board.win.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-caro-board-win-fg",
+        "c": "NN_TK_CARO_BOARD_WIN_FG"
       },
       "channel-tile.bg": {
         "type": "color",
@@ -15203,6 +15623,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-stroke-icon",
         "c": "NN_TK_STROKE_ICON"
       },
+      "stroke.piece": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "3px",
+        "cssVar": "--nn-stroke-piece",
+        "c": "NN_TK_STROKE_PIECE"
+      },
       "font.family": {
         "type": "fontFamily",
         "layer": "semantic",
@@ -15279,6 +15706,13 @@ window.DS_TOKENS = {
         "css": "0",
         "cssVar": "--nn-display-backlight-off",
         "c": "NN_TK_DISPLAY_BACKLIGHT_OFF"
+      },
+      "opacity.aim": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.6",
+        "cssVar": "--nn-opacity-aim",
+        "c": "NN_TK_OPACITY_AIM"
       },
       "opacity.state.hover": {
         "type": "number",
@@ -15909,6 +16343,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-layout-media-thumb",
         "c": "NN_TK_LAYOUT_MEDIA_THUMB"
+      },
+      "layout.board-cell": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "36px",
+        "cssVar": "--nn-layout-board-cell",
+        "c": "NN_TK_LAYOUT_BOARD_CELL"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -16784,6 +17225,125 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-calendar-disabled-opacity",
         "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
+      },
+      "caro-board.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-caro-board-bg",
+        "c": "NN_TK_CARO_BOARD_BG"
+      },
+      "caro-board.grid": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-caro-board-grid",
+        "c": "NN_TK_CARO_BOARD_GRID"
+      },
+      "caro-board.grid-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "1px",
+        "cssVar": "--nn-caro-board-grid-width",
+        "c": "NN_TK_CARO_BOARD_GRID_WIDTH"
+      },
+      "caro-board.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-caro-board-cell",
+        "c": "NN_TK_CARO_BOARD_CELL"
+      },
+      "caro-board.piece-inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-caro-board-piece-inset",
+        "c": "NN_TK_CARO_BOARD_PIECE_INSET"
+      },
+      "caro-board.piece-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "3px",
+        "cssVar": "--nn-caro-board-piece-width",
+        "c": "NN_TK_CARO_BOARD_PIECE_WIDTH"
+      },
+      "caro-board.x": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1A57A3",
+        "cssVar": "--nn-caro-board-x",
+        "c": "NN_TK_CARO_BOARD_X"
+      },
+      "caro-board.o": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-caro-board-o",
+        "c": "NN_TK_CARO_BOARD_O"
+      },
+      "caro-board.last.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-caro-board-last-bg",
+        "c": "NN_TK_CARO_BOARD_LAST_BG"
+      },
+      "caro-board.last.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-last-border",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER"
+      },
+      "caro-board.last.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-last-border-width",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER_WIDTH"
+      },
+      "caro-board.aim.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1A57A3",
+        "cssVar": "--nn-caro-board-aim-border",
+        "c": "NN_TK_CARO_BOARD_AIM_BORDER"
+      },
+      "caro-board.aim.line": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-aim-line",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE"
+      },
+      "caro-board.aim.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-aim-line-width",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE_WIDTH"
+      },
+      "caro-board.aim.opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-caro-board-aim-opacity",
+        "c": "NN_TK_CARO_BOARD_AIM_OPACITY"
+      },
+      "caro-board.win.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-caro-board-win-bg",
+        "c": "NN_TK_CARO_BOARD_WIN_BG"
+      },
+      "caro-board.win.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-caro-board-win-fg",
+        "c": "NN_TK_CARO_BOARD_WIN_FG"
       },
       "channel-tile.bg": {
         "type": "color",
@@ -20217,6 +20777,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-stroke-icon",
         "c": "NN_TK_STROKE_ICON"
       },
+      "stroke.piece": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "3px",
+        "cssVar": "--nn-stroke-piece",
+        "c": "NN_TK_STROKE_PIECE"
+      },
       "font.family": {
         "type": "fontFamily",
         "layer": "semantic",
@@ -20293,6 +20860,13 @@ window.DS_TOKENS = {
         "css": "0",
         "cssVar": "--nn-display-backlight-off",
         "c": "NN_TK_DISPLAY_BACKLIGHT_OFF"
+      },
+      "opacity.aim": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.6",
+        "cssVar": "--nn-opacity-aim",
+        "c": "NN_TK_OPACITY_AIM"
       },
       "opacity.state.hover": {
         "type": "number",
@@ -20923,6 +21497,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-layout-media-thumb",
         "c": "NN_TK_LAYOUT_MEDIA_THUMB"
+      },
+      "layout.board-cell": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "36px",
+        "cssVar": "--nn-layout-board-cell",
+        "c": "NN_TK_LAYOUT_BOARD_CELL"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -21798,6 +22379,125 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-calendar-disabled-opacity",
         "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
+      },
+      "caro-board.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-caro-board-bg",
+        "c": "NN_TK_CARO_BOARD_BG"
+      },
+      "caro-board.grid": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-caro-board-grid",
+        "c": "NN_TK_CARO_BOARD_GRID"
+      },
+      "caro-board.grid-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "1px",
+        "cssVar": "--nn-caro-board-grid-width",
+        "c": "NN_TK_CARO_BOARD_GRID_WIDTH"
+      },
+      "caro-board.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "36px",
+        "cssVar": "--nn-caro-board-cell",
+        "c": "NN_TK_CARO_BOARD_CELL"
+      },
+      "caro-board.piece-inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-caro-board-piece-inset",
+        "c": "NN_TK_CARO_BOARD_PIECE_INSET"
+      },
+      "caro-board.piece-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "3px",
+        "cssVar": "--nn-caro-board-piece-width",
+        "c": "NN_TK_CARO_BOARD_PIECE_WIDTH"
+      },
+      "caro-board.x": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1A57A3",
+        "cssVar": "--nn-caro-board-x",
+        "c": "NN_TK_CARO_BOARD_X"
+      },
+      "caro-board.o": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-caro-board-o",
+        "c": "NN_TK_CARO_BOARD_O"
+      },
+      "caro-board.last.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-caro-board-last-bg",
+        "c": "NN_TK_CARO_BOARD_LAST_BG"
+      },
+      "caro-board.last.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-last-border",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER"
+      },
+      "caro-board.last.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-last-border-width",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER_WIDTH"
+      },
+      "caro-board.aim.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1A57A3",
+        "cssVar": "--nn-caro-board-aim-border",
+        "c": "NN_TK_CARO_BOARD_AIM_BORDER"
+      },
+      "caro-board.aim.line": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-aim-line",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE"
+      },
+      "caro-board.aim.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-aim-line-width",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE_WIDTH"
+      },
+      "caro-board.aim.opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-caro-board-aim-opacity",
+        "c": "NN_TK_CARO_BOARD_AIM_OPACITY"
+      },
+      "caro-board.win.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-caro-board-win-bg",
+        "c": "NN_TK_CARO_BOARD_WIN_BG"
+      },
+      "caro-board.win.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-caro-board-win-fg",
+        "c": "NN_TK_CARO_BOARD_WIN_FG"
       },
       "channel-tile.bg": {
         "type": "color",
@@ -25231,6 +25931,13 @@ window.DS_TOKENS = {
         "cssVar": "--nn-stroke-icon",
         "c": "NN_TK_STROKE_ICON"
       },
+      "stroke.piece": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "3px",
+        "cssVar": "--nn-stroke-piece",
+        "c": "NN_TK_STROKE_PIECE"
+      },
       "font.family": {
         "type": "fontFamily",
         "layer": "semantic",
@@ -25307,6 +26014,13 @@ window.DS_TOKENS = {
         "css": "0",
         "cssVar": "--nn-display-backlight-off",
         "c": "NN_TK_DISPLAY_BACKLIGHT_OFF"
+      },
+      "opacity.aim": {
+        "type": "number",
+        "layer": "semantic",
+        "css": "0.6",
+        "cssVar": "--nn-opacity-aim",
+        "c": "NN_TK_OPACITY_AIM"
       },
       "opacity.state.hover": {
         "type": "number",
@@ -25937,6 +26651,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-layout-media-thumb",
         "c": "NN_TK_LAYOUT_MEDIA_THUMB"
+      },
+      "layout.board-cell": {
+        "type": "dimension",
+        "layer": "semantic",
+        "css": "27px",
+        "cssVar": "--nn-layout-board-cell",
+        "c": "NN_TK_LAYOUT_BOARD_CELL"
       },
       "layout.sheet-max-height": {
         "type": "number",
@@ -26812,6 +27533,125 @@ window.DS_TOKENS = {
         "css": "0.5",
         "cssVar": "--nn-calendar-disabled-opacity",
         "c": "NN_TK_CALENDAR_DISABLED_OPACITY"
+      },
+      "caro-board.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-caro-board-bg",
+        "c": "NN_TK_CARO_BOARD_BG"
+      },
+      "caro-board.grid": {
+        "type": "color",
+        "layer": "component",
+        "css": "#BCC1C7",
+        "cssVar": "--nn-caro-board-grid",
+        "c": "NN_TK_CARO_BOARD_GRID"
+      },
+      "caro-board.grid-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "1px",
+        "cssVar": "--nn-caro-board-grid-width",
+        "c": "NN_TK_CARO_BOARD_GRID_WIDTH"
+      },
+      "caro-board.cell": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "27px",
+        "cssVar": "--nn-caro-board-cell",
+        "c": "NN_TK_CARO_BOARD_CELL"
+      },
+      "caro-board.piece-inset": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "4px",
+        "cssVar": "--nn-caro-board-piece-inset",
+        "c": "NN_TK_CARO_BOARD_PIECE_INSET"
+      },
+      "caro-board.piece-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "3px",
+        "cssVar": "--nn-caro-board-piece-width",
+        "c": "NN_TK_CARO_BOARD_PIECE_WIDTH"
+      },
+      "caro-board.x": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1A57A3",
+        "cssVar": "--nn-caro-board-x",
+        "c": "NN_TK_CARO_BOARD_X"
+      },
+      "caro-board.o": {
+        "type": "color",
+        "layer": "component",
+        "css": "#15181C",
+        "cssVar": "--nn-caro-board-o",
+        "c": "NN_TK_CARO_BOARD_O"
+      },
+      "caro-board.last.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#ECEEF0",
+        "cssVar": "--nn-caro-board-last-bg",
+        "c": "NN_TK_CARO_BOARD_LAST_BG"
+      },
+      "caro-board.last.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-last-border",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER"
+      },
+      "caro-board.last.border-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-last-border-width",
+        "c": "NN_TK_CARO_BOARD_LAST_BORDER_WIDTH"
+      },
+      "caro-board.aim.border": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1A57A3",
+        "cssVar": "--nn-caro-board-aim-border",
+        "c": "NN_TK_CARO_BOARD_AIM_BORDER"
+      },
+      "caro-board.aim.line": {
+        "type": "color",
+        "layer": "component",
+        "css": "#707780",
+        "cssVar": "--nn-caro-board-aim-line",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE"
+      },
+      "caro-board.aim.line-width": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "2px",
+        "cssVar": "--nn-caro-board-aim-line-width",
+        "c": "NN_TK_CARO_BOARD_AIM_LINE_WIDTH"
+      },
+      "caro-board.aim.opacity": {
+        "type": "number",
+        "layer": "component",
+        "css": "0.6",
+        "cssVar": "--nn-caro-board-aim-opacity",
+        "c": "NN_TK_CARO_BOARD_AIM_OPACITY"
+      },
+      "caro-board.win.bg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#1F6FD1",
+        "cssVar": "--nn-caro-board-win-bg",
+        "c": "NN_TK_CARO_BOARD_WIN_BG"
+      },
+      "caro-board.win.fg": {
+        "type": "color",
+        "layer": "component",
+        "css": "#FFFFFF",
+        "cssVar": "--nn-caro-board-win-fg",
+        "c": "NN_TK_CARO_BOARD_WIN_FG"
       },
       "channel-tile.bg": {
         "type": "color",
@@ -30475,6 +31315,86 @@ window.DS_TOKENS = {
       "pass": true
     },
     {
+      "fg": "component.caro-board.x",
+      "bg": "component.caro-board.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 7.25,
+      "panel": 7.18,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.o",
+      "bg": "component.caro-board.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 16.6,
+      "panel": 16.3,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.x",
+      "bg": "component.caro-board.last.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 5.81,
+      "panel": 5.95,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.o",
+      "bg": "component.caro-board.last.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 13.3,
+      "panel": 13.5,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.last.border",
+      "bg": "component.caro-board.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 3.93,
+      "panel": 3.86,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.aim.border",
+      "bg": "component.caro-board.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 7.25,
+      "panel": 7.18,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.win.bg",
+      "bg": "component.caro-board.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 3.61,
+      "panel": 3.51,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.win.fg",
+      "bg": "component.caro-board.win.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "dark",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
       "fg": "component.chips.fg",
       "bg": "component.chips.bg",
       "layer": "component.chips.state-layer",
@@ -32542,6 +33462,86 @@ window.DS_TOKENS = {
       "theme": "light",
       "ratio": 5.86,
       "panel": 5.7,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.x",
+      "bg": "component.caro-board.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 7.15,
+      "panel": 7.2,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.o",
+      "bg": "component.caro-board.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 17.81,
+      "panel": 17.39,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.x",
+      "bg": "component.caro-board.last.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 6.15,
+      "panel": 6.28,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.o",
+      "bg": "component.caro-board.last.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 15.31,
+      "panel": 15.17,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.last.border",
+      "bg": "component.caro-board.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.53,
+      "panel": 4.51,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.aim.border",
+      "bg": "component.caro-board.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 7.15,
+      "panel": 7.2,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.win.bg",
+      "bg": "component.caro-board.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.94,
+      "panel": 4.95,
+      "pass": true
+    },
+    {
+      "fg": "component.caro-board.win.fg",
+      "bg": "component.caro-board.win.bg",
+      "min": 3,
+      "kind": "ui",
+      "theme": "light",
+      "ratio": 4.94,
+      "panel": 4.95,
       "pass": true
     },
     {

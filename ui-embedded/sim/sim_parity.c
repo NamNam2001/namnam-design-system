@@ -1065,6 +1065,7 @@ static void dialog_write(writer_t * w, const case_t * c)
 #include "nn_bubble.h"
 #include "nn_chips.h"
 #include "nn_media_action.h"
+#include "nn_caro_board.h"
 
 static size_t chat_cases(case_t *cases)
 {
@@ -1206,7 +1207,60 @@ static void media_write(writer_t *w, const case_t *c)
     fprintf(w->f, "}, \"inks\": {}");
 }
 
+static size_t one_case(case_t *cases)
+{
+    cases[0] = (case_t){ 0 };
+    return 1;
+}
+
+/* One board with everything a cell can show. */
+enum { BOARD_X = NN_CARO_CELL(2, 2), BOARD_O = NN_CARO_CELL(2, 5), BOARD_LAST = NN_CARO_CELL(5, 5), BOARD_WIN = NN_CARO_CELL(8, 3),
+       BOARD_AIM = NN_CARO_CELL(10, 9) };
+
+static lv_obj_t *board_create(lv_obj_t *screen, const case_t *c)
+{
+    LV_UNUSED(c);
+    nn_caro_state_t state = { .phase = NN_CARO_YOUR_TURN, .last = BOARD_LAST, .line = { BOARD_WIN }, .line_count = 1 };
+    state.cells[BOARD_X] = state.cells[BOARD_WIN] = NN_CARO_X;
+    state.cells[BOARD_O] = state.cells[BOARD_LAST] = NN_CARO_O;
+    lv_obj_t *board = nn_caro_board_create(screen);
+    nn_caro_board_set(board, &state);
+    nn_caro_board_aim(board, BOARD_AIM);
+    return board;
+}
+
+static void board_write(writer_t *w, const case_t *c)
+{
+    const nn_tokens_t *t = nn_ui_tokens();
+    lv_area_t a;
+    lv_obj_get_coords(c->obj, &a);
+    const int32_t pitch = t->caro_board_cell, middle = (pitch + t->caro_board_grid_width) / 2;
+    const int32_t inset = t->caro_board_piece_inset;
+    const struct {
+        const char *name;
+        int32_t cell, x, y;
+    } spots[] = {
+        { "board", 0, 5, 5 }, { "grid", 0, 0, 9 }, { "right edge", 14, pitch, 9 },
+        { "x", BOARD_X, middle, middle }, { "o", BOARD_O, inset + 1, middle }, { "inside o", BOARD_O, middle, middle },
+        { "last border", BOARD_LAST, t->caro_board_grid_width, middle }, { "last surface", BOARD_LAST, middle, middle },
+        { "win surface", BOARD_WIN, middle, 3 }, { "win piece", BOARD_WIN, middle, middle },
+        { "aim border", BOARD_AIM, 1, middle }, { "aim surface", BOARD_AIM, middle, 5 },
+        { "aim row", BOARD_AIM - 4, 6, middle }, { "aim column", BOARD_AIM - 2 * NN_CARO_SIZE, middle, 6 },
+    };
+    fprintf(w->f, "\"props\": { \"x\": %d, \"o\": %d, \"last\": %d, \"win\": %d, \"aim\": %d }, \"parts\": {",
+            BOARD_X, BOARD_O, BOARD_LAST, BOARD_WIN, BOARD_AIM);
+    w->first = true;
+    part(w, "root", c->obj, true);
+    fprintf(w->f, "}, \"samples\": {");
+    w->first = true;
+    for (size_t i = 0; i < sizeof(spots) / sizeof(*spots); i++)
+        sample(w, spots[i].name, true, a.x1 + spots[i].cell % NN_CARO_SIZE * pitch + spots[i].x,
+               a.y1 + spots[i].cell / NN_CARO_SIZE * pitch + spots[i].y);
+    fprintf(w->f, "}, \"inks\": {}");
+}
+
 static const widget_t widgets[] = {
+    { "caro-board", one_case, board_create, board_write, 0, 0, 1, true },
     { "video-card", tile_cases, media_part, media_write, 270, 220, 2, true },
     { "channel-tile", tile_cases, media_part, media_write, 270, 130, 2, true },
     { "chips", media_cases, media_part, media_write, 270, 100, 2, true },

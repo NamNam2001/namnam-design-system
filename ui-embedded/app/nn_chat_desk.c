@@ -191,6 +191,20 @@ static void launch_media(lv_event_t *event)
         NN_MODEL_MEDIA_KIND_TV : NN_MODEL_MEDIA_KIND_YT;
     nn_media_app_show(app->media, kind);
 }
+static void launch_caro(lv_event_t *event)
+{
+    app_t *app = lv_event_get_user_data(event);
+    nn_caro_app_show(app->caro);
+}
+
+/* The apps that cover the assistant. They are not destinations of nn_chatbot, so their buttons open them directly. */
+static const char *cover_name(const app_t *a, unsigned id)
+{
+    if (id == NN_CHAT_APP_YOUTUBE) return "YouTube";
+    if (id == NN_CHAT_APP_TV) return a->model.vi ? u8"Truy\u1ec1n h\u00ecnh" : "TV";
+    return tr(a, DESK_GAMES);
+}
+
 void nn_chat_launcher(app_t *a)
 {
     static const struct {
@@ -210,6 +224,7 @@ void nn_chat_launcher(app_t *a)
         {DESK_MUTE, u8"\ue04f", NN_CHAT_CONTROLS, 0},
         {BOT_CHAT, LV_SYMBOL_PLAY, NN_CHAT_BACK, 0},
         {BOT_CHAT, LV_SYMBOL_VIDEO, NN_CHAT_BACK, 0},
+        {BOT_CHAT, u8"\uea28", NN_CHAT_BACK, 0},
     };
     const nn_tokens_t *t = nn_ui_tokens();
     unsigned page = a->model.app_page, count = a->config.app_count;
@@ -236,13 +251,12 @@ void nn_chat_launcher(app_t *a)
         if (id >= NN_CHAT_APP_YOUTUBE) {
             b = nn_button_create(r);
             nn_button_set_variant(b, NN_BUTTON_VARIANT_SECONDARY);
-            nn_button_set_text(b, id == NN_CHAT_APP_YOUTUBE ? "YouTube" :
-                a->model.vi ? u8"Truy\u1ec1n h\u00ecnh" : "TV");
+            nn_button_set_text(b, cover_name(a, id));
             lv_obj_set_user_data(b, (void *)(uintptr_t)(id == NN_CHAT_APP_TV));
-            lv_obj_add_event_cb(b, launch_media, LV_EVENT_CLICKED, a);
+            lv_obj_add_event_cb(b, id == NN_CHAT_APP_GAMES ? launch_caro : launch_media, LV_EVENT_CLICKED, a);
         } else b = action(a, r, NULL, tr(a, items[id].key), items[id].event, items[id].index, true);
         /* A stacked icon leaves the full button width available for its label. */
-        lv_obj_move_to_index(words(b, items[id].icon, id >= NN_CHAT_APP_YOUTUBE ? TEXT : ICON), 0);
+        lv_obj_move_to_index(words(b, items[id].icon, id == NN_CHAT_APP_YOUTUBE || id == NN_CHAT_APP_TV ? TEXT : ICON), 0);
         lv_obj_t *label = lv_obj_get_child(b, -1);
         lv_label_set_max_lines(label, 2);
         lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);
@@ -434,14 +448,15 @@ static nn_swipe_owner_t owner(app_t *a, lv_obj_t *target, int32_t y)
     const nn_chatbot_t *s = &a->model;
     const lv_obj_t *media = a->media ? nn_media_app_root(a->media) : NULL;
     const lv_obj_t *player = a->media ? nn_player_lvgl_root(nn_media_app_player(a->media)) : NULL;
+    const lv_obj_t *caro = a->caro ? nn_caro_app_root(a->caro) : NULL;
     if (a->media && nn_media_app_editing(a->media) && !s->panel) return NN_SWIPE_IGNORE;
     if (a->field || s->confirm || !target) return NN_SWIPE_IGNORE;
     for (lv_obj_t *o = target; o; o = lv_obj_get_parent(o)) {
         if (nn_slider_is(o) || nn_toggle_is(o) || o == a->preferences || o == a->log || o == a->network_list)
             return NN_SWIPE_IGNORE;
         if (o == a->shade) return target == o ? NN_SWIPE_SHADE : NN_SWIPE_PANEL;
-        /* The media app keeps every contact except those from the top edge. */
-        if (o == media || o == player)
+        /* The media app and the game keep every contact except those from the top edge. */
+        if (o == media || o == player || o == caro)
             return y < nn_ui_tokens()->gesture_edge ? NN_SWIPE_TOP : NN_SWIPE_IGNORE;
         if (o == a->month_grid) return NN_SWIPE_MONTH;
         if (o == a->screen)

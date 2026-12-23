@@ -1,0 +1,63 @@
+/*
+ * CaroBoard widget (BEM block: caro-board). RFC 034. The 15 x 15 board of Caro.
+ *   Elements:  caro-board__cell (a cell with something in it), caro-board__piece, caro-board__line (row and column of the aim)
+ *   Data:      cell data-piece="x|o", data-mark="last|win|aim"
+ *   States (never in class names): aria-disabled="true" (nothing can be aimed at), :focus-visible;
+ *   data-state forces focused in specimens.
+ */
+.nn-caro-board {
+  --_side: calc(15 * var(--nn-caro-board-cell) + var(--nn-caro-board-grid-width));
+  position: relative; isolation: isolate; flex: none; box-sizing: border-box; width: var(--_side); height: var(--_side);
+  background:
+    repeating-linear-gradient(to right, var(--nn-caro-board-grid) 0 var(--nn-caro-board-grid-width), transparent 0 var(--nn-caro-board-cell)),
+    repeating-linear-gradient(to bottom, var(--nn-caro-board-grid) 0 var(--nn-caro-board-grid-width), transparent 0 var(--nn-caro-board-cell)),
+    var(--nn-caro-board-bg);
+  cursor: pointer; touch-action: none; user-select: none;
+}
+.nn-caro-board[aria-disabled='true'] { cursor: default; }
+.nn-caro-board:focus { outline: none; }
+.nn-caro-board:focus-visible, .nn-caro-board[data-state='focused'] {
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring); outline-offset: calc(-1 * var(--nn-stroke-focus));
+}
+/* The cell with the grid lines on all of its sides. Its surface also hides the lines of the aim behind a piece. */
+.nn-caro-board__cell {
+  position: absolute; box-sizing: border-box; pointer-events: none;
+  left: calc(var(--_column) * var(--nn-caro-board-cell)); top: calc(var(--_row) * var(--nn-caro-board-cell));
+  width: calc(var(--nn-caro-board-cell) + var(--nn-caro-board-grid-width));
+  height: calc(var(--nn-caro-board-cell) + var(--nn-caro-board-grid-width));
+  border: var(--nn-caro-board-grid-width) solid var(--nn-caro-board-grid); background: var(--nn-caro-board-bg);
+}
+.nn-caro-board__cell[data-piece='x'] { color: var(--nn-caro-board-x); }
+.nn-caro-board__cell[data-piece='o'] { color: var(--nn-caro-board-o); }
+.nn-caro-board__cell[data-mark='last'] {
+  background: var(--nn-caro-board-last-bg);
+  box-shadow: inset 0 0 0 var(--nn-caro-board-last-border-width) var(--nn-caro-board-last-border);
+}
+.nn-caro-board__cell[data-mark='win'] { background: var(--nn-caro-board-win-bg); color: var(--nn-caro-board-win-fg); }
+.nn-caro-board__cell[data-mark='aim'] {
+  z-index: 1; border-color: var(--nn-caro-board-aim-border);
+  box-shadow: inset 0 0 0 var(--nn-caro-board-last-border-width) var(--nn-caro-board-aim-border);
+}
+.nn-caro-board__cell[data-mark='aim'] > .nn-caro-board__piece { opacity: var(--nn-caro-board-aim-opacity); }
+/* The inset counts from the outer edge of the cell. A stroke is centred on its path, so the X starts half a width in. */
+.nn-caro-board__piece {
+  position: absolute; box-sizing: border-box; inset: calc(var(--nn-caro-board-piece-inset) - var(--nn-caro-board-grid-width));
+}
+.nn-caro-board__cell[data-piece='o'] > .nn-caro-board__piece {
+  border: var(--nn-caro-board-piece-width) solid; border-radius: var(--nn-radius-pill);
+}
+svg.nn-caro-board__piece {
+  --_start: calc(var(--nn-caro-board-piece-inset) - var(--nn-caro-board-grid-width) + var(--nn-caro-board-piece-width) / 2);
+  inset: var(--_start); width: calc(100% - 2 * var(--_start)); height: calc(100% - 2 * var(--_start)); overflow: visible;
+  stroke: currentcolor; stroke-width: var(--nn-caro-board-piece-width); stroke-linecap: round;
+}
+.nn-caro-board__line {
+  position: absolute; pointer-events: none; background: var(--nn-caro-board-aim-line);
+  --_middle: calc((var(--nn-caro-board-cell) + var(--nn-caro-board-grid-width) - var(--nn-caro-board-aim-line-width)) / 2);
+}
+.nn-caro-board__line[data-axis='row'] {
+  left: 0; right: 0; top: calc(var(--_row) * var(--nn-caro-board-cell) + var(--_middle)); height: var(--nn-caro-board-aim-line-width);
+}
+.nn-caro-board__line[data-axis='column'] {
+  top: 0; bottom: 0; left: calc(var(--_column) * var(--nn-caro-board-cell) + var(--_middle)); width: var(--nn-caro-board-aim-line-width);
+}

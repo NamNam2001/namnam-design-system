@@ -75,6 +75,33 @@
       'media.seek': 'Seek',
       'media.next': 'Next channel',
       'media.previous': 'Previous channel',
+      'desk.games': 'Games',
+      'caro.title': 'Caro',
+      'caro.loading': 'Opening the game',
+      'caro.yours': 'Your turn',
+      'caro.thinking': 'Machine is thinking',
+      'caro.won': 'You won',
+      'caro.lost': 'The machine won',
+      'caro.draw': 'Draw',
+      'caro.failed': 'Machine cannot play',
+      'caro.choose': 'Tap a cell to choose it',
+      'caro.confirm': 'Tap it again or press Play',
+      'caro.again': 'New game to play again',
+      'caro.retry': 'New game to try again',
+      'caro.play': 'Play',
+      'caro.undo': 'Undo',
+      'caro.new': 'New game',
+      'caro.level': 'Level',
+      'caro.easy': 'Easy',
+      'caro.medium': 'Medium',
+      'caro.hard': 'Hard',
+      'caro.wins': 'You won {n}',
+      'caro.losses': 'Machine won {n}',
+      'caro.leave': 'Leave this game?',
+      'caro.leaveBody': 'The board is cleared. The score stays.',
+      'caro.keep': 'Keep playing',
+      'caro.board': 'Board',
+      'caro.cell': 'Row {row}, column {column}',
       'desk.apps': 'Apps',
       'desk.controls': 'Quick controls',
       'desk.calendar': 'Calendar',
@@ -375,6 +402,33 @@
       'media.seek': 'Tua video',
       'media.next': 'Kênh tiếp theo',
       'media.previous': 'Kênh trước',
+      'desk.games': 'Trò chơi',
+      'caro.title': 'Cờ caro',
+      'caro.loading': 'Đang mở ván cờ',
+      'caro.yours': 'Đến lượt bạn',
+      'caro.thinking': 'Máy đang nghĩ',
+      'caro.won': 'Bạn thắng',
+      'caro.lost': 'Máy thắng',
+      'caro.draw': 'Hòa',
+      'caro.failed': 'Máy không chơi được',
+      'caro.choose': 'Chạm một ô để chọn',
+      'caro.confirm': 'Chạm lần nữa hoặc bấm Đánh',
+      'caro.again': 'Bấm Ván mới để chơi tiếp',
+      'caro.retry': 'Bấm Ván mới để thử lại',
+      'caro.play': 'Đánh',
+      'caro.undo': 'Đi lại',
+      'caro.new': 'Ván mới',
+      'caro.level': 'Mức độ',
+      'caro.easy': 'Dễ',
+      'caro.medium': 'Vừa',
+      'caro.hard': 'Khó',
+      'caro.wins': 'Bạn thắng {n}',
+      'caro.losses': 'Máy thắng {n}',
+      'caro.leave': 'Bỏ ván đang chơi?',
+      'caro.leaveBody': 'Bàn cờ sẽ được xóa. Tỉ số giữ nguyên.',
+      'caro.keep': 'Chơi tiếp',
+      'caro.board': 'Bàn cờ',
+      'caro.cell': 'Hàng {row}, cột {column}',
       'desk.apps': 'Ứng dụng',
       'desk.controls': 'Điều khiển nhanh',
       'desk.calendar': 'Lịch',
@@ -3351,5 +3405,84 @@
     return root;
   }
 
-  window.NN = { videoCard, channelTile, chips, mediaAction, duration, bubble, button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, idleFace, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
+  // ------------------------------------------------------------- CaroBoard (RFC 034)
+  /**
+   * cells: 225 of 'x', 'o' or null. last, aim: a cell or null. line: the winning cells. onTouch(type, x, y) reports
+   * press, move, release and cancel in cells from the top left. onStep(rows, columns) and onPlay() come from the keyboard.
+   */
+  function caroBoard({ cells = [], last = null, line = [], aim = null, disabled = false, label, state, onTouch, onStep, onPlay } = {}) {
+    const SIZE = 15;
+    const place = (cell) => `--_row:${Math.floor(cell / SIZE)};--_column:${cell % SIZE}`;
+    const root = el('div', { class: 'nn-caro-board', role: 'application', tabindex: '0',
+      'data-state': FORCED.includes(state) ? state : null });
+    const cross = () => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'nn-caro-board__piece');
+      for (const [y1, y2] of [['0', '100%'], ['100%', '0']]) {
+        const stroke = document.createElementNS(svg.namespaceURI, 'line');
+        for (const [name, value] of Object.entries({ x1: '0', x2: '100%', y1, y2 })) stroke.setAttribute(name, value);
+        svg.append(stroke);
+      }
+      return svg;
+    };
+    const shown = new Map(); // cell -> { key, node }: an update touches only the cells that look different.
+    function draw(cell, piece, mark) {
+      const key = piece ? `${piece} ${mark}` : null;
+      if ((shown.get(cell)?.key ?? null) === key) return;
+      shown.get(cell)?.node.remove();
+      shown.delete(cell);
+      if (!key) return;
+      const node = el('span', { class: 'nn-caro-board__cell', style: place(cell), 'data-piece': piece, 'data-mark': mark },
+        piece === 'x' ? cross() : el('span', { class: 'nn-caro-board__piece' }));
+      root.append(node);
+      shown.set(cell, { key, node });
+    }
+    const lines = ['row', 'column'].map((axis) => el('span', { class: 'nn-caro-board__line', 'data-axis': axis }));
+    root.update = (next = {}) => {
+      ({ cells, last, line, aim, disabled, label } = { cells, last, line, aim, disabled, label, ...next });
+      for (let cell = 0; cell < SIZE * SIZE; cell++) {
+        const mark = cell === aim ? 'aim' : line.includes(cell) ? 'win' : cell === last ? 'last' : null;
+        draw(cell, cell === aim ? 'x' : cells[cell] ?? null, mark);
+      }
+      if (aim === null) for (const node of lines) node.remove();
+      else {
+        for (const node of lines) node.style.cssText = place(aim);
+        root.prepend(...lines);
+      }
+      root.setAttribute('aria-disabled', String(disabled));
+      root.setAttribute('aria-label', [label, aim === null ? null : t('caro.cell',
+        { row: num(Math.floor(aim / SIZE) + 1), column: num(aim % SIZE + 1) })].filter(Boolean).join(' · '));
+    };
+    let pointer = null;
+    const report = (type, event) => {
+      const r = root.getBoundingClientRect();
+      const cell = parseFloat(getComputedStyle(root).getPropertyValue('--nn-caro-board-cell')) * r.width / root.offsetWidth;
+      onTouch?.(type, (event.clientX - r.left) / cell, (event.clientY - r.top) / cell);
+    };
+    root.addEventListener('pointerdown', (event) => {
+      if (pointer !== null || event.button !== 0) return;
+      pointer = event.pointerId;
+      root.setPointerCapture(pointer);
+      report('press', event);
+    });
+    root.addEventListener('pointermove', (event) => { if (event.pointerId === pointer) report('move', event); });
+    for (const [name, type] of [['pointerup', 'release'], ['pointercancel', 'cancel']]) {
+      root.addEventListener(name, (event) => {
+        if (event.pointerId !== pointer) return;
+        pointer = null;
+        report(type, event);
+      });
+    }
+    root.addEventListener('keydown', (event) => {
+      const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[event.key];
+      if (step) onStep?.(...step);
+      else if (event.key === 'Enter' || event.key === ' ') onPlay?.();
+      else return;
+      event.preventDefault();
+    });
+    root.update();
+    return root;
+  }
+
+  window.NN = { videoCard, channelTile, chips, mediaAction, caroBoard, duration, bubble, button, toggle, checkbox, slider, setpoint, stepper, input, keyboard, list, listItem, progress, spinner, skeleton, badge, statusDot, emptyState, segmented, navRail, deviceCard, statTile, sparkline, arc, dialog, sheet, picker, calendar, qrCode, qrEncode, banner, toast, statusBar, idleFace, command, bindOnOff, bindChoice, bindSetpoint, choice, icon, t, num, locale, MESSAGES };
 })();
