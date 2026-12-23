@@ -17,3 +17,4 @@ void test_finger(int32_t x, int32_t y, bool down);
 
 void test_media_video(void);
 void test_press(void);
+void test_scroll(void);

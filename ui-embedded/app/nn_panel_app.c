@@ -1,5 +1,5 @@
 #include "nn_panel_app.h"
-#include "nn_ui.h"
+#include "nn_parts.h"
 
 #include <stdio.h>
 #include <time.h>
@@ -181,8 +181,7 @@ nn_panel_app_t *nn_panel_app_create(lv_obj_t *screen, const nn_hal_t *hal, const
     app->content = column(frame);
     lv_obj_set_size(app->content, 0, lv_pct(100));
     lv_obj_set_flex_grow(app->content, 1);
-    lv_obj_set_scrollable(app->content, true);
-    lv_obj_set_scroll_dir(app->content, LV_DIR_VER);
+    nn_scrolls(app->content, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(app->content, LV_SCROLLBAR_MODE_OFF);
     lv_obj_set_style_pad_left(app->content, t->space_lg, LV_PART_MAIN);
     lv_obj_set_style_pad_right(app->content, t->space_lg, LV_PART_MAIN);

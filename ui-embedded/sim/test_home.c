@@ -119,6 +119,19 @@ static void tests(int32_t width, int32_t height, const nn_tokens_t *tokens)
         check(last.y2 < height && bar.y1 == 0 && lv_obj_get_scroll_y(content) > 0,
               "the compact grid scrolls its last area into view while the status bar stays fixed");
         lv_obj_scroll_to_y(content, 0, LV_ANIM_OFF);
+        lv_area_t left, right;
+        lv_obj_get_coords(first, &left);
+        lv_obj_get_coords(second, &right);
+        const int32_t x = (left.x2 + right.x1) / 2, y = (left.y1 + left.y2) / 2;
+        for(int32_t step = 0; step <= 4; step++) {
+            mock.touch = (nn_hal_touch_t){ x, y - 15 * step, true };
+            wait_ms(50);
+        }
+        wait_ms(200);
+        mock.touch.pressed = false;
+        wait_ms(100);
+        check(right.x1 > left.x2 + 1 && lv_obj_get_scroll_y(content) > 20, "a drag from between two areas scrolls Home");
+        lv_obj_scroll_to_y(content, 0, LV_ANIM_OFF);
     }
     nn_mock_hal_emit(&mock, (nn_hal_event_t){ .kind = NN_HAL_DEVICE_REPORT, .data.report = {
         .type = NN_MODEL_DEVICE_REPORT_TYPE, .device_id = "server-room.temp",

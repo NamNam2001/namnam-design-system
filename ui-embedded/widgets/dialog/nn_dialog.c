@@ -1,5 +1,6 @@
 #include "nn_dialog.h"
 #include "nn_button.h"
+#include "nn_parts.h"
 
 static struct {
     lv_style_t scrim, panel, header, icon, title, body, meta, actions;
@@ -296,8 +297,8 @@ lv_obj_t * nn_dialog_create(lv_obj_t * owner, lv_obj_t * opener, const nn_dialog
     const int32_t available_height = lv_display_get_vertical_resolution(display) - 2 * t->dialog_margin;
     lv_obj_set_style_max_width(panel, LV_MAX(1, available_width), LV_PART_MAIN);
     lv_obj_set_style_max_height(panel, LV_MAX(1, available_height), LV_PART_MAIN);
-    lv_obj_set_scrollable(panel, true);
-    lv_obj_set_scroll_dir(panel, LV_DIR_VER);
+    nn_scrolls(panel, LV_DIR_VER);
+    lv_obj_set_click_focusable(panel, false); /* Like the scrim: a tap leaves the focus on its button. */
     lv_obj_set_scrollbar_mode(panel, LV_SCROLLBAR_MODE_OFF);
     lv_obj_center(panel);
 

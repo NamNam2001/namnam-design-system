@@ -43,8 +43,7 @@ lv_obj_t *nn_chips_create(lv_obj_t *parent)
     nn_ui_register_styles(styles);
     lv_obj_t *o = nn_stack(parent, LV_FLEX_FLOW_ROW);
     lv_obj_add_style(o, st + ROW, 0);
-    lv_obj_set_scrollable(o, true);
-    lv_obj_set_scroll_dir(o, LV_DIR_HOR);
+    nn_scrolls(o, LV_DIR_HOR);
     lv_obj_set_scrollbar_mode(o, LV_SCROLLBAR_MODE_OFF);
     return o;
 }

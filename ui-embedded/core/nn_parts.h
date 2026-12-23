@@ -13,6 +13,14 @@ static inline lv_obj_t *nn_stack(lv_obj_t *parent, lv_flex_flow_t flow)
     lv_obj_set_flex_align(o, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     return o;
 }
+/* Lets a box scroll. LVGL looks for the list to scroll from the pressed object upwards, so the box takes the press too:
+ * otherwise a drag that starts in a gap between its children finds no list. */
+static inline void nn_scrolls(lv_obj_t *box, lv_dir_t dir)
+{
+    lv_obj_set_scrollable(box, true);
+    lv_obj_set_clickable(box, true);
+    lv_obj_set_scroll_dir(box, dir);
+}
 static inline lv_obj_t *nn_words(lv_obj_t *parent, const char *text, lv_style_t *style)
 {
     lv_obj_t *o = lv_label_create(parent);

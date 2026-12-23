@@ -1974,6 +1974,7 @@ int main(void)
     test_media_lifetime();
     test_media_video();
     test_press();
+    test_scroll();
     test_kept_popover();
     test_long_texts();
     test_late_title();
