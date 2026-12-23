@@ -12,4 +12,8 @@ size_t test_check_blocks(nn_player_lvgl_t *ui);
 void test_tap(lv_obj_t *obj);
 void test_tap_at(int32_t x, int32_t y);
 
+/* Puts the finger down or lifts it, and lets some time pass. */
+void test_finger(int32_t x, int32_t y, bool down);
+
 void test_media_video(void);
+void test_press(void);

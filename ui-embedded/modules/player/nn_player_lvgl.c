@@ -148,6 +148,7 @@ static void clean(nn_player_lvgl_t *ui, const lv_obj_t *keep)
     if (ui->popover != keep) nn_player_popover_forget(ui);
     ui->slider = ui->elapsed = ui->skip = NULL;
     ui->painted_skip = 0;
+    ui->late = false;
     nn_player_tv_forget(ui);
     nn_player_video_forget(ui);
 }
@@ -241,6 +242,16 @@ static void paint(nn_player_lvgl_t *ui, bool rebuild)
         }
         ui->painted_skip = ui->model.label;
     }
+}
+
+/* Paints the controls anew, or after the release: their buttons must outlive a press. */
+static bool postpone(nn_player_lvgl_t *ui, bool drawer)
+{
+    if (!nn_press_hold(&ui->hold)) return false;
+    ui->late = true;
+    /* It keeps its rows, but must let go of a list that was released. */
+    if (drawer && ui->drawer) nn_channel_drawer_refresh(ui->drawer);
+    return true;
 }
 
 static void placed(lv_obj_t *obj, const lv_area_t *rect)
@@ -383,7 +394,8 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
             ui->zoom = NULL;
         } else nn_ui_fade(ui->zoom, LV_OPA_COVER, LV_OPA_TRANSP, t.fade, &nn_ui_tokens()->motion_easing_standard, faded);
     }
-    bool rebuild = before.phase != ui->model.phase || before.controls_visible != ui->model.controls_visible ||
+    const bool stays = before.phase == NN_PLAYER_ACTIVE && ui->model.phase == NN_PLAYER_ACTIVE;
+    bool rebuild = ui->late || before.phase != ui->model.phase || before.controls_visible != ui->model.controls_visible ||
         before.overlay != ui->model.overlay || nn_player_banner(&before) != nn_player_banner(&ui->model) ||
         before.report.state != ui->model.report.state || (before.report.id && ui->model.report.id &&
             strcmp(before.report.id, ui->model.report.id)) ||
@@ -391,7 +403,11 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
         before.report.duration_ms != ui->model.report.duration_ms ||
         before.notice != ui->model.notice || ui->painted_middle != nn_player_middle(&ui->model, ui->now, t) ||
         ui->painted_spinner != nn_player_spinner(&ui->model, ui->now, t);
-    if (ui->model.phase != NN_PLAYER_ACTIVE || (before.report.id && strcmp(before.report.id, ui->model.report.id))) {
+    /* Read here: the id of before is overwritten below. */
+    const bool other = before.report.id && ui->model.report.id && strcmp(before.report.id, ui->model.report.id);
+    /* A drag on the position ends with the video it belongs to. Later it would move the new one. */
+    const bool seeking = other && ui->slider && lv_obj_has_state(ui->slider, LV_STATE_PRESSED);
+    if (ui->model.phase != NN_PLAYER_ACTIVE || other) {
         if (before.phase == NN_PLAYER_ACTIVE) nn_player_video_changed(ui);
     }
     if (event.kind == NN_PLAYER_REPORT && ui->model.report.id == event.report.id) {
@@ -399,6 +415,7 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
         ui->model.report.id = ui->report_id;
     }
     if (ui->model.overlay != before.overlay) nn_player_tv_opened(ui);
+    if (stays && rebuild && !seeking && postpone(ui, event.kind != NN_PLAYER_TICK)) rebuild = false;
     paint(ui, rebuild);
     if (intent.kind && !ui->adopting && ui->config.send) ui->config.send(ui->config.ctx, &intent);
 }
@@ -406,7 +423,9 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
 static void tick_player(lv_timer_t *timer)
 {
     nn_player_lvgl_t *ui = lv_timer_get_user_data(timer);
+    const bool held = nn_press_hold(&ui->hold); /* Every time, so that each press counts from its start. */
     dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_TICK });
+    if (ui->schedule_late && !held) nn_player_schedule_paint(ui);
     if (ui->tap_pending && ui->now >= ui->tap_at + timing().zoom) {
         ui->tap_pending = false;
         nn_player_lvgl_action(ui, NN_PLAYER_TOGGLE_CONTROLS, 0);
@@ -617,7 +636,7 @@ void nn_player_lvgl_set_notice(nn_player_lvgl_t *ui, nn_model_media_notice_kind_
 {
     const bool same = ui->model.notice == kind;
     dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_NOTICE, .notice = kind });
-    if (same && changed && kind != NN_MODEL_MEDIA_NOTICE_KIND_NONE) paint(ui, true);
+    if (same && changed && kind != NN_MODEL_MEDIA_NOTICE_KIND_NONE && !postpone(ui, false)) paint(ui, true);
 }
 
 lv_obj_t *nn_player_lvgl_drawer(nn_player_lvgl_t *ui) { return ui->drawer; }

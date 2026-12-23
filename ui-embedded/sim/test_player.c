@@ -1077,6 +1077,12 @@ lv_display_t *test_plane_open(lv_indev_t **input)
 unsigned test_plane_redraws(void) { return plane_flushes; }
 size_t test_check_blocks(nn_player_lvgl_t *ui) { return check_blocks(ui); }
 void test_tap(lv_obj_t *obj) { tap(obj); }
+void test_finger(int32_t x, int32_t y, bool down)
+{
+    touch.at = (lv_point_t){ x, y };
+    touch.down = down;
+    advance(60);
+}
 void test_tap_at(int32_t x, int32_t y) { swipe(x, y, y, 0); }
 
 /* Every handle ends in a letter that names its picture. Each picture has one colour. "a" has not arrived. */
@@ -1926,6 +1932,7 @@ int main(void)
     puts("ok   F21 lifetimes: refused and accepted lists, hidden state, another catalog, opening and reused pictures");
     test_media_lifetime();
     test_media_video();
+    test_press();
     test_kept_popover();
     test_long_texts();
     test_late_title();

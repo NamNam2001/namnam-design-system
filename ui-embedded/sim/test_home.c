@@ -36,6 +36,9 @@ static void check(bool value, const char *what)
 static void open_area(nn_model_id_t id, void *context) { (void)context; opened = id; }
 static void open_destination(nn_shell_destination_t next, void *context) { (void)context; destination = next; }
 
+/* A new object may get the address of the old one, so identity is counted and not compared. */
+static void count_delete(lv_event_t *event) { ++*(unsigned *)lv_event_get_user_data(event); }
+
 static void tap(nn_mock_hal_t *mock, lv_obj_t *object)
 {
     lv_obj_update_layout(object);
@@ -141,6 +144,34 @@ static void tests(int32_t width, int32_t height, const nn_tokens_t *tokens)
     lv_obj_t *alarm_button = lv_obj_get_child(lv_obj_get_child(nn_panel_app_shell(app)->bar, 1), 0);
     tap(&mock, alarm_button);
     check(destination == NN_SHELL_ALARMS, "the status bar sends Alarms navigation intent while offline");
+
+    lv_obj_t *banner = nn_panel_app_shell(app)->alarm.banner;
+    unsigned deleted = 0;
+    lv_obj_add_event_cb(banner, count_delete, LV_EVENT_DELETE, &deleted);
+    const size_t alarms_before = nn_panel_app_shell(app)->alarm.banner_count;
+    lv_area_t place;
+    lv_obj_update_layout(banner);
+    lv_obj_get_coords(banner, &place);
+    mock.touch = (nn_hal_touch_t){ (place.x1 + place.x2) / 2, (place.y1 + place.y2) / 2, true };
+    wait_ms(100);
+    nn_hal_event_t extra = { .kind = NN_HAL_ALARM, .data.alarm = {
+        .type = NN_MODEL_ALARM_EVENT_TYPE, .kind = NN_MODEL_ALARM_KIND_RAISE, .at = mock.now.at,
+        .has_id = true, .id = "filter", .has_level = true, .level = NN_MODEL_ALARM_LEVEL_WARNING,
+        .has_title = true, .title = { "Filter is due", NULL },
+    }};
+    nn_mock_hal_emit(&mock, extra);
+    nn_panel_app_poll(app, 30001);
+    check(nn_panel_app_shell(app)->alarm.banner && !deleted && nn_panel_app_shell(app)->alarm.count == alarms_before + 1,
+          "the banner outlives a press while another alarm arrives");
+    mock.touch.pressed = false;
+    wait_ms(100);
+    nn_mock_hal_advance(&mock, 1000);
+    nn_panel_app_poll(app, 30001);
+    check(nn_panel_app_shell(app)->alarm.banner_count == alarms_before + 1 && deleted == 1, "the banner counts the new alarm after the release");
+    extra.data.alarm.kind = NN_MODEL_ALARM_KIND_CLEAR;
+    extra.data.alarm.at = mock.now.at;
+    nn_mock_hal_emit(&mock, extra);
+
     nn_mock_hal_link(&mock, true);
     nn_panel_app_poll(app, 30001);
     check(nn_device_card_get_status(home->areas[1].card) == NN_DEVICE_CARD_STATUS_WARNING, "recovery reveals the live area status");

@@ -102,9 +102,11 @@ static void render_banner(nn_alarm_renderer_t *ui, nn_alarm_view_t view, bool vi
 {
     if(!ui->slots.banner_slot) return;
     const nn_alarm_condition_t *alarm = view.banner;
+    const bool held = nn_press_hold(&ui->hold);
     lv_obj_set_hidden(ui->slots.banner_slot, alarm == NULL);
-    if(alarm && ui->banner && !refresh && ui->count == view.count && same_condition(alarm, &ui->banner_snapshot, vi))
+    if(alarm && ui->banner && !refresh && ui->banner_count == view.count && same_condition(alarm, &ui->banner_snapshot, vi))
         return;
+    if(alarm && ui->banner && held) return;
     if(ui->banner) lv_obj_delete(ui->banner);
     if(!alarm) return;
     const bool critical = alarm->record.level == NN_MODEL_ALARM_LEVEL_CRITICAL;
@@ -121,6 +123,7 @@ static void render_banner(nn_alarm_renderer_t *ui, nn_alarm_view_t view, bool vi
         .on_action = ui->slots.open_alarms, .context = ui->slots.context,
     };
     ui->banner_snapshot = *alarm;
+    ui->banner_count = view.count;
     track(&ui->banner, nn_banner_create(ui->slots.banner_slot, &config));
 }
 

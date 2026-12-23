@@ -3,28 +3,21 @@
 #include "nn_chips.h"
 #include "nn_empty_state.h"
 
-#include <string.h>
-
-static const char *chip_words(lv_obj_t *chips, size_t index)
-{
-    lv_obj_t *pill = lv_obj_get_child(lv_obj_get_child(chips, (int32_t)index), 0);
-    return lv_label_get_text(lv_obj_get_child(pill, -1));
-}
-
 bool nn_tv_chips(lv_obj_t *chips, const nn_tv_groups_t *groups, bool vi, lv_event_cb_t click, void *context)
 {
-    bool same = lv_obj_get_child_count(chips) == NN_TV_FILTER_GROUPS + groups->count;
-    for (size_t i = 0; same && i < groups->count; i++)
-        same = !strcmp(chip_words(chips, NN_TV_FILTER_GROUPS + i), nn_tv_group_label(groups->names[i], vi));
-    if (same) return false;
-    lv_obj_clean(chips);
-    nn_chips_add(chips, vi ? u8"T\u1ea5t c\u1ea3" : "All", false);
-    nn_chips_add(chips, vi ? u8"Y\u00eau th\u00edch" : "Favourites", true);
-    for (size_t i = 0; i < groups->count; i++) nn_chips_add(chips, nn_tv_group_label(groups->names[i], vi), false);
-    const uint32_t count = lv_obj_get_child_count(chips);
-    for (uint32_t i = 0; i < count; i++)
-        lv_obj_add_event_cb(lv_obj_get_child(chips, (int32_t)i), click, LV_EVENT_CLICKED, context);
-    return true;
+    const size_t count = NN_TV_FILTER_GROUPS + groups->count;
+    bool changed = lv_obj_get_child_count(chips) != count;
+    for (size_t i = 0; i < count; i++) {
+        const char *label = i == NN_TV_FILTER_ALL ? vi ? u8"T\u1ea5t c\u1ea3" : "All" :
+            i == NN_TV_FILTER_FAVORITES ? vi ? u8"Y\u00eau th\u00edch" : "Favourites" :
+            nn_tv_group_label(groups->names[i - NN_TV_FILTER_GROUPS], vi);
+        bool added;
+        lv_obj_t *chip = nn_chips_put(chips, i, label, i == NN_TV_FILTER_FAVORITES ? NN_CHIPS_STAR : NULL, &added);
+        if (added) lv_obj_add_event_cb(chip, click, LV_EVENT_CLICKED, context);
+        changed |= added;
+    }
+    nn_chips_trim(chips, count);
+    return changed;
 }
 
 lv_obj_t *nn_tv_nothing(lv_obj_t *parent, size_t filter, bool vi)

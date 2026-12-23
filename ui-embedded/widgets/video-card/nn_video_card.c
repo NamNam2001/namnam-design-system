@@ -15,6 +15,21 @@ void nn_video_card_duration(char *buffer, size_t size, uint64_t ms)
     }
 }
 
+static const char *badge(char *buffer, size_t size, const nn_model_video_item_t *item, bool vi)
+{
+    if (item->live) return vi ? u8"Tr\u1ef1c ti\u1ebfp" : "LIVE";
+    if (!item->has_duration_s) return "";
+    nn_video_card_duration(buffer, size, item->duration_s * 1000);
+    return buffer;
+}
+
+void nn_video_card_set(lv_obj_t *card, const nn_model_video_item_t *item, bool vi)
+{
+    char text[24];
+    nn_media_card_set_text(card, item->title, item->channel);
+    nn_media_card_set_badge(card, badge(text, sizeof(text), item, vi));
+}
+
 lv_obj_t *nn_video_card_create(lv_obj_t *parent, int32_t width,
                               const nn_model_video_item_t *item, const lv_image_dsc_t *image, bool vi)
 {
@@ -24,8 +39,7 @@ lv_obj_t *nn_video_card_create(lv_obj_t *parent, int32_t width,
         t->video_card_image_bg, t->video_card_radius, t->video_card_padding, t->video_card_hit_area,
         LV_STATE_PRESSED, LV_STATE_FOCUS_KEY, LV_STATE_DISABLED
     };
-    char duration[24] = "";
-    if (item->has_duration_s) nn_video_card_duration(duration, sizeof(duration), item->duration_s * 1000);
+    char text[24];
     return nn_media_card_create(parent, width, image, LV_SYMBOL_PLAY, item->title, item->channel,
-                                item->live ? (vi ? u8"Tr\u1ef1c ti\u1ebfp" : "LIVE") : duration, 2, &s);
+                                badge(text, sizeof(text), item, vi), 2, &s);
 }

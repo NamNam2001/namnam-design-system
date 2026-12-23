@@ -2,6 +2,7 @@
 #pragma once
 #include "nn_channel_drawer.h"
 #include "nn_player_lvgl.h"
+#include "nn_press.h"
 
 #define NN_PLAYER_ICON_BACK u8"\ue5c4"
 
@@ -20,6 +21,9 @@ struct nn_player_lvgl {
     uint32_t tick;
     int tap_side, painted_skip;
     bool started_touch, tap_pending, painted_spinner, painted_middle, adopting;
+    /* The controls, or the schedule in its popover, are painted once the finger is up. */
+    nn_press_hold_t hold;
+    bool late, schedule_late;
 
     /* Reported by the host. */
     nn_model_media_device_t device;
@@ -40,6 +44,7 @@ struct nn_player_lvgl {
     char notice_title[481];
     uint64_t notice_position_ms;
     int notice_seconds;
+    nn_model_media_notice_kind_t painted_notice; /* What notice_line belongs to. */
     lv_obj_t *previous, *next, *autoplay, *notice_line; /* NULL while they are not painted. */
 };
 
@@ -88,6 +93,7 @@ void nn_player_video_changed(nn_player_lvgl_t *ui);
 /* changed: the same kind says something else, so it is painted again. */
 void nn_player_lvgl_set_notice(nn_player_lvgl_t *ui, nn_model_media_notice_kind_t kind, bool changed);
 /* The popovers, in nn_player_popover.c. */
+void nn_player_schedule_paint(nn_player_lvgl_t *ui);
 void nn_player_popover_paint(nn_player_lvgl_t *ui);
 void nn_player_popover_forget(nn_player_lvgl_t *ui);
 void nn_player_popover_refresh(nn_player_lvgl_t *ui);

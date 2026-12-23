@@ -119,7 +119,9 @@ static const nn_model_channel_catalog_t *player_channels(void *context)
 
 static const lv_image_dsc_t *player_image(void *context, nn_model_image_handle_t handle) { return image(context, handle); }
 
-static void draw(nn_media_app_t *app);
+/* A card that lives on in a new list, at its index there. card is NULL for none. */
+typedef struct { lv_obj_t *card; size_t index; } kept_t;
+static void draw(nn_media_app_t *app, kept_t kept);
 static void load(nn_media_app_t *app);
 
 static size_t item_count(const nn_media_app_t *app)
@@ -247,13 +249,15 @@ static void build_chips(nn_media_app_t *app)
 {
     if (!app->chips) return;
     if (app->kind == NN_MODEL_MEDIA_KIND_YT) {
-        lv_obj_clean(app->chips);
-        nn_chips_add(app->chips, copy(app, "Suggested", u8"G\u1ee3i \u00fd"), false);
-        nn_chips_add_icon(app->chips, copy(app, "Recent", u8"Xem g\u1ea7n \u0111\u00e2y"), ICON_RECENT);
-        for (size_t i = 0; i < app->topic_count; i++) nn_chips_add(app->chips, app->topics[i].title, false);
-        const uint32_t count = lv_obj_get_child_count(app->chips);
-        for (uint32_t i = 0; i < count; i++)
-            lv_obj_add_event_cb(lv_obj_get_child(app->chips, (int32_t)i), choose_filter, LV_EVENT_CLICKED, app);
+        const size_t count = CHIP_TOPICS + app->topic_count;
+        for (size_t i = 0; i < count; i++) {
+            const char *label = i == CHIP_SUGGESTED ? copy(app, "Suggested", u8"G\u1ee3i \u00fd") :
+                i == CHIP_RECENT ? copy(app, "Recent", u8"Xem g\u1ea7n \u0111\u00e2y") : app->topics[i - CHIP_TOPICS].title;
+            bool added;
+            lv_obj_t *chip = nn_chips_put(app->chips, i, label, i == CHIP_RECENT ? ICON_RECENT : NULL, &added);
+            if (added) lv_obj_add_event_cb(chip, choose_filter, LV_EVENT_CLICKED, app);
+        }
+        nn_chips_trim(app->chips, count);
         nn_chips_select(app->chips, topic_chip(app));
         return;
     }
@@ -312,7 +316,7 @@ static void load(nn_media_app_t *app)
     if (app->keys) lv_obj_add_flag(app->keys, LV_OBJ_FLAG_HIDDEN);
     app->state = NN_MEDIA_CATALOG_LOADING;
     app->topic_gone = false;
-    draw(app);
+    draw(app, (kept_t){0});
     if (app->kind == NN_MODEL_MEDIA_KIND_YT && app->chips) {
         nn_chips_select(app->chips, topic_chip(app));
         if (!*query(app)) {
@@ -407,11 +411,40 @@ static int32_t card_width(const nn_media_app_t *app)
             (COLUMNS - 1) * lv_obj_get_style_pad_column(app->results, 0)) / COLUMNS;
 }
 
-static void draw(nn_media_app_t *app)
+static const char *item_id(const nn_model_video_feed_t *feed, const nn_model_channel_catalog_t *channels, size_t index)
+{
+    return feed ? feed->items[index].id : channels->channels[index].id;
+}
+
+/* The card under a finger, if its video or channel is in the next list too. LVGL would drop the tap with the card. Call
+ * it while the old list can still be read. Exactly one list is given. */
+static kept_t pressed_card(const nn_media_app_t *app, const nn_model_video_feed_t *feed,
+                           const nn_model_channel_catalog_t *channels)
+{
+    const size_t count = item_count(app), next = feed ? feed->items_count : channels->channels_count;
+    for (size_t i = 0; i < count; i++) {
+        lv_obj_t *card = lv_obj_get_child(app->results, (int32_t)i);
+        if (!lv_obj_has_state(card, LV_STATE_PRESSED)) continue;
+        const char *id = item_id(feed ? &app->feed : NULL, &app->channels, i);
+        for (size_t j = 0; j < next; j++) if (!strcmp(id, item_id(feed, channels, j))) return (kept_t){ card, j };
+        break;
+    }
+    return (kept_t){0};
+}
+
+static void clear_results(nn_media_app_t *app, const lv_obj_t *keep)
+{
+    for (int32_t i = (int32_t)lv_obj_get_child_count(app->results) - 1; i >= 0; i--) {
+        lv_obj_t *child = lv_obj_get_child(app->results, i);
+        if (child != keep) lv_obj_delete(child);
+    }
+}
+
+static void draw(nn_media_app_t *app, kept_t kept)
 {
     const nn_tokens_t *t = nn_ui_tokens();
     nn_player_lvgl_forget_source(app->player);
-    lv_obj_clean(app->results);
+    clear_results(app, kept.card);
     app->nothing = NULL;
     lv_obj_scroll_to_y(app->results, 0, LV_ANIM_OFF);
     if (app->state != NN_MEDIA_CATALOG_LOADING && app->state != NN_MEDIA_CATALOG_READY) {
@@ -441,19 +474,22 @@ static void draw(nn_media_app_t *app)
             lv_obj_set_style_radius(item, t->radius_md, 0);
             continue;
         }
-        lv_obj_t *card;
+        lv_obj_t *card = kept.card && kept.index == i ? kept.card : NULL;
+        const bool added = !card;
+        if (card) lv_obj_move_to_index(card, (int32_t)i);
         if (tv) {
             const nn_model_channel_t *item = app->channels.channels + i;
-            card = nn_channel_tile_create(app->results, NN_CHANNEL_TILE_LAYOUT_CARD);
+            if (added) card = nn_channel_tile_create(app->results, NN_CHANNEL_TILE_LAYOUT_CARD);
             lv_obj_set_width(card, width);
             fill_tile(app, card, item);
             set_logo(app, card, item, true);
         } else {
             const nn_model_video_item_t *item = app->feed.items + i;
-            card = nn_video_card_create(app->results, width, item, NULL, app->config.vi);
+            if (added) card = nn_video_card_create(app->results, width, item, NULL, app->config.vi);
+            else nn_video_card_set(card, item, app->config.vi);
             set_thumb(app, card, item, false);
         }
-        lv_obj_add_event_cb(card, open_item, LV_EVENT_CLICKED, app);
+        if (added) lv_obj_add_event_cb(card, open_item, LV_EVENT_CLICKED, app);
     }
     if (tv_list(app)) apply_filter(app);
     refresh_watched(app);
@@ -607,6 +643,8 @@ static bool accept_channels(nn_media_app_t *app, nn_media_catalog_state_t state,
     const bool shown = app->results && app->kind == NN_MODEL_MEDIA_KIND_TV;
     /* The ids of the old list must still be readable here. */
     const bool in_place = ready && tv_list(app) && same_channels(&app->channels, next);
+    const bool same_status = shown && !ready && state == app->state; /* Its Retry may be under a finger. */
+    const kept_t kept = ready && tv_list(app) ? pressed_card(app, NULL, next) : (kept_t){0};
     app->channels = ready ? *next : (nn_model_channel_catalog_t){0};
     app->channels_known = state != NN_MEDIA_CATALOG_LOADING;
     if (shown) app->state = state;
@@ -617,8 +655,8 @@ static bool accept_channels(nn_media_app_t *app, nn_media_catalog_state_t state,
         for (size_t i = 0; i < app->channels.channels_count; i++)
             set_logo(app, lv_obj_get_child(app->results, (int32_t)i), app->channels.channels + i, false);
         apply_filter(app);
-    } else if (shown) {
-        draw(app);
+    } else if (shown && !same_status) {
+        draw(app, kept);
     }
     return true;
 }
@@ -642,10 +680,13 @@ static void accept_videos(nn_media_app_t *app, nn_media_catalog_state_t state, c
     const nn_model_video_feed_t feed = next ? *next : (nn_model_video_feed_t){0};
     /* The old list must still be readable here. */
     const bool in_place = item_count(app) && state == NN_MEDIA_CATALOG_READY && same_videos(&app->feed, &feed);
+    const bool same_status = state != NN_MEDIA_CATALOG_READY && state == app->state;
+    const kept_t kept = state == NN_MEDIA_CATALOG_READY ? pressed_card(app, &feed, NULL) : (kept_t){0};
     app->state = state;
     app->feed = feed;
+    if (same_status) return;
     if (!in_place) {
-        draw(app);
+        draw(app, kept);
         return;
     }
     for (size_t i = 0; i < feed.items_count; i++)

@@ -242,9 +242,8 @@ void nn_player_lvgl_set_schedule(nn_player_lvgl_t *ui, const char *id, nn_player
     if (ui->model.overlay != NN_PLAYER_OVERLAY_SCHEDULE || !id || strcmp(id, ui->model.report.id)) return;
     ui->schedule_state = state;
     ui->schedule = schedule ? *schedule : (nn_model_tv_schedule_t){0};
-    if (ui->popover) lv_obj_delete(ui->popover);
-    nn_player_popover_forget(ui);
-    nn_player_popover_paint(ui);
+    if (nn_press_hold(&ui->hold)) ui->schedule_late = true;
+    else nn_player_schedule_paint(ui);
 }
 
 void nn_player_lvgl_image_ready(nn_player_lvgl_t *ui, nn_model_image_handle_t handle)

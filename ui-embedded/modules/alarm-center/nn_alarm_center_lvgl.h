@@ -3,6 +3,7 @@
 
 #include "nn_alarm_center.h"
 #include "lvgl.h"
+#include "nn_press.h"
 
 typedef void (*nn_alarm_intent_t)(nn_model_id_t id, void *context);
 typedef void (*nn_alarm_time_t)(char *text, size_t capacity, nn_model_timestamp_t at, void *context);
@@ -26,6 +27,8 @@ typedef struct {
     nn_alarm_condition_t banner_snapshot;
     size_t waiting;
     size_t count;
+    size_t banner_count;
+    nn_press_hold_t hold; /* Of the banner, which has a button. The next render tries again. */
     uint64_t history_revision;
     bool vi;
     bool rendered;

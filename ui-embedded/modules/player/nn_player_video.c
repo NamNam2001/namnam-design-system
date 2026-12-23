@@ -154,6 +154,7 @@ static void paint_notice(nn_player_lvgl_t *ui)
     const nn_tokens_t *t = nn_ui_tokens();
     const bool resumed = ui->model.notice == NN_MODEL_MEDIA_NOTICE_KIND_RESUMED;
     const bool next = ui->model.notice == NN_MODEL_MEDIA_NOTICE_KIND_NEXT;
+    ui->painted_notice = ui->model.notice;
     lv_obj_t *box = nn_stack(ui->controls, LV_FLEX_FLOW_ROW);
     lv_obj_add_flag(box, LV_OBJ_FLAG_CLICKABLE); /* A tap beside the button must not reach the picture. */
     lv_obj_set_width(box, LV_SIZE_CONTENT);
@@ -272,7 +273,7 @@ void nn_player_lvgl_notice(nn_player_lvgl_t *ui, const nn_model_media_notice_t *
     ui->notice_position_ms = notice ? notice->position_ms : 0;
     ui->notice_seconds = notice ? (int)notice->seconds : 0;
     nn_player_lvgl_set_notice(ui, kind, other);
-    if (ui->notice_line) refresh_notice(ui);
+    if (ui->notice_line && ui->painted_notice == kind) refresh_notice(ui);
 }
 
 bool nn_player_lvgl_set_next(nn_player_lvgl_t *ui, const char *id, nn_player_list_state_t state,

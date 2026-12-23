@@ -344,8 +344,16 @@ void nn_player_popover_paint(nn_player_lvgl_t *ui)
     else paint_schedule(ui);
 }
 
+void nn_player_schedule_paint(nn_player_lvgl_t *ui)
+{
+    if (ui->popover) lv_obj_delete(ui->popover);
+    nn_player_popover_forget(ui);
+    nn_player_popover_paint(ui);
+}
+
 void nn_player_popover_forget(nn_player_lvgl_t *ui)
 {
+    ui->schedule_late = false;
     ui->popover = ui->mute = ui->sleep = ui->sleep_left = ui->schedule_title = NULL;
     ui->level[0] = ui->level[1] = ui->readout[0] = ui->readout[1] = NULL;
 }

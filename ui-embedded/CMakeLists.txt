@@ -41,6 +41,7 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/core/nn_ui.c
     ${NN_UI_ROOT}/core/nn_font_clock_88.c
     ${NN_UI_ROOT}/core/nn_audit.c
+    ${NN_UI_ROOT}/core/nn_press.c
     ${NN_UI_ROOT}/app/nn_hal_lvgl.c
     ${NN_UI_ROOT}/app/nn_chat_app.c
     ${NN_UI_ROOT}/app/nn_media_app.c

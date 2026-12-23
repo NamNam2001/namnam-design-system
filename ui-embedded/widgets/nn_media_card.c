@@ -64,6 +64,14 @@ void nn_media_card_set_image(lv_obj_t *card, const lv_image_dsc_t *image, const 
     nn_media_plate_set_image(nn_media_card_image(card), image, glyph);
 }
 
+void nn_media_card_set_text(lv_obj_t *card, const char *title, const char *meta)
+{
+    lv_obj_t *body = lv_obj_get_child(card, 1), *detail = lv_obj_get_child(body, 1);
+    lv_label_set_text(lv_obj_get_child(body, 0), title);
+    lv_label_set_text(detail, meta ? meta : "");
+    lv_obj_set_hidden(detail, !meta || !*meta);
+}
+
 void nn_media_card_set_badge(lv_obj_t *card, const char *badge)
 {
     lv_obj_t *plate = nn_media_card_image(card), *chip = tagged(plate, (void *)nn_media_card_set_badge);
@@ -152,16 +160,13 @@ lv_obj_t *nn_media_card_create(lv_obj_t *parent, int32_t width,
     lv_obj_set_style_text_color(heading, nn_color(s->fg), 0);
     lv_label_set_long_mode(heading, LV_LABEL_LONG_MODE_DOTS);
     lv_label_set_max_lines(heading, lines);
-    lv_label_set_text(heading, title);
 
-    if (meta && meta[0]) {
-        lv_obj_t *detail = lv_label_create(body);
-        lv_obj_set_width(detail, lv_pct(100));
-        lv_obj_set_style_text_font(detail, nn_content_font(t->type_caption_size, t->font_weight_regular), 0);
-        lv_obj_set_style_text_color(detail, nn_color(s->meta), 0);
-        lv_label_set_long_mode(detail, LV_LABEL_LONG_MODE_DOTS);
-        lv_label_set_max_lines(detail, 1);
-        lv_label_set_text(detail, meta);
-    }
+    lv_obj_t *detail = lv_label_create(body);
+    lv_obj_set_width(detail, lv_pct(100));
+    lv_obj_set_style_text_font(detail, nn_content_font(t->type_caption_size, t->font_weight_regular), 0);
+    lv_obj_set_style_text_color(detail, nn_color(s->meta), 0);
+    lv_label_set_long_mode(detail, LV_LABEL_LONG_MODE_DOTS);
+    lv_label_set_max_lines(detail, 1);
+    nn_media_card_set_text(card, title, meta);
     return card;
 }
