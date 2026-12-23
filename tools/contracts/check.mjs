@@ -227,6 +227,18 @@ for (const intent of [{ type: 'MEDIA_TUNE', id: 'vtv1' }, { type: 'MEDIA_LAST_CH
   { type: 'MEDIA_FAVORITE', id: 'vtv1', favorite: true }, { type: 'MEDIA_VOLUME', value: 40 }, { type: 'MEDIA_MUTE', muted: true },
   { type: 'MEDIA_BRIGHTNESS', value: 80 }, { type: 'MEDIA_SLEEP', minutes: 30 }, { type: 'MEDIA_SCHEDULE', id: 'vtv1' },
   { type: 'MEDIA_QUICK_CONTROLS' }]) valid(intent);
+equal(matches(schema.$defs.VideoTopics, { topics: [{ id: 'music', title: 'Music' }] }), true, 'The host names the topics');
+equal(matches(schema.$defs.VideoTopics, { topics: Array(9).fill({ id: 'music', title: 'Music' }) }), false, 'At most 8 topics');
+equal(matches(schema.$defs.VideoTopic, { id: '@recent', title: 'Recent' }), false, 'The recent list is not a topic of the host');
+equal(matches(schema.$defs.VideoState, { autoplay: true, previous: false, next: true }), true, 'State of the queue');
+const notice = { kind: 'next', title: 'Coffee', position_ms: 0, seconds: 5 };
+equal(matches(schema.$defs.MediaNotice, notice), true, 'A notice counts down');
+equal(matches(schema.$defs.MediaNotice, { ...notice, kind: 'later' }), false, 'Kinds of notice are fixed');
+for (const intent of [{ type: 'MEDIA_TOPIC', topic: '' }, { type: 'MEDIA_TOPIC', topic: '@recent' }, { type: 'MEDIA_TOPIC', topic: 'music' },
+  { type: 'MEDIA_VIDEO_STEP', step: -1 }, { type: 'MEDIA_PLAY', id: video.id }, { type: 'MEDIA_NEXT_LIST', id: video.id },
+  { type: 'MEDIA_AUTOPLAY', on: false }, { type: 'MEDIA_CANCEL_NEXT' }, { type: 'MEDIA_STILL_WATCHING' }]) valid(intent);
+equal(matches(schema, { type: 'MEDIA_VIDEO_STEP', step: 2 }), false, 'One video at a time');
+equal(matches(schema, { type: 'MEDIA_PLAY', id: '' }), false, 'A video is played by its id');
 equal(matches(schema, { type: 'MEDIA_TUNE', id: '' }), false, 'A channel is tuned by its id');
 equal(matches(schema, { type: 'MEDIA_VOLUME', value: 101 }), false, 'Volume is a percentage');
 valid({ kind: 'tv', id: 'vtv1', state: 'playing', position_ms: 0, duration_ms: null, buffering: false, error_code: null });

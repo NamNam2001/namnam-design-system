@@ -1,5 +1,6 @@
 /* TV: filter row, three columns of tiles, player actions, banner, drawer and popovers. */
 .nn-media__chips { padding:var(--nn-space-2xs) var(--nn-space-md) 0; min-width:0; }
+.nn-media__catalog[data-kind='yt'] > .nn-media__chips { padding-top:0; }
 .nn-media__banner {
   position:absolute; isolation:isolate; top:var(--nn-space-lg); left:var(--nn-space-lg); max-width:60%;
   display:flex; align-items:center; gap:var(--nn-space-md); padding:var(--nn-space-xs) var(--nn-space-md);
@@ -24,6 +25,9 @@
   right:var(--nn-space-md); bottom:calc(var(--nn-media-action-height) + 3 * var(--nn-space-xs));
   display:grid; gap:var(--nn-space-xs); padding:var(--nn-space-xs) var(--nn-space-md);
   border:var(--nn-stroke-border) solid var(--nn-border-default); border-radius:var(--nn-radius-md);
+}
+.nn-media__overlay:has(.nn-media__position) .nn-media__popover {
+  bottom:calc(var(--nn-media-action-height) + var(--nn-control-height-sm) + 2 * var(--nn-space-xs));
 }
 .nn-media__popover > .nn-list-item { padding-inline:0; }
 .nn-media__line { display:flex; align-items:center; gap:var(--nn-space-sm); min-width:0; min-height:var(--nn-type-title-line-height); }

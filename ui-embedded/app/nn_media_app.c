@@ -10,7 +10,6 @@
 #include "nn_parts.h"
 #include "nn_tv_parts.h"
 #include "nn_video_card.h"
-#include "nn_video_row.h"
 #include <string.h>
 
 enum { QUERY_CHARS = 100, ID_BYTES = 480, COLUMNS = 3, LOADING_TILES = 9, SECONDS_PER_MINUTE = 60,
@@ -774,7 +773,7 @@ void nn_media_app_notice(nn_media_app_t *app, const nn_model_media_notice_t *not
     nn_player_lvgl_notice(app->player, notice);
 }
 
-void nn_media_app_row_image_size(int32_t *width, int32_t *height) { nn_video_row_image_size(width, height); }
+void nn_media_app_row_image_size(int32_t *width, int32_t *height) { nn_video_card_row_image_size(width, height); }
 
 bool nn_media_app_filter(nn_media_app_t *app, size_t index)
 {

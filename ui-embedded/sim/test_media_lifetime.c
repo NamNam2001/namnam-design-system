@@ -5,7 +5,7 @@
 #include "nn_channel_drawer.h"
 #include "nn_channel_tile.h"
 #include "nn_media_app.h"
-#include "nn_video_row.h"
+#include "nn_video_card.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -180,7 +180,7 @@ static bool current_picture(const lv_image_dsc_t *shown, bool row)
 {
     list_t *const lists[] = { host.channels, host.feed, host.next };
     int32_t width, height;
-    nn_video_row_image_size(&width, &height);
+    nn_video_card_row_image_size(&width, &height);
     for (size_t i = 0; i < 3; i++) for (int letter = 1; lists[i] && letter < LETTERS; letter++) {
         if (shown == lists[i]->pictures + letter) return true;
         if (row && (shown->header.w == (uint32_t)nn_channel_tile_image_size(NN_CHANNEL_TILE_LAYOUT_ROW) ||

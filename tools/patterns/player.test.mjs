@@ -51,7 +51,8 @@ assert.equal(player.report.state, 'paused');
 now += times.controls;
 send('tick');
 assert.equal(player.controls_visible, true);
-assert.equal(send('step', { direction: 1 }), null);
+assert.deepEqual(send('step', { direction: 1 }), { type: 'MEDIA_VIDEO_STEP', step: 1 });
+assert.equal(send('swipe', { direction: 1 }), null);
 assert.equal(send('seek', { position_ms: -100 }).position_ms, 0);
 assert.equal(send('seek', { position_ms: 300000 }).position_ms, 213000);
 assert.equal(send('seek', { position_ms: NaN }), null);
@@ -201,6 +202,76 @@ assert.equal(player.overlay, 'volume');
 send('close', { sourceVisible: false });
 later(times.fade);
 
+// The buttons in the middle: ready to play or pause, and nothing else there.
+send('open', { kind: 'yt', id: 'coffeeVN001', source_rect });
+assert.equal(playerView().middle, false);
+report('playing');
+assert.equal(playerView().middle, true);
+show('volume');
+assert.equal(playerView().middle, false);
+send('toggle-controls');
+send('toggle-controls');
+assert.equal(playerView().middle, false);
+
+// Taps in a row add up. A tap the other way starts over.
+assert.deepEqual([1, 1, 1].map((direction) => send('skip', { direction }).delta_ms), [10000, 10000, 10000]);
+assert.equal(player.label, 30);
+send('skip', { direction: -1 });
+assert.equal(player.label, -10);
+later(times.label);
+send('skip', { direction: -1 });
+assert.equal(player.label, -10);
+
+// The drawer asks for its list, closes by a choice, and asks again when the video changes under it.
+assert.deepEqual(show('next'), { type: 'MEDIA_NEXT_LIST', id: 'coffeeVN001' });
+later(times.controls * 3);
+assert.deepEqual([player.overlay, playerView().bars, playerView().middle], ['next', false, false]);
+assert.deepEqual(report('switching', { id: 'gardenVN001' }), { type: 'MEDIA_NEXT_LIST', id: 'gardenVN001' });
+assert.deepEqual([player.overlay, player.label, playerView().banner], ['next', 0, false]);
+assert.equal(request({ type: 'MEDIA_PLAY', id: 'gardenVN001' }), null);
+assert.equal(request({ type: 'MEDIA_PLAY' }), null);
+assert.equal(player.overlay, 'next');
+assert.equal(request({ type: 'MEDIA_PLAY', id: 'riverVN0001' }).id, 'riverVN0001');
+assert.deepEqual([player.overlay, player.controls_visible], [null, true]);
+report('playing', { id: 'coffeeVN001' });
+assert.equal(player.report.id, 'gardenVN001');
+report('playing');
+assert.equal(request({ type: 'MEDIA_AUTOPLAY', on: false }).on, false);
+assert.equal(request({ type: 'MEDIA_AUTOPLAY' }), null);
+assert.equal(request({ type: 'MEDIA_SLEEP', minutes: 30 }).minutes, 30);
+
+// A notice goes with its own button and with the video.
+const notice = (kind) => send('notice', { notice: kind });
+assert.equal(request({ type: 'MEDIA_CANCEL_NEXT' }), null);
+notice('resumed');
+assert.deepEqual([player.notice, playerView().middle], ['resumed', true]);
+notice('next');
+assert.equal(playerView().middle, false);
+assert.equal(request({ type: 'MEDIA_STILL_WATCHING' }), null);
+assert.equal(player.notice, 'next');
+assert.equal(request({ type: 'MEDIA_CANCEL_NEXT' }).type, 'MEDIA_CANCEL_NEXT');
+assert.equal(player.notice, null);
+notice('still_watching');
+assert.equal(request({ type: 'MEDIA_STILL_WATCHING' }).type, 'MEDIA_STILL_WATCHING');
+notice('next');
+report('switching', { id: 'riverVN0001' });
+assert.equal(player.notice, null);
+notice('something');
+assert.equal(player.notice, null);
+notice('next');
+send('close', { sourceVisible: false });
+assert.equal(player.notice, null);
+later(times.fade);
+send('open', { kind: 'tv', id: 'vtv1', source_rect });
+report('playing', { duration_ms: null });
+notice('next');
+assert.equal(show('next'), null);
+assert.deepEqual([player.notice, player.overlay], [null, null]);
+for (const type of ['MEDIA_PLAY', 'MEDIA_NEXT_LIST']) assert.equal(request({ type, id: 'riverVN0001' }), null);
+assert.equal(request({ type: 'MEDIA_AUTOPLAY', on: true }), null);
+send('close', { sourceVisible: false });
+later(times.fade);
+
 const { groups, matches, progress, minutesLeft, clock } = globalThis.NNTvGuide;
 const guide = [{ id: 'a', group: 'VTV', now: 'News', now_start_s: 1000, now_end_s: 1600 }, { id: 'b', group: 'Phim', now: null },
   { id: 'c', group: 'VTV', now: null }, { id: 'd', group: '', now: null }];
@@ -242,8 +313,53 @@ flush();
 transport.send({ type: 'MEDIA_SEEK', position_ms: 200000 });
 assert.equal(emitted.at(-1).report.state, 'buffering');
 flush();
+const last = (type) => emitted.filter((event) => event.type === type).at(-1);
+// Autoplay holds the last frame, counts down and goes on. Without it the video ends.
 transport.advance(15000);
-assert.equal(emitted.at(-1).report.state, 'ended');
+assert.equal(last('player').report.state, 'paused');
+assert.deepEqual([last('notice').notice.kind, last('notice').notice.seconds], ['next', 5]);
+flush();
+assert.equal(last('notice').notice.seconds, 4);
+for (let i = 0; i < 4; i++) flush();
+assert.deepEqual([last('player').report.id, last('player').report.state, last('notice').notice], ['coastal0001', 'switching', null]);
+flush();
+assert.equal(transport.watched('coffeeVN001'), 100);
+transport.send({ type: 'MEDIA_VIDEO_STEP', step: -1 });
+flush();
+assert.deepEqual([last('player').report.id, last('player').report.position_ms], ['coffeeVN001', 0]);
+transport.send({ type: 'MEDIA_AUTOPLAY', on: false });
+transport.advance(213000);
+assert.equal(last('player').report.state, 'ended');
+transport.send({ type: 'MEDIA_CLOSE' });
+// A partly watched video goes on where it was, and says so for a moment.
+transport.send({ type: 'MEDIA_OPEN', kind: 'yt', id: 'walkHanoi01', source_rect });
+assert.deepEqual([transport.state().video.previous, transport.state().video.next], [false, true]);
+flush();
+assert.deepEqual(last('notice').notice, { kind: 'resumed', position_ms: 252000 });
+assert.equal(last('player').report.position_ms, 252000);
+flush();
+assert.equal(last('notice').notice, null);
+transport.send({ type: 'MEDIA_NEXT_LIST', id: 'walkHanoi01' });
+assert.equal(last('next').state, 'loading');
+flush();
+assert.deepEqual([last('next').state, last('next').items.length], ['ready', 5]);
+transport.send({ type: 'MEDIA_PLAY', id: 'railway0001' });
+flush();
+assert.deepEqual([last('switch').video.id, transport.state().video.next], ['railway0001', false]);
+transport.send({ type: 'MEDIA_NEXT_LIST', id: 'railway0001' });
+flush();
+assert.equal(last('next').state, 'empty');
+transport.askStillWatching();
+transport.send({ type: 'MEDIA_STILL_WATCHING' });
+assert.equal(last('notice').notice, null);
+transport.send({ type: 'MEDIA_CLOSE' });
+const topic = (id) => {
+  transport.send({ type: 'MEDIA_TOPIC', topic: id });
+  flush();
+  return last('catalog');
+};
+assert.deepEqual(topic('@recent').items.map(({ id }) => id).slice(0, 3), ['railway0001', 'walkHanoi01', 'coffeeVN001']);
+assert.deepEqual([topic('travel').items.length, topic('kids').state, topic('').items.length], [3, 'empty', 6]);
 transport.send({ type: 'MEDIA_OPEN', kind: 'tv', id: 'vtv1', source_rect });
 flush();
 transport.send({ type: 'MEDIA_TUNE', id: 'hbo' });
@@ -287,9 +403,9 @@ try {
     if (platform === 'embedded-4in3') {
       assert.ok(await media.locator('.nn-media__results').evaluate((results) => {
         const cards = results.querySelectorAll('.nn-video-card');
-        const second = cards[3].getBoundingClientRect();
-        return results.getBoundingClientRect().bottom >= second.top + second.height / 2;
-      }), 'at least half of the second YouTube row is visible at 800 × 480');
+        const picture = cards[3].querySelector('.nn-video-card__image').getBoundingClientRect();
+        return results.getBoundingClientRect().bottom >= picture.top + picture.height / 2;
+      }), 'at least half of the pictures in the second YouTube row is visible at 800 × 480');
     }
     await screenshot('youtube');
     const search = media.locator('input');
@@ -316,18 +432,117 @@ try {
     await media.locator('.nn-video-card').click();
     const playerState = (state) => media.locator('[data-player-state="' + state + '"]').waitFor();
     await playerState('playing');
-    for (const part of ['top', 'bottom']) {
-      const bar = media.locator('.nn-media__' + part);
-      assert.ok(await bar.evaluate((node) => node.getBoundingClientRect().height <=
-        parseFloat(getComputedStyle(node).getPropertyValue('--nn-media-action-height'))));
-    }
+    assert.ok(await media.locator('.nn-media__overlay').evaluate((node) => {
+      const token = (name) => parseFloat(getComputedStyle(node).getPropertyValue('--nn-' + name));
+      const height = (part) => node.querySelector('.nn-media__' + part).getBoundingClientRect().height;
+      const action = token('media-action-height');
+      return height('top') <= action && height('bottom') <= action + token('control-height-sm') + token('space-xs');
+    }), 'the bars take no more than their rows');
+    const named = (role, en, vi) => media.getByRole(role, { name: locale === 'vi' ? vi : en, exact: true });
+    const model = () => page.evaluate(() => mediaStudy.model.report);
+    const tapPicture = () => media.locator('.nn-media__overlay').click({ position: { x: 60, y: 200 } });
+    assert.equal(await media.locator('.nn-media__middle > button').count(), 3);
     await screenshot('player');
+    await named('button', 'Pause', 'T\u1ea1m d\u1eebng').click();
+    await playerState('paused');
+    await named('button', 'Play', 'Ph\u00e1t').click();
+    await playerState('playing');
+    await named('button', 'Forward 10 seconds', 'T\u1edbi 10 gi\u00e2y').click();
+    await playerState('buffering');
+    await playerState('playing');
+    assert.ok((await model()).position_ms >= 10000);
+
+    // Autoplay is painted where it is: the button keeps the focus.
+    const autoplay = named('button', 'Autoplay', 'T\u1ef1 ph\u00e1t');
+    await autoplay.click();
+    assert.deepEqual([await autoplay.getAttribute('aria-pressed'), await autoplay.evaluate((node) => node === document.activeElement)],
+      ['false', true]);
+    await autoplay.click();
+
+    // The end of the video: the notice counts down, and Cancel leaves the last frame.
+    await page.evaluate(() => mediaStudy.mock.advance(1e7));
+    const about = media.locator('.nn-media__notice');
+    await about.waitFor();
+    await screenshot('notice-next');
+    const keep = await about.elementHandle();
+    const words = await about.innerText();
+    await page.waitForFunction((old) => document.querySelector('.nn-media__notice').innerText !== old, words);
+    assert.ok(await keep.evaluate((node) => node.isConnected));
+    await named('button', 'Cancel', 'H\u1ee7y').click();
+    await about.waitFor({ state: 'detached' });
+    assert.equal((await model()).state, 'paused');
+    await page.evaluate(() => mediaStudy.mock.askStillWatching());
+    await screenshot('notice-still');
+    await named('button', 'Continue', 'Xem ti\u1ebfp').click();
+    await about.waitFor({ state: 'detached' });
+
+    // Next, previous, and the drawer with the next videos.
+    await named('button', 'Previous', 'B\u00e0i tr\u01b0\u1edbc').click();
+    await playerState('switching');
+    await playerState('playing');
+    assert.equal((await model()).id, 'walkHanoi01');
+    assert.equal(await named('button', 'Previous', 'B\u00e0i tr\u01b0\u1edbc').isDisabled(), true);
+    await about.waitFor();
+    await screenshot('notice-resumed');
+    await named('button', 'Up next', 'Ti\u1ebfp theo').click();
+    const nextDrawer = media.locator('.nn-media__drawer');
+    await nextDrawer.locator('.nn-video-card').first().waitFor();
+    assert.equal(await nextDrawer.locator('.nn-video-card').count(), 5);
+    assert.deepEqual(await nextDrawer.locator('.nn-video-card__image').first().evaluate((node) => [node.offsetWidth, node.offsetHeight]), [128, 72]);
+    await screenshot('next');
+    await nextDrawer.locator('.nn-video-card').nth(4).click();
+    await nextDrawer.waitFor({ state: 'detached' });
+    await playerState('playing');
+    assert.equal((await model()).id, 'railway0001');
+    assert.equal(await named('button', 'Next', 'B\u00e0i sau').isDisabled(), true);
+    await named('button', 'Up next', 'Ti\u1ebfp theo').click();
+    await nextDrawer.locator('.nn-empty-state').waitFor();
+    await tapPicture();
+    await nextDrawer.waitFor({ state: 'detached' });
+    await tapPicture();
+    await named('button', 'More', 'Th\u00eam').click();
+    assert.equal(await named('button', 'Schedule', 'L\u1ecbch ph\u00e1t s\u00f3ng').count(), 0);
+    await screenshot('player-more');
+    await page.evaluate(() => mediaStudy.mock.send({ type: 'MEDIA_SEEK', position_ms: 60000 }));
+    await playerState('playing');
+    await media.locator('.nn-media__popover .nn-list-item').click();
+    await playerState('buffering');
+    assert.equal((await model()).position_ms, 0);
+    await playerState('playing');
     await media.getByRole('slider').press('End');
     await playerState('buffering');
+    assert.equal((await model()).position_ms, (await model()).duration_ms);
     await playerState('playing');
     await page.evaluate(() => mediaStudy.mock.simulate('ended'));
     await media.locator('.nn-media__player').waitFor({ state: 'detached' });
     assert.ok((await media.getByRole('status').textContent()).trim());
+
+    // Topics. A chip clears the search; the recent list is there when the player has closed.
+    await named('radio', 'Recent', 'Xem g\u1ea7n \u0111\u00e2y').click();
+    assert.equal(await search.inputValue(), '');
+    const cards = media.locator('.nn-video-card');
+    await page.waitForFunction(() => document.querySelectorAll('.nn-video-card').length === 5);
+    assert.equal(await media.locator('.nn-video-card__track').count(), 5);
+    await cards.nth(1).click();
+    await playerState('playing');
+    const opened = (await model()).id;
+    await page.keyboard.press('Escape');
+    await media.locator('.nn-media__player').waitFor({ state: 'detached' });
+    await page.waitForFunction((id) => document.querySelector('.nn-video-card__title').textContent === mediaStudy.mock.item('yt', id).title, opened);
+    await screenshot('recent');
+    await named('radio', 'Kids', 'Thi\u1ebfu nhi').click();
+    await media.locator('.nn-empty-state').waitFor();
+    await page.evaluate(() => mediaStudy.mock.setRecent([]));
+    await named('radio', 'Recent', 'Xem g\u1ea7n \u0111\u00e2y').click();
+    await media.getByText(locale === 'vi' ? 'Ch\u01b0a xem video n\u00e0o' : 'Nothing watched yet').waitFor();
+    await screenshot('recent-empty');
+    await page.evaluate(() => mediaStudy.mock.setFailure(true));
+    await named('radio', 'Travel', 'Du l\u1ecbch').click();
+    await media.getByRole('button', { name: locale === 'vi' ? 'Th\u1eed l\u1ea1i' : 'Retry' }).waitFor();
+    await page.evaluate(() => mediaStudy.mock.setFailure(false));
+    await media.getByRole('button', { name: locale === 'vi' ? 'Th\u1eed l\u1ea1i' : 'Retry' }).click();
+    await cards.first().waitFor();
+    assert.equal(await cards.count(), 3);
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: locale === 'vi' ? 'Truy\u1ec1n h\u00ecnh' : 'TV', exact: true }).click();
     await media.locator('.nn-channel-tile').first().waitFor();

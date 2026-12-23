@@ -1,3 +1,9 @@
+/*
+ * VideoCard widget (BEM block: video-card). RFC 028.
+ *   Elements:  video-card__image, __badge, __track, __body, __title, __meta
+ *   Modifier:  video-card--row (a flat row in the drawer of the next videos; the default is a card)
+ *   States (never in class names): :hover, :active, :focus-visible, :disabled; data-state forces one in specimens.
+ */
 .nn-video-card {
   position: relative; display: grid; align-content: start; min-width: 0;
   min-height: var(--nn-video-card-hit-area); padding: 0; overflow: hidden;
@@ -11,6 +17,13 @@
   color: var(--nn-video-card-meta);
 }
 .nn-video-card__badge { position: absolute; bottom: var(--nn-space-xs); right: var(--nn-space-xs); }
+/* How much was watched, on the lower edge of the picture. */
+.nn-video-card__track {
+  position: absolute; inset: auto 0 0; height: var(--nn-video-card-track-height); background: var(--nn-video-card-track-bg);
+}
+.nn-video-card__track::before {
+  content: ''; display: block; width: var(--_watched); height: 100%; background: var(--nn-video-card-track-fill);
+}
 .nn-video-card__body { display: grid; gap: var(--nn-space-2xs); min-width: 0; padding: var(--nn-video-card-padding); }
 .nn-video-card__title {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
@@ -20,6 +33,20 @@
   font-size: var(--nn-type-caption-size); line-height: var(--nn-type-caption-line-height);
   color: var(--nn-video-card-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+
+/* A row: a small picture of exactly 16:9, the title on two lines and the duration. */
+.nn-video-card--row {
+  display: flex; align-items: center; gap: var(--nn-space-sm); width: 100%; height: var(--nn-video-card-row-height);
+  box-sizing: border-box; padding-inline: var(--nn-space-xs); border: 0; background: none;
+}
+.nn-video-card--row .nn-video-card__image {
+  flex: none; width: auto; height: var(--nn-video-card-row-image-height); border-radius: var(--nn-video-card-row-image-radius);
+}
+.nn-video-card--row .nn-video-card__body { flex: 1; gap: 0; padding: 0; }
+.nn-video-card--row .nn-video-card__title {
+  font-size: var(--nn-type-caption-size); line-height: var(--nn-type-caption-line-height);
+}
+
 .nn-video-card:focus-visible, .nn-video-card[data-state='focused'] {
   outline: var(--nn-stroke-focus) solid var(--nn-accent-text); outline-offset: calc(-1 * var(--nn-stroke-focus));
 }

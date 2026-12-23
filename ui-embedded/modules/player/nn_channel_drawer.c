@@ -8,7 +8,6 @@
 #include "nn_parts.h"
 #include "nn_tv_parts.h"
 #include "nn_video_card.h"
-#include "nn_video_row.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -46,7 +45,7 @@ static const char *copy(const drawer_t *d, const char *en, const char *vi) { ret
 
 static void row_picture(const drawer_t *d, int32_t *width, int32_t *height)
 {
-    if (video(d)) nn_video_row_image_size(width, height);
+    if (video(d)) nn_video_card_row_image_size(width, height);
     else *width = *height = nn_channel_tile_image_size(NN_CHANNEL_TILE_LAYOUT_ROW);
 }
 
@@ -104,7 +103,7 @@ static const nn_model_video_item_t *video_at(const drawer_t *d, int32_t position
 
 static void set_picture(const drawer_t *d, lv_obj_t *tile, const lv_image_dsc_t *image)
 {
-    if (video(d)) nn_video_row_set_image(tile, image);
+    if (video(d)) nn_video_card_row_set_image(tile, image);
     else nn_channel_tile_set_image(tile, image);
 }
 
@@ -131,7 +130,7 @@ static void fill_video(const drawer_t *d, lv_obj_t *row, const nn_model_video_it
 {
     char duration[24] = "";
     if (item->has_duration_s) nn_video_card_duration(duration, sizeof(duration), item->duration_s * 1000);
-    nn_video_row_set(row, item->title, item->live ? copy(d, "LIVE", u8"Tr\u1ef1c ti\u1ebfp") : duration);
+    nn_video_card_row_set(row, item->title, item->live ? copy(d, "LIVE", u8"Tr\u1ef1c ti\u1ebfp") : duration);
 }
 
 static void bind(drawer_t *d, slot_t *slot, int32_t position)
@@ -213,7 +212,7 @@ static void build_rows(drawer_t *d)
     /* While it scrolls, a part of one more row shows at either end. */
     d->slot_count = d->page_rows + 2;
     for (int32_t i = 0; i < d->slot_count; i++) {
-        lv_obj_t *tile = d->slots[i].tile = video(d) ? nn_video_row_create(d->list) :
+        lv_obj_t *tile = d->slots[i].tile = video(d) ? nn_video_card_row_create(d->list) :
             nn_channel_tile_create(d->list, NN_CHANNEL_TILE_LAYOUT_ROW);
         d->slots[i].bound = UNBOUND;
         lv_obj_add_event_cb(tile, picked, LV_EVENT_CLICKED, d);

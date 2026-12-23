@@ -1,4 +1,4 @@
-#include "nn_video_row.h"
+#include "nn_video_card.h"
 #include "nn_content_font.h"
 #include "nn_parts.h"
 
@@ -10,7 +10,7 @@ static void styles(const nn_tokens_t *t)
 {
     if (!nn_style_array(&st, COUNT)) return;
     int32_t width, height;
-    nn_video_row_image_size(&width, &height);
+    nn_video_card_row_image_size(&width, &height);
     lv_style_set_height(st + ROW, t->video_card_row_height);
     lv_style_set_radius(st + ROW, t->video_card_radius);
     lv_style_set_pad_hor(st + ROW, t->space_xs);
@@ -42,7 +42,7 @@ static lv_obj_t *text(lv_obj_t *parent, int style, int32_t lines)
     return label;
 }
 
-lv_obj_t *nn_video_row_create(lv_obj_t *parent)
+lv_obj_t *nn_video_card_row_create(lv_obj_t *parent)
 {
     nn_ui_register_styles(styles);
     lv_obj_t *o = lv_button_create(parent);
@@ -64,11 +64,11 @@ lv_obj_t *nn_video_row_create(lv_obj_t *parent)
     lv_obj_set_flex_grow(column, 1);
     text(column, TITLE, TITLE_LINES);
     text(column, META, 1);
-    nn_video_row_set_image(o, NULL);
+    nn_video_card_row_set_image(o, NULL);
     return o;
 }
 
-void nn_video_row_set(lv_obj_t *row, const char *title, const char *meta)
+void nn_video_card_row_set(lv_obj_t *row, const char *title, const char *meta)
 {
     lv_obj_t *column = lv_obj_get_child(row, 1), *detail = lv_obj_get_child(column, 1);
     nn_text_set(lv_obj_get_child(column, 0), title ? title : "");
@@ -76,7 +76,7 @@ void nn_video_row_set(lv_obj_t *row, const char *title, const char *meta)
     lv_obj_set_hidden(detail, !meta || !*meta);
 }
 
-void nn_video_row_set_image(lv_obj_t *row, const lv_image_dsc_t *image)
+void nn_video_card_row_set_image(lv_obj_t *row, const lv_image_dsc_t *image)
 {
     lv_obj_t *plate = lv_obj_get_child(row, 0), *old = lv_obj_get_child(plate, 0);
     const bool photo = old && lv_obj_check_type(old, &lv_image_class);
@@ -100,7 +100,7 @@ void nn_video_row_set_image(lv_obj_t *row, const lv_image_dsc_t *image)
     lv_image_set_src(old, image);
 }
 
-void nn_video_row_image_size(int32_t *width, int32_t *height)
+void nn_video_card_row_image_size(int32_t *width, int32_t *height)
 {
     *height = nn_ui_tokens()->video_card_row_image_height;
     *width = *height * 16 / 9;

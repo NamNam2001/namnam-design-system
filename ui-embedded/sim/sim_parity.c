@@ -21,6 +21,7 @@
 #include "nn_toggle.h"
 #include "nn_channel_tile.h"
 #include "nn_video_card.h"
+#include "../widgets/nn_media_card.h"
 #include "nn_ui.h"
 #include "sim_png.h"
 
@@ -1136,18 +1137,28 @@ static size_t tile_cases(case_t *cases)
     return 4;
 }
 
-/* channel-tile: a card, the current card, a row and the current row. The last case of the others is selected. */
+/* channel-tile: a card, the current card, a row and the current row. video-card: a card, a live one, a partly watched one
+ * and a row. media-action: with a word, open, and the two round ones. chips: the second is selected in the last case. */
 static lv_obj_t *media_part(lv_obj_t *screen, const case_t *c)
 {
     enum { WIDTH = 240 };
     if (!strcmp(c->title, "video-card")) {
+        if (c->value == 3) {
+            lv_obj_t *row = nn_video_card_row_create(screen);
+            lv_obj_set_width(row, WIDTH);
+            nn_video_card_row_set(row, "Morning walk", "3:15");
+            return row;
+        }
         nn_model_video_item_t video = {
-            .title = "Morning walk", .channel = "NamNam", .has_duration_s = c->value == 0,
+            .title = "Morning walk", .channel = "NamNam", .has_duration_s = c->value != 1,
             .duration_s = 195, .live = c->value == 1,
         };
-        return nn_video_card_create(screen, WIDTH, &video, NULL, false);
+        lv_obj_t *card = nn_video_card_create(screen, WIDTH, &video, NULL, false);
+        if (c->value == 2) nn_media_card_set_progress(card, 40);
+        return card;
     }
     if (!strcmp(c->title, "media-action")) {
+        if (c->value > 1) return nn_media_action_create_round(screen, u8"\ue034", c->value == 3);
         lv_obj_t *action = nn_media_action_create(screen, u8"\ue896", c->value ? NULL : "Channels");
         if (c->value) lv_obj_set_state(action, LV_STATE_CHECKED, true);
         return action;
@@ -1170,12 +1181,13 @@ static lv_obj_t *media_part(lv_obj_t *screen, const case_t *c)
 static void media_write(writer_t *w, const case_t *c)
 {
     const bool tile = !strcmp(c->title, "channel-tile"), chips = !strcmp(c->title, "chips");
-    const bool action = !strcmp(c->title, "media-action");
+    const bool action = !strcmp(c->title, "media-action"), video = !strcmp(c->title, "video-card");
+    const bool row = video && c->value == 3, round = action && c->value > 1;
     lv_area_t a;
     fprintf(w->f, "\"props\": { \"index\": %d }, \"parts\": {", (int)c->value);
     w->first = true;
-    part_measure(w, "root", c->obj, action ? MEASURE_ALL & ~(unsigned)MEASURE_W :
-                 tile || chips ? MEASURE_ALL : MEASURE_ALL | MEASURE_SKIP_HEIGHT);
+    part_measure(w, "root", c->obj, action && !round ? MEASURE_ALL & ~(unsigned)MEASURE_W :
+                 tile || chips || row || round ? MEASURE_ALL : MEASURE_ALL | MEASURE_SKIP_HEIGHT);
     lv_obj_t *plate = chips ? lv_obj_get_child(lv_obj_get_child(c->obj, 0), 0) :
         tile ? nn_channel_tile_image(c->obj) : lv_obj_get_child(c->obj, 0);
     if (!action) part(w, "plate", plate, !chips);
@@ -1183,18 +1195,22 @@ static void media_write(writer_t *w, const case_t *c)
     w->first = true;
     lv_obj_get_coords(plate, &a);
     if (!action) sample(w, "image surface", true, a.x1 + (tile ? 5 : 12), (a.y1 + a.y2) / 2);
+    if (video) sample(w, "watched", c->value == 2, a.x1 + 20, a.y2 - 1);
+    if (video) sample(w, "not watched", c->value == 2, a.x2 - 20, a.y2 - 1);
     if (tile) sample(w, "body surface", true, a.x1 - 4, (a.y1 + a.y2) / 2);
+    else if (row) sample(w, "body surface", true, a.x2 + 4, (a.y1 + a.y2) / 2);
     else if (!chips && !action) sample(w, "body surface", true, a.x1 + 4, a.y2 + 5);
     lv_obj_get_coords(c->obj, &a);
-    if (action) sample(w, "surface", true, a.x1 + 5, (a.y1 + a.y2) / 2);
+    /* Beside the glyph, which the web draws as a word while its icon font loads. */
+    if (action) sample(w, "surface", true, round ? (a.x1 + a.x2) / 2 : a.x1 + 5, round ? a.y1 + 5 : (a.y1 + a.y2) / 2);
     fprintf(w->f, "}, \"inks\": {}");
 }
 
 static const widget_t widgets[] = {
-    { "video-card", media_cases, media_part, media_write, 270, 220, 2, true },
+    { "video-card", tile_cases, media_part, media_write, 270, 220, 2, true },
     { "channel-tile", tile_cases, media_part, media_write, 270, 130, 2, true },
     { "chips", media_cases, media_part, media_write, 270, 100, 2, true },
-    { "media-action", media_cases, media_part, media_write, 270, 100, 2, true },
+    { "media-action", tile_cases, media_part, media_write, 270, 100, 2, true },
     { "bubble", chat_cases, chat_part, chat_write, 370, 135, 2, true },
     { "progress", chat_cases, chat_part, chat_write, 370, 100, 2, true },
     { "empty-state", chat_cases, chat_part, chat_write, 370, 220, 2, true },

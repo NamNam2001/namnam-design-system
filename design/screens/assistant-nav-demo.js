@@ -268,6 +268,7 @@
       ['Media error', 'error'], ['Media offline', 'offline'], ['Media available', 'playing']]) {
       add('events', label, () => media.simulate(report));
     }
+    add('events', 'Media still watching', () => media.mock.askStillWatching());
   }
   const initial = new URLSearchParams(location.search).get('scene');
   scene(scenes.includes(initial) ? initial : 'Home');

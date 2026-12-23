@@ -8,7 +8,7 @@
 #include "nn_media_action.h"
 #include "nn_empty_state.h"
 #include "nn_slider.h"
-#include "test_media_lifetime.h"
+#include "test_player.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1060,6 +1060,25 @@ static void tap(lv_obj_t *obj)
     swipe((area.x1 + area.x2) / 2, (area.y1 + area.y2) / 2, (area.y1 + area.y2) / 2, 0);
 }
 
+lv_display_t *test_plane_open(lv_indev_t **input)
+{
+    lv_display_t *main_display = lv_display_get_default();
+    lv_display_t *display = lv_display_create(WIDTH, HEIGHT);
+    lv_display_set_color_format(display, LV_COLOR_FORMAT_ARGB8888);
+    lv_display_set_buffers(display, plane_pixels, NULL, sizeof(plane_pixels), LV_DISPLAY_RENDER_MODE_DIRECT);
+    lv_display_set_flush_cb(display, flush_plane);
+    lv_obj_t *plane = lv_display_get_screen_active(display);
+    lv_obj_remove_style_all(plane);
+    lv_obj_remove_flag(plane, LV_OBJ_FLAG_SCROLLABLE);
+    lv_display_set_default(main_display);
+    *input = touch_device(display);
+    return display;
+}
+unsigned test_plane_redraws(void) { return plane_flushes; }
+size_t test_check_blocks(nn_player_lvgl_t *ui) { return check_blocks(ui); }
+void test_tap(lv_obj_t *obj) { tap(obj); }
+void test_tap_at(int32_t x, int32_t y) { swipe(x, y, y, 0); }
+
 /* Every handle ends in a letter that names its picture. Each picture has one colour. "a" has not arrived. */
 enum { PICTURES = 7, PICTURE_SIDE = 80 };
 static uint16_t picture_pixels[PICTURES][PICTURE_SIDE * PICTURE_SIDE];
@@ -1906,6 +1925,7 @@ int main(void)
     test_reused_picture();
     puts("ok   F21 lifetimes: refused and accepted lists, hidden state, another catalog, opening and reused pictures");
     test_media_lifetime();
+    test_media_video();
     test_kept_popover();
     test_long_texts();
     test_late_title();

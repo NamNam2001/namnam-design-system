@@ -14,9 +14,15 @@
     let drawer, popover, popoverKey;
     let preview, frame, overlay, slider, elapsed, seekLabel, controlsKey;
     let pointer, singleTap, lastTap, zoom;
-    let announcement, status, tv, tiles;
-    const mock = NNMediaMock.create({ receive });
-    const tvContext = () => ({ channels: [], filter: 'all', schedule: { state: 'loading', items: [] }, videoBrightness,
+    let announcement, status, tv, tiles, topics, bar, notice, noticeKey;
+    let quiet = false; // The list on screen stays until the answer.
+    const mock = NNMediaMock.create({ receive, vi: NN.locale().startsWith('vi') });
+    const LOADING = { state: 'loading', items: [] };
+    const restart = () => {
+      dispatch({ type: 'show', overlay: null });
+      dispatch({ type: 'seek', position_ms: 0 });
+    };
+    const tvContext = () => ({ kind, topic: NNMediaVideo.SUGGESTED, watched: mock.watched, notice: null, nextVideos: LOADING, channels: [], filter: 'all', schedule: { state: 'loading', items: [] }, videoBrightness,
       ...mock.state(), dispatch,
       send: (intent) => (player.phase === 'active' ? dispatch({ type: 'request', intent }) : mock.send(intent)),
       show: (overlay) => dispatch({ type: 'show', overlay }) });
@@ -34,7 +40,8 @@
     function search(value) {
       query = value.trim();
       keys.hidden = true;
-      mock.send({ type: 'MEDIA_SEARCH', q: query });
+      topics.select(query ? null : tv.topic);
+      mock.send(query ? { type: 'MEDIA_SEARCH', q: query } : { type: 'MEDIA_TOPIC', topic: tv.topic });
     }
 
     /* Everything behind the media screen is out of reach; under the quick controls the media screen is too. */
@@ -50,7 +57,7 @@
       host.hidden = false;
       cover(false);
       tv = tvContext();
-      tiles = null;
+      tiles = topics = null;
       status = NNAppHeader.status({ onControls });
       const slot = [];
       keys = box('keyboard');
@@ -68,12 +75,20 @@
         clear.hidden = true;
         keys.append(NN.keyboard({ target: field.control, doneLabel: 'Enter' }));
         slot.push(field, clear);
+        const chooseTopic = (topic) => {
+          tv.topic = topic;
+          field.setValue('');
+          clear.hidden = true;
+          search('');
+        };
+        topics = NNMediaVideo.chips(tv, chooseTopic);
       }
       results = box('results');
       announcement = box('announcement');
       announcement.setAttribute('role', 'status');
       const catalog = el('section', { class: 'nn-media__catalog', 'data-kind': kind },
-        NNAppHeader.create({ title: kind === 'yt' ? 'YouTube' : t('tv'), onBack: leave, slot, status }), results);
+        NNAppHeader.create({ title: kind === 'yt' ? 'YouTube' : t('tv'), onBack: leave, slot, status }),
+        ...(topics ? [box('chips', topics)] : []), results);
       host.replaceChildren(catalog, keys, announcement);
       showDevice();
       mock.list(kind);
@@ -141,7 +156,38 @@
       } });
     }
 
+    const showCards = (items) => {
+      if (tiles?.shows?.(items)) return tiles.update();
+      tiles = NNMediaVideo.cards(tv, items, open);
+      results.replaceChildren(tiles);
+      results.scrollTop = 0;
+    };
+
+    /* What the host reports about the open video, painted in place. */
+    function receiveVideo(event) {
+      switch (event.type) {
+        case 'video':
+          Object.assign(tv, { video: event.video });
+          return bar?.update?.();
+        case 'next':
+          if (event.id !== player.report?.id) return;
+          tv.nextVideos = { state: event.state, items: event.items };
+          return drawer?.update();
+        case 'notice':
+          tv.notice = event.notice;
+          if (player.phase === 'active') dispatch({ type: 'notice', notice: event.notice?.kind });
+          return event.notice && notice?.update();
+        case 'switch':
+          activeItem = { ...event.video };
+          activeImage = null; // The player no longer belongs to the card that opened it.
+          tv.nextVideos = LOADING;
+          return drawer?.update();
+      }
+    }
+
     function receive(event) {
+      if (!tv) return;
+      if (['video', 'next', 'notice', 'switch'].includes(event.type)) return receiveVideo(event);
       if (event.type === 'state') return receiveState(event);
       if (event.type === 'schedule') {
         if (event.id === player.report?.id) tv.schedule = { state: event.state, items: event.items };
@@ -152,26 +198,21 @@
         return;
       }
       if (event.kind !== kind || host.hidden || player.phase !== 'closed') return;
-      if (tiles && event.state === 'loading') return;
-      if (kind === 'tv' && event.state === 'ready') return showChannels(event);
+      if (event.state === 'loading' && (quiet || (kind === 'tv' && tiles))) return;
+      quiet = false;
+      if (event.state === 'ready') return kind === 'tv' ? showChannels(event) : showCards(event.items);
       tiles = null;
-      host.querySelector('.nn-media__chips')?.remove();
+      if (kind === 'tv') host.querySelector('.nn-media__chips')?.remove();
+      if (event.state !== 'loading') {
+        results.replaceChildren(NNMediaVideo.status(kind === 'yt' && !query ? tv : {}, event.state,
+          () => mock.send({ type: 'MEDIA_RETRY' })));
+        return;
+      }
       const grid = box('grid');
       grid.dataset.kind = kind;
-      if (event.state === 'loading') {
-        grid.setAttribute('aria-busy', 'true');
-        for (let i = 0; i < (kind === 'yt' ? 6 : 12); i++) {
-          grid.append(box('skeleton', NN.skeleton({ shape: 'block' }), NN.skeleton()));
-        }
-      } else if (event.state === 'ready') {
-        grid.append(...event.items.map((item) => NN.videoCard({ ...item, onOpen: (image) => open(item, image) })));
-      } else {
-        results.replaceChildren(box('empty', NN.emptyState({
-          kind: event.state === 'offline' ? 'error' : event.state === 'error' ? 'error' : 'empty',
-          title: t(event.state),
-          action: event.state === 'empty' ? undefined : { label: t('retry'), onClick: () => mock.send({ type: 'MEDIA_RETRY' }) },
-        })));
-        return;
+      grid.setAttribute('aria-busy', 'true');
+      for (let i = 0; i < (kind === 'yt' ? 6 : 12); i++) {
+        grid.append(box('skeleton', NN.skeleton({ shape: 'block' }), NN.skeleton()));
       }
       results.replaceChildren(grid);
     }
@@ -214,7 +255,7 @@
       host.firstElementChild.inert = true;
       motion(false, sourceVisible(), times);
       preview.addEventListener('pointerdown', (event) => {
-        if (!event.isPrimary || event.target.closest('button,[role=slider],.nn-media__drawer,.nn-media__popover')) return;
+        if (!event.isPrimary || event.target.closest('button,[role=slider],.nn-media__drawer,.nn-media__popover,.nn-media__notice')) return;
         pointer = { x: event.clientX, y: event.clientY, id: event.pointerId };
         preview.setPointerCapture(event.pointerId);
       });
@@ -250,16 +291,22 @@
 
     /* The drawer and the popover live on across repaints of the bars. */
     function panels(view, row) {
-      const wanted = view.overlay && view.overlay !== 'channels' ? view.overlay + (view.overlay === 'schedule' ? row.id : '') : null;
-      if (view.overlay !== 'channels') drawer = null;
+      const drawers = ['channels', 'next'];
+      const wanted = view.overlay && !drawers.includes(view.overlay) ? view.overlay + (view.overlay === 'schedule' ? row.id : '') : null;
+      if (!drawers.includes(view.overlay)) drawer = null;
       else if (drawer) drawer.update();
       else {
-        drawer = NNMediaTv.drawer(tv, { currentId: () => player.report?.id,
-          onClose: () => dispatch({ type: 'show', overlay: 'channels' }) });
+        const { overlay } = view;
+        drawer = (overlay === 'next' ? NNMediaVideo : NNMediaTv).drawer(tv, { currentId: () => player.report?.id,
+          onClose: () => dispatch({ type: 'show', overlay }) });
       }
+      tv.restart = view.report.duration_ms > 0 ? restart : null;
       if (wanted !== popoverKey) popover = wanted && NNMediaTv.popover(tv, view.overlay, row);
       popoverKey = wanted;
-      return [drawer, popover].filter(Boolean);
+      const about = view.notice && tv.notice?.kind === view.notice ? view.notice + '\n' + tv.notice.title : null;
+      if (about !== noticeKey) notice = about && NNMediaVideo.notice(tv);
+      noticeKey = about;
+      return [notice, drawer, popover].filter(Boolean);
     }
 
     function paint(now, times) {
@@ -267,9 +314,14 @@
       if (view.phase === 'closed') {
         if (preview) {
           preview.remove();
-          preview = zoom = drawer = popover = popoverKey = null;
+          preview = zoom = drawer = popover = popoverKey = bar = notice = noticeKey = null;
           host.firstElementChild.inert = false;
-          if (kind === 'tv') mock.list('tv');
+          if (kind === 'tv') return mock.list('tv');
+          tiles?.update();
+          // The video that was just watched moves to the front.
+          if (query || tv.topic !== NNMediaVideo.RECENT) return;
+          quiet = true;
+          mock.send({ type: 'MEDIA_TOPIC', topic: tv.topic });
         }
         return;
       }
@@ -278,34 +330,35 @@
       const row = report.kind === 'tv' ? tv.channels.find(({ id }) => id === report.id) ?? activeItem : activeItem;
       overlay.dataset.playerState = report.state;
       overlay.dataset.overlay = view.overlay ?? '';
-      const key = [report.id, report.state, report.duration_ms, view.bars, view.banner, view.overlay, view.spinner].join();
+      const key = [report.id, report.state, report.duration_ms, view.bars, view.banner, view.overlay, view.spinner,
+        view.middle, view.notice, tv.notice?.title].join();
       if (key !== controlsKey) {
         controlsKey = key;
-        slider = elapsed = null;
+        slider = elapsed = bar = null;
         const parts = [];
         if (view.bars) {
           const live = kind === 'tv' || row.live;
           const labels = box('labels', el('strong', { text: row.title ?? NN.num(row.number) + '. ' + row.name }));
-          if (kind === 'tv') labels.append(el('span', { text: NNMediaTv.programme(tv, row) }));
+          const detail = kind === 'tv' ? NNMediaTv.programme(tv, row) : row.channel;
+          if (detail) labels.append(el('span', { text: detail }));
           parts.push(box('top', NN.mediaAction({ glyph: 'arrow_back', ariaLabel: NN.t('back'),
             onClick: () => dispatch({ type: 'close' }) }), labels,
           ...(live ? [NN.badge({ text: t('live'), tone: 'critical' })] : []),
           ...(kind === 'tv' ? [NNMediaTv.star(tv, report.id)] : [])));
           const usable = ['playing', 'paused'].includes(report.state);
-          if (kind === 'yt' && usable) {
-            const paused = report.state === 'paused';
-            parts.push(box('center', action(paused ? 'play_arrow' : 'pause', t(paused ? 'play' : 'pause'),
-              () => dispatch({ type: 'pause' }))));
-          }
+          if (view.middle) parts.push(NNMediaVideo.middle(tv, report));
+          let seek = null;
           if (kind === 'yt' && report.duration_ms > 0) {
             elapsed = el('span');
             slider = NN.slider({ label: t('seek'), max: report.duration_ms, value: report.position_ms,
               state: usable ? 'default' : 'disabled',
-              onInput: () => dispatch({ type: 'interact' }),
+              // A key sets the value at once. A repaint in between would put the old position back.
+              onInput: () => { if (slider.dataset.state === 'pressed') dispatch({ type: 'interact' }); },
               onChange: (position_ms) => dispatch({ type: 'seek', position_ms }) });
-            parts.push(box('bottom', elapsed, slider, el('span', { text: NN.duration(report.duration_ms) })));
+            seek = box('position', elapsed, slider, el('span', { text: NN.duration(report.duration_ms) }));
           }
-          if (kind === 'tv') parts.push(NNMediaTv.bottom(tv, view));
+          bar = kind === 'tv' ? NNMediaTv.bottom(tv, view) : NNMediaVideo.bottom(tv, view, seek);
+          parts.push(bar);
         }
         if (view.banner) parts.push(NNMediaTv.banner(tv, row));
         if (view.spinner) parts.push(box('center', NN.spinner()));

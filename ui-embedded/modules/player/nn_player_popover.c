@@ -187,7 +187,7 @@ static void refresh_sleep(nn_player_lvgl_t *ui)
     if (strcmp(lv_label_get_text(ui->sleep_left), text)) lv_label_set_text(ui->sleep_left, text);
 }
 
-static void add_row(nn_player_lvgl_t *ui, const char *glyph, const char *title, lv_event_cb_t click)
+static lv_obj_t *add_row(nn_player_lvgl_t *ui, const char *glyph, const char *title, lv_event_cb_t click)
 {
     lv_obj_t *list = nn_list_create(ui->popover);
     lv_obj_t *item = nn_list_item_create(list, NN_LIST_ITEM_BEHAVIOR_INTERACTIVE);
@@ -204,6 +204,7 @@ static void add_row(nn_player_lvgl_t *ui, const char *glyph, const char *title, 
     lv_obj_set_style_pad_ver(label, 0, 0);
     lv_obj_set_height(label, lv_font_get_line_height(font)); /* The accents need a higher line than the list has. */
     lv_obj_add_event_cb(item, click, LV_EVENT_CLICKED, ui);
+    return item;
 }
 
 static void paint_more(nn_player_lvgl_t *ui)
@@ -226,7 +227,7 @@ static void paint_more(nn_player_lvgl_t *ui)
     if (ui->model.report.kind == NN_MODEL_MEDIA_KIND_TV) {
         add_row(ui, ICON_SCHEDULE, nn_player_copy(ui, "Schedule", u8"L\u1ecbch ph\u00e1t s\u00f3ng"), open_schedule);
     } else if (ui->model.report.has_duration_ms) {
-        add_row(ui, ICON_RESTART, nn_player_copy(ui, "Play from the start", u8"Ph\u00e1t l\u1ea1i t\u1eeb \u0111\u1ea7u"), restart);
+        nn_list_item_set_chevron(add_row(ui, ICON_RESTART, nn_player_copy(ui, "Play from the start", u8"Ph\u00e1t l\u1ea1i t\u1eeb \u0111\u1ea7u"), restart), false);
     }
 
     if (!ui->config.video_brightness) return;

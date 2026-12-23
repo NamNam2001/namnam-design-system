@@ -13,11 +13,16 @@
   "modifiers": {
     "tone": [
       "favorite"
+    ],
+    "shape": [
+      "round",
+      "round-lg"
     ]
   },
   "defaults": {},
   "states": {
     "open": "[aria-expanded='true']",
+    "on": "[aria-pressed='true']",
     "hover": ":hover",
     "pressed": ":active",
     "focused": ":focus-visible",
@@ -28,14 +33,17 @@
   ],
   "behavior": [
     "The scrim is dark in both themes, so the colours are the same in both.",
-    "Open: the panel that the action controls is on screen; a grey plate with accent content."
+    "Open: the panel that the action controls is on screen; a grey plate with accent content.",
+    "On: an action that switches something, such as autoplay. It looks like open.",
+    "Round: play or pause (large) and the 10 second steps, over the picture itself. The plate has the opacity of the scrim."
   ],
-  "a11y": "A button. Without a word it takes aria-label. An action that opens a panel has aria-expanded; the favourite action has aria-pressed.",
+  "a11y": "A button. Without a word it takes aria-label. An action that opens a panel has aria-expanded; the favourite action and an action that switches have aria-pressed.",
   "lvgl": {
     "source": "ui-embedded/widgets/media-action/nn_media_action.c",
     "create": "nn_media_action_create",
     "states": {
       "open": "LV_STATE_CHECKED",
+      "on": "LV_STATE_CHECKED",
       "pressed": "LV_STATE_PRESSED",
       "focused": "LV_STATE_FOCUS_KEY",
       "disabled": "LV_STATE_DISABLED"
