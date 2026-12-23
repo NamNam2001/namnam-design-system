@@ -5025,6 +5025,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-video-card-row-image-height",
         "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
+      },
+      "video-card.row.image-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-video-card-row-image-radius",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_RADIUS"
       }
     },
     "dark/embedded-7in": {
@@ -10032,6 +10039,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-video-card-row-image-height",
         "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
+      },
+      "video-card.row.image-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-video-card-row-image-radius",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_RADIUS"
       }
     },
     "dark/embedded-4in3": {
@@ -15039,6 +15053,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-video-card-row-image-height",
         "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
+      },
+      "video-card.row.image-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-video-card-row-image-radius",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_RADIUS"
       }
     },
     "light/web": {
@@ -20046,6 +20067,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-video-card-row-image-height",
         "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
+      },
+      "video-card.row.image-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-video-card-row-image-radius",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_RADIUS"
       }
     },
     "light/embedded-7in": {
@@ -25053,6 +25081,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-video-card-row-image-height",
         "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
+      },
+      "video-card.row.image-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-video-card-row-image-radius",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_RADIUS"
       }
     },
     "light/embedded-4in3": {
@@ -30060,6 +30095,13 @@ window.DS_TOKENS = {
         "css": "72px",
         "cssVar": "--nn-video-card-row-image-height",
         "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_HEIGHT"
+      },
+      "video-card.row.image-radius": {
+        "type": "dimension",
+        "layer": "component",
+        "css": "8px",
+        "cssVar": "--nn-video-card-row-image-radius",
+        "c": "NN_TK_VIDEO_CARD_ROW_IMAGE_RADIUS"
       }
     }
   },

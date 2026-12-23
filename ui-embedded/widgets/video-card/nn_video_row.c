@@ -21,11 +21,11 @@ static void styles(const nn_tokens_t *t)
     lv_style_set_outline_width(st + FOCUS, t->stroke_focus);
     lv_style_set_outline_pad(st + FOCUS, -t->stroke_focus);
     lv_style_set_opa(st + DISABLED, t->opacity_state_disabled);
-    nn_surface(st + IMAGE, t->video_card_image_bg, 0);
+    nn_surface(st + IMAGE, t->video_card_image_bg, t->video_card_row_image_radius);
     lv_style_set_size(st + IMAGE, width, height);
     lv_style_set_text_color(st + IMAGE, nn_color(t->video_card_meta));
     lv_style_set_text_font(st + IMAGE, nn_ui_font(NN_FONT_TEXT, t->type_title_size, t->font_weight_regular));
-    lv_style_set_bg_opa(st + PHOTO, LV_OPA_TRANSP);
+    lv_style_set_radius(st + PHOTO, t->video_card_row_image_radius);
     lv_style_set_text_font(st + TITLE, nn_content_font(t->type_caption_size, t->font_weight_medium));
     lv_style_set_text_color(st + TITLE, nn_color(t->video_card_fg));
     lv_style_set_text_font(st + META, nn_content_font(t->type_caption_size, t->font_weight_regular));
@@ -87,7 +87,6 @@ void nn_video_card_row_set_image(lv_obj_t *row, const lv_image_dsc_t *image)
     }
     if (old && !photo && !image) return;
     if (old) lv_obj_delete(old);
-    lv_obj_remove_style(plate, st + PHOTO, 0);
     if (!image) {
         lv_obj_t *mark = lv_label_create(plate);
         lv_label_set_text_static(mark, LV_SYMBOL_PLAY);
@@ -95,8 +94,7 @@ void nn_video_card_row_set_image(lv_obj_t *row, const lv_image_dsc_t *image)
         return;
     }
     old = lv_image_create(plate);
-    /* Rows are drawn again for every step of a scroll, so a picture is a plain copy: no radius, nothing behind it. */
-    lv_obj_add_style(plate, st + PHOTO, 0);
+    lv_obj_add_style(old, st + PHOTO, 0);
     lv_obj_set_size(old, lv_pct(100), lv_pct(100));
     lv_image_set_inner_align(old, LV_IMAGE_ALIGN_COVER);
     lv_image_set_src(old, image);

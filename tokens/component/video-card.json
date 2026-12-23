@@ -40,6 +40,9 @@
         },
         "image-height": {
           "$value": "{layout.media-thumb}"
+        },
+        "image-radius": {
+          "$value": "{radius.sm}"
         }
       }
     }
