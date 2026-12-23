@@ -811,6 +811,7 @@ typedef struct {
     int32_t video_card_track_height;
     int32_t video_card_row_height;
     int32_t video_card_row_image_height;
+    int32_t video_card_row_image_radius;
 } nn_tokens_t;
 
 extern const nn_tokens_t nn_tokens_dark_7in; /* theme dark, platform embedded-7in */
