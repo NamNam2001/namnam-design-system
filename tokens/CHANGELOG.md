@@ -6,6 +6,9 @@ major version and lists every old → new name. The version is `version` in `pac
 ## Unreleased
 
 Added:
+- Semantic `favorite.default` and `favorite.on-scrim` (the user's star), `bg.on-scrim` and `accent.on-scrim` (an active control over video), `motion.duration.video-banner` (2500 ms), mode
+  `layout.drawer-width` and `layout.media-row`, the `chips.*` and `media-action.*` component groups, and new
+  `channel-tile.*` aliases for the horizontal tile, its progress track and the drawer row (RFCs 031 to 033, T32).
 - VideoCard and ChannelTile component aliases, `motion.duration.zoom` (275 ms),
   `motion.duration.video-spinner` (400 ms), `motion.duration.video-controls` (3000 ms),
   `motion.duration.video-label` (800 ms) and `opacity.video-scrim` (0.8 in both themes) for F21.

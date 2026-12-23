@@ -14,6 +14,16 @@ static const nn_tokens_t * active_tokens;
 static nn_style_builder_t builders[NN_UI_MAX_BUILDERS];
 static uint32_t builder_count;
 static nn_font_resolver_t font_resolver;
+static bool short_of_memory; /* A style table could not be allocated. */
+
+/* Stands in for any style table, so it has as many styles as the largest one. */
+#if LV_USE_ASSERT_STYLE
+#define BLANK { .sentinel = LV_STYLE_SENTINEL_VALUE }
+#else
+#define BLANK { 0 }
+#endif
+#define BLANKS_8 BLANK, BLANK, BLANK, BLANK, BLANK, BLANK, BLANK, BLANK
+static const lv_style_t blank_styles[] = { BLANKS_8, BLANKS_8, BLANKS_8, BLANKS_8, BLANKS_8 };
 
 /* ---------------------------------------------------------------- placeholder fonts (PLAYBOOK §18 Q5) */
 
@@ -158,7 +168,30 @@ void nn_ui_register_styles(nn_style_builder_t builder)
     }
     LV_ASSERT_MSG(builder_count < NN_UI_MAX_BUILDERS, "nn_ui_register_styles: raise NN_UI_MAX_BUILDERS");
     builders[builder_count++] = builder;
+    short_of_memory = false;
     builder(nn_ui_tokens());
+    if(short_of_memory) builder_count--; /* Try again for the next widget. */
+}
+
+bool nn_style_table_blank(const void * table)
+{
+    return table == blank_styles;
+}
+
+void * nn_style_table(void * table, size_t size, size_t styles)
+{
+    LV_ASSERT_MSG(size <= sizeof(blank_styles), "nn_style_table: add rows to blank_styles");
+    if(table != NULL && !nn_style_table_blank(table)) {
+        for(size_t i = 0; i < styles; i++) lv_style_reset((lv_style_t *)table + i);
+        return table;
+    }
+    table = lv_malloc_zeroed(size);
+    if(table == NULL) {
+        short_of_memory = true;
+        return (void *)(uintptr_t)blank_styles;
+    }
+    for(size_t i = 0; i < styles; i++) lv_style_init((lv_style_t *)table + i);
+    return table;
 }
 
 /* ---------------------------------------------------------------- fonts, colors, motion */

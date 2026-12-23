@@ -1,0 +1,47 @@
+{
+  "name": "MediaAction",
+  "block": "media-action",
+  "layer": "widget",
+  "purpose": "An action on the dark scrim over video: an icon, with an optional word below it. RFC 032.",
+  "css": "media-action.css",
+  "specimen": "media-action.html",
+  "factory": "mediaAction",
+  "elements": {
+    "icon": "Material Symbols glyph.",
+    "label": "Optional word on one line."
+  },
+  "modifiers": {
+    "tone": [
+      "favorite"
+    ]
+  },
+  "defaults": {},
+  "states": {
+    "open": "[aria-expanded='true']",
+    "hover": ":hover",
+    "pressed": ":active",
+    "focused": ":focus-visible",
+    "disabled": ":disabled"
+  },
+  "tokens": [
+    "media-action"
+  ],
+  "behavior": [
+    "The scrim is dark in both themes, so the colours are the same in both.",
+    "Open: the panel that the action controls is on screen; a grey plate with accent content."
+  ],
+  "a11y": "A button. Without a word it takes aria-label. An action that opens a panel has aria-expanded; the favourite action has aria-pressed.",
+  "lvgl": {
+    "source": "ui-embedded/widgets/media-action/nn_media_action.c",
+    "create": "nn_media_action_create",
+    "states": {
+      "open": "LV_STATE_CHECKED",
+      "pressed": "LV_STATE_PRESSED",
+      "focused": "LV_STATE_FOCUS_KEY",
+      "disabled": "LV_STATE_DISABLED"
+    },
+    "enums": [
+      "tone"
+    ]
+  }
+}

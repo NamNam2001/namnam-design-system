@@ -413,7 +413,8 @@ Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted;
 - [~] Progress / Spinner / Skeleton: web specimens (RFC 006, 2026-12-15); Gate 2 approved 2026-12-17, including LVGL ports
 - [~] Badge / StatusDot: web specimens (RFC 007), LVGL ports and simulator specimens at 7" and 4.3"; board and Gate 2 reviews pending
 
-- [~] VideoCard and ChannelTile (RFCs 028 and 029): web and LVGL, Gate 2 pending.
+- [~] VideoCard and ChannelTile (RFCs 028, 029 and 033): web and LVGL, Gate 2 pending.
+- [~] Chips and MediaAction (RFCs 031 and 032): web and LVGL with parity, Gate 2 pending.
 
 Modules / Patterns:
 - [~] Player (RFC 030): YouTube and TV overlay with an ordered media adapter and pure JS/C statecharts. Gate 2 pending.
@@ -1207,6 +1208,13 @@ General principles when assigning work:
 | 2026-12-22 | **T27b quick controls above media**. The top edge opens quick controls over the YouTube and TV lists and, on the video plane, over playback. There the panel has no scrim and no brightness control. The buffering spinner turns in steps on the plane. | Volume must be reachable while watching, and every painted pixel or redraw over video costs memory bandwidth that the receiver needs. | Pending Gate 2 |
 | 2026-12-22 | **T27b content font**. Media text uses `nn_content_font()` with Vietnamese-only subsets at 18 and 28 px. | Vietnamese letters in the 28 px title fell back to a 20 px face. Complete faces would cost about 14 KiB more flash and duplicate Basic Latin. | Pending Gate 2 |
 | 2026-12-22 | **T27b play while loading**. A video that was paused before a seek reports paused with `buffering` set until its new picture is there. Play stays visible in place of the spinner. | One press must mean play when ready, and the icon must show what the next press does. | Pending Gate 2 |
+| 2026-12-23 | **T32 one app header**. Apps, YouTube and TV share back, title, slot, clock, network and quick controls. | The media screens looked foreign and hid the clock and the controls. | User approved the design |
+| 2026-12-23 | **T32 TV controls**. Labelled actions at the bottom, a channel drawer that stays open, popovers for volume and more, and a banner after a swipe. The full-panel switching shade is gone. | Channels must be changed while watching. Each part is one small rectangle, because the host blends every painted one over the video. | User approved the design, Gate 2 pending |
+| 2026-12-23 | **T32 the channel drawer scrolls**. The mode that moved by whole pages is removed with its option. The drawer creates rows for one view and reuses them. | Measured on the board, scrolling over live TV at 25 fps: no dropped frame, 8 to 10 ms per blend. A second mode would need its own tests and controls. | Board measurement |
+| 2026-12-23 | **T32 no brightness over video**. More has a brightness row only when the host sets `video_brightness`, instead of a row that says it is not available. | The software dimmer sits below the video, so the row could never work on this board. | Code review |
+| 2026-12-23 | **T32 new widgets**. Chips and MediaAction are added, and ChannelTile gets a square logo with card and row layouts. | SegmentedControl cannot scroll, Button cannot stack its label or keep scrim colours, and logos are square. | Pending Gate 2 |
+| 2026-12-23 | **T32 data lifetimes**. `nn_media_app.h` lists what each call borrows and what releases it. A failed TV list during play is refused, and hide drops the TV state. Widgets, rows and panels keep positions, copies or keys, never pointers into a borrowed list, and the feed and the channels are separate borrows. `test_media_lifetime.c` moves released data out of reach and drives every input. | Two reviews found reads of freed lists. | Code review |
+| 2026-12-23 | **T32 style tables on the heap**. `nn_style_table` allocates the shared styles of a widget family on first use, and content font faces are allocated one by one. Without memory a widget shows without its look and the next one tries again. New widgets use it instead of a static array. | Static data takes internal SRAM, which is scarce while video plays. `lv_malloc` can use PSRAM. | Coordinator request |
 
 ---
 

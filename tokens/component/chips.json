@@ -1,0 +1,25 @@
+{
+  "$description": "Component tokens for Chips (BEM: chips, role=radiogroup): a filter row of any length that scrolls sideways.",
+  "component": {
+    "chips": {
+      "hit-area": { "$value": "{hit-area.min}" },
+      "gap": { "$value": "{space.xs}" },
+      "padding-y": { "$value": "{space.xs}" },
+      "padding-x": { "$value": "{space.md}" },
+      "icon-gap": { "$value": "{space.xs}" },
+      "icon-size": { "$value": "{type.label.size}" },
+      "radius": { "$value": "{radius.pill}" },
+      "font-size": { "$value": "{type.label.size}" },
+      "line-height": { "$value": "{type.label.line-height}" },
+      "font-weight": { "$value": "{font.weight.medium}" },
+      "bg": { "$value": "{bg.surface-2}" },
+      "fg": { "$value": "{text.primary}" },
+      "state-layer": { "$value": "{text.primary}" },
+      "selected": {
+        "bg": { "$value": "{text.primary}" },
+        "fg": { "$value": "{bg.canvas}" },
+        "state-layer": { "$value": "{bg.canvas}" }
+      }
+    }
+  }
+}

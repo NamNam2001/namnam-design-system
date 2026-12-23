@@ -3,11 +3,10 @@
 
 #include "nn_spinner.h"
 enum { TRACK, OPTION, SELECT, PRESS, ON_PRESS, FOCUS, DISABLED, ICON, SPIN, COUNT };
-static lv_style_t st[COUNT];
-static bool ready;
+static lv_style_t *st;
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, COUNT, &ready);
+    if (!nn_style_array(&st, COUNT)) return;
     nn_surface(st + TRACK, t->segmented_track_bg, t->segmented_radius);
     lv_style_set_border_color(st + TRACK, nn_color(t->segmented_track_border));
     lv_style_set_border_width(st + TRACK, t->stroke_border);

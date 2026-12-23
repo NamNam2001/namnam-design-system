@@ -2,20 +2,27 @@
   "name": "ChannelTile",
   "block": "channel-tile",
   "layer": "widget",
-  "purpose": "Choose a live channel.",
+  "purpose": "Choose a live channel: a card in the TV list, a row in the drawer over video. RFC 029 and 033.",
   "css": "channel-tile.css",
   "specimen": "channel-tile.html",
   "factory": "channelTile",
   "elements": {
-    "image": "Decorative thumbnail or logo.",
-    "badge": "Optional metadata badge.",
+    "number": "Channel number before the logo (row only; a card has it in the title).",
+    "image": "Square logo or a glyph; decorative.",
     "body": "Text stack.",
-    "title": "Clamped primary text.",
-    "meta": "Truncated secondary text."
+    "title": "Name on one line, with the number in a card.",
+    "meta": "The programme on air, or the group.",
+    "track": "How far the programme has gone (card only, when its times are known).",
+    "mark": "A star for a favourite; a row on air shows an equalizer."
   },
-  "modifiers": {},
+  "modifiers": {
+    "layout": [
+      "row"
+    ]
+  },
   "defaults": {},
   "states": {
+    "current": "[aria-current='true']",
     "hover": ":hover",
     "pressed": ":active",
     "focused": ":focus-visible",
@@ -24,17 +31,22 @@
   "tokens": [
     "channel-tile"
   ],
-  "a11y": "A single labelled button with a decorative image.",
-  "dependsOn": [
-    "badge"
+  "behavior": [
+    "A programme report updates the tile in place: press state, scroll position and picture stay.",
+    "The current card has an accent outline that takes its room from the padding, so nothing moves. The current row has an accent plate."
   ],
+  "a11y": "A single labelled button with decorative images. aria-current marks the channel on air or last watched; the name says when it is a favourite.",
   "lvgl": {
     "source": "ui-embedded/widgets/channel-tile/nn_channel_tile.c",
     "create": "nn_channel_tile_create",
     "states": {
+      "current": "LV_STATE_CHECKED",
       "pressed": "LV_STATE_PRESSED",
       "focused": "LV_STATE_FOCUS_KEY",
       "disabled": "LV_STATE_DISABLED"
-    }
+    },
+    "enums": [
+      "layout"
+    ]
   }
 }

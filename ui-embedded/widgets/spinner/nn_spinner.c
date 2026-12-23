@@ -2,11 +2,10 @@
 #include "nn_parts.h"
 
 enum { ARC = 3 };
-static lv_style_t st[4];
-static bool ready;
+static lv_style_t *st;
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, 4, &ready);
+    if (!nn_style_array(&st, 4)) return;
     int32_t sizes[] = {t->spinner_size_sm, t->spinner_size_md, t->spinner_size_lg};
     for (int i = 0; i < 3; i++) {
         lv_style_set_width(st + i, nn_square_width(t, sizes[i]));

@@ -1,5 +1,6 @@
 /* Shared assistant navigation, launcher and quick controls. State lives in nn_chatbot. */
 #include "nn_chat_internal.h"
+#include "nn_app_header.h"
 #include "nn_button.h"
 #include "nn_list.h"
 #include "nn_empty_state.h"
@@ -12,12 +13,11 @@
 LV_FONT_DECLARE(nn_font_desk_24);
 LV_FONT_DECLARE(nn_font_network_28);
 enum { TEXT, DIM, HEADING, SURFACE, SCRIM, RULE, ICON, MARK, CURRENT, N_STYLES };
-static lv_style_t st[N_STYLES];
-static bool styled;
+static lv_style_t *st;
 
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, N_STYLES, &styled);
+    if (!nn_style_array(&st, N_STYLES)) return;
     nn_type(st + TEXT, t->type_body_size, t->font_weight_regular, t->type_body_line_height, t->text_primary);
     nn_type(st + DIM, t->type_caption_size, t->font_weight_regular, t->type_caption_line_height, t->text_secondary);
     nn_type(st + HEADING, t->type_title_size, t->font_weight_semibold, t->type_title_line_height, t->text_primary);
@@ -98,30 +98,14 @@ void nn_chat_controls_tap(uint32_t id, void *context)
     post(context, NN_CHAT_CONTROLS, 0);
 }
 
-static lv_obj_t *header(lv_obj_t *parent)
-{
-    const nn_tokens_t *t = nn_ui_tokens();
-    lv_obj_t *h = line(parent);
-    lv_obj_add_style(h, st + RULE, 0);
-    lv_obj_set_style_pad_hor(h, t->space_md, 0);
-    return h;
-}
-
 void nn_chat_desk_refresh_network(app_t *a)
 {
     const nn_chatbot_t *s = &a->model;
     bool online = s->wifi == NN_CHAT_CONNECTED;
     if (a->header_network) {
-        lv_obj_t *p = a->header_network;
-        lv_obj_clean(p);
-        if (online) {
-            words(p, u8"\ue63e", ICON);
-            if (s->launcher) words(p, tr(a, BOT_CONNECTED), DIM);
-        } else {
-            nn_status_dot_set_status(nn_status_dot_create(p, NN_STATUS_DOT_LAYOUT_INLINE),
-                                     NN_STATUS_DOT_STATUS_WARNING,
-                                     tr(a, s->wifi == NN_CHAT_OFFLINE ? BOT_OFFLINE : BOT_RECONNECTING));
-        }
+        nn_app_header_set_network(a->header_network,
+            online ? NULL : tr(a, s->wifi == NN_CHAT_OFFLINE ? BOT_OFFLINE : BOT_RECONNECTING),
+            s->launcher ? tr(a, BOT_CONNECTED) : NULL);
     }
     if (a->panel_wifi) {
         lv_obj_t *wifi = a->panel_wifi;
@@ -140,12 +124,11 @@ void nn_chat_desk_refresh_network(app_t *a)
 
 static void header_clock(app_t *a, lv_obj_t *p)
 {
-    lv_obj_set_flex_grow(words(p, "", DIM), 1);
-    a->time = words(p, *a->hm ? a->hm : "--:--", DIM);
-    a->header_network = line(p);
-    lv_obj_set_width(a->header_network, LV_SIZE_CONTENT);
+    nn_app_header_space(p);
+    a->time = nn_app_header_time(p, *a->hm ? a->hm : "--:--");
+    a->header_network = nn_app_header_network(p);
     nn_chat_desk_refresh_network(a);
-    action(a, p, u8"\ue429", NULL, NN_CHAT_CONTROLS, 0, false);
+    bind(a, nn_app_header_button(p, NN_APP_ICON_CONTROLS), NN_CHAT_CONTROLS, 0);
 }
 
 static uint32_t shift_month(uint32_t ym, int step)
@@ -156,10 +139,10 @@ static uint32_t shift_month(uint32_t ym, int step)
 
 void nn_chat_month_header(app_t *a, uint32_t ym, const char *title)
 {
-    lv_obj_t *h = header(a->screen);
+    lv_obj_t *h = nn_app_header_create(a->screen);
     lv_obj_t *prev = action(a, h, u8"\ue5cb", NULL, NN_CHAT_MONTH, shift_month(ym, -1), false);
     lv_obj_set_state(prev, LV_STATE_DISABLED, ym <= NN_CHAT_FIRST_MONTH || a->model.operation);
-    words(h, title, HEADING);
+    nn_app_header_title(h, title);
     lv_obj_t *next = action(a, h, u8"\ue5cc", NULL, NN_CHAT_MONTH, shift_month(ym, 1), false);
     lv_obj_set_state(next, LV_STATE_DISABLED, !ym || ym >= NN_CHAT_LAST_MONTH || a->model.operation);
     lv_obj_t *today = action(a, h, NULL, tr(a, DESK_TODAY), NN_CHAT_MONTH, 0, true);
@@ -171,7 +154,7 @@ void nn_chat_footer(app_t *a)
 {
     const nn_tokens_t *t = nn_ui_tokens();
     const nn_chatbot_t *s = &a->model;
-    lv_obj_t *f = a->footer = header(a->screen);
+    lv_obj_t *f = a->footer = nn_app_header_create(a->screen);
     lv_obj_set_style_border_side(f, LV_BORDER_SIDE_TOP, 0);
     lv_obj_set_style_pad_ver(f, t->space_xs, 0);
     bool chat = s->route == NN_CHAT_CHAT, settings = s->route == NN_CHAT_SETTINGS;
@@ -230,9 +213,9 @@ void nn_chat_launcher(app_t *a)
     };
     const nn_tokens_t *t = nn_ui_tokens();
     unsigned page = a->model.app_page, count = a->config.app_count;
-    lv_obj_t *h = header(a->screen);
-    action(a, h, u8"\ue5c4", NULL, NN_CHAT_BACK, 0, false);
-    words(h, tr(a, DESK_APPS), HEADING);
+    lv_obj_t *h = nn_app_header_create(a->screen);
+    bind(a, nn_app_header_button(h, NN_APP_ICON_BACK), NN_CHAT_BACK, 0);
+    nn_app_header_title(h, tr(a, DESK_APPS));
     header_clock(a, h);
     lv_obj_t *grid = nn_stack(a->screen, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_grow(grid, 1);
@@ -307,8 +290,8 @@ static void panel_range_refresh(app_t *a, unsigned i)
 {
     const nn_chatbot_t *s = &a->model;
     const nn_chat_pending_t *pending = i ? &s->brightness_pending : &s->pending[NN_CHAT_VOLUME];
-    /* The dimmer lies below the video plane. */
-    bool ready = i ? s->brightness_ready && !a->plane : s->volume_ready;
+    /* The software dimmer lies below the video plane. */
+    bool ready = i ? s->brightness_ready && (!a->plane || a->video_brightness) : s->volume_ready;
     int v = pending->id ? pending->desired : i ? s->brightness : s->volume;
     lv_obj_set_hidden(a->panel_saving[i], !pending->id);
     lv_obj_remove_style(a->panel_readout[i], st + (ready ? DIM : TEXT), 0);
@@ -408,7 +391,7 @@ void nn_chat_panel(app_t *a)
     lv_obj_add_style(panel, st + SURFACE, 0);
     lv_obj_add_style(panel, st + RULE, 0);
     lv_obj_set_style_pad_bottom(panel, t->space_md, 0);
-    lv_obj_t *h = header(panel);
+    lv_obj_t *h = nn_app_header_create(panel);
     a->panel_time = words(h, *a->hm ? a->hm : "--:--", HEADING);
     lv_obj_set_flex_grow(words(h, tr(a, DESK_CONTROLS), TEXT), 1);
     a->panel_voice = nn_chat_voice_dot(a, h);

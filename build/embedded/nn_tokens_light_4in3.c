@@ -49,6 +49,7 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .motion_duration_video_spinner = 400, /* ms */
     .motion_duration_video_controls = 3000, /* ms */
     .motion_duration_video_label = 800, /* ms */
+    .motion_duration_video_banner = 2500, /* ms */
     .motion_duration_micro = 100, /* ms */
     .motion_duration_exit = 150, /* ms */
     .motion_duration_enter = 200, /* ms */
@@ -67,6 +68,7 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .bg_surface_2 = 0xF6F7F8, /* #F6F7F8 */
     .bg_surface_3 = 0xECEEF0, /* #ECEEF0 */
     .bg_scrim = 0x0E1013, /* #0E1013 */
+    .bg_on_scrim = 0x262B31, /* #262B31 */
     /* ---- text ---- */
     .text_primary = 0x15181C, /* #15181C */
     .text_secondary = 0x535A62, /* #535A62 */
@@ -77,9 +79,13 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     /* ---- accent ---- */
     .accent_default = 0x1F6FD1, /* #1F6FD1 */
     .accent_text = 0x1A57A3, /* #1A57A3 */
+    .accent_on_scrim = 0x5AA9FF, /* #5AA9FF */
     /* ---- on ---- */
     .on_accent = 0xFFFFFF, /* #FFFFFF */
     .on_critical = 0xFFFFFF, /* #FFFFFF */
+    /* ---- favorite ---- */
+    .favorite_default = 0x8F5600, /* #8F5600 */
+    .favorite_on_scrim = 0xFFC24D, /* #FFC24D */
     /* ---- status ---- */
     .status_success = 0x17945C, /* #17945C */
     .status_warning = 0x8F5600, /* #8F5600 */
@@ -140,6 +146,8 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .layout_dialog_width = 560,
     .layout_toast_width = 640,
     .layout_sheet_width = 420,
+    .layout_drawer_width = 344,
+    .layout_media_row = 64,
     .layout_sheet_max_height = 0.85f,
     /* ---- display ---- */
     .display_pixel_aspect = 1.059f,
@@ -275,13 +283,26 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .calendar_disabled_opacity = 128, /* 0.5 */
     /* ---- channel-tile ---- */
     .channel_tile_bg = 0xFFFFFF, /* #FFFFFF */
-    .channel_tile_border = 0xBCC1C7, /* #BCC1C7 */
+    .channel_tile_border = 0xD9DCE0, /* #D9DCE0 */
+    .channel_tile_current_border = 0x1A57A3, /* #1A57A3 */
     .channel_tile_radius = 12,
     .channel_tile_fg = 0x15181C, /* #15181C */
     .channel_tile_meta = 0x535A62, /* #535A62 */
-    .channel_tile_padding = 12,
+    .channel_tile_padding = 8,
+    .channel_tile_gap = 12,
     .channel_tile_image_bg = 0xF6F7F8, /* #F6F7F8 */
+    .channel_tile_image_radius = 8,
+    .channel_tile_image_size = 72,
     .channel_tile_hit_area = 64,
+    .channel_tile_favorite = 0x8F5600, /* #8F5600 */
+    .channel_tile_track_bg = 0xECEEF0, /* #ECEEF0 */
+    .channel_tile_track_fill = 0x1A57A3, /* #1A57A3 */
+    .channel_tile_track_height = 4,
+    .channel_tile_row_height = 64,
+    .channel_tile_row_image_size = 48,
+    .channel_tile_row_current_bg = 0x1F6FD1, /* #1F6FD1 */
+    .channel_tile_row_current_fg = 0xFFFFFF, /* #FFFFFF */
+    .channel_tile_row_current_state_layer = 0x0E1013, /* #0E1013 */
     /* ---- checkbox ---- */
     .checkbox_box_size = 28,
     .checkbox_hit_area = 64,
@@ -297,6 +318,23 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .checkbox_checked_bg = 0x1F6FD1, /* #1F6FD1 */
     .checkbox_checked_mark = 0xFFFFFF, /* #FFFFFF */
     .checkbox_disabled_opacity = 128, /* 0.5 */
+    /* ---- chips ---- */
+    .chips_hit_area = 64,
+    .chips_gap = 8,
+    .chips_padding_y = 8,
+    .chips_padding_x = 16,
+    .chips_icon_gap = 8,
+    .chips_icon_size = 22,
+    .chips_radius = NN_RADIUS_CIRCLE,
+    .chips_font_size = 22,
+    .chips_line_height = 28,
+    .chips_font_weight = 500,
+    .chips_bg = 0xF6F7F8, /* #F6F7F8 */
+    .chips_fg = 0x15181C, /* #15181C */
+    .chips_state_layer = 0x15181C, /* #15181C */
+    .chips_selected_bg = 0x15181C, /* #15181C */
+    .chips_selected_fg = 0xECEEF0, /* #ECEEF0 */
+    .chips_selected_state_layer = 0xECEEF0, /* #ECEEF0 */
     /* ---- device-card ---- */
     .device_card_bg = 0xFFFFFF, /* #FFFFFF */
     .device_card_border = 0xD9DCE0, /* #D9DCE0 */
@@ -456,6 +494,21 @@ const nn_tokens_t nn_tokens_light_4in3 = {
     .list_item_status_critical = 0xC92A2A, /* #C92A2A */
     .list_item_status_info = 0x0B7FA3, /* #0B7FA3 */
     .list_item_status_offline = 0x535A62, /* #535A62 */
+    /* ---- media-action ---- */
+    .media_action_height = 72,
+    .media_action_hit_area = 64,
+    .media_action_radius = 12,
+    .media_action_padding_x = 8,
+    .media_action_gap = 4,
+    .media_action_icon_size = 28,
+    .media_action_font_size = 18,
+    .media_action_line_height = 24,
+    .media_action_font_weight = 500,
+    .media_action_fg = 0xFFFFFF, /* #FFFFFF */
+    .media_action_state_layer = 0xFFFFFF, /* #FFFFFF */
+    .media_action_favorite = 0xFFC24D, /* #FFC24D */
+    .media_action_selected_bg = 0x262B31, /* #262B31 */
+    .media_action_selected_fg = 0x5AA9FF, /* #5AA9FF */
     /* ---- nav-rail ---- */
     .nav_rail_item_size = 80,
     .nav_rail_item_extra = 24,

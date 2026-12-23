@@ -20,7 +20,16 @@
     {"$ref":"#/$defs/MediaSeekRel"},
     {"$ref":"#/$defs/MediaChannelStep"},
     {"$ref":"#/$defs/MediaClose"},
-    {"$ref":"#/$defs/MediaRetry"}
+    {"$ref":"#/$defs/MediaRetry"},
+    {"$ref":"#/$defs/MediaTune"},
+    {"$ref":"#/$defs/MediaLastChannel"},
+    {"$ref":"#/$defs/MediaFavorite"},
+    {"$ref":"#/$defs/MediaVolume"},
+    {"$ref":"#/$defs/MediaMute"},
+    {"$ref":"#/$defs/MediaBrightness"},
+    {"$ref":"#/$defs/MediaSleep"},
+    {"$ref":"#/$defs/MediaSchedule"},
+    {"$ref":"#/$defs/MediaQuickControls"}
   ],
   "$defs": {
     "Id": {"type":"string", "pattern":"^[a-z0-9][a-z0-9._-]*$"},
@@ -200,7 +209,9 @@
     "PlayerState": {"type":"string","enum":["opening","playing","paused","buffering","switching","ended","error"]},
     "ImageHandle": {"type":"string","minLength":1,"maxLength":120},
     "VideoItem": {"type":"object","properties":{"id":{"type":"string","pattern":"^[A-Za-z0-9_-]{11}$"},"title":{"type":"string","minLength":1,"maxLength":120},"channel":{"type":"string","minLength":1,"maxLength":120},"duration_s":{"type":["integer","null"],"minimum":0,"maximum":4294967295},"live":{"type":"boolean"},"thumb":{"$ref":"#/$defs/ImageHandle"}},"required":["id","title","channel","duration_s","live","thumb"],"additionalProperties":false},
-    "Channel": {"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":120},"name":{"type":"string","minLength":1,"maxLength":120},"group":{"type":"string"},"number":{"type":"integer","minimum":1,"maximum":4294967295},"logo":{"$ref":"#/$defs/ImageHandle"},"now":{"type":["string","null"],"minLength":1,"maxLength":120}},"required":["id","name","group","number","logo","now"],"additionalProperties":false},
+    "Channel": {"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":120},"name":{"type":"string","minLength":1,"maxLength":120},"group":{"type":"string"},"number":{"type":"integer","minimum":1,"maximum":4294967295},"logo":{"$ref":"#/$defs/ImageHandle"},"now":{"type":["string","null"],"minLength":1,"maxLength":120},
+        "now_start_s": {"type":["integer","null"],"minimum":0,"maximum":4294967295},
+        "now_end_s": {"type":["integer","null"],"minimum":0,"maximum":4294967295}},"required":["id","name","group","number","logo","now"],"additionalProperties":false},
     "VideoFeed": {"type":"object","properties":{"items":{"type":"array","items":{"$ref":"#/$defs/VideoItem"},"maxItems":24}},"required":["items"],"additionalProperties":false},
     "ChannelCatalog": {"type":"object","properties":{"channels":{"type":"array","items":{"$ref":"#/$defs/Channel"}}},"required":["channels"],"additionalProperties":false},
     "PlayerReport": {"type":"object","properties":{"kind":{"$ref":"#/$defs/MediaKind"},"id":{"type":"string","minLength":1,"maxLength":120},"state":{"$ref":"#/$defs/PlayerState"},"position_ms":{"type":"integer","minimum":0,"maximum":4294967295},"duration_ms":{"type":["integer","null"],"minimum":0,"maximum":4294967295},"buffering":{"type":"boolean"},"error_code":{"type":["string","null"],"pattern":"^[a-z][a-z0-9_]*$"}},"required":["kind","id","state","position_ms","duration_ms","buffering","error_code"],"additionalProperties":false},
@@ -212,6 +223,20 @@
     "MediaSeekRel": {"type":"object","properties":{"type":{"const":"MEDIA_SEEK_REL","type":"string"},"delta_ms":{"type":"integer","oneOf":[{"const":-10000},{"const":10000}]}},"required":["type","delta_ms"],"additionalProperties":false},
     "MediaChannelStep": {"type":"object","properties":{"type":{"const":"MEDIA_CHANNEL_STEP","type":"string"},"step":{"type":"integer","oneOf":[{"const":-1},{"const":1}]}},"required":["type","step"],"additionalProperties":false},
     "MediaClose": {"type":"object","properties":{"type":{"const":"MEDIA_CLOSE","type":"string"}},"required":["type"],"additionalProperties":false},
-    "MediaRetry": {"type":"object","properties":{"type":{"const":"MEDIA_RETRY","type":"string"}},"required":["type"],"additionalProperties":false}
+    "MediaRetry": {"type":"object","properties":{"type":{"const":"MEDIA_RETRY","type":"string"}},"required":["type"],"additionalProperties":false},
+    "TvProgramme": {"type":"object","properties":{"title":{"type":"string","minLength":1,"maxLength":120},"start_s":{"type":"integer","minimum":0,"maximum":4294967295},"end_s":{"type":["integer","null"],"minimum":0,"maximum":4294967295}},"required":["title","start_s","end_s"],"additionalProperties":false},
+    "TvSchedule": {"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":120},"items":{"type":"array","items":{"$ref":"#/$defs/TvProgramme"},"maxItems":12}},"required":["id","items"],"additionalProperties":false},
+    "TvState": {"type":"object","properties":{"favorites":{"type":"array","items":{"type":"string","minLength":1,"maxLength":120}},"last_id":{"type":["string","null"],"minLength":1,"maxLength":120},"sleep_minutes":{"type":"integer","minimum":0,"maximum":1440},"sleep_end_s":{"type":["integer","null"],"minimum":0,"maximum":4294967295}},"required":["favorites","last_id","sleep_minutes","sleep_end_s"],"additionalProperties":false},
+    "MediaLevel": {"type":"object","properties":{"ready":{"type":"boolean"},"value":{"type":"integer","minimum":0,"maximum":100},"min":{"type":"integer","minimum":0,"maximum":100},"max":{"type":"integer","minimum":0,"maximum":100},"step":{"type":"integer","minimum":1,"maximum":100},"pending":{"type":"boolean"}},"required":["ready","value","min","max","step","pending"],"additionalProperties":false},
+    "MediaDevice": {"type":"object","properties":{"now_s":{"type":["integer","null"],"minimum":0,"maximum":4294967295},"utc_offset_minutes":{"type":"integer","minimum":-840,"maximum":840},"online":{"type":"boolean"},"volume":{"$ref":"#/$defs/MediaLevel"},"muted":{"type":"boolean"},"brightness":{"$ref":"#/$defs/MediaLevel"}},"required":["now_s","utc_offset_minutes","online","volume","muted","brightness"],"additionalProperties":false},
+    "MediaTune": {"type":"object","properties":{"type":{"const":"MEDIA_TUNE","type":"string"},"id":{"type":"string","minLength":1,"maxLength":120}},"required":["type","id"],"additionalProperties":false},
+    "MediaLastChannel": {"type":"object","properties":{"type":{"const":"MEDIA_LAST_CHANNEL","type":"string"},"id":{"type":"string","minLength":1,"maxLength":120}},"required":["type","id"],"additionalProperties":false},
+    "MediaFavorite": {"type":"object","properties":{"type":{"const":"MEDIA_FAVORITE","type":"string"},"id":{"type":"string","minLength":1,"maxLength":120},"favorite":{"type":"boolean"}},"required":["type","id","favorite"],"additionalProperties":false},
+    "MediaVolume": {"type":"object","properties":{"type":{"const":"MEDIA_VOLUME","type":"string"},"value":{"type":"integer","minimum":0,"maximum":100}},"required":["type","value"],"additionalProperties":false},
+    "MediaMute": {"type":"object","properties":{"type":{"const":"MEDIA_MUTE","type":"string"},"muted":{"type":"boolean"}},"required":["type","muted"],"additionalProperties":false},
+    "MediaBrightness": {"type":"object","properties":{"type":{"const":"MEDIA_BRIGHTNESS","type":"string"},"value":{"type":"integer","minimum":0,"maximum":100}},"required":["type","value"],"additionalProperties":false},
+    "MediaSleep": {"type":"object","properties":{"type":{"const":"MEDIA_SLEEP","type":"string"},"minutes":{"type":"integer","minimum":0,"maximum":1440}},"required":["type","minutes"],"additionalProperties":false},
+    "MediaSchedule": {"type":"object","properties":{"type":{"const":"MEDIA_SCHEDULE","type":"string"},"id":{"type":"string","minLength":1,"maxLength":120}},"required":["type","id"],"additionalProperties":false},
+    "MediaQuickControls": {"type":"object","properties":{"type":{"const":"MEDIA_QUICK_CONTROLS","type":"string"}},"required":["type"],"additionalProperties":false}
   }
 }

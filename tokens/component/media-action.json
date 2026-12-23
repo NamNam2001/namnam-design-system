@@ -1,0 +1,23 @@
+{
+  "$description": "Component tokens for MediaAction (BEM: media-action): an icon, with an optional word below it, on the scrim over video. The scrim is dark in both themes, so these colors are too.",
+  "component": {
+    "media-action": {
+      "height": { "$value": "{control.height.md}" },
+      "hit-area": { "$value": "{hit-area.min}" },
+      "radius": { "$value": "{radius.md}" },
+      "padding-x": { "$value": "{space.xs}" },
+      "gap": { "$value": "{space.2xs}" },
+      "icon-size": { "$value": "{icon.size.md}" },
+      "font-size": { "$value": "{type.caption.size}" },
+      "line-height": { "$value": "{type.caption.line-height}" },
+      "font-weight": { "$value": "{font.weight.medium}" },
+      "fg": { "$value": "{on.accent}" },
+      "state-layer": { "$value": "{on.accent}" },
+      "favorite": { "$value": "{favorite.on-scrim}" },
+      "selected": {
+        "bg": { "$value": "{bg.on-scrim}" },
+        "fg": { "$value": "{accent.on-scrim}" }
+      }
+    }
+  }
+}

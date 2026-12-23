@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import '../../design/specimen/modules/player.js';
+import '../../design/specimen/modules/tv-guide.js';
 import '../../design/contracts/media-mock.js';
 
 const { init, reduce, view } = globalThis.NNPlayer;
@@ -13,7 +14,7 @@ runInNewContext(await readFile(new URL('../../build/web/tokens.js', import.meta.
 const tokens = generated.window.DS_TOKENS.combos['dark/embedded-4in3'];
 const ms = (key) => parseInt(tokens['motion.duration.' + key].css, 10);
 const times = { controls: ms('video-controls'), spinner: ms('video-spinner'),
-  zoom: ms('zoom'), fade: ms('exit'), label: ms('video-label') };
+  zoom: ms('zoom'), fade: ms('exit'), label: ms('video-label'), banner: ms('video-banner') };
 const playerView = () => view(player, now, times);
 let player = init();
 let now = 0;
@@ -116,6 +117,100 @@ now += times.fade;
 send('tick');
 assert.equal(player.phase, 'closed');
 
+// The drawer stays through a choice, and a tap on the picture closes it with everything else.
+const show = (overlay) => send('show', { overlay });
+const request = (intent) => send('request', { intent });
+const later = (time) => { now += time; send('tick'); };
+send('open', { kind: 'tv', id: 'vtv1', source_rect });
+report('playing', { duration_ms: null });
+show('channels');
+later(times.controls * 3);
+assert.equal(player.overlay, 'channels');
+assert.equal(playerView().bars, false);
+assert.deepEqual(request({ type: 'MEDIA_TUNE', id: 'htv7' }), { type: 'MEDIA_TUNE', id: 'htv7' });
+assert.equal(request({ type: 'MEDIA_TUNE', id: 'vtv1' }), null);
+assert.equal(request({ type: 'MEDIA_TUNE' }), null);
+report('switching', { id: 'htv7' });
+report('playing');
+assert.equal(player.overlay, 'channels');
+assert.equal(playerView().banner, false);
+send('toggle-controls');
+assert.deepEqual([player.overlay, player.controls_visible, playerView().banner], [null, false, false]);
+
+// A swipe leaves the picture free, and the banner names the channel until it has played for a moment.
+later(times.banner);
+assert.equal(send('swipe', { direction: 1 }).step, 1);
+assert.equal(player.controls_visible, false);
+report('switching', { id: 'htv9' });
+assert.deepEqual([playerView().banner, playerView().spinner], [true, false]);
+later(times.banner * 2);
+assert.deepEqual([playerView().banner, playerView().spinner], [true, true]);
+report('playing');
+later(times.banner - 1);
+assert.equal(playerView().banner, true);
+later(1);
+assert.equal(playerView().banner, false);
+
+// One popover at a time. It holds the bars; a tap on the picture closes only the popover.
+show('volume');
+assert.equal(request({ type: 'MEDIA_VOLUME', value: 40 }).value, 40);
+assert.equal(request({ type: 'MEDIA_VOLUME', value: -1 }), null);
+show('more');
+later(times.controls * 2);
+assert.deepEqual([player.overlay, playerView().bars], ['more', true]);
+assert.equal(request({ type: 'MEDIA_SLEEP', minutes: 30 }).minutes, 30);
+assert.deepEqual(show('schedule'), { type: 'MEDIA_SCHEDULE', id: 'htv9' });
+send('toggle-controls');
+assert.deepEqual([player.overlay, player.controls_visible], [null, true]);
+show('more');
+show('more');
+assert.equal(player.overlay, null);
+show('volume');
+assert.equal(request({ type: 'MEDIA_LAST_CHANNEL', id: 'vtv1' }).id, 'vtv1');
+assert.equal(player.overlay, null);
+assert.equal(request({ type: 'MEDIA_FAVORITE', id: 'htv9', favorite: true }).favorite, true);
+assert.equal(request({ type: 'MEDIA_SEEK', position_ms: 1 }), null);
+
+// Another channel by voice or a button closes the schedule, which names the old one. A level may stay in use.
+show('schedule');
+later(times.controls * 2);
+report('switching', { id: 'vtv3' });
+assert.deepEqual([player.overlay, player.controls_visible], [null, true]);
+report('playing');
+later(times.controls - 1);
+assert.equal(player.controls_visible, true);
+show('volume');
+report('switching', { id: 'htv9' });
+assert.equal(player.overlay, 'volume');
+report('playing');
+report('error', { error_code: 'stream_failed' });
+assert.equal(send('step', { direction: 1 }).step, 1);
+assert.equal(request({ type: 'MEDIA_TUNE', id: 'vtv1' }).id, 'vtv1');
+show('channels');
+send('close');
+assert.equal(player.overlay, null);
+later(times.zoom);
+
+send('open', { kind: 'yt', id: 'coffeeVN001', source_rect });
+show('channels');
+assert.equal(show('schedule'), null);
+assert.equal(player.overlay, null);
+assert.equal(request({ type: 'MEDIA_TUNE', id: 'vtv1' }), null);
+show('volume');
+assert.equal(player.overlay, 'volume');
+send('close', { sourceVisible: false });
+later(times.fade);
+
+const { groups, matches, progress, minutesLeft, clock } = globalThis.NNTvGuide;
+const guide = [{ id: 'a', group: 'VTV', now: 'News', now_start_s: 1000, now_end_s: 1600 }, { id: 'b', group: 'Phim', now: null },
+  { id: 'c', group: 'VTV', now: null }, { id: 'd', group: '', now: null }];
+assert.deepEqual(groups(guide), ['VTV', 'Phim']);
+assert.deepEqual(['all', 'favorites', { group: 'VTV' }].map((filter) =>
+  guide.filter((channel) => matches(channel, filter, ['c', 'gone'])).length), [4, 1, 2]);
+assert.deepEqual([progress(guide[0], 1150), minutesLeft(guide[0], 1150)], [25, 8]);
+assert.deepEqual([progress(guide[1], 1150), minutesLeft(guide[0], 1600), progress(guide[0], null)], [null, null, null]);
+assert.equal(clock(18 * 3600 + 5 * 60, 420), '01:05');
+
 let queued = new Map(), sequence = 0;
 const emitted = [];
 const transport = globalThis.NNMediaMock.create({
@@ -149,6 +244,25 @@ assert.equal(emitted.at(-1).report.state, 'buffering');
 flush();
 transport.advance(15000);
 assert.equal(emitted.at(-1).report.state, 'ended');
+transport.send({ type: 'MEDIA_OPEN', kind: 'tv', id: 'vtv1', source_rect });
+flush();
+transport.send({ type: 'MEDIA_TUNE', id: 'hbo' });
+assert.deepEqual([emitted.at(-1).report.id, emitted.at(-1).report.state], ['hbo', 'switching']);
+assert.equal(transport.state().tv.last_id, 'vtv1');
+flush();
+transport.send({ type: 'MEDIA_FAVORITE', id: 'hbo', favorite: true });
+assert.ok(transport.state().tv.favorites.includes('hbo'));
+transport.send({ type: 'MEDIA_VOLUME', value: 60 });
+assert.equal(transport.state().device.volume.pending, true);
+flush();
+assert.deepEqual([transport.state().device.volume.value, transport.state().device.volume.pending], [60, false]);
+transport.send({ type: 'MEDIA_SCHEDULE', id: 'hbo' });
+assert.equal(emitted.at(-1).state, 'loading');
+flush();
+assert.deepEqual([emitted.at(-1).state, emitted.at(-1).items.length], ['ready', 12]);
+transport.send({ type: 'MEDIA_SCHEDULE', id: 'vtv4' });
+flush();
+assert.equal(emitted.at(-1).state, 'empty');
 
 const channel = process.env.CHROME_CHANNEL || 'chrome';
 const browser = await chromium.launch({ channel });
@@ -159,8 +273,8 @@ try {
   const path = fileURLToPath(new URL('../../design/screens/assistant-nav.html', import.meta.url));
   const out = fileURLToPath(new URL('../../ui-embedded/sim/out/t26-web/', import.meta.url));
   if (process.argv.includes('--png')) await mkdir(out, { recursive: true });
-  for (const [theme, locale, platform] of [['dark', 'en', 'embedded-4in3'], ['light', 'vi', 'embedded-7in']]) {
-    await page.goto(pathToFileURL(path) + '?scene=Apps&theme=' + theme + '&locale=' + locale + '&platform=' + platform,
+  for (const [theme, locale, platform, dims] of [['dark', 'en', 'embedded-4in3', false], ['light', 'vi', 'embedded-7in', true]]) {
+    await page.goto(pathToFileURL(path) + '?scene=Apps&theme=' + theme + '&locale=' + locale + '&platform=' + platform + (dims ? '&videoBrightness' : ''),
       { waitUntil: 'domcontentloaded' });
     const media = page.locator('#media');
     const screenshot = async (name) => {
@@ -179,7 +293,7 @@ try {
     }
     await screenshot('youtube');
     const search = media.locator('input');
-    const clear = media.locator('.nn-media__header > button').last();
+    const clear = media.locator('.nn-app-header__slot > button').last();
     assert.equal(await clear.isVisible(), false);
     await search.fill('zzzz');
     assert.equal(await clear.isVisible(), true);
@@ -205,7 +319,7 @@ try {
     for (const part of ['top', 'bottom']) {
       const bar = media.locator('.nn-media__' + part);
       assert.ok(await bar.evaluate((node) => node.getBoundingClientRect().height <=
-        parseFloat(getComputedStyle(node).getPropertyValue('--nn-control-height-sm'))));
+        parseFloat(getComputedStyle(node).getPropertyValue('--nn-media-action-height'))));
     }
     await screenshot('player');
     await media.getByRole('slider').press('End');
@@ -217,16 +331,93 @@ try {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: locale === 'vi' ? 'Truy\u1ec1n h\u00ecnh' : 'TV', exact: true }).click();
     await media.locator('.nn-channel-tile').first().waitFor();
-    assert.equal(await media.locator('.nn-channel-tile').count(), 8);
+    assert.equal(await media.locator('.nn-channel-tile').count(), 12);
     await screenshot('tv');
+    const chip = (en, vi) => media.getByRole('radio', { name: locale === 'vi' ? vi : en, exact: true });
+    const button = (en, vi) => media.getByRole('button', { name: locale === 'vi' ? vi : en, exact: true });
+    await chip('Movies', 'Phim').click();
+    assert.equal(await media.locator('.nn-channel-tile:visible').count(), 2);
+    await chip('Favourites', 'Y\u00eau th\u00edch').click();
+    assert.equal(await media.locator('.nn-channel-tile:visible').count(), 2);
+    await page.evaluate(() => mediaStudy.mock.patch({ tv: { favorites: [] } }));
+    await media.locator('.nn-empty-state').waitFor();
+    await screenshot('favorites');
+    await page.evaluate(() => mediaStudy.mock.patch({ tv: { favorites: ['vtv1', 'htv7'] } }));
+    await chip('All', 'T\u1ea5t c\u1ea3').click();
+    await media.getByRole('button', { name: locale === 'vi' ? '\u0110i\u1ec1u khi\u1ec3n nhanh' : 'Quick controls' }).click();
+    await page.locator('#controls [role=dialog]').waitFor();
+    await page.keyboard.press('Escape');
+    await media.locator('.nn-channel-tile').first().waitFor();
+    await chip('VTV', 'VTV').click();
+    const listed = await media.locator('.nn-channel-tile:visible').count();
+    assert.ok(listed < 12);
     await media.locator('.nn-channel-tile').first().click();
     await playerState('playing');
-    await media.getByRole('button', { name: locale === 'vi' ? 'K\u00eanh ti\u1ebfp theo' : 'Next channel' }).click();
+    await button('Next', 'K\u00eanh k\u1ebf').click();
     await playerState('switching');
     await playerState('playing');
     assert.equal(await page.evaluate(() => mediaStudy.model.report.id), 'vtv2');
     assert.equal(await media.getByRole('slider').count(), 0);
     await screenshot('live');
+    await button('Channels', 'K\u00eanh').click();
+    const drawer = media.locator('.nn-media__drawer');
+    assert.equal(await drawer.locator('[aria-current]').count(), 1);
+    // The drawer has its own filter: it starts with all channels and leaves the list behind it alone.
+    assert.equal(await drawer.locator('.nn-channel-tile:visible').count(), 12);
+    await drawer.getByRole('radio', { name: locale === 'vi' ? 'Phim' : 'Movies', exact: true }).click();
+    assert.equal(await drawer.locator('.nn-channel-tile:visible').count(), 2);
+    await drawer.getByRole('radio', { name: locale === 'vi' ? 'T\u1ea5t c\u1ea3' : 'All', exact: true }).click();
+    // A repaint of the bars leaves an open panel alone.
+    const stall = async (panel) => {
+      const place = () => page.evaluate((selector) => {
+        const node = document.querySelector(selector);
+        return [node.scrollTop, node.closest('.nn-media__drawer,.nn-media__popover').contains(document.activeElement)];
+      }, panel);
+      await page.evaluate((selector) => {
+        const node = document.querySelector(selector);
+        node.scrollTop = 40;
+        node.closest('.nn-media__drawer,.nn-media__popover').querySelector('button').focus({ preventScroll: true });
+      }, panel);
+      const before = await place();
+      assert.ok(before[0] > 0 && before[1]);
+      await page.evaluate(() => mediaStudy.mock.simulate('buffering'));
+      await playerState('buffering');
+      assert.deepEqual(await place(), before);
+      await page.evaluate(() => mediaStudy.mock.simulate('playing'));
+      await playerState('playing');
+      assert.deepEqual(await place(), before);
+    };
+    await stall('.nn-media__rows');
+    await screenshot('drawer');
+    await drawer.locator('.nn-channel-tile').nth(3).click();
+    await playerState('switching');
+    await playerState('playing');
+    assert.equal(await drawer.count(), 1);
+    assert.equal(await page.evaluate(() => mediaStudy.model.report.id), 'vtv4');
+    await media.locator('.nn-media__overlay').click({ position: { x: 60, y: 200 } });
+    await drawer.waitFor({ state: 'detached' });
+    await media.locator('.nn-media__overlay').click({ position: { x: 60, y: 200 } });
+    await button('Last', 'V\u1eeba xem').click();
+    await playerState('switching');
+    await playerState('playing');
+    assert.equal(await page.evaluate(() => mediaStudy.model.report.id), 'vtv2');
+    await button('Favourite', 'Y\u00eau th\u00edch').click();
+    assert.ok(await page.evaluate(() => mediaStudy.mock.state().tv.favorites.includes('vtv2')));
+    await button('Volume', '\u00c2m l\u01b0\u1ee3ng').click();
+    await media.getByRole('slider').press('ArrowRight');
+    assert.equal(await page.evaluate(() => mediaStudy.mock.state().device.volume.value), 40);
+    await screenshot('volume');
+    await button('More', 'Th\u00eam').click();
+    await chip('30', '30').click();
+    assert.equal(await page.evaluate(() => mediaStudy.mock.state().tv.sleep_minutes), 30);
+    assert.equal(await media.getByRole('slider').count(), dims ? 1 : 0); // Brightness, only where video can be dimmed.
+    await screenshot('more');
+    await media.getByRole('button', { name: locale === 'vi' ? 'L\u1ecbch ph\u00e1t s\u00f3ng' : 'Schedule' }).click();
+    await media.locator('.nn-media__programme[aria-current]').waitFor();
+    assert.equal(await media.locator('.nn-media__programme').count(), 12);
+    await stall('.nn-media__programmes');
+    await screenshot('schedule');
+    await media.locator('.nn-media__overlay').click({ position: { x: 60, y: 200 } });
     await page.evaluate(() => mediaStudy.mock.simulate('error'));
     await playerState('error');
     await media.getByRole('button', { name: locale === 'vi' ? 'Th\u1eed l\u1ea1i' : 'Retry' }).click();
@@ -234,6 +425,7 @@ try {
     await playerState('playing');
     await page.keyboard.press('Escape');
     await media.locator('.nn-media__player').waitFor({ state: 'detached' });
+    assert.equal(await media.locator('.nn-channel-tile:visible').count(), listed); // The filter of the list was kept.
   }
   assert.deepEqual(errors, []);
 } finally {

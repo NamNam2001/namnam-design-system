@@ -27,5 +27,5 @@ lv_obj_t *nn_video_card_create(lv_obj_t *parent, int32_t width,
     char duration[24] = "";
     if (item->has_duration_s) nn_video_card_duration(duration, sizeof(duration), item->duration_s * 1000);
     return nn_media_card_create(parent, width, image, LV_SYMBOL_PLAY, item->title, item->channel,
-                                item->live ? (vi ? u8"TR\u1ef0C TI\u1ebeP" : "LIVE") : duration, 2, &s);
+                                item->live ? (vi ? u8"Tr\u1ef1c ti\u1ebfp" : "LIVE") : duration, 2, &s);
 }

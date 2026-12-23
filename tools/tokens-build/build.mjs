@@ -68,6 +68,13 @@ const AUDIT = [
   { fg: 'component.toggle.on.thumb', bg: 'component.toggle.on.track-bg', layer: 'component.toggle.on.thumb', layerAlpha: PRESSED, min: 3, kind: 'state' },
   // scan.plate resolves to white in both themes, the brightest possible video frame.
   { fg: 'on.accent', bg: 'scan.plate', layer: 'bg.scrim', layerAlpha: 'opacity.video-scrim', min: 4.5, kind: 'video scrim text and seek outline' },
+  { fg: 'favorite.on-scrim', bg: 'scan.plate', layer: 'bg.scrim', layerAlpha: 'opacity.video-scrim', min: 3, kind: 'ui' },
+  { fg: 'component.media-action.selected.fg', bg: 'component.media-action.selected.bg', min: 4.5, kind: 'text' },
+  { fg: 'component.channel-tile.favorite', bg: 'component.channel-tile.bg', min: 3, kind: 'ui' },
+  { fg: 'component.channel-tile.track-fill', bg: 'component.channel-tile.track-bg', min: 3, kind: 'ui' },
+  { fg: 'component.channel-tile.row.current-fg', bg: 'component.channel-tile.row.current-bg', layer: 'component.channel-tile.row.current-state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.chips.fg', bg: 'component.chips.bg', layer: 'component.chips.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
+  { fg: 'component.chips.selected.fg', bg: 'component.chips.selected.bg', layer: 'component.chips.selected.state-layer', layerAlpha: PRESSED, min: 4.5, kind: 'state' },
   { fg: 'component.slider.track-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },
   { fg: 'component.slider.fill-bg', bg: 'component.slider.track-bg', min: 3, kind: 'ui' },
   { fg: 'component.slider.thumb-border', bg: 'bg.surface-1', min: 3, kind: 'ui' },

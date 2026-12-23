@@ -11,6 +11,8 @@ These LVGL faces use 4-bit coverage without compression and kerning. They run wi
 | nn_font_content_18 and nn_font_content_28 | Montserrat 9.000, weight 500, 18 and 28 px | What the built-in Montserrat Medium lacks: the 134 Vietnamese letters and 11 symbols, without Basic Latin. `nn_content_font()` adds them to the host face for media titles, channels and programmes. Other sizes use Chat 20 and Chat 22. |
 | nn_font_desk_24 | Material Symbols Rounded, 500, fill 0, grade 0, optical size 24 | Assistant footer, Apps, calendar and quick controls. |
 | nn_font_chat_stop_24 | Material Symbols Rounded, 500, fill 1, grade 0, optical size 24 | Filled Stop (U+E047) for Chat Interrupt. |
+| nn_font_media_28 | Material Symbols Rounded, 500, fill 0, grade 0, optical size 28 | TV actions, drawer and popovers: 17 icons. |
+| nn_font_media_fill_20 and nn_font_media_fill_28 | Material Symbols Rounded, 500, fill 1, grade 0, optical sizes 20 and 28 | Favourite star (U+E838) and the mark of the running channel (U+E01D). |
 | nn_font_network_28 | Material Symbols Rounded, 500, fill 0, grade 0, optical size 28 | Lock and four network Wi-Fi strengths. |
 
 Regenerate from the repo root with Python 3.11, FontTools and Node. Install the converter with
