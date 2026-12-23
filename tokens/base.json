@@ -30,7 +30,8 @@
     "border":       { "$value": "1px" },
     "focus":        { "$value": "2px" },
     "focus-offset": { "$value": "2px" },
-    "icon":         { "$value": "2px" }
+    "icon":         { "$value": "2px" },
+    "piece":        { "$value": "3px", "$description": "X and O on a game board." }
   },
   "font": {
     "family": {
@@ -66,6 +67,7 @@
   },
   "opacity": {
     "$type": "number",
+    "aim": { "$value": 0.6, "$description": "A piece that is not placed yet." },
     "state": {
       "hover":   { "$value": 0.08, "$description": "State layer, web only (no hover on touch)." },
       "pressed": { "$value": 0.12, "$description": "State layer drawn in the component's content color." }

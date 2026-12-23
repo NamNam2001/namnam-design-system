@@ -6,6 +6,8 @@ major version and lists every old → new name. The version is `version` in `pac
 ## Unreleased
 
 Added:
+- Base `stroke.piece` (3 px) and `opacity.aim` (0.6), mode `layout.board-cell` (36 px web and 7", 27 px 4.3") and the
+  `caro-board.*` component group with 8 audit pairs (RFC 034, F23a).
 - Semantic `favorite.default` and `favorite.on-scrim` (the user's star), `bg.on-scrim` and `accent.on-scrim` (an active control over video), `motion.duration.video-banner` (2500 ms), mode
   `layout.drawer-width` and `layout.media-row`, the `chips.*` and `media-action.*` component groups, and new
   `channel-tile.*` aliases for the horizontal tile, its progress track and the drawer row (RFCs 031 to 033, T32).

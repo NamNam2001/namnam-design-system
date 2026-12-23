@@ -1,0 +1,30 @@
+{
+  "$description": "Component tokens for CaroBoard (BEM: caro-board). X is the player and has the accent; O is the machine and stays neutral. The shape tells them apart too.",
+  "component": {
+    "caro-board": {
+      "bg": { "$value": "{bg.surface-1}" },
+      "grid": { "$value": "{border.default}" },
+      "grid-width": { "$value": "{stroke.border}" },
+      "cell": { "$value": "{layout.board-cell}" },
+      "piece-inset": { "$value": "{space.2xs}" },
+      "piece-width": { "$value": "{stroke.piece}" },
+      "x": { "$value": "{accent.text}" },
+      "o": { "$value": "{text.primary}" },
+      "last": {
+        "bg": { "$value": "{bg.surface-3}" },
+        "border": { "$value": "{border.strong}" },
+        "border-width": { "$value": "{stroke.focus}" }
+      },
+      "aim": {
+        "border": { "$value": "{accent.text}" },
+        "line": { "$value": "{border.strong}" },
+        "line-width": { "$value": "{stroke.focus}" },
+        "opacity": { "$value": "{opacity.aim}" }
+      },
+      "win": {
+        "bg": { "$value": "{accent.default}" },
+        "fg": { "$value": "{on.accent}" }
+      }
+    }
+  }
+}

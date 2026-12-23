@@ -111,6 +111,16 @@ function parseCss(color) {
  * the block itself). The case lists come from the simulator (ui-embedded/sim/sim_parity.c).
  */
 const WIDGETS = {
+  'caro-board': {
+    page: 'caro-board.html',
+    create: ({ x, o, last, win, aim }) => {
+      const cells = Array(225).fill(null);
+      cells[x] = cells[win] = 'x';
+      cells[o] = cells[last] = 'o';
+      return NN.caroBoard({ cells, last, line: [win], aim });
+    },
+    parts: { root: '' },
+  },
   'video-card': {
     page: 'video-card.html', stretch: true,
     create: ({ index }) => NN.videoCard({ title: 'Morning walk', channel: 'NamNam', duration_s: 195, live: index === 1,
@@ -371,7 +381,7 @@ const runs = [
 ];
 const files = runs.flatMap((run) => existsSync(run.dir) ? readdirSync(run.dir)
   .filter((file) => /^parity-[a-z-]+-(dark|light)\.json$/.test(file)).sort().map((file) => ({ ...run, file })) : []);
-const compactWidgets = ['video-card', 'channel-tile', 'chips', 'media-action', 'bubble', 'progress', 'empty-state', 'segmented', 'spinner', 'qr-code', 'badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
+const compactWidgets = ['caro-board', 'video-card', 'channel-tile', 'chips', 'media-action', 'bubble', 'progress', 'empty-state', 'segmented', 'spinner', 'qr-code', 'badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
 const missing = runs.flatMap(({ dir, platform }) => compactWidgets.flatMap((widget) => ['light', 'dark']
   .filter((theme) => !existsSync(join(dir, `parity-${widget}-${theme}.json`)))
   .map((theme) => `${platform}/${widget}-${theme}`)));

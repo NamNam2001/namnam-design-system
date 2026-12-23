@@ -27,6 +27,7 @@
 #include "nn_hal_lvgl.h"
 #include "nn_mock_hal.h"
 #include "sim_home.h"
+#include "sim_caro.h"
 #include "sim_media.h"
 #include "sim_chatbot.h"
 #include "sim_parity.h"
@@ -93,6 +94,15 @@ static const page_t compact_pages[] = {
     { "media-schedule-loading", sim_media_schedule_loading },
     { "media-schedule-empty", sim_media_schedule_empty },
     { "media-schedule-error", sim_media_schedule_error },
+    { "caro-new", sim_caro_new },
+    { "caro-aim", sim_caro_aim },
+    { "caro-thinking", sim_caro_thinking },
+    { "caro-won", sim_caro_won },
+    { "caro-lost", sim_caro_lost },
+    { "caro-loading", sim_caro_loading },
+    { "caro-failed", sim_caro_failed },
+    { "caro-aim-en", sim_caro_aim_en },
+    { "caro-won-en", sim_caro_won_en },
     { "chat-parts", nn_specimen_chat_parts },
     { "badge", nn_specimen_badge },
     { "status-dot", nn_specimen_status_dot },
@@ -277,7 +287,7 @@ static int run_headless(const char * out_dir, bool compact)
             lv_obj_t * screen = lv_obj_create(NULL);
             lv_screen_load(screen);
             if(previous != NULL) lv_obj_delete(previous);
-            const bool media = strncmp(page->name, "media-", 6) == 0;
+            const bool media = strncmp(page->name, "media-", 6) == 0 || strncmp(page->name, "caro-", 5) == 0;
             if(media) nn_ui_set_font_resolver(preview_resolver);
             page->build(screen, layout);
             render();

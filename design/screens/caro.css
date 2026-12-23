@@ -1,0 +1,23 @@
+/* The Caro screen: the board, and everything else beside it. */
+.nn-caro { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; background:var(--nn-bg-surface-1); color:var(--nn-text-primary); }
+.nn-caro[hidden], .nn-caro [hidden] { display:none; }
+.nn-caro > .nn-app-header { background:var(--nn-bg-canvas); }
+.nn-caro__page { display:flex; flex:1; align-items:center; gap:var(--nn-space-lg); min-height:0; padding-inline:var(--nn-space-md); }
+.nn-caro__side {
+  display:flex; flex:1; flex-direction:column; justify-content:space-between; box-sizing:border-box; min-width:0; height:100%;
+  padding-block:var(--nn-space-sm);
+}
+.nn-caro__line { display:flex; align-items:center; gap:var(--nn-space-xs); }
+.nn-caro__title { font-size:var(--nn-type-title-size); line-height:var(--nn-type-title-line-height); font-weight:var(--nn-font-weight-semibold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nn-caro__hint, .nn-caro__label, .nn-caro__score {
+  min-height:var(--nn-type-caption-line-height); color:var(--nn-text-secondary);
+  font-size:var(--nn-type-caption-size); line-height:var(--nn-type-caption-line-height); white-space:nowrap;
+}
+.nn-caro__levels { display:grid; gap:var(--nn-space-2xs); }
+.nn-caro__levels .nn-segmented__option { padding-inline:var(--nn-space-2xs); }
+.nn-caro__row { display:flex; gap:var(--nn-space-sm); }
+.nn-caro__row > * { flex:1; min-width:0; }
+.nn-caro__score { display:flex; align-items:center; gap:var(--nn-space-xs); }
+.nn-caro__mark { font-size:var(--nn-type-body-size); line-height:var(--nn-type-body-line-height); font-weight:var(--nn-font-weight-semibold); }
+.nn-caro__mark[data-piece='x'] { color:var(--nn-caro-board-x); }
+.nn-caro__mark[data-piece='o'] { color:var(--nn-caro-board-o); }

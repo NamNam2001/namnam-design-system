@@ -415,6 +415,7 @@ Widgets (web specimen in `design/specimen/`; LVGL in `ui-embedded/` where noted;
 
 - [~] VideoCard and ChannelTile (RFCs 028, 029 and 033): web and LVGL, Gate 2 pending.
 - [~] Chips and MediaAction (RFCs 031 and 032): web and LVGL with parity, Gate 2 pending.
+- [~] CaroBoard (RFC 034): web and LVGL with parity, Gate 2 pending.
 
 Modules / Patterns:
 - [~] Player (RFC 030): YouTube and TV overlay with an ordered media adapter and pure JS/C statecharts. Gate 2 pending.
@@ -1219,6 +1220,10 @@ General principles when assigning work:
 | 2026-12-23 | **T32 taps outlive rebuilds**. A rebuild waits while a finger is down (`core/nn_press.h`), for at most 5 seconds, and runs right after the release: assistant screens, player controls, schedule and alarm banner. Lists and chips keep the pressed card or chip as an object and build the others around it. | LVGL sends a click only to the object that got the press. On the simulator with the real firmware 2 of 102 taps were lost to a rebuild of Home. A list cannot wait, because its host may free the old one when the call returns. A drawer row that got another item under the finger chooses nothing. | Coordinator request |
 | 2026-12-23 | **T32 rounded pictures in the video drawer stay**. Square corners without a plate were tried and taken back. | They were cheaper in the simulator, but on the board a redraw took 45.9 ms instead of 46.3 ms, at the same 20 redraws per second. | Board measurement |
 | 2026-12-23 | **T32 lists scroll from their gaps**. A box that scrolls is set up with `nn_scrolls()`, which lets it take the press as well. | LVGL looks for the list from the pressed object upwards. A list that takes no press lost every drag that started between its cards. | Found in the PC simulator |
+| 2026-12-23 | **F23a Caro takes two taps for a move**. Touching the board only aims: a ring, a pale X and two lines beside the finger. A second tap on the same cell or the Play button plays it. | A cell is 27 px, less than half of the smallest hit area, and a wrong move cannot be taken back without Undo. Playing at the first tap or zooming in were rejected: the first plays wrong cells, the second hides the rest of the board. | F23a |
+| 2026-12-23 | **F23a the board is one object** (RFC 034). It draws its own cells, keeps one byte for each and repaints only those that changed. | 225 objects cost memory that the panel does not have, and a full repaint of the board for each move is not needed. | F23a |
+| 2026-12-23 | **F23a colours of a game**. X has the accent colour, O is neutral, and the winning line is filled with the accent, also when the machine wins. | Red and amber stay reserved for abnormal states (ISA-101), and losing a game is not one. | F23a |
+| 2026-12-23 | **F23a no games list**. Games in the launcher opens Caro directly. | A list with one entry is an extra tap. Add it with the second game. | F23a |
 
 ---
 

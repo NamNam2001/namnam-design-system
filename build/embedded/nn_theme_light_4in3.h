@@ -35,6 +35,7 @@
 #define NN_TK_STROKE_FOCUS 2
 #define NN_TK_STROKE_FOCUS_OFFSET 2
 #define NN_TK_STROKE_ICON 2
+#define NN_TK_STROKE_PIECE 3
 
 /* ---- font ---- */
 #define NN_TK_FONT_FAMILY "Inter" /* LVGL needs a font converted with lv_font_conv */
@@ -54,6 +55,7 @@
 #define NN_TK_DISPLAY_BACKLIGHT_OFF 0
 
 /* ---- opacity ---- */
+#define NN_TK_OPACITY_AIM 153 /* lv_opa_t, 0.6 */
 #define NN_TK_OPACITY_STATE_HOVER 20 /* lv_opa_t, 0.08 */
 #define NN_TK_OPACITY_STATE_PRESSED 31 /* lv_opa_t, 0.12 */
 
@@ -205,6 +207,7 @@
 #define NN_TK_LAYOUT_DRAWER_WIDTH 344
 #define NN_TK_LAYOUT_MEDIA_ROW 80
 #define NN_TK_LAYOUT_MEDIA_THUMB 72
+#define NN_TK_LAYOUT_BOARD_CELL 27
 #define NN_TK_LAYOUT_SHEET_MAX_HEIGHT 0.85
 
 /* ---- display ---- */
@@ -405,6 +408,35 @@
 #define NN_TK_CALENDAR_STATE_LAYER 0x15181C /* #15181C; use lv_color_hex(NN_TK_CALENDAR_STATE_LAYER) */
 #define NN_TK_CALENDAR_STATE_LAYER_565 0x10C3
 #define NN_TK_CALENDAR_DISABLED_OPACITY 128 /* lv_opa_t, 0.5 */
+
+/* ---- caro-board ---- */
+#define NN_TK_CARO_BOARD_BG 0xFFFFFF /* #FFFFFF; use lv_color_hex(NN_TK_CARO_BOARD_BG) */
+#define NN_TK_CARO_BOARD_BG_565 0xFFFF
+#define NN_TK_CARO_BOARD_GRID 0xBCC1C7 /* #BCC1C7; use lv_color_hex(NN_TK_CARO_BOARD_GRID) */
+#define NN_TK_CARO_BOARD_GRID_565 0xBE18
+#define NN_TK_CARO_BOARD_GRID_WIDTH 1
+#define NN_TK_CARO_BOARD_CELL 27
+#define NN_TK_CARO_BOARD_PIECE_INSET 4
+#define NN_TK_CARO_BOARD_PIECE_WIDTH 3
+#define NN_TK_CARO_BOARD_X 0x1A57A3 /* #1A57A3; use lv_color_hex(NN_TK_CARO_BOARD_X) */
+#define NN_TK_CARO_BOARD_X_565 0x1AB4
+#define NN_TK_CARO_BOARD_O 0x15181C /* #15181C; use lv_color_hex(NN_TK_CARO_BOARD_O) */
+#define NN_TK_CARO_BOARD_O_565 0x10C3
+#define NN_TK_CARO_BOARD_LAST_BG 0xECEEF0 /* #ECEEF0; use lv_color_hex(NN_TK_CARO_BOARD_LAST_BG) */
+#define NN_TK_CARO_BOARD_LAST_BG_565 0xEF7E
+#define NN_TK_CARO_BOARD_LAST_BORDER 0x707780 /* #707780; use lv_color_hex(NN_TK_CARO_BOARD_LAST_BORDER) */
+#define NN_TK_CARO_BOARD_LAST_BORDER_565 0x73B0
+#define NN_TK_CARO_BOARD_LAST_BORDER_WIDTH 2
+#define NN_TK_CARO_BOARD_AIM_BORDER 0x1A57A3 /* #1A57A3; use lv_color_hex(NN_TK_CARO_BOARD_AIM_BORDER) */
+#define NN_TK_CARO_BOARD_AIM_BORDER_565 0x1AB4
+#define NN_TK_CARO_BOARD_AIM_LINE 0x707780 /* #707780; use lv_color_hex(NN_TK_CARO_BOARD_AIM_LINE) */
+#define NN_TK_CARO_BOARD_AIM_LINE_565 0x73B0
+#define NN_TK_CARO_BOARD_AIM_LINE_WIDTH 2
+#define NN_TK_CARO_BOARD_AIM_OPACITY 153 /* lv_opa_t, 0.6 */
+#define NN_TK_CARO_BOARD_WIN_BG 0x1F6FD1 /* #1F6FD1; use lv_color_hex(NN_TK_CARO_BOARD_WIN_BG) */
+#define NN_TK_CARO_BOARD_WIN_BG_565 0x1B7A
+#define NN_TK_CARO_BOARD_WIN_FG 0xFFFFFF /* #FFFFFF; use lv_color_hex(NN_TK_CARO_BOARD_WIN_FG) */
+#define NN_TK_CARO_BOARD_WIN_FG_565 0xFFFF
 
 /* ---- channel-tile ---- */
 #define NN_TK_CHANNEL_TILE_BG 0xFFFFFF /* #FFFFFF; use lv_color_hex(NN_TK_CHANNEL_TILE_BG) */

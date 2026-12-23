@@ -21,7 +21,7 @@ struct nn_chat_app {
     int16_t offset;
     char hm[8];
     bool dirty, messages, theme_dirty, network_dirty, stop_toast_shown;
-    bool behind; /* The screen below the media app is out of date. */
+    bool behind; /* The screen below the media app or the game is out of date. */
     lv_obj_t *footer, *toast;
     lv_obj_t *shade, *panel_time, *month_grid, *network_list;
     lv_obj_t *panel_slider[2], *panel_readout[2];
@@ -38,7 +38,8 @@ struct nn_chat_app {
     unsigned action_count;
     nn_chat_app_id_t apps[NN_CHAT_APP_COUNT];
     nn_media_app_t *media;
-    nn_model_media_device_t media_device; /* What the media app knows. */
+    nn_caro_app_t *caro;
+    nn_model_media_device_t media_device; /* What the media app and the game know. */
     bool video_brightness;
     int32_t saved_log, saved_prefs;
     bool saved_tail, showing_apps;

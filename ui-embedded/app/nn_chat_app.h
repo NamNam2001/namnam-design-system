@@ -1,4 +1,5 @@
 #pragma once
+#include "nn_caro_app.h"
 #include "nn_chatbot.h"
 #include "nn_hal.h"
 #include "nn_media_app.h"
@@ -9,7 +10,7 @@ typedef struct nn_chat_app nn_chat_app_t;
 typedef enum {
     NN_CHAT_APP_CHAT, NN_CHAT_APP_SETTINGS, NN_CHAT_APP_WIFI, NN_CHAT_APP_CALENDAR,
     NN_CHAT_APP_CLOCK, NN_CHAT_APP_CONTROLS, NN_CHAT_APP_VOLUME, NN_CHAT_APP_BRIGHTNESS,
-    NN_CHAT_APP_MUTE, NN_CHAT_APP_YOUTUBE, NN_CHAT_APP_TV, NN_CHAT_APP_COUNT
+    NN_CHAT_APP_MUTE, NN_CHAT_APP_YOUTUBE, NN_CHAT_APP_TV, NN_CHAT_APP_GAMES, NN_CHAT_APP_COUNT
 } nn_chat_app_id_t;
 typedef struct {
     bool vi; /* Simulator locale. ESP builds always use English chrome. */
@@ -25,6 +26,8 @@ typedef struct {
     unsigned app_count;
     /* Media destinations require the app HAL adapter. */
     const nn_media_config_t *media;
+    /* Copied at create. NN_CHAT_APP_GAMES requires it, and the default launcher then ends with Games. */
+    const nn_caro_config_t *caro;
 } nn_chat_config_t;
 
 /* Host owns the screen, HAL and session text. Deleting the screen releases the app. */
@@ -36,6 +39,8 @@ const nn_chatbot_t *nn_chat_app_state(const nn_chat_app_t *app);
 /* NULL without a media adapter. The media app covers the chatbot screens. It leaves when a conversation or a
  * system operation starts, or when an event navigates. */
 nn_media_app_t *nn_chat_app_media(nn_chat_app_t *app);
+/* NULL without a Caro adapter. Covers the chatbot screens and leaves by the same rules as the media app. */
+nn_caro_app_t *nn_chat_app_caro(nn_chat_app_t *app);
 /* Moves the player and open quick controls onto a video plane, or back with NULL. Use this instead of
  * nn_player_lvgl_set_plane, which it calls. Blend the areas of nn_player_lvgl_blocks: they include the quick
  * controls. The plane has no brightness control, because only the host could dim video. */

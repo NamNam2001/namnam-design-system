@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CaroBoard · NamNam</title>
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/caro-board.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+  <script src="../contracts/caro-mock.js"></script>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">CaroBoard <nav id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+  <main class="ds-main">
+    <section class="ds-section">
+      <div style="display:flex; flex-wrap:wrap; gap:var(--nn-space-lg)" id="samples"></div>
+      <div id="tokens"></div>
+    </section>
+  </main>
+  <script>
+    const position = NNCaroMock.position;
+    const samples = [
+      ['Empty', { ...position('new') }],
+      ['Newest move and aim', { ...position('yours'), aim: 7 * 15 + 8 }],
+      ['Winning line', { ...position('won'), disabled: true }],
+      ['Focused', { ...position('yours'), state: 'focused' }],
+      ['Disabled', { ...position('thinking'), disabled: true }],
+    ];
+    for (const [name, props] of samples) {
+      document.getElementById('samples').append(DS.el('figure', { style: 'margin:0' },
+        NN.caroBoard({ label: name, ...props }), DS.el('figcaption', { class: 'ds-mono', text: name })));
+    }
+    document.getElementById('tokens').replaceChildren(DS.tokenTable('caro-board'));
+  </script>
+</body>
+</html>

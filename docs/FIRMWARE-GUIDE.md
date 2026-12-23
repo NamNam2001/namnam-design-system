@@ -244,6 +244,14 @@ Reports may come at any time, also while a finger is down. The UI holds a rebuil
 
 Media text uses faces that ship with the component, so the sizes of Montserrat that the firmware enables no longer change it. They need about 36 KiB more flash than before. A build that only uses the 4.3-inch profile can define `NN_CONTENT_FONT_16=0` and save about 17 KiB.
 
+### Caro
+
+Pass an `nn_caro_config_t` as `config.caro` to add Games to the launcher. With your own `apps` list, add `NN_CHAT_APP_GAMES` to it. The firmware owns the rules, the opponent, the score and their storage. The UI sends intents and shows the last state it was given. `nn_chat_app_caro` returns the app for `nn_caro_app_set_state`.
+
+`send` runs on the LVGL task, so queue the work for the task that thinks. Answer `NN_CARO_OPENED` with the saved or a new game, and every `NN_CARO_PLACE` with a state, also when the move is refused, because the board takes no other move until then. Send THINKING with the player's piece on the board first and the answer of the machine as the next state. A new game asks for confirmation in the UI when it would throw a running one away. `NN_CARO_CLOSED` also comes when a conversation takes the display: keep the game and stop thinking or finish the move, as you like. States that arrive while the screen is hidden are kept.
+
+The screen exists only while it is visible. The texts follow `nn_caro_config_t.vi`, and Vietnamese needs no fonts from the firmware. The launcher keeps the language of the assistant.
+
 Native review frames are under ui-embedded/sim/out/4in3 with locale and theme suffixes. Use the [Gate 2 frame index](../design/screens/review/t16/lvgl.md) to compare the two Home pages, controls, Apps, Chat, Settings and setup. The browser preview simulates touch input with local data. Use the native wifi-* frames for keyboard, connection and retry review.
 
 ## 6. Run it on the PC first
