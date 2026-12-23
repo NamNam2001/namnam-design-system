@@ -88,14 +88,11 @@
 
   // ------------------------------------------------------------- Channel drawer
 
-  /** paged: buttons and flicks move by a whole page; otherwise the list scrolls. */
   function drawer(screen, { currentId, onClose }) {
     // Its own filter, so the list behind the player keeps the one the viewer chose there.
     const ctx = Object.assign(Object.create(screen), { filter: 'all' });
-    const ghost = (icon, ariaLabel, onClick) => NN.button({ icon, ariaLabel, size: 'sm', variant: 'ghost', onClick });
     const list = channels(ctx, { layout: 'row', className: 'nn-media__rows', current: currentId,
       onOpen: ({ id }) => ctx.send({ type: 'MEDIA_TUNE', id }) });
-    const page = (direction) => { list.scrollTop += direction * list.clientHeight; };
     const filter = chips(ctx, (value) => {
       ctx.filter = value;
       list.update();
@@ -103,20 +100,8 @@
       reveal();
     });
     const root = box('drawer', box('drawer-head', el('strong', { text: t('choose') }),
-      ...(ctx.paged ? [ghost('keyboard_arrow_up', t('page_up'), () => page(-1)),
-        ghost('keyboard_arrow_down', t('page_down'), () => page(1))] : []), ghost('close', t('close'), onClose)),
-    filter, list);
+      NN.button({ icon: 'close', ariaLabel: t('close'), size: 'sm', variant: 'ghost', onClick: onClose })), filter, list);
     const reveal = () => list.current()?.scrollIntoView({ block: 'center' });
-    list.dataset.mode = ctx.paged ? 'paged' : 'scroll';
-    if (ctx.paged) {
-      let from = null;
-      list.addEventListener('pointerdown', (event) => { from = event.clientY; });
-      list.addEventListener('pointerup', (event) => {
-        const travel = parseFloat(getComputedStyle(list).getPropertyValue('--nn-gesture-travel'));
-        const moved = event.clientY - from;
-        if (Math.abs(moved) >= travel) page(-Math.sign(moved));
-      });
-    }
     root.update = list.update;
     root.reveal = reveal;
     return root;
@@ -155,19 +140,20 @@
     const sleep = NN.segmented({ label: t('sleep'), fill: true, value: ctx.tv.sleep_minutes,
       options: SLEEP_MINUTES.map((value) => ({ value, label: value ? NN.num(value) : NN.t('desk.off') })),
       onChange: (minutes) => ctx.send({ type: 'MEDIA_SLEEP', minutes }) });
-    const light = level(ctx, 'brightness', NN.t('desk.brightness'), 'MEDIA_BRIGHTNESS');
+    // The panel sets videoBrightness when it can dim video.
+    const light = ctx.videoBrightness ? level(ctx, 'brightness', NN.t('desk.brightness'), 'MEDIA_BRIGHTNESS') : null;
     const update = () => {
       const { sleep_end_s: end, sleep_minutes: minutes } = ctx.tv;
       const now = ctx.device.now_s;
       left.textContent = end && end > now ? t('sleep_left', { n: NN.num(Math.ceil((end - now) / 60)) }) : t('sleep_unit');
       sleep.setValue(minutes);
-      light.update();
+      light?.update();
     };
     return { update, nodes: [
       box('line', NN.icon('bedtime', 'nn-media__glyph'), el('span', { class: 'nn-media__grow', text: t('sleep') }), left),
       sleep, NN.listItem({ icon: 'calendar_month', title: t('schedule'), interactive: true,
         onClick: () => ctx.show(SCHEDULE_ACTION) }),
-      box('line', NN.icon('brightness_6', 'nn-media__glyph'), ...light.nodes)] };
+      ...(light ? [box('line', NN.icon('brightness_6', 'nn-media__glyph'), ...light.nodes)] : [])] };
   }
 
   function schedule(ctx, channel) {

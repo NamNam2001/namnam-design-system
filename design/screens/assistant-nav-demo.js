@@ -48,7 +48,7 @@
 
   const legacy = document.body.dataset.study === 'chatbot';
   const media = window.NNMediaScreen?.mount(document.getElementById('media'), {
-    paged: new URLSearchParams(location.search).get('list') === 'paged', onControls: () => send('controls') });
+    videoBrightness: new URLSearchParams(location.search).has('videoBrightness'), onControls: () => send('controls') });
   let s, now;
   const event = (type, data = {}) => { s = M.reduce(s, { type, ...data }, now); };
   const report = (phase, data) => event('setup', { id: s.setup.id, phase, ...data });

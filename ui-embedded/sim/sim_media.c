@@ -71,7 +71,7 @@ static const nn_model_tv_programme_t programmes[] = {
     { .title = u8"Nh\u1ea1c s\u1ed1ng", .start_s = NOW_S + 112 * 60 },
 };
 
-typedef enum { LIST, FAVORITES, PLAYER, DRAWER, DRAWER_PAGED, DRAWER_FAVORITES, BANNER, VOLUME, MORE, SCHEDULE,
+typedef enum { LIST, FAVORITES, PLAYER, DRAWER, DRAWER_FAVORITES, BANNER, VOLUME, MORE, MORE_DIMMER, SCHEDULE,
                SCHEDULE_LOADING, SCHEDULE_EMPTY, SCHEDULE_ERROR } scene_t;
 
 typedef struct {
@@ -258,9 +258,9 @@ static void enter(fixture_t *mock)
 {
     nn_player_lvgl_t *player = nn_media_app_player(mock->app);
     static const nn_player_overlay_t overlays[] = {
-        [DRAWER] = NN_PLAYER_OVERLAY_CHANNELS, [DRAWER_PAGED] = NN_PLAYER_OVERLAY_CHANNELS,
-        [DRAWER_FAVORITES] = NN_PLAYER_OVERLAY_CHANNELS, [VOLUME] = NN_PLAYER_OVERLAY_VOLUME,
-        [MORE] = NN_PLAYER_OVERLAY_MORE, [SCHEDULE] = NN_PLAYER_OVERLAY_SCHEDULE,
+        [DRAWER] = NN_PLAYER_OVERLAY_CHANNELS, [DRAWER_FAVORITES] = NN_PLAYER_OVERLAY_CHANNELS, [VOLUME] = NN_PLAYER_OVERLAY_VOLUME,
+        [MORE] = NN_PLAYER_OVERLAY_MORE, [MORE_DIMMER] = NN_PLAYER_OVERLAY_MORE,
+        [SCHEDULE] = NN_PLAYER_OVERLAY_SCHEDULE,
         [SCHEDULE_LOADING] = NN_PLAYER_OVERLAY_SCHEDULE, [SCHEDULE_EMPTY] = NN_PLAYER_OVERLAY_SCHEDULE,
         [SCHEDULE_ERROR] = NN_PLAYER_OVERLAY_SCHEDULE,
     };
@@ -294,14 +294,13 @@ static void build(lv_obj_t *screen, bool tv, scene_t scene, bool vi)
     }
     mock->tv.has_last_id = true;
     mock->tv.last_id = "vtv3";
-    if (scene == MORE) {
+    if (scene == MORE || scene == MORE_DIMMER) {
         mock->tv.sleep_minutes = 30;
         mock->tv.has_sleep_end_s = true;
         mock->tv.sleep_end_s = NOW_S + 24 * 60;
     }
     const nn_media_config_t config = { .ctx = mock, .vi = vi, .still_frame = true, .load = load, .send = playback,
-        .image = logo, .video_brightness = scene != SCHEDULE_ERROR,
-        .list = scene == DRAWER_PAGED ? NN_PLAYER_LIST_PAGED : NN_PLAYER_LIST_SCROLL };
+        .image = logo, .video_brightness = scene == MORE_DIMMER };
     mock->app = nn_media_app_create(screen, &config);
     nn_media_app_set_device(mock->app, &mock->device);
     nn_media_app_set_tv(mock->app, &mock->tv);
@@ -327,11 +326,11 @@ SCENE(live_vi, true, PLAYER, true)
 SCENE(banner, true, BANNER, true)
 SCENE(drawer, true, DRAWER, false)
 SCENE(drawer_vi, true, DRAWER, true)
-SCENE(drawer_paged, true, DRAWER_PAGED, true)
 SCENE(drawer_favorites, true, DRAWER_FAVORITES, true)
 SCENE(volume, true, VOLUME, true)
 SCENE(more, true, MORE, false)
 SCENE(more_vi, true, MORE, true)
+SCENE(more_dimmer, true, MORE_DIMMER, true)
 SCENE(schedule, true, SCHEDULE, true)
 SCENE(schedule_loading, true, SCHEDULE_LOADING, false)
 SCENE(schedule_empty, true, SCHEDULE_EMPTY, true)

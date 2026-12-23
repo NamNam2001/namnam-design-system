@@ -208,15 +208,11 @@ static void paint_more(nn_player_lvgl_t *ui)
         lv_obj_add_event_cb(item, open_schedule, LV_EVENT_CLICKED, ui);
     }
 
+    if (!ui->config.video_brightness) return;
     row = line(ui->popover);
     lv_obj_set_style_min_height(row, t->control_height_sm, 0);
     icon(row, ICON_BRIGHTNESS);
-    if (ui->config.video_brightness) {
-        add_level(ui, row, BRIGHTNESS);
-    } else {
-        lv_obj_set_flex_grow(body(row, nn_player_copy(ui, "Brightness", u8"\u0110\u1ed9 s\u00e1ng")), 1);
-        caption(row, nn_player_copy(ui, "Unavailable", u8"Kh\u00f4ng kh\u1ea3 d\u1ee5ng"));
-    }
+    add_level(ui, row, BRIGHTNESS);
 }
 
 /* ---- Schedule ---- */

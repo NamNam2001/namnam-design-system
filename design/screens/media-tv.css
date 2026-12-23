@@ -20,7 +20,6 @@
 .nn-media__drawer-head { display:flex; align-items:center; padding-inline-start:var(--nn-space-xs); }
 .nn-media__drawer-head > strong { flex:1; font-weight:var(--nn-font-weight-semibold); }
 .nn-media__rows { overflow:hidden auto; scrollbar-width:none; overscroll-behavior:contain; }
-.nn-media__rows[data-mode='paged'] { overflow:hidden; touch-action:none; }
 .nn-media__popover {
   right:var(--nn-space-md); bottom:calc(var(--nn-media-action-height) + 3 * var(--nn-space-xs));
   display:grid; gap:var(--nn-space-xs); padding:var(--nn-space-xs) var(--nn-space-md);

@@ -10,7 +10,7 @@ The panel user can browse videos and live channels from Apps and return to the i
 | TV plays | Step, swipe, or press Last | Retain the last frame during switching and name the new channel. |
 | TV plays | Open Channels and choose one | Switch and keep the drawer open. A tap on the picture closes it. |
 | TV plays | Tap the star | Add or remove the channel from the favourites, which the panel keeps. |
-| TV plays | Open Volume or More | Set volume, sleep timer and brightness, or read the schedule of the channel. |
+| TV plays | Open Volume or More | Set volume, the sleep timer and, where the panel can dim video, brightness, or read the schedule of the channel. |
 | A request fails | Retry | Repeat the catalog request or player open. |
 | A stream ends | The transport reports END | Return to the source screen, animating toward the original thumbnail when visible. |
 

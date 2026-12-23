@@ -13,8 +13,6 @@
 
 LV_FONT_DECLARE(nn_font_media_28);
 #define ICON_CLOSE u8"\ue5cd"
-#define ICON_UP u8"\ue316"
-#define ICON_DOWN u8"\ue313"
 
 enum { ROWS_MAX = 16, UNBOUND = -1, BYTES_PER_PIXEL = 2 };
 
@@ -31,13 +29,11 @@ typedef struct {
 typedef struct {
     nn_channel_drawer_config_t config;
     nn_channel_drawer_place_t *place;
-    lv_obj_t *root, *chips, *list, *spacer, *status, *page, *up, *down;
+    lv_obj_t *root, *chips, *list, *spacer, *status;
     slot_t slots[ROWS_MAX];
     int32_t slot_count, page_rows, row_height;
     uint16_t *shown; /* Catalog index of every row of the filtered list. */
     int32_t shown_count;
-    lv_point_t press;
-    bool flicked;
     int status_filter; /* What the status speaks about, or UNBOUND. */
 } drawer_t;
 
@@ -122,7 +118,7 @@ static void bind(drawer_t *d, slot_t *slot, int32_t position)
         nn_channel_tile_set_image(slot->tile, image ?
             shrink(slot, image, nn_channel_tile_image_size(NN_CHANNEL_TILE_LAYOUT_ROW)) : NULL);
     }
-    if (moved) lv_obj_set_y(slot->tile, (d->config.paged ? position - d->place->top : position) * d->row_height);
+    if (moved) lv_obj_set_y(slot->tile, position * d->row_height);
 }
 
 static void bind_all(drawer_t *d)
@@ -131,32 +127,20 @@ static void bind_all(drawer_t *d)
         const int32_t position = d->place->top + i;
         bind(d, d->slots + position % d->slot_count, position);
     }
-    if (!d->config.paged) return;
-    const int32_t pages = LV_MAX((d->shown_count + d->page_rows - 1) / d->page_rows, 1);
-    const int32_t page = d->place->top / d->page_rows;
-    lv_label_set_text_fmt(d->page, "%d / %d", (int)page + 1, (int)pages);
-    lv_obj_set_state(d->up, LV_STATE_DISABLED, page == 0);
-    lv_obj_set_state(d->down, LV_STATE_DISABLED, page + 1 >= pages);
 }
 
 /* The first row that may be on top, so that the list ends at its last row. */
 static int32_t last_top(const drawer_t *d)
 {
-    if (d->config.paged) return d->shown_count ? (d->shown_count - 1) / d->page_rows * d->page_rows : 0;
     return LV_MAX(d->shown_count - d->page_rows, 0);
 }
 
 static void move_to(drawer_t *d, int32_t top)
 {
     top = LV_CLAMP(0, top, last_top(d));
-    if (d->config.paged) {
-        d->place->top = top / d->page_rows * d->page_rows;
-        for (int32_t i = 0; i < d->slot_count; i++) d->slots[i].bound = UNBOUND;
-    } else {
-        lv_obj_update_layout(d->list);
-        lv_obj_scroll_to_y(d->list, top * d->row_height, LV_ANIM_OFF);
-        d->place->top = lv_obj_get_scroll_y(d->list) / d->row_height;
-    }
+    lv_obj_update_layout(d->list);
+    lv_obj_scroll_to_y(d->list, top * d->row_height, LV_ANIM_OFF);
+    d->place->top = lv_obj_get_scroll_y(d->list) / d->row_height;
     bind_all(d);
 }
 
@@ -169,39 +153,10 @@ static void scrolled(lv_event_t *event)
     bind_all(d);
 }
 
-static void turn(drawer_t *d, int direction)
-{
-    const int32_t top = d->place->top + direction * d->page_rows;
-    if (top >= 0 && top <= last_top(d)) move_to(d, top);
-}
-static void page_up(lv_event_t *event) { turn(lv_event_get_user_data(event), -1); }
-static void page_down(lv_event_t *event) { turn(lv_event_get_user_data(event), 1); }
-
-/* Paged list: a flick turns the page. The rows pass their contacts on to the list. */
-static void touched(lv_event_t *event)
-{
-    drawer_t *d = lv_event_get_user_data(event);
-    lv_indev_t *input = lv_indev_active();
-    if (!input) return;
-    lv_point_t at;
-    lv_indev_get_point(input, &at);
-    if (lv_event_get_code(event) == LV_EVENT_PRESSED) {
-        d->press = at;
-        d->flicked = false;
-    } else if (abs(at.y - d->press.y) >= nn_ui_tokens()->gesture_cross) {
-        d->flicked = true; /* The row under the finger is not chosen. */
-        turn(d, at.y < d->press.y ? 1 : -1);
-    }
-}
-
 static void picked(lv_event_t *event)
 {
     drawer_t *d = lv_event_get_user_data(event);
     const lv_obj_t *tile = lv_event_get_current_target(event);
-    if (d->flicked) {
-        d->flicked = false;
-        return;
-    }
     for (int32_t i = 0; i < d->slot_count; i++) {
         if (d->slots[i].tile != tile || d->slots[i].bound == UNBOUND) continue;
         const nn_model_channel_t *channel = channel_at(d, d->slots[i].bound);
@@ -216,14 +171,11 @@ static void build_rows(drawer_t *d)
     const int32_t view = lv_obj_get_content_height(d->list);
     d->page_rows = LV_CLAMP(1, view / d->row_height, ROWS_MAX - 2);
     /* While it scrolls, a part of one more row shows at either end. */
-    d->slot_count = d->config.paged ? d->page_rows : d->page_rows + 2;
+    d->slot_count = d->page_rows + 2;
     for (int32_t i = 0; i < d->slot_count; i++) {
         lv_obj_t *tile = d->slots[i].tile = nn_channel_tile_create(d->list, NN_CHANNEL_TILE_LAYOUT_ROW);
         d->slots[i].bound = UNBOUND;
         lv_obj_add_event_cb(tile, picked, LV_EVENT_CLICKED, d);
-        if (!d->config.paged) continue;
-        lv_obj_add_event_cb(tile, touched, LV_EVENT_PRESSED, d);
-        lv_obj_add_event_cb(tile, touched, LV_EVENT_RELEASED, d);
     }
 }
 
@@ -280,11 +232,11 @@ void nn_channel_drawer_refresh(lv_obj_t *root)
         d->shown[d->shown_count++] = (uint16_t)i;
     }
     show_status(d, !catalog);
-    lv_obj_set_height(d->spacer, d->config.paged ? 1 : LV_MAX(d->shown_count * d->row_height, 1));
+    lv_obj_set_height(d->spacer, LV_MAX(d->shown_count * d->row_height, 1));
     if (!d->place->started && catalog) {
         d->place->started = true;
         nn_chips_select(d->chips, d->place->filter);
-        move_to(d, current - (d->config.paged ? 0 : (d->page_rows - 1) / 2));
+        move_to(d, current - (d->page_rows - 1) / 2);
         return;
     }
     nn_chips_select(d->chips, d->place->filter);
@@ -293,17 +245,6 @@ void nn_channel_drawer_refresh(lv_obj_t *root)
 }
 
 /* ---- Frame ---- */
-
-static lv_obj_t *icon_button(drawer_t *d, lv_obj_t *parent, const char *icon, lv_event_cb_t click)
-{
-    lv_obj_t *button = nn_button_create(parent);
-    nn_button_set_variant(button, NN_BUTTON_VARIANT_GHOST);
-    nn_button_set_size(button, NN_BUTTON_SIZE_SM);
-    nn_button_set_icon(button, icon);
-    lv_obj_set_style_text_font(lv_obj_get_child(button, 0), &nn_font_media_28, 0);
-    lv_obj_add_event_cb(button, click, LV_EVENT_CLICKED, d);
-    return button;
-}
 
 static void close_drawer(lv_event_t *event)
 {
@@ -338,11 +279,12 @@ static void build_header(drawer_t *d)
     lv_obj_t *title = label(header, copy(d, "Channels", u8"Ch\u1ecdn k\u00eanh"), t->type_body_size,
                             t->font_weight_semibold, t->text_primary);
     lv_obj_set_flex_grow(title, 1);
-    if (d->config.paged) {
-        d->up = icon_button(d, header, ICON_UP, page_up);
-        d->down = icon_button(d, header, ICON_DOWN, page_down);
-    }
-    icon_button(d, header, ICON_CLOSE, close_drawer);
+    lv_obj_t *close = nn_button_create(header);
+    nn_button_set_variant(close, NN_BUTTON_VARIANT_GHOST);
+    nn_button_set_size(close, NN_BUTTON_SIZE_SM);
+    nn_button_set_icon(close, ICON_CLOSE);
+    lv_obj_set_style_text_font(lv_obj_get_child(close, 0), &nn_font_media_28, 0);
+    lv_obj_add_event_cb(close, close_drawer, LV_EVENT_CLICKED, d);
 }
 
 lv_obj_t *nn_channel_drawer_create(lv_obj_t *parent, const nn_channel_drawer_config_t *config,
@@ -377,24 +319,16 @@ lv_obj_t *nn_channel_drawer_create(lv_obj_t *parent, const nn_channel_drawer_con
     lv_obj_set_flex_grow(d->list, 1);
     lv_obj_set_style_pad_hor(d->list, t->space_xs, 0);
     lv_obj_set_scroll_dir(d->list, LV_DIR_VER);
-    lv_obj_set_scrollable(d->list, !config->paged);
     lv_obj_set_style_bg_color(d->list, nn_color(t->border_strong), LV_PART_SCROLLBAR);
     lv_obj_set_style_bg_opa(d->list, LV_OPA_COVER, LV_PART_SCROLLBAR);
     lv_obj_set_style_width(d->list, t->space_2xs, LV_PART_SCROLLBAR);
     lv_obj_set_scrollbar_mode(d->list, LV_SCROLLBAR_MODE_ACTIVE);
     d->spacer = nn_stack(d->list, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_width(d->spacer, 1);
-    if (config->paged) {
-        d->page = label(d->root, "1 / 1", t->type_caption_size, t->font_weight_regular, t->text_secondary);
-        lv_obj_set_style_pad_ver(d->page, t->space_2xs, 0);
-        lv_obj_add_event_cb(d->list, touched, LV_EVENT_PRESSED, d);
-        lv_obj_add_event_cb(d->list, touched, LV_EVENT_RELEASED, d);
-    } else {
-        lv_obj_add_event_cb(d->list, scrolled, LV_EVENT_SCROLL, d);
-    }
+    lv_obj_add_event_cb(d->list, scrolled, LV_EVENT_SCROLL, d);
     build_rows(d);
     nn_channel_drawer_refresh(d->root);
-    if (!config->paged && place->started) move_to(d, place->top);
+    if (place->started) move_to(d, place->top);
     return d->root;
 }
 

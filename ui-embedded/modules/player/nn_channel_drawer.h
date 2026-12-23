@@ -7,9 +7,6 @@
  * positions and copies, never a pointer into the list, and reads the current list whenever it needs more. */
 typedef struct {
     bool vi;
-    /* False: the list scrolls with the finger. True: it moves by whole pages, with two buttons or a flick, and
-     * redraws once per page. */
-    bool paged;
     void *ctx;
     const nn_model_channel_catalog_t *(*channels)(void *ctx); /* NULL while the list loads. */
     const lv_image_dsc_t *(*image)(void *ctx, nn_model_image_handle_t handle);

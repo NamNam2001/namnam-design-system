@@ -390,7 +390,7 @@ nn_media_app_t *nn_media_app_create(lv_obj_t *parent, const nn_media_config_t *c
     const nn_player_lvgl_config_t player = { .vi = config->vi, .still_frame = config->still_frame,
         .reduced_motion = config->reduced_motion,
         .ctx = app, .lookup = lookup, .send = send_player, .exiting = exiting_player, .closed = closed_player,
-        .list = config->list, .video_brightness = config->video_brightness,
+        .video_brightness = config->video_brightness,
         .channels = player_channels, .image = player_image };
     app->player = nn_player_lvgl_create(app->root, &player);
     if (!app->player) {

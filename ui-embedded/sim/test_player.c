@@ -1092,9 +1092,8 @@ static lv_obj_t *schedule_status(nn_media_app_t *app, lv_obj_t *controls, nn_med
     return message;
 }
 
-static void test_drawer(nn_player_list_t mode)
+static void test_drawer(void)
 {
-    const bool paged = mode == NN_PLAYER_LIST_PAGED;
     lv_display_t *main_display = lv_display_get_default();
     lv_display_t *display = lv_display_create(WIDTH, HEIGHT);
     lv_display_set_color_format(display, LV_COLOR_FORMAT_ARGB8888);
@@ -1106,7 +1105,7 @@ static void test_drawer(nn_player_list_t mode)
     lv_display_set_default(main_display);
     lv_indev_t *input = touch_device(display);
 
-    const nn_media_config_t config = { .reduced_motion = true, .send = keep_intent, .list = mode, .image = find_picture };
+    const nn_media_config_t config = { .reduced_motion = true, .send = keep_intent, .image = find_picture };
     nn_media_app_t *app = nn_media_app_create(lv_layer_top(), &config);
     nn_model_channel_t channels[DRAWER_CHANNELS];
     char ids[DRAWER_CHANNELS][8], names[DRAWER_CHANNELS][16];
@@ -1152,28 +1151,17 @@ static void test_drawer(nn_player_list_t mode)
 
     /* Down to the end and back up. */
     const int32_t x = WIDTH - 100;
-    unsigned before = first;
+    const unsigned before = first;
     swipe(x, 420, 220, 300);
     first = check_rows(list, true, &rows);
     CHECK(first > before && last_intent.kind != NN_MEDIA_TUNE);
-    if (paged) CHECK(first == before + rows && !lv_obj_get_scroll_y(list));
-    const unsigned paged_flushes = plane_flushes;
     for (int i = 0; i < 30; i++) swipe(x, 440, 160, 0);
     advance(1500);
     first = check_rows(list, true, &rows);
     CHECK(first + rows == DRAWER_CHANNELS + 1);
-    if (paged) CHECK(plane_flushes - paged_flushes <= 30 * 3 + 4);
     for (int i = 0; i < 40; i++) swipe(x, 160, 440, 0);
     advance(1500);
     CHECK(check_rows(list, true, NULL) == 1);
-    if (paged) {
-        lv_obj_t *header = lv_obj_get_child(drawer, 0);
-        CHECK(lv_obj_is_disabled(lv_obj_get_child(header, 1)));
-        tap(lv_obj_get_child(header, 2));
-        CHECK(check_rows(list, true, &rows) == 1 + rows);
-        tap(lv_obj_get_child(header, 1));
-        CHECK(check_rows(list, true, NULL) == 1);
-    }
 
     /* Choosing switches and leaves the drawer where it is. */
     swipe(x, 180, 180, 0);
@@ -1280,8 +1268,7 @@ static void test_drawer(nn_player_list_t mode)
     nn_media_app_destroy(app);
     lv_indev_delete(input);
     lv_display_delete(display);
-    printf("ok   F21 channel drawer, %s: pooled rows, choice, filters, place, popovers and banner over a video plane\n",
-           paged ? "by pages" : "scrolling");
+    puts("ok   F21 channel drawer: pooled rows, choice, filters, place, popovers and banner over a video plane");
 }
 
 /* The list screen: filters hide tiles in place, reports keep the scroll position. */
@@ -1554,6 +1541,33 @@ static void test_reused_picture(void)
     nn_media_app_destroy(app);
 }
 
+/* Brightness is there only when the host can dim video, and the popover is as tall as its rows. */
+static void test_more(void)
+{
+    int32_t heights[2];
+    for (int dims = 0; dims < 2; dims++) {
+        const nn_media_config_t config = { .reduced_motion = true, .send = keep_intent, .video_brightness = dims };
+        nn_media_app_t *app = nn_media_app_create(lv_layer_top(), &config);
+        CHECK(nn_media_app_adopt(app, NN_MODEL_MEDIA_KIND_TV, "ch-0", "Channel"));
+        play(app, "ch-0", NN_MODEL_PLAYER_STATE_PLAYING);
+        nn_media_app_set_device(app, &(nn_model_media_device_t){ .brightness = { .ready = true, .value = 40, .max = 100,
+            .step = 5 } });
+        nn_player_lvgl_show(nn_media_app_player(app), NN_PLAYER_OVERLAY_MORE);
+        lv_obj_t *popover = lv_obj_get_child(controls_of(app), 2);
+        CHECK(lv_obj_get_child_count(popover) == (dims ? 4u : 3u));
+        lv_obj_update_layout(popover);
+        lv_area_t last, frame;
+        lv_obj_get_coords(lv_obj_get_child(popover, -1), &last);
+        lv_obj_get_coords(popover, &frame);
+        heights[dims] = lv_obj_get_height(popover);
+        CHECK(frame.y2 - last.y2 == lv_obj_get_style_space_bottom(popover, 0));
+        if (dims) CHECK(nn_slider_get_value(lv_obj_get_child(lv_obj_get_child(popover, 3), 1)) == 40);
+        nn_media_app_destroy(app);
+    }
+    CHECK(heights[1] - heights[0] >= nn_ui_tokens()->control_height_sm);
+    puts("ok   F21 more: a brightness row only on a panel that dims video");
+}
+
 /* A slider under the finger and a scrolled schedule live on while the picture stalls. */
 static void test_kept_popover(void)
 {
@@ -1708,8 +1722,8 @@ int main(void)
     test_plane();
     test_assistant();
     test_quick_controls();
-    test_drawer(NN_PLAYER_LIST_SCROLL);
-    test_drawer(NN_PLAYER_LIST_PAGED);
+    test_drawer();
+    test_more();
     test_list();
     test_refused_list();
     test_hidden_state();

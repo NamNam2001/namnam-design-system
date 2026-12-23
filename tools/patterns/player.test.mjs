@@ -273,8 +273,8 @@ try {
   const path = fileURLToPath(new URL('../../design/screens/assistant-nav.html', import.meta.url));
   const out = fileURLToPath(new URL('../../ui-embedded/sim/out/t26-web/', import.meta.url));
   if (process.argv.includes('--png')) await mkdir(out, { recursive: true });
-  for (const [theme, locale, platform] of [['dark', 'en', 'embedded-4in3'], ['light', 'vi', 'embedded-7in']]) {
-    await page.goto(pathToFileURL(path) + '?scene=Apps&theme=' + theme + '&locale=' + locale + '&platform=' + platform,
+  for (const [theme, locale, platform, dims] of [['dark', 'en', 'embedded-4in3', false], ['light', 'vi', 'embedded-7in', true]]) {
+    await page.goto(pathToFileURL(path) + '?scene=Apps&theme=' + theme + '&locale=' + locale + '&platform=' + platform + (dims ? '&videoBrightness' : ''),
       { waitUntil: 'domcontentloaded' });
     const media = page.locator('#media');
     const screenshot = async (name) => {
@@ -410,6 +410,7 @@ try {
     await button('More', 'Th\u00eam').click();
     await chip('30', '30').click();
     assert.equal(await page.evaluate(() => mediaStudy.mock.state().tv.sleep_minutes), 30);
+    assert.equal(await media.getByRole('slider').count(), dims ? 1 : 0); // Brightness, only where video can be dimmed.
     await screenshot('more');
     await media.getByRole('button', { name: locale === 'vi' ? 'L\u1ecbch ph\u00e1t s\u00f3ng' : 'Schedule' }).click();
     await media.locator('.nn-media__programme[aria-current]').waitFor();

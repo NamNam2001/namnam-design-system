@@ -85,6 +85,8 @@ static list_t *make_list(size_t count, unsigned first_id)
     }
     for (int i = 0; i < LETTERS; i++) {
         const uint32_t side = i % 2 ? SIDE : SMALL_SIDE; /* Larger and smaller than a row's picture. */
+        /* One colour for each picture of each list, which survives the scaling for a row. */
+        for (int at = 0; at < SIDE * SIDE; at++) list->pixels[i][at] = (uint16_t)(list->serial * LETTERS + (unsigned)i);
         list->pictures[i] = (lv_image_dsc_t){ .header = { .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565,
             .w = side, .h = side, .stride = side * 2 }, .data_size = side * side * 2, .data = (const uint8_t *)list->pixels[i] };
     }
@@ -156,18 +158,75 @@ static void send_schedule(nn_media_app_t *app)
     host.plan = next;
 }
 
-/* What is on screen must come from the list that is current. */
-static void check_names(nn_media_app_t *app)
+/* A picture of a list the host still has, or a row's own smaller copy of one. */
+static bool current_picture(const lv_image_dsc_t *shown, bool row)
 {
-    lv_obj_t *drawer = nn_player_lvgl_drawer(ui_of(app));
-    lv_obj_t *rows = drawer ? nn_channel_drawer_list(drawer) : NULL;
+    list_t *const lists[] = { host.channels, host.feed };
+    for (size_t i = 0; i < 2; i++) for (int letter = 1; lists[i] && letter < LETTERS; letter++) {
+        if (shown == lists[i]->pictures + letter) return true;
+        if (row && shown->header.w == (uint32_t)nn_channel_tile_image_size(NN_CHANNEL_TILE_LAYOUT_ROW) &&
+            *(const uint16_t *)(const void *)shown->data == lists[i]->pixels[letter][0]) return true;
+    }
+    return false;
+}
+
+/* Every image object, also in hidden rows, filtered tiles and cards out of view, which painting does not reach. */
+static const lv_image_dsc_t *check_images(lv_obj_t *obj, bool row, unsigned *count)
+{
+    const lv_image_dsc_t *shown = NULL;
+    if (lv_obj_check_type(obj, &lv_image_class) && (shown = lv_image_get_src(obj)) != NULL) {
+        CHECK(current_picture(shown, row));
+        ++*count;
+    }
+    for (uint32_t i = 0; i < lv_obj_get_child_count(obj); i++) {
+        const lv_image_dsc_t *inside = check_images(lv_obj_get_child(obj, (int32_t)i), row, count);
+        if (inside) shown = inside;
+    }
+    return shown;
+}
+
+static void check_item(lv_obj_t *item, const list_t *list, size_t index, int32_t body, const char *title, bool row)
+{
+    unsigned count = 0;
+    CHECK(!strcmp(lv_label_get_text(lv_obj_get_child(lv_obj_get_child(item, body), 0)), title));
+    const lv_image_dsc_t *shown = check_images(item, row, &count);
+    const size_t letter = index % LETTERS;
+    CHECK(count == (letter ? 1u : 0u));
+    if (letter) CHECK(*(const uint16_t *)(const void *)shown->data == list->pixels[letter][0]);
+}
+
+/* Names and pictures must come from the list that is current, on screen or not. */
+static void check_content(nn_media_app_t *app)
+{
+    const nn_media_app_info_t info = nn_media_app_info(app);
+    lv_obj_t *drawer = nn_player_lvgl_drawer(ui_of(app)), *rows = drawer ? nn_channel_drawer_list(drawer) : NULL;
+    unsigned count = 0;
+    if (rows) check_images(rows, true, &count);
     for (uint32_t i = 1; rows && i < lv_obj_get_child_count(rows); i++) {
         lv_obj_t *row = lv_obj_get_child(rows, (int32_t)i);
         if (!lv_obj_check_type(row, &lv_button_class) || lv_obj_has_flag(row, LV_OBJ_FLAG_HIDDEN)) continue;
         const size_t index = (size_t)atoi(lv_label_get_text(lv_obj_get_child(row, 0))) - 1;
         CHECK(host.channels && index < host.channels->catalog.channels_count);
-        CHECK(!strcmp(lv_label_get_text(lv_obj_get_child(lv_obj_get_child(row, 2), 0)), host.channels->names[index]));
+        check_item(row, host.channels, index, 2, host.channels->names[index], true);
     }
+    if (!rows) check_images(nn_media_app_root(app), false, &count);
+
+    lv_obj_t *results = nn_media_app_results(app);
+    if (!results || info.catalog != NN_MEDIA_CATALOG_READY) return;
+    check_images(results, false, &count);
+    const bool tv = info.kind == NN_MODEL_MEDIA_KIND_TV;
+    const list_t *list = tv ? host.channels : host.feed;
+    size_t items = 0;
+    for (uint32_t i = 0; i < lv_obj_get_child_count(results); i++) {
+        lv_obj_t *item = lv_obj_get_child(results, (int32_t)i);
+        if (!lv_obj_check_type(item, &lv_button_class)) continue;
+        char title[TEXT * 2];
+        CHECK(list && items < list->catalog.channels_count);
+        lv_snprintf(title, sizeof(title), "%u. %s", (unsigned)items + 1, list->names[items]);
+        check_item(item, list, items, 1, tv ? title : list->names[items], false);
+        items++;
+    }
+    CHECK(items == info.count);
 }
 
 static void repaint(nn_media_app_t *app)
@@ -181,13 +240,14 @@ static void repaint(nn_media_app_t *app)
     }
     lv_obj_invalidate(lv_layer_top());
     test_advance(40);
-    check_names(app);
+    check_content(app);
 }
 
 static void exercise(nn_media_app_t *app)
 {
     static const int32_t places[] = { 200, 4000, 0 };
     const unsigned first = host.serial > OLD_SERIALS ? host.serial - OLD_SERIALS : 1;
+    check_content(app); /* Before a picture is announced again. */
     for (unsigned serial = first; serial <= host.serial; serial++) for (int i = 0; i < LETTERS; i++) {
         char *handle = take(TEXT);
         lv_snprintf(handle, TEXT, "%u-%c", serial, 'a' + i);
@@ -197,10 +257,8 @@ static void exercise(nn_media_app_t *app)
     for (size_t i = 0; i < sizeof(places) / sizeof(*places); i++) {
         lv_obj_t *drawer = nn_player_lvgl_drawer(ui_of(app));
         if (drawer) {
-            lv_obj_t *head = lv_obj_get_child(drawer, 0);
             lv_obj_scroll_to_y(nn_channel_drawer_list(drawer), places[i], LV_ANIM_OFF);
-            if (lv_obj_get_child_count(head) == 4) lv_obj_send_event(lv_obj_get_child(head, i ? 1 : 2), LV_EVENT_CLICKED, NULL);
-            check_names(app);
+            check_content(app);
         }
         if (nn_media_app_results(app)) lv_obj_scroll_to_y(nn_media_app_results(app), places[i], LV_ANIM_OFF);
         nn_media_app_info(app);
@@ -309,6 +367,7 @@ static void list_screen(nn_media_app_t *app)
     for (size_t filter = 0; filter < 4; filter++) {
         STEP; CHECK(nn_media_app_filter(app, filter));
         exercise(app);
+        STEP; CHECK(channels(app, 40, 0)); /* In place, with the other tiles hidden. */
         STEP; CHECK(channels(app, 3, 0) && channels(app, 40, 0));
     }
     for (int i = 0; i < FAILURES; i++) {
@@ -328,6 +387,7 @@ static void player_screen(nn_media_app_t *app)
     sizes(app);
     for (int32_t filter = 0; filter < 4; filter++) {
         STEP; drawer_filter(app, filter);
+        CHECK(channels(app, 40, 0));
         CHECK(channels(app, 3, 0) && channels(app, 40, 0));
     }
     drawer_filter(app, 0);
@@ -395,12 +455,11 @@ static void both_kinds(nn_media_app_t *app)
 
 void test_media_lifetime(void)
 {
-    for (int variant = 0; variant < 4; variant++) {
+    for (int variant = 0; variant < 2; variant++) {
         memset(&host, 0, sizeof(host));
         host.device = (nn_model_media_device_t){ .has_now_s = true, .now_s = 600, .online = true,
             .volume = { .ready = true, .max = 100, .step = 5 } };
-        const nn_media_config_t config = { .image = find, .load = count_load, .reduced_motion = variant & 1,
-            .list = variant & 2 ? NN_PLAYER_LIST_PAGED : NN_PLAYER_LIST_SCROLL };
+        const nn_media_config_t config = { .image = find, .load = count_load, .reduced_motion = variant };
         nn_media_app_t *app = nn_media_app_create(lv_layer_top(), &config);
         STEP; exercise(app); /* Hidden. */
         list_screen(app);

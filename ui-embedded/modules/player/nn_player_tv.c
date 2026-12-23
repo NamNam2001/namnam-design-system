@@ -180,7 +180,7 @@ static void paint_drawer(nn_player_lvgl_t *ui)
         return;
     }
     const nn_channel_drawer_config_t config = {
-        .vi = ui->config.vi, .paged = ui->config.list == NN_PLAYER_LIST_PAGED, .ctx = ui,
+        .vi = ui->config.vi, .ctx = ui,
         .channels = drawer_channels, .image = drawer_image, .current = drawer_current, .state = drawer_state,
         .pick = drawer_pick, .close = drawer_close,
     };

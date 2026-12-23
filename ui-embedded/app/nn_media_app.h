@@ -10,8 +10,7 @@ typedef enum {
 typedef struct {
     void *ctx;
     bool vi, still_frame, reduced_motion; /* See nn_player_lvgl_config_t. */
-    nn_player_list_t list; /* How the channel drawer moves: scrolling, or whole pages. */
-    bool video_brightness; /* The host can dim the panel while video has it. */
+    bool video_brightness; /* The host can dim the panel while video has it. Without it More has no brightness row. */
     /* Query text is borrowed for this callback. Copy it before returning to queue work. */
     void (*load)(void *ctx, nn_media_app_t *app, nn_model_media_kind_t kind, const char *query);
     void (*send)(void *ctx, nn_media_app_t *app, const nn_player_intent_t *intent);
@@ -59,7 +58,8 @@ typedef struct {
  *
  * Refused catalogs. Video feeds: while the player is active or exiting. TV lists: while the player exits or plays a video,
  * and while TV plays also every state other than READY, if there is a list already. All: while the app is hidden, or for
- * the kind that is not on screen. A TV list with the same channels updates in place. */
+ * the kind that is not on screen. The one exception: while TV plays over the YouTube screen, TV lists are accepted by the
+ * rules for TV above. A TV list with the same channels updates in place. */
 nn_media_app_t *nn_media_app_create(lv_obj_t *parent, const nn_media_config_t *config);
 void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind);
 void nn_media_app_hide(nn_media_app_t *app);

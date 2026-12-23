@@ -14,9 +14,6 @@ typedef struct {
     nn_model_image_handle_t handle; /* Of the image. Like the rest, it is read during the lookup's caller only. */
 } nn_player_media_t;
 
-/* How the channel drawer moves. Scrolling over live video may be too slow for a panel; then use pages. */
-typedef enum { NN_PLAYER_LIST_SCROLL, NN_PLAYER_LIST_PAGED } nn_player_list_t;
-
 typedef enum {
     NN_PLAYER_SCHEDULE_LOADING, NN_PLAYER_SCHEDULE_READY, NN_PLAYER_SCHEDULE_ERROR
 } nn_player_schedule_state_t; /* READY without items: the channel has no schedule. */
@@ -28,8 +25,7 @@ typedef struct {
      * thumbnail covers the viewport at once and closing cuts back to the catalog. */
     bool reduced_motion;
     void *ctx;
-    nn_player_list_t list;
-    /* The host dims the panel itself, video included. Without it brightness shows as not available here. */
+    /* The host dims the panel itself, video included. Without it More has no brightness row. */
     bool video_brightness;
     /* The TV list. NULL while it loads. Borrowed until nn_player_lvgl_refresh. */
     const nn_model_channel_catalog_t *(*channels)(void *ctx);

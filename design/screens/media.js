@@ -7,7 +7,7 @@
   const box = (part, ...children) => el('div', { class: 'nn-media__' + part }, ...children);
   const action = (icon, ariaLabel, onClick) => NN.button({ icon, ariaLabel, onClick, variant: 'secondary' });
 
-  function mount(host, { paged = false, onControls = () => {} } = {}) {
+  function mount(host, { videoBrightness = false, onControls = () => {} } = {}) {
     const panel = host.parentElement;
     let kind, query = '', previous, results, keys, activeImage, activeItem;
     let player = NNPlayer.init();
@@ -16,7 +16,7 @@
     let pointer, singleTap, lastTap, zoom;
     let announcement, status, tv, tiles;
     const mock = NNMediaMock.create({ receive });
-    const tvContext = () => ({ channels: [], filter: 'all', schedule: { state: 'loading', items: [] }, paged,
+    const tvContext = () => ({ channels: [], filter: 'all', schedule: { state: 'loading', items: [] }, videoBrightness,
       ...mock.state(), dispatch,
       send: (intent) => (player.phase === 'active' ? dispatch({ type: 'request', intent }) : mock.send(intent)),
       show: (overlay) => dispatch({ type: 'show', overlay }) });
