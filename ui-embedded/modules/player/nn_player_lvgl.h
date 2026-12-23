@@ -17,6 +17,7 @@ typedef struct {
 typedef enum {
     NN_PLAYER_SCHEDULE_LOADING, NN_PLAYER_SCHEDULE_READY, NN_PLAYER_SCHEDULE_ERROR
 } nn_player_schedule_state_t; /* READY without items: the channel has no schedule. */
+typedef nn_player_schedule_state_t nn_player_list_state_t; /* READY without items: nothing comes next. */
 
 typedef struct {
     bool vi;
@@ -73,6 +74,13 @@ void nn_player_lvgl_set_tv(nn_player_lvgl_t *ui, const nn_model_tv_state_t *stat
 /* Ignored unless id is the channel whose schedule is open. */
 void nn_player_lvgl_set_schedule(nn_player_lvgl_t *ui, const char *id, nn_player_schedule_state_t state,
                                  const nn_model_tv_schedule_t *schedule);
+/* YouTube, see nn_media_app.h. The state and the notice are copied. NULL takes the notice away. */
+void nn_player_lvgl_set_video(nn_player_lvgl_t *ui, const nn_model_video_state_t *state);
+void nn_player_lvgl_notice(nn_player_lvgl_t *ui, const nn_model_media_notice_t *notice);
+/* False unless a video with this id is open. The feed stays borrowed until the next accepted call, or until the video
+ * changes or closes. */
+bool nn_player_lvgl_set_next(nn_player_lvgl_t *ui, const char *id, nn_player_list_state_t state,
+                             const nn_model_video_feed_t *feed);
 /* There is another channel list. Only what differs is painted, and nothing refers to the old list or its pictures. */
 void nn_player_lvgl_refresh(nn_player_lvgl_t *ui);
 /* The picture of this handle changed, possibly behind the same descriptor. */

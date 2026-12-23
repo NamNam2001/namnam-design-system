@@ -42,15 +42,20 @@ void nn_media_card_image_size(int32_t card_width, int32_t *width, int32_t *heigh
     *height = *width * 9 / 16;
 }
 
-static bool is_badge(lv_obj_t *obj)
+/* What lies over the picture carries the function that made it as a tag. The picture itself has none. */
+static lv_obj_t *tagged(lv_obj_t *plate, const void *tag)
 {
-    return lv_obj_get_user_data(obj) == (void *)nn_media_card_set_badge;
+    for (uint32_t i = 0; i < lv_obj_get_child_count(plate); i++) {
+        lv_obj_t *child = lv_obj_get_child(plate, (int32_t)i);
+        if (lv_obj_get_user_data(child) == tag) return child;
+    }
+    return NULL;
 }
 
 void nn_media_plate_set_image(lv_obj_t *plate, const lv_image_dsc_t *image, const char *glyph)
 {
-    lv_obj_t *old = lv_obj_get_child(plate, 0);
-    if (old && !is_badge(old)) lv_obj_delete(old);
+    lv_obj_t *old = tagged(plate, NULL);
+    if (old) lv_obj_delete(old);
     picture(plate, image, glyph);
 }
 
@@ -61,8 +66,7 @@ void nn_media_card_set_image(lv_obj_t *card, const lv_image_dsc_t *image, const 
 
 void nn_media_card_set_badge(lv_obj_t *card, const char *badge)
 {
-    lv_obj_t *plate = nn_media_card_image(card), *chip = lv_obj_get_child(plate, -1);
-    if (chip && !is_badge(chip)) chip = NULL;
+    lv_obj_t *plate = nn_media_card_image(card), *chip = tagged(plate, (void *)nn_media_card_set_badge);
     if (!badge || !*badge) {
         if (chip) lv_obj_delete(chip);
         return;
@@ -70,10 +74,35 @@ void nn_media_card_set_badge(lv_obj_t *card, const char *badge)
     if (!chip) {
         const int32_t inset = -nn_ui_tokens()->space_xs;
         chip = nn_badge_create(plate);
+        nn_content_font_badge(chip);
         lv_obj_set_user_data(chip, (void *)nn_media_card_set_badge);
         lv_obj_align(chip, LV_ALIGN_BOTTOM_RIGHT, inset, inset);
     }
     nn_badge_set_text(chip, badge);
+}
+
+void nn_media_card_set_progress(lv_obj_t *card, int percent)
+{
+    const nn_tokens_t *t = nn_ui_tokens();
+    lv_obj_t *plate = nn_media_card_image(card), *track = tagged(plate, (void *)nn_media_card_set_progress);
+    if (percent <= 0) {
+        if (track) lv_obj_delete(track);
+        return;
+    }
+    if (!track) {
+        track = lv_bar_create(plate);
+        lv_obj_remove_style_all(track);
+        lv_obj_remove_flag(track, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_user_data(track, (void *)nn_media_card_set_progress);
+        lv_obj_set_size(track, lv_pct(100), t->video_card_track_height);
+        lv_obj_align(track, LV_ALIGN_BOTTOM_MID, 0, 0);
+        lv_obj_set_style_bg_color(track, nn_color(t->video_card_track_bg), 0);
+        lv_obj_set_style_bg_opa(track, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(track, nn_color(t->video_card_track_fill), LV_PART_INDICATOR);
+        lv_obj_set_style_bg_opa(track, LV_OPA_COVER, LV_PART_INDICATOR);
+    }
+    percent = LV_MIN(percent, 100);
+    if (lv_bar_get_value(track) != percent) lv_bar_set_value(track, percent, LV_ANIM_OFF);
 }
 
 lv_obj_t *nn_media_card_create(lv_obj_t *parent, int32_t width,

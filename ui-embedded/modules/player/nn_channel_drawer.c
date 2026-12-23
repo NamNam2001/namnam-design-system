@@ -7,6 +7,8 @@
 #include "nn_empty_state.h"
 #include "nn_parts.h"
 #include "nn_tv_parts.h"
+#include "nn_video_card.h"
+#include "nn_video_row.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -37,38 +39,49 @@ typedef struct {
     int status_filter; /* What the status speaks about, or UNBOUND. */
 } drawer_t;
 
+static bool video(const drawer_t *d) { return d->config.videos != NULL; }
 static const char *copy(const drawer_t *d, const char *en, const char *vi) { return d->config.vi ? vi : en; }
 
 /* ---- Pictures: a row is smaller than a card, and scaling on every redraw would slow the list down. ---- */
 
-static const lv_image_dsc_t *shrink(slot_t *slot, const lv_image_dsc_t *image, int32_t size)
+static void row_picture(const drawer_t *d, int32_t *width, int32_t *height)
 {
+    if (video(d)) nn_video_row_image_size(width, height);
+    else *width = *height = nn_channel_tile_image_size(NN_CHANNEL_TILE_LAYOUT_ROW);
+}
+
+/* The middle of the picture that has the shape of the row's, in the row's size. */
+static const lv_image_dsc_t *shrink(const drawer_t *d, slot_t *slot, const lv_image_dsc_t *image)
+{
+    int32_t w, h;
+    row_picture(d, &w, &h);
     const int32_t width = (int32_t)image->header.w, height = (int32_t)image->header.h;
-    const int32_t side = LV_MIN(width, height);
-    if (image->header.cf != LV_COLOR_FORMAT_RGB565 || side <= size || !image->data) return image;
+    const bool wide = width * h > height * w;
+    const int32_t from_w = wide ? height * w / h : width, from_h = wide ? height : width * h / w;
+    if (image->header.cf != LV_COLOR_FORMAT_RGB565 || from_w <= w || !image->data) return image;
     if (!slot->small.data) {
-        slot->small.data = lv_malloc((size_t)(size * size * BYTES_PER_PIXEL));
+        slot->small.data = lv_malloc((size_t)(w * h * BYTES_PER_PIXEL));
         if (!slot->small.data) return image;
     }
     uint16_t *out = (uint16_t *)(uintptr_t)slot->small.data;
-    const int32_t left = (width - side) / 2, top = (height - side) / 2;
+    const int32_t left = (width - from_w) / 2, top = (height - from_h) / 2;
     const size_t stride = image->header.stride ? image->header.stride : (size_t)width * BYTES_PER_PIXEL;
-    for (int32_t y = 0; y < size; y++) for (int32_t x = 0; x < size; x++) {
+    for (int32_t y = 0; y < h; y++) for (int32_t x = 0; x < w; x++) {
         uint32_t red = 0, green = 0, blue = 0, count = 0;
-        for (int32_t from_y = y * side / size; from_y < (y + 1) * side / size + 1 && from_y < side; from_y++) {
+        for (int32_t from_y = y * from_h / h; from_y < (y + 1) * from_h / h + 1 && from_y < from_h; from_y++) {
             const uint16_t *line = (const uint16_t *)(const void *)(image->data + (size_t)(top + from_y) * stride) + left;
-            for (int32_t from_x = x * side / size; from_x < (x + 1) * side / size + 1 && from_x < side; from_x++) {
+            for (int32_t from_x = x * from_w / w; from_x < (x + 1) * from_w / w + 1 && from_x < from_w; from_x++) {
                 red += line[from_x] >> 11;
                 green += line[from_x] >> 5 & 63u;
                 blue += line[from_x] & 31u;
                 count++;
             }
         }
-        out[y * size + x] = (uint16_t)(red / count << 11 | green / count << 5 | blue / count);
+        out[y * w + x] = (uint16_t)(red / count << 11 | green / count << 5 | blue / count);
     }
     slot->small.header = (lv_image_header_t){ .magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_RGB565,
-        .w = (uint16_t)size, .h = (uint16_t)size, .stride = (uint16_t)(size * BYTES_PER_PIXEL) };
-    slot->small.data_size = (uint32_t)(size * size * BYTES_PER_PIXEL);
+        .w = (uint16_t)w, .h = (uint16_t)h, .stride = (uint16_t)(w * BYTES_PER_PIXEL) };
+    slot->small.data_size = (uint32_t)(w * h * BYTES_PER_PIXEL);
     return &slot->small;
 }
 
@@ -82,41 +95,67 @@ static const nn_model_channel_t *channel_at(const drawer_t *d, int32_t position)
     return catalog->channels + d->shown[position];
 }
 
-static void clear_picture(slot_t *slot)
+static const nn_model_video_item_t *video_at(const drawer_t *d, int32_t position)
 {
-    if (slot->source) nn_channel_tile_set_image(slot->tile, NULL);
+    const nn_model_video_feed_t *feed = d->config.videos(d->config.ctx);
+    return position >= 0 && position < d->shown_count && feed && (size_t)position < feed->items_count ?
+        feed->items + position : NULL;
+}
+
+static void set_picture(const drawer_t *d, lv_obj_t *tile, const lv_image_dsc_t *image)
+{
+    if (video(d)) nn_video_row_set_image(tile, image);
+    else nn_channel_tile_set_image(tile, image);
+}
+
+static void clear_picture(const drawer_t *d, slot_t *slot)
+{
+    if (slot->source) set_picture(d, slot->tile, NULL);
     slot->source = 0;
     slot->logo = 0;
 }
 
-static void bind(drawer_t *d, slot_t *slot, int32_t position)
+static void fill_channel(const drawer_t *d, lv_obj_t *tile, const nn_model_channel_t *channel)
 {
-    const nn_model_channel_t *channel = channel_at(d, position);
-    const bool used = channel != NULL;
-    const bool moved = slot->bound != position;
-    slot->bound = used ? position : UNBOUND;
-    if (lv_obj_has_flag(slot->tile, LV_OBJ_FLAG_HIDDEN) == used) lv_obj_set_hidden(slot->tile, !used);
-    if (!used) {
-        clear_picture(slot);
-        return;
-    }
     const nn_model_tv_state_t *state = d->config.state(d->config.ctx);
     const char *current = d->config.current(d->config.ctx);
-    const nn_channel_tile_content_t content = {
+    nn_channel_tile_set(tile, &(nn_channel_tile_content_t){
         .number = channel->number, .name = channel->name,
         .meta = channel->has_now ? channel->now : channel->group ? nn_tv_group_label(channel->group, d->config.vi) : NULL,
         .progress = -1, .favorite = nn_tv_favorite(state, channel->id),
         .current = current && !strcmp(current, channel->id),
-    };
-    nn_channel_tile_set(slot->tile, &content);
-    const lv_image_dsc_t *image = channel->logo && d->config.image ? d->config.image(d->config.ctx, channel->logo) : NULL;
-    const uint32_t logo = channel->logo ? nn_text_key(NN_TEXT_KEY, channel->logo) : 0;
+    });
+}
+
+static void fill_video(const drawer_t *d, lv_obj_t *row, const nn_model_video_item_t *item)
+{
+    char duration[24] = "";
+    if (item->has_duration_s) nn_video_card_duration(duration, sizeof(duration), item->duration_s * 1000);
+    nn_video_row_set(row, item->title, item->live ? copy(d, "LIVE", u8"Tr\u1ef1c ti\u1ebfp") : duration);
+}
+
+static void bind(drawer_t *d, slot_t *slot, int32_t position)
+{
+    const nn_model_channel_t *channel = video(d) ? NULL : channel_at(d, position);
+    const nn_model_video_item_t *item = video(d) ? video_at(d, position) : NULL;
+    const bool used = channel || item;
+    const bool moved = slot->bound != position;
+    slot->bound = used ? position : UNBOUND;
+    if (lv_obj_has_flag(slot->tile, LV_OBJ_FLAG_HIDDEN) == used) lv_obj_set_hidden(slot->tile, !used);
+    if (!used) {
+        clear_picture(d, slot);
+        return;
+    }
+    if (item) fill_video(d, slot->tile, item);
+    else fill_channel(d, slot->tile, channel);
+    const nn_model_image_handle_t handle = item ? item->thumb : channel->logo;
+    const lv_image_dsc_t *image = handle && d->config.image ? d->config.image(d->config.ctx, handle) : NULL;
+    const uint32_t logo = handle ? nn_text_key(NN_TEXT_KEY, handle) : 0;
     if (moved || slot->stale || (uintptr_t)image != slot->source || logo != slot->logo) {
         slot->source = (uintptr_t)image;
         slot->logo = logo;
         slot->stale = false;
-        nn_channel_tile_set_image(slot->tile, image ?
-            shrink(slot, image, nn_channel_tile_image_size(NN_CHANNEL_TILE_LAYOUT_ROW)) : NULL);
+        set_picture(d, slot->tile, image ? shrink(d, slot, image) : NULL);
     }
     if (moved) lv_obj_set_y(slot->tile, position * d->row_height);
 }
@@ -159,8 +198,9 @@ static void picked(lv_event_t *event)
     const lv_obj_t *tile = lv_event_get_current_target(event);
     for (int32_t i = 0; i < d->slot_count; i++) {
         if (d->slots[i].tile != tile || d->slots[i].bound == UNBOUND) continue;
-        const nn_model_channel_t *channel = channel_at(d, d->slots[i].bound);
-        if (channel) d->config.pick(d->config.ctx, channel->id);
+        const nn_model_video_item_t *item = video(d) ? video_at(d, d->slots[i].bound) : NULL;
+        const nn_model_channel_t *channel = video(d) ? NULL : channel_at(d, d->slots[i].bound);
+        if (item || channel) d->config.pick(d->config.ctx, item ? item->id : channel->id);
         return; /* The owner may have closed the drawer. */
     }
 }
@@ -173,7 +213,8 @@ static void build_rows(drawer_t *d)
     /* While it scrolls, a part of one more row shows at either end. */
     d->slot_count = d->page_rows + 2;
     for (int32_t i = 0; i < d->slot_count; i++) {
-        lv_obj_t *tile = d->slots[i].tile = nn_channel_tile_create(d->list, NN_CHANNEL_TILE_LAYOUT_ROW);
+        lv_obj_t *tile = d->slots[i].tile = video(d) ? nn_video_row_create(d->list) :
+            nn_channel_tile_create(d->list, NN_CHANNEL_TILE_LAYOUT_ROW);
         d->slots[i].bound = UNBOUND;
         lv_obj_add_event_cb(tile, picked, LV_EVENT_CLICKED, d);
     }
@@ -199,24 +240,55 @@ static nn_tv_groups_t build_chips(drawer_t *d, const nn_model_channel_catalog_t 
     return groups;
 }
 
+static void retry(lv_event_t *event)
+{
+    drawer_t *d = lv_event_get_user_data(event);
+    d->config.retry(d->config.ctx);
+}
+
+static lv_obj_t *video_status(drawer_t *d, int about)
+{
+    const bool failed = about == 3;
+    return nn_empty_state_create(d->list, failed ? NN_EMPTY_STATE_ERROR : NN_EMPTY_STATE_EMPTY, NULL,
+        failed ? copy(d, "Could not load", u8"Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c") :
+        copy(d, "Nothing comes next", u8"Ch\u01b0a c\u00f3 b\u00e0i ti\u1ebfp theo"), NULL,
+        failed ? copy(d, "Retry", u8"Th\u1eed l\u1ea1i") : NULL, retry, d);
+}
+
 static void show_status(drawer_t *d, bool loading)
 {
     const bool favorites = d->place->filter == NN_TV_FILTER_FAVORITES;
-    const int about = d->shown_count ? UNBOUND : loading ? 0 : favorites ? 1 : 2;
+    const bool failed = video(d) && d->config.failed(d->config.ctx);
+    const int about = d->shown_count ? UNBOUND : failed ? 3 : loading ? 0 : favorites ? 1 : 2;
     if (about == d->status_filter) return;
     d->status_filter = about;
     if (d->status) lv_obj_delete(d->status);
     d->status = NULL;
     if (about == UNBOUND) return;
-    d->status = !loading ? nn_tv_nothing(d->list, d->place->filter, d->config.vi) :
+    d->status = video(d) && about ? video_status(d, about) : about ? nn_tv_nothing(d->list, d->place->filter, d->config.vi) :
         nn_empty_state_create(d->list, NN_EMPTY_STATE_LOADING, NULL, copy(d, "Loading", u8"\u0110ang t\u1ea3i"),
                               NULL, NULL, NULL, NULL);
     lv_obj_center(d->status);
 }
 
+static void refresh_videos(drawer_t *d)
+{
+    const nn_model_video_feed_t *feed = d->config.videos(d->config.ctx);
+    d->shown_count = feed ? (int32_t)feed->items_count : 0;
+    show_status(d, !feed);
+    lv_obj_set_height(d->spacer, LV_MAX(d->shown_count * d->row_height, 1));
+    if (!d->place->started || d->place->top > last_top(d)) move_to(d, d->place->started ? last_top(d) : 0);
+    else bind_all(d);
+    d->place->started = feed != NULL;
+}
+
 void nn_channel_drawer_refresh(lv_obj_t *root)
 {
     drawer_t *d = lv_obj_get_user_data(root);
+    if (video(d)) {
+        refresh_videos(d);
+        return;
+    }
     const nn_model_channel_catalog_t *catalog = d->config.channels(d->config.ctx);
     const size_t total = catalog ? catalog->channels_count : 0;
     const nn_tv_groups_t groups = catalog ? build_chips(d, catalog) : (nn_tv_groups_t){0};
@@ -276,7 +348,8 @@ static void build_header(drawer_t *d)
     const nn_tokens_t *t = nn_ui_tokens();
     lv_obj_t *header = nn_stack(d->root, LV_FLEX_FLOW_ROW);
     lv_obj_set_style_pad_left(header, t->space_md, 0);
-    lv_obj_t *title = label(header, copy(d, "Channels", u8"Ch\u1ecdn k\u00eanh"), t->type_body_size,
+    lv_obj_t *title = label(header, video(d) ? copy(d, "Up next", u8"Ti\u1ebfp theo") :
+                            copy(d, "Channels", u8"Ch\u1ecdn k\u00eanh"), t->type_body_size,
                             t->font_weight_semibold, t->text_primary);
     lv_obj_set_flex_grow(title, 1);
     lv_obj_t *close = nn_button_create(header);
@@ -296,7 +369,7 @@ lv_obj_t *nn_channel_drawer_create(lv_obj_t *parent, const nn_channel_drawer_con
     d->config = *config;
     d->place = place;
     d->status_filter = UNBOUND;
-    d->row_height = t->channel_tile_row_height;
+    d->row_height = video(d) ? t->video_card_row_height : t->channel_tile_row_height;
     d->root = nn_stack(parent, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_user_data(d->root, d);
     lv_obj_add_event_cb(d->root, release, LV_EVENT_DELETE, d);
@@ -309,8 +382,10 @@ lv_obj_t *nn_channel_drawer_create(lv_obj_t *parent, const nn_channel_drawer_con
     lv_obj_set_style_border_width(d->root, t->stroke_border, 0);
     lv_obj_set_style_border_side(d->root, LV_BORDER_SIDE_LEFT, 0);
     build_header(d);
-    d->chips = nn_chips_create(d->root);
-    lv_obj_set_style_pad_hor(d->chips, t->space_xs, 0);
+    if (!video(d)) {
+        d->chips = nn_chips_create(d->root);
+        lv_obj_set_style_pad_hor(d->chips, t->space_xs, 0);
+    }
 
     d->list = lv_obj_create(d->root);
     lv_obj_remove_style_all(d->list);
@@ -342,6 +417,7 @@ void nn_channel_drawer_forget_picture(lv_obj_t *root, nn_model_image_handle_t ha
 size_t nn_channel_drawer_first(lv_obj_t *drawer)
 {
     const drawer_t *d = lv_obj_get_user_data(drawer);
+    if (video(d)) return d->shown_count ? (size_t)LV_CLAMP(0, d->place->top, d->shown_count - 1) : 0;
     return d->shown_count ? d->shown[LV_CLAMP(0, d->place->top, d->shown_count - 1)] : 0;
 }
 

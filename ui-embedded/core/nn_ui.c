@@ -129,7 +129,13 @@ void nn_ui_set_tokens(const nn_tokens_t * tokens)
     LV_ASSERT_MSG(tokens != NULL, "nn_ui_set_tokens: tokens must not be NULL");
     if(font_resolver == NULL) font_resolver = nn_ui_builtin_font;
     active_tokens = tokens;
-    for(uint32_t i = 0; i < builder_count; i++) builders[i](tokens);
+    uint32_t kept = 0;
+    for(uint32_t i = 0; i < builder_count; i++) {
+        short_of_memory = false;
+        builders[i](tokens);
+        if(!short_of_memory) builders[kept++] = builders[i]; /* The next widget of the others tries again. */
+    }
+    builder_count = kept;
     /* Shared styles changed in place: every object that uses them, on every display, re-reads them. */
     lv_obj_report_style_change(NULL);
 }
@@ -171,6 +177,11 @@ void nn_ui_register_styles(nn_style_builder_t builder)
     short_of_memory = false;
     builder(nn_ui_tokens());
     if(short_of_memory) builder_count--; /* Try again for the next widget. */
+}
+
+void nn_ui_short_of_memory(void)
+{
+    short_of_memory = true;
 }
 
 bool nn_style_table_blank(const void * table)

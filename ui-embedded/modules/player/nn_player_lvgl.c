@@ -1,7 +1,6 @@
 #include "nn_player_internal.h"
 
 #include "nn_badge.h"
-#include "nn_button.h"
 #include "nn_content_font.h"
 #include "nn_empty_state.h"
 #include "nn_media_action.h"
@@ -75,27 +74,6 @@ lv_obj_t *nn_player_action(nn_player_lvgl_t *ui, lv_obj_t *parent, const char *i
     return obj;
 }
 
-static lv_obj_t *button(nn_player_lvgl_t *ui, lv_obj_t *parent, const char *text, int command)
-{
-    lv_obj_t *obj = nn_button_create(parent);
-    nn_button_set_variant(obj, NN_BUTTON_VARIANT_SECONDARY);
-    nn_button_set_text(obj, text);
-    lv_obj_set_user_data(obj, (void *)(intptr_t)command);
-    lv_obj_add_event_cb(obj, nn_player_on_button, LV_EVENT_CLICKED, ui);
-    return obj;
-}
-
-static void seek(lv_event_t *event)
-{
-    nn_player_lvgl_t *ui = lv_event_get_user_data(event);
-    uint64_t position = (uint64_t)nn_slider_get_value(lv_event_get_current_target(event)) * 1000;
-    if (lv_event_get_code(event) == LV_EVENT_READY) {
-        nn_player_lvgl_seek(ui, position);
-    } else {
-        nn_player_lvgl_action(ui, NN_PLAYER_INTERACT, 0);
-    }
-}
-
 lv_obj_t *nn_player_line(lv_obj_t *parent, const char *text, int32_t size, uint16_t weight)
 {
     lv_obj_t *label = nn_player_words(parent, text, size, weight);
@@ -126,19 +104,12 @@ static nn_player_media_t lookup(nn_player_lvgl_t *ui, const char *id)
     return (nn_player_media_t){ .title = id };
 }
 
-/* The accents need a higher line than the badge has. */
 lv_obj_t *nn_player_live(const nn_player_lvgl_t *ui, lv_obj_t *parent)
 {
-    const nn_tokens_t *t = nn_ui_tokens();
-    const lv_font_t *font = nn_content_font(t->badge_font_size, t->badge_font_weight);
     lv_obj_t *live = nn_badge_create(parent);
     nn_badge_set_tone(live, NN_BADGE_TONE_CRITICAL);
     nn_badge_set_text(live, nn_player_copy(ui, "LIVE", u8"Tr\u1ef1c ti\u1ebfp"));
-    const int32_t shift = nn_content_font_center_shift(font);
-    lv_obj_set_style_text_font(live, font, 0);
-    lv_obj_set_style_pad_top(live, LV_MAX(shift, 0) + LV_MAX(shift, 0), 0);
-    lv_obj_set_style_pad_bottom(live, LV_MAX(-shift, 0) + LV_MAX(-shift, 0), 0);
-    lv_obj_set_height(live, lv_font_get_line_height(font) + LV_ABS(shift) + LV_ABS(shift));
+    nn_content_font_badge(live);
     return live;
 }
 
@@ -154,35 +125,16 @@ static void paint_top(nn_player_lvgl_t *ui, const nn_player_media_t *media)
     lv_obj_set_flex_flow(labels, LV_FLEX_FLOW_COLUMN);
     nn_player_line(labels, media->title, t->type_body_size, t->font_weight_semibold);
     if (ui->model.report.kind == NN_MODEL_MEDIA_KIND_TV) nn_player_tv_top(ui, top, labels);
-    else if (media->live) nn_player_live(ui, top);
-}
-
-static void paint_video_controls(nn_player_lvgl_t *ui, bool ready)
-{
-    const nn_tokens_t *t = nn_ui_tokens();
-    const nn_model_player_report_t *p = &ui->model.report;
-    if (ready) lv_obj_center(button(ui, ui->controls,
-        p->state == NN_MODEL_PLAYER_STATE_PAUSED ? LV_SYMBOL_PLAY : LV_SYMBOL_PAUSE, NN_PLAYER_PAUSE));
-    if (!p->has_duration_ms || p->duration_ms < 1000) return;
-    char duration[24];
-    nn_video_card_duration(duration, sizeof(duration), p->duration_ms);
-    lv_obj_t *bottom = nn_player_bar(ui->controls, LV_ALIGN_BOTTOM_MID);
-    ui->elapsed = nn_player_words(bottom, "", t->type_caption_size, t->font_weight_regular);
-    ui->slider = nn_slider_create(bottom);
-    lv_obj_set_flex_grow(ui->slider, 1);
-    lv_obj_set_height(ui->slider, t->control_height_sm);
-    nn_slider_set_track_border_color(ui->slider, nn_color(t->on_accent));
-    nn_slider_set_range(ui->slider, 0, (int32_t)(p->duration_ms / 1000));
-    if (!ready) lv_obj_add_state(ui->slider, LV_STATE_DISABLED);
-    lv_obj_add_event_cb(ui->slider, seek, LV_EVENT_READY, ui);
-    lv_obj_add_event_cb(ui->slider, seek, LV_EVENT_VALUE_CHANGED, ui);
-    nn_player_words(bottom, duration, t->type_caption_size, t->font_weight_regular);
+    else {
+        if (media->now) nn_player_line(labels, media->now, t->type_caption_size, t->font_weight_regular);
+        if (media->live) nn_player_live(ui, top);
+    }
 }
 
 /* The open panel, if it is painted already. It survives a rebuild and keeps its scroll position and a press. */
 static lv_obj_t *open_panel(const nn_player_lvgl_t *ui)
 {
-    if (ui->model.overlay == NN_PLAYER_OVERLAY_CHANNELS) return ui->drawer;
+    if (nn_player_drawer(ui->model.overlay)) return ui->drawer;
     return nn_player_popover(&ui->model) && ui->painted_popover == ui->model.overlay ? ui->popover : NULL;
 }
 
@@ -197,27 +149,40 @@ static void clean(nn_player_lvgl_t *ui, const lv_obj_t *keep)
     ui->slider = ui->elapsed = ui->skip = NULL;
     ui->painted_skip = 0;
     nn_player_tv_forget(ui);
+    nn_player_video_forget(ui);
+}
+
+int32_t nn_player_side_shift(const nn_player_lvgl_t *ui)
+{
+    return ui->drawer || ui->popover ? nn_ui_tokens()->layout_drawer_width / 2 : 0;
+}
+
+int32_t nn_player_middle_shift(const nn_player_lvgl_t *ui)
+{
+    if (!ui->bottom || ui->model.report.kind != NN_MODEL_MEDIA_KIND_YT) return 0;
+    lv_obj_update_layout(ui->bottom);
+    return (nn_ui_tokens()->media_action_height - lv_obj_get_height(ui->bottom)) / 2;
 }
 
 /* The spinner and the error sit in the middle of the picture that is still free. */
 static void center(const nn_player_lvgl_t *ui, lv_obj_t *obj)
 {
-    const int32_t shift = ui->drawer ? nn_ui_tokens()->layout_drawer_width / 2 : 0;
-    lv_obj_align(obj, LV_ALIGN_CENTER, -shift, 0);
+    lv_obj_align(obj, LV_ALIGN_CENTER, ui->drawer ? -nn_player_side_shift(ui) : 0, nn_player_middle_shift(ui));
 }
 
 static void rebuild_controls(nn_player_lvgl_t *ui)
 {
     const nn_model_player_report_t *p = &ui->model.report;
     const bool tv = p->kind == NN_MODEL_MEDIA_KIND_TV;
-    const bool ready = p->state == NN_MODEL_PLAYER_STATE_PLAYING || p->state == NN_MODEL_PLAYER_STATE_PAUSED;
     clean(ui, open_panel(ui));
     if (nn_player_bars(&ui->model)) {
         const nn_player_media_t media = lookup(ui, p->id);
         paint_top(ui, &media);
-        if (!tv) paint_video_controls(ui, ready);
     }
+    ui->painted_middle = nn_player_middle(&ui->model, ui->now, timing());
+    if (!tv) nn_player_video_paint(ui, ui->painted_middle);
     nn_player_tv_paint(ui);
+    nn_player_notice_paint(ui);
     ui->painted_spinner = nn_player_spinner(&ui->model, ui->now, timing());
     if (ui->painted_spinner) {
         lv_obj_t *spinner = nn_spinner_create_sized(ui->controls, NN_SPINNER_SIZE_LG);
@@ -233,6 +198,16 @@ static void rebuild_controls(nn_player_lvgl_t *ui)
         lv_obj_set_user_data(nn_empty_state_action(error), (void *)(intptr_t)NN_PLAYER_RETRY);
         center(ui, error);
     }
+}
+
+void nn_player_copy_text(char *out, size_t size, const char *text)
+{
+    size_t length = 0;
+    while (length < size - 1 && text[length]) length++;
+    /* The first byte left out must start a character. */
+    while (length && ((unsigned char)text[length] & 0xC0) == 0x80) length--;
+    memmove(out, text, length);
+    out[length] = 0;
 }
 
 static void paint(nn_player_lvgl_t *ui, bool rebuild)
@@ -414,7 +389,11 @@ static void dispatch(nn_player_lvgl_t *ui, nn_player_event_t event)
             strcmp(before.report.id, ui->model.report.id)) ||
         before.report.has_duration_ms != ui->model.report.has_duration_ms ||
         before.report.duration_ms != ui->model.report.duration_ms ||
+        before.notice != ui->model.notice || ui->painted_middle != nn_player_middle(&ui->model, ui->now, t) ||
         ui->painted_spinner != nn_player_spinner(&ui->model, ui->now, t);
+    if (ui->model.phase != NN_PLAYER_ACTIVE || (before.report.id && strcmp(before.report.id, ui->model.report.id))) {
+        if (before.phase == NN_PLAYER_ACTIVE) nn_player_video_changed(ui);
+    }
     if (event.kind == NN_PLAYER_REPORT && ui->model.report.id == event.report.id) {
         memmove(ui->report_id, event.report.id, strlen(event.report.id) + 1);
         ui->model.report.id = ui->report_id;
@@ -632,6 +611,13 @@ void nn_player_lvgl_show(nn_player_lvgl_t *ui, nn_player_overlay_t overlay)
 void nn_player_lvgl_request(nn_player_lvgl_t *ui, nn_player_intent_kind_t kind, const char *id, int value)
 {
     dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_REQUEST, .request = kind, .id = id, .value = value });
+}
+
+void nn_player_lvgl_set_notice(nn_player_lvgl_t *ui, nn_model_media_notice_kind_t kind, bool changed)
+{
+    const bool same = ui->model.notice == kind;
+    dispatch(ui, (nn_player_event_t){ .kind = NN_PLAYER_NOTICE, .notice = kind });
+    if (same && changed && kind != NN_MODEL_MEDIA_NOTICE_KIND_NONE) paint(ui, true);
 }
 
 lv_obj_t *nn_player_lvgl_drawer(nn_player_lvgl_t *ui) { return ui->drawer; }

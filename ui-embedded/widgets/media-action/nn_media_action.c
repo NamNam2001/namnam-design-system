@@ -6,8 +6,9 @@
 
 LV_FONT_DECLARE(nn_font_media_28);
 LV_FONT_DECLARE(nn_font_media_fill_28);
+LV_FONT_DECLARE(nn_font_media_fill_40);
 
-enum { BASE, SELECT, PRESS, ON_PRESS, FOCUS, DISABLED, ICON, LABEL, FAVORITE, COUNT };
+enum { BASE, SELECT, PRESS, ON_PRESS, FOCUS, DISABLED, ICON, LABEL, FAVORITE, ROUND, ROUND_LG, ROUND_PRESS, ROUND_ICON, COUNT };
 static lv_style_t *st;
 
 static void styles(const nn_tokens_t *t)
@@ -34,6 +35,14 @@ static void styles(const nn_tokens_t *t)
     lv_style_set_text_font(st + LABEL, nn_content_font(t->media_action_font_size, t->media_action_font_weight));
     lv_style_set_text_font(st + FAVORITE, &nn_font_media_fill_28);
     lv_style_set_text_color(st + FAVORITE, nn_color(t->media_action_favorite));
+    nn_surface(st + ROUND, t->media_action_round_bg, LV_RADIUS_CIRCLE);
+    lv_style_set_bg_opa(st + ROUND, t->opacity_video_scrim);
+    lv_style_set_size(st + ROUND, nn_square_width(t, t->media_action_round_size), t->media_action_round_size);
+    lv_style_set_size(st + ROUND_LG, nn_square_width(t, t->media_action_round_lg_size), t->media_action_round_lg_size);
+    lv_style_set_bg_opa(st + ROUND_PRESS, t->opacity_video_scrim);
+    lv_style_set_bg_color(st + ROUND_PRESS, nn_color_over(t->media_action_state_layer, t->media_action_round_bg,
+                                                          t->opacity_state_pressed));
+    lv_style_set_text_font(st + ROUND_ICON, &nn_font_media_fill_40);
 }
 
 lv_obj_t *nn_media_action_create(lv_obj_t *parent, const char *icon, const char *label)
@@ -59,6 +68,17 @@ lv_obj_t *nn_media_action_create(lv_obj_t *parent, const char *icon, const char 
         lv_obj_add_style(text, st + LABEL, 0);
         lv_label_set_text(text, label);
     }
+    return o;
+}
+
+lv_obj_t *nn_media_action_create_round(lv_obj_t *parent, const char *icon, bool large)
+{
+    lv_obj_t *o = nn_media_action_create(parent, icon, NULL);
+    lv_obj_remove_local_style_prop(o, LV_STYLE_WIDTH, 0);
+    lv_obj_add_style(o, st + ROUND, 0);
+    if (large) lv_obj_add_style(o, st + ROUND_LG, 0);
+    lv_obj_add_style(o, st + ROUND_PRESS, LV_STATE_PRESSED);
+    lv_obj_add_style(lv_obj_get_child(o, 0), st + ROUND_ICON, 0);
     return o;
 }
 

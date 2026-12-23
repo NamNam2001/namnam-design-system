@@ -179,6 +179,7 @@ typedef struct {
     int32_t layout_sheet_width;
     int32_t layout_drawer_width;
     int32_t layout_media_row;
+    int32_t layout_media_thumb;
     float layout_sheet_max_height;
     /* ---- display ---- */
     float display_pixel_aspect;
@@ -538,6 +539,10 @@ typedef struct {
     uint32_t media_action_fg;
     uint32_t media_action_state_layer;
     uint32_t media_action_favorite;
+    uint32_t media_action_round_bg;
+    int32_t media_action_round_size;
+    int32_t media_action_round_lg_size;
+    int32_t media_action_round_icon_size;
     uint32_t media_action_selected_bg;
     uint32_t media_action_selected_fg;
     /* ---- nav-rail ---- */
@@ -801,6 +806,12 @@ typedef struct {
     int32_t video_card_padding;
     uint32_t video_card_image_bg;
     int32_t video_card_hit_area;
+    uint32_t video_card_track_bg;
+    uint32_t video_card_track_fill;
+    int32_t video_card_track_height;
+    int32_t video_card_row_height;
+    int32_t video_card_row_image_height;
+    int32_t video_card_row_image_radius;
 } nn_tokens_t;
 
 extern const nn_tokens_t nn_tokens_dark_7in; /* theme dark, platform embedded-7in */

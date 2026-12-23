@@ -11,6 +11,8 @@
 typedef enum { NN_MEDIA_ACTION_TONE_DEFAULT, NN_MEDIA_ACTION_TONE_FAVORITE } nn_media_action_tone_t;
 
 lv_obj_t *nn_media_action_create(lv_obj_t *parent, const char *icon, const char *label);
+/* A round one that stands on the picture by itself. Icons come from nn_font_media_fill_40. */
+lv_obj_t *nn_media_action_create_round(lv_obj_t *parent, const char *icon, bool large);
 /* In place, and without a redraw when nothing changes. The glyph is borrowed. */
 void nn_media_action_set_icon(lv_obj_t *action, const char *icon);
 /* The favourite tone fills the icon and takes the colour of the user's star. */

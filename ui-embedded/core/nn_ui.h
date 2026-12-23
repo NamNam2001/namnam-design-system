@@ -60,6 +60,12 @@ void nn_ui_register_styles(nn_style_builder_t builder);
  */
 void * nn_style_table(void * table, size_t size, size_t styles);
 
+/**
+ * For what a style builder asks: something it needs could not be allocated, so its styles hold a stand-in. The builder
+ * runs again for the next widget of the family.
+ */
+void nn_ui_short_of_memory(void);
+
 /** True for the blank table that nn_style_table() returns when memory is short. */
 bool nn_style_table_blank(const void * table);
 

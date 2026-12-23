@@ -51,6 +51,11 @@ lv_obj_t *nn_chips_create(lv_obj_t *parent)
 
 lv_obj_t *nn_chips_add(lv_obj_t *chips, const char *label, bool star)
 {
+    return nn_chips_add_icon(chips, label, star ? STAR : NULL);
+}
+
+lv_obj_t *nn_chips_add_icon(lv_obj_t *chips, const char *label, const char *icon)
+{
     lv_obj_t *o = lv_button_create(chips);
     lv_obj_remove_style_all(o);
     lv_obj_set_scrollable(o, false);
@@ -73,10 +78,10 @@ lv_obj_t *nn_chips_add(lv_obj_t *chips, const char *label, bool star)
     lv_obj_add_style(pill, st + ON_PRESS, LV_STATE_PRESSED | LV_STATE_CHECKED);
     lv_obj_add_style(pill, st + FOCUS, LV_STATE_FOCUS_KEY);
     lv_obj_add_style(pill, st + DISABLED, LV_STATE_DISABLED);
-    if (star) {
+    if (icon) {
         lv_obj_t *mark = lv_label_create(pill);
         lv_obj_add_style(mark, st + ICON, 0);
-        lv_label_set_text_static(mark, STAR);
+        lv_label_set_text_static(mark, icon);
     }
     lv_obj_t *text = lv_label_create(pill);
     lv_obj_add_style(text, st + LABEL, 0);
