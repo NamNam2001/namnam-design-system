@@ -583,8 +583,7 @@ void nn_media_app_show(nn_media_app_t *app, nn_model_media_kind_t kind)
     lv_obj_set_style_pad_bottom(app->results, t->space_md, 0);
     lv_obj_set_style_pad_gap(app->results, t->space_sm, 0);
     if (!app->chips) lv_obj_set_style_pad_top(app->results, t->space_sm, 0);
-    lv_obj_add_flag(app->results, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_scroll_dir(app->results, LV_DIR_VER);
+    nn_scrolls(app->results, LV_DIR_VER);
     if (app->field) {
         app->keys = nn_chat_keyboard_create_with_enter(app->catalog, app->field, "Space");
         if (app->keys) lv_obj_add_flag(app->keys, LV_OBJ_FLAG_HIDDEN);

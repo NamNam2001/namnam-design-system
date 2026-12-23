@@ -298,9 +298,8 @@ static void paint_schedule(nn_player_lvgl_t *ui)
         lv_obj_set_style_pad_row(list, t->space_xs, 0);
         const int32_t room = (t->type_body_line_height + t->space_xs) * SCHEDULE_ROWS;
         lv_obj_set_style_max_height(list, room, 0);
-        lv_obj_set_scrollable(list, true);
+        nn_scrolls(list, LV_DIR_VER);
         lv_obj_remove_flag(list, LV_OBJ_FLAG_SCROLL_ELASTIC);
-        lv_obj_set_scroll_dir(list, LV_DIR_VER);
         lv_obj_set_scrollbar_mode(list, LV_SCROLLBAR_MODE_OFF);
         for (size_t i = 0; i < ui->schedule.items_count; i++) add_programme(ui, list, ui->schedule.items + i);
         return;

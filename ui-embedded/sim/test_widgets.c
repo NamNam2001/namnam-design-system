@@ -84,6 +84,22 @@ static void tap_at(int32_t x, int32_t y)
     wait_ms(100);
 }
 
+/** Drags up from a point and returns how far the object scrolled. */
+static int32_t drag_up(lv_obj_t * obj, int32_t x, int32_t y)
+{
+    const int32_t before = lv_obj_get_scroll_y(obj);
+    finger.x = x;
+    finger_down = true;
+    for(int32_t step = 0; step <= 4; step++) {
+        finger.y = y - 20 * step;
+        wait_ms(50);
+    }
+    wait_ms(200);
+    finger_down = false;
+    wait_ms(100);
+    return lv_obj_get_scroll_y(obj) - before;
+}
+
 static void tap(lv_obj_t * obj)
 {
     lv_area_t a;
@@ -1264,6 +1280,14 @@ static void test_status_navigation(lv_obj_t * parent)
     lv_obj_get_coords(last, &last_area);
     check(last_area.y1 >= rail_area.y1 && last_area.y2 <= rail_area.y2,
           "navigation rail: the fifth destination is reachable within the remaining panel height");
+    lv_obj_set_height(rail, 200);
+    lv_obj_update_layout(rail);
+    lv_obj_scroll_to_y(rail, 0, LV_ANIM_OFF);
+    lv_obj_get_coords(home, &last_area);
+    lv_obj_get_coords(rail, &rail_area);
+    const int32_t gap = last_area.y2 + 1 + lv_obj_get_style_pad_row(rail, LV_PART_MAIN) / 2;
+    check(lv_obj_get_style_pad_row(rail, LV_PART_MAIN) > 1 && drag_up(rail, (rail_area.x1 + rail_area.x2) / 2, gap) > 40,
+          "navigation rail: a drag from between two destinations scrolls");
     lv_obj_delete(rail);
     lv_group_set_default(old_group);
     lv_group_delete(group);
@@ -1522,6 +1546,21 @@ static void test_dialog(lv_obj_t * parent)
     tap(acknowledge);
     check(!nn_dialog_is_open() && results[NN_DIALOG_RESULT_CONFIRMED] == 2,
           "dialog: a critical alarm closes on acknowledgment");
+
+    char body[1600] = "";
+    while(strlen(body) + 60 < sizeof(body)) strcat(body, "Check the devices in the server room. ");
+    const char * short_body = config.body;
+    config.body = body;
+    dialog = nn_dialog_create(screen, opener, &config);
+    wait_ms(t->motion_duration_enter + 20);
+    lv_area_t panel_area;
+    lv_obj_t * tall = lv_obj_get_child(dialog, 0);
+    lv_obj_scroll_to_y(tall, 0, LV_ANIM_OFF);
+    lv_obj_get_coords(tall, &panel_area);
+    check(drag_up(tall, (panel_area.x1 + panel_area.x2) / 2, (panel_area.y1 + panel_area.y2) / 2) > 40 && nn_dialog_is_open(),
+          "dialog: a drag on a long text scrolls it");
+    nn_dialog_close(dialog);
+    config.body = short_body;
 
     config.title = u8"Nghi\u00EAm tr\u1ECDng: Nhi\u1EC7t \u0111\u1ED9 qu\u00E1 cao";
     config.body = u8"Ki\u1EC3m tra thi\u1EBFt b\u1ECB trong ph\u00F2ng h\u1ECDp v\u00E0 x\u00E1c nh\u1EADn c\u1EA3nh b\u00E1o.";

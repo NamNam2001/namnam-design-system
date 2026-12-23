@@ -84,9 +84,7 @@ static lv_obj_t *scroll(lv_obj_t *p)
     lv_obj_t *o = column(p);
     lv_obj_set_flex_grow(o, 1);
     lv_obj_set_flex_align(o, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_scrollable(o, true);
-    lv_obj_set_clickable(o, true);
-    lv_obj_set_scroll_dir(o, LV_DIR_VER);
+    nn_scrolls(o, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(o, LV_SCROLLBAR_MODE_AUTO);
     return o;
 }
