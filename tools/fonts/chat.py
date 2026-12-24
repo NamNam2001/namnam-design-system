@@ -39,7 +39,11 @@ convert("nn_font_network_28", "app", 28, "Icons.ttf",
 # Assistant footer, app grid and controls. Match the approved rounded outlines.
 convert("nn_font_desk_24", "app", 24, "Icons.ttf",
         {"wght": 500, "FILL": 0, "GRAD": 0, "opsz": 24},
-        "0xe5c3,0xe5c4,0xf159,0xe3ab,0xebcc,0xe0c9,0xe5cb,0xe5cc,0xe5cd,0xe9b2,0xefd6,0xe8b8,0xe429,0xe04f,0xe050,0xe63e,0xe648,0xea28")
+        "0xe5c3,0xe5c4,0xf159,0xe3ab,0xebcc,0xe0c9,0xe5cb,0xe5cc,0xe5cd,0xe9b2,0xefd6,0xe8b8,0xe429,0xe04f,0xe050,0xe63e,0xe648,0xea28,0xe338")
+
+# The keys beside a running game: four arrows, and the bar of the two soft keys.
+convert("nn_font_game_44", "app", 44, "Icons.ttf",
+        {"wght": 500, "FILL": 0, "GRAD": 0, "opsz": 44}, "0xe316,0xe313,0xe314,0xe315,0xf108")
 
 # Filled square for the Chat Interrupt button.
 convert("nn_font_chat_stop_24", "app", 24, "Icons.ttf",

@@ -881,7 +881,7 @@ static bool media_visible(const app_t *a)
 }
 
 /* The media app and the game cover the assistant until something needs the display. */
-static void uncover(app_t *a)
+void nn_chat_uncover(app_t *a)
 {
     nn_media_app_hide(a->media);
     nn_caro_app_hide(a->caro);
@@ -913,13 +913,14 @@ static void release(lv_event_t *e)
     app_t *a = lv_event_get_user_data(e);
     nn_chat_detach_pointer(a);
     if (a->dialog) nn_dialog_close(a->dialog);
+    nn_chat_game_release(a);
     if (lv_event_get_code(e) == LV_EVENT_DELETE) {
         if (a->toast) lv_obj_delete(a->toast);
         nn_media_app_destroy(a->media);
         nn_caro_app_destroy(a->caro);
         lv_free(a);
     } else {
-        uncover(a);
+        nn_chat_uncover(a);
         a->dirty = true;
     }
 }
@@ -986,17 +987,19 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
         NN_CHAT_APP_YOUTUBE, NN_CHAT_APP_TV
     };
     enum { BASIC = 4, DEFAULTS = sizeof defaults / sizeof *defaults };
-    nn_chat_app_id_t standard[DEFAULTS + 1];
+    nn_chat_app_id_t standard[DEFAULTS + 2];
     unsigned count = config->media ? DEFAULTS : BASIC;
     memcpy(standard, defaults, count * sizeof *defaults);
     if (config->caro) standard[count++] = NN_CHAT_APP_GAMES;
+    if (config->game) standard[count++] = NN_CHAT_APP_GAME;
     if (config->apps) count = config->app_count;
     const nn_chat_app_id_t *registry = config->apps ? config->apps : standard;
-    if (count > NN_CHAT_APP_COUNT) return NULL;
+    if (count > NN_CHAT_APP_COUNT || (config->game && !config->game->open)) return NULL;
     for (unsigned i = 0; i < count; i++) {
         if ((unsigned)registry[i] >= NN_CHAT_APP_COUNT) return NULL;
         if ((registry[i] == NN_CHAT_APP_YOUTUBE || registry[i] == NN_CHAT_APP_TV) && !config->media) return NULL;
         if (registry[i] == NN_CHAT_APP_GAMES && !config->caro) return NULL;
+        if (registry[i] == NN_CHAT_APP_GAME && !config->game) return NULL;
         for (unsigned j = 0; j < i; j++) if (registry[i] == registry[j]) return NULL;
     }
     app_t *a = lv_malloc_zeroed(sizeof *a);
@@ -1021,6 +1024,7 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
         a->caro = nn_caro_app_create(lv_display_get_layer_top(lv_obj_get_display(screen)), &caro);
         if (!a->caro) { nn_media_app_destroy(a->media); lv_free(a); return NULL; }
     }
+    if (config->game) a->game.config = *config->game;
     a->hal = hal;
     a->config = *config;
     memcpy(a->apps, registry, count * sizeof *registry);
@@ -1062,7 +1066,8 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
     if ((event->kind == NN_CHAT_REPORT || event->kind == NN_CHAT_SAVE) &&
         event->data.preference.key == NN_CHAT_LANGUAGE) return;
 #endif
-    if (event->kind == NN_CHAT_APP_PAGE && event->data.index > (a->config.app_count ? (a->config.app_count - 1) / 8 : 0)) return;
+    if (event->kind == NN_CHAT_APP_PAGE &&
+        event->data.index > (LV_MAX(nn_chat_app_count(a), 1u) - 1) / NN_CHAT_APPS_PER_PAGE) return;
     nn_chat_editor_t editing = a->model.setup.editor;
     nn_chat_source_t previous = a->model.lunar.state;
     bool theme_event = event->kind == NN_CHAT_THEME_REPORT ||
@@ -1073,7 +1078,7 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
     const unsigned below = view(&a->model);
     const bool talking = nn_chat_active(&a->model);
     nn_chat_request_t r = nn_chat_reduce(&a->model, event, now);
-    if (below != view(&a->model) || (!talking && nn_chat_active(&a->model))) uncover(a);
+    if (below != view(&a->model) || (!talking && nn_chat_active(&a->model))) nn_chat_uncover(a);
     if (event->kind == NN_CHAT_NETWORK && voice == a->model.voice) {
         a->network_dirty = true;
         return;
@@ -1112,6 +1117,7 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
 {
     a->now = now;
     nn_chatbot_t *s = &a->model;
+    if (a->game.pad) return; /* The game has the display, and LVGL may be stopped. */
     if (lv_display_get_screen_active(lv_obj_get_display(a->screen)) != a->screen) return;
     nn_chat_attach_pointer(a);
     uint32_t pending[] = {s->pending[0].id, s->pending[1].id, s->pending[2].id};
@@ -1165,12 +1171,14 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     }
     if (a->theme_dirty) nn_chat_refresh_theme(a);
     /* A session that starts elsewhere raises the media app, and the host may show the game. */
-    const lv_obj_t *cover = nn_caro_app_visible(a->caro) ? nn_caro_app_root(a->caro) :
-                            media && !a->plane ? nn_media_app_root(a->media) : NULL;
-    if (cover && a->shade && lv_obj_get_parent(a->shade) == lv_obj_get_parent(cover) &&
-        lv_obj_get_index(a->shade) < lv_obj_get_index(cover)) lv_obj_move_foreground(a->shade);
+    const lv_obj_t *covers[] = {nn_caro_app_visible(a->caro) ? nn_caro_app_root(a->caro) : NULL,
+                                media && !a->plane ? nn_media_app_root(a->media) : NULL};
+    for (unsigned i = 0; a->shade && i < 2; i++)
+        if (covers[i] && lv_obj_get_parent(a->shade) == lv_obj_get_parent(covers[i]) &&
+            lv_obj_get_index(a->shade) < lv_obj_get_index(covers[i])) lv_obj_move_foreground(a->shade);
+    nn_chat_game_poll(a);
     const bool later = a->dirty && held && !covered;
-    bool place_toast = a->dirty || a->theme_dirty;
+    bool place_toast = a->dirty || a->theme_dirty || a->place_toast;
     if (s->route == NN_CHAT_CHAT && s->stop_error && !a->stop_toast_shown) {
         a->stop_toast_shown = true;
         a->toast = nn_toast_show(a->screen, &(nn_toast_config_t){NN_TOAST_STATUS_ERROR, LV_SYMBOL_WARNING,
@@ -1183,6 +1191,6 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
         int32_t nav_height = a->footer ? lv_obj_get_height(a->footer) : 0;
         lv_obj_set_y(a->toast, -(nav_height + nn_ui_tokens()->toast_margin));
     }
-    a->messages = a->theme_dirty = a->network_dirty = false;
+    a->messages = a->theme_dirty = a->network_dirty = a->place_toast = false;
     a->dirty = later;
 }

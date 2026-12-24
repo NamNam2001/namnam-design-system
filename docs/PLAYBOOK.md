@@ -1223,6 +1223,10 @@ General principles when assigning work:
 | 2026-12-23 | **F23a Caro takes two taps for a move**. Touching the board only aims: a ring, a pale X and two lines beside the finger. A second tap on the same cell or the Play button plays it. | A cell is 27 px, less than half of the smallest hit area, and a wrong move cannot be taken back without Undo. Playing at the first tap or zooming in were rejected: the first plays wrong cells, the second hides the rest of the board. | F23a |
 | 2026-12-23 | **F23a the board is one object** (RFC 034). It draws its own cells, keeps one byte for each and repaints only those that changed. | 225 objects cost memory that the panel does not have, and a full repaint of the board for each move is not needed. | F23a |
 | 2026-12-23 | **F23a colours of a game**. X has the accent colour, O is neutral, and the winning line is filled with the accent, also when the machine wins. | Red and amber stay reserved for abnormal states (ISA-101), and losing a game is not one. | F23a |
+| 2026-12-24 | **F23d the game opens at once**, without a question. Its screen gives only keys, their areas and their pictures. | The game runs beside LVGL and needs the draw memory of LVGL, so LVGL draws the screen once and then rests. | Coordinator request |
+| 2026-12-24 | **F23d the Game tile is hidden, not disabled**, until the host has the game. | A disabled tile promises something that the user cannot fix on the panel. | F23d |
+| 2026-12-24 | **F23d pressed game keys are filled with the accent**, not covered by the usual state layer. | A thumb hides most of the key, and the light layer cannot be seen around it. | Pending Gate 2 |
+| 2026-12-23 | **F23d the tile of Caro is named after the game**. It was Games. The ID `NN_CHAT_APP_GAMES` stays. | Games and Game side by side mean the same. | F23d |
 | 2026-12-23 | **F23a no games list**. Games in the launcher opens Caro directly. | A list with one entry is an extra tap. Add it with the second game. | F23a |
 
 ---

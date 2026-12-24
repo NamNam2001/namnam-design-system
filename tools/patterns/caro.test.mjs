@@ -187,7 +187,7 @@ async function play() {
   await page.keyboard.press('Escape');
   assert(await panel.locator('#launcher').isVisible());
   assert.equal(await sent('closed'), 1);
-  await button('Games').click();
+  await button('Caro').click();
   await page.locator('#events').getByRole('button', { name: 'Wake / PLAY' }).click();
   assert(await panel.locator('#caro').isHidden());
   assert(await panel.getByRole('button', { name: 'Interrupt' }).isEnabled());

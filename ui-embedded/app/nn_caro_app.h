@@ -24,7 +24,7 @@ typedef struct {
 
 /* All methods run on the LVGL task. States and the device record are copied, so nothing is borrowed.
  *
- * Give the config to nn_chat_app_create as nn_chat_config_t.caro. This adds Games to the launcher, and
+ * Give the config to nn_chat_app_create as nn_chat_config_t.caro. This adds Caro to the launcher, and
  * nn_chat_app_caro returns the app. The host then only answers intents and sends states. The screen opens from the launcher and
  * leaves on Back, and also when a conversation or a system operation starts or an event navigates. NN_CARO_CLOSED reports each one. */
 nn_caro_app_t *nn_caro_app_create(lv_obj_t *parent, const nn_caro_config_t *config);

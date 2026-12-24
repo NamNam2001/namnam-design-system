@@ -468,6 +468,33 @@ static void poll(nn_chat_app_t *chat)
     nn_chat_app_poll(chat, lv_tick_get());
 }
 
+/* The quick controls stay above whichever of the two covers is on top. */
+static void test_two_covers(const nn_hal_t *hal, const nn_caro_config_t *caro)
+{
+    lv_obj_t *screen = lv_obj_create(NULL);
+    lv_screen_load(screen);
+    const nn_media_config_t media = { .reduced_motion = true };
+    const nn_chat_config_t config = { .request_ms = 1000, .caro = caro, .media = &media };
+    nn_chat_app_t *chat = nn_chat_app_create(screen, hal, &config);
+    CHECK(chat);
+    lv_obj_t *covers[] = { nn_caro_app_root(chat->caro), nn_media_app_root(chat->media) };
+    nn_caro_app_show(chat->caro);
+    nn_media_app_show(chat->media, NN_MODEL_MEDIA_KIND_TV);
+    nn_chat_app_event(chat, &(nn_chat_event_t){ .kind = NN_CHAT_CONTROLS }, lv_tick_get());
+    poll(chat);
+    for (int i = 0; i < 2; i++) {
+        lv_obj_move_to_index(covers[1 - i], 0);
+        lv_obj_move_foreground(covers[i]);
+        CHECK(chat->shade && lv_obj_get_index(chat->shade) < lv_obj_get_index(covers[i]) &&
+              lv_obj_get_index(chat->shade) > lv_obj_get_index(covers[1 - i]));
+        poll(chat);
+        CHECK(lv_obj_get_index(chat->shade) > lv_obj_get_index(covers[i]));
+    }
+    lv_screen_load(lv_obj_create(NULL));
+    lv_obj_delete(screen);
+    sent.count = 0;
+}
+
 static void test_launcher(void)
 {
     const nn_hal_t hal = { .wall_clock = no_clock };
@@ -478,7 +505,7 @@ static void test_launcher(void)
     lv_screen_load(screen);
     config.apps = games;
     config.app_count = 1;
-    CHECK(!nn_chat_app_create(screen, &hal, &config)); /* Games needs its adapter. */
+    CHECK(!nn_chat_app_create(screen, &hal, &config)); /* Caro needs its adapter. */
     config.apps = NULL;
     config.caro = &caro;
     nn_chat_app_t *chat = nn_chat_app_create(screen, &hal, &config);
@@ -489,7 +516,7 @@ static void test_launcher(void)
     nn_chat_app_event(chat, &(nn_chat_event_t){ .kind = NN_CHAT_APPS }, lv_tick_get());
     poll(chat);
     sent.count = 0;
-    test_tap(button(screen, "Games"));
+    test_tap(button(screen, "Caro"));
     CHECK(nn_caro_app_visible(app) && got(NN_CARO_OPENED, NN_CARO_NONE));
     const nn_caro_state_t s = new_game();
     nn_caro_app_set_state(app, &s);
@@ -537,6 +564,7 @@ static void test_launcher(void)
     CHECK(got(NN_CARO_CLOSED, NN_CARO_NONE));
     lv_obj_delete(screen);
     CHECK(!sent.count);
+    test_two_covers(&hal, &caro);
 }
 
 void test_caro(void)

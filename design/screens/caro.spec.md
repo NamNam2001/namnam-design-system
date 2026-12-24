@@ -1,8 +1,8 @@
 # Screen • Caro
 
-ISA-101 level 2 · embedded-4in3 and embedded-7in · Gate 2 pending · [Preview](assistant-nav.html?scene=Apps), then Games
+ISA-101 level 2 · embedded-4in3 and embedded-7in · Gate 2 pending · [Preview](assistant-nav.html?scene=Apps), then Caro
 
-Five in a row against the machine. Games (Trò chơi) in the [launcher](assistant-launcher.spec.md) opens it directly, since there is only one game. Back returns to Apps. The design system has no rules, opponent or storage: the host sends the [complete state](../../ui-embedded/modules/caro/nn_caro.h) and answers intents.
+Five in a row against the machine. Caro (Cờ caro) in the [launcher](assistant-launcher.spec.md) opens it directly. Back returns to Apps. The design system has no rules, opponent or storage: the host sends the [complete state](../../ui-embedded/modules/caro/nn_caro.h) and answers intents.
 
 ## Layout
 
@@ -40,6 +40,6 @@ Rejected: playing at the first tap (a wrong move ends games), a magnifier (it hi
 
 The result stands in the side panel, so nothing covers the winning line. New game asks first, with a Dialog, only when the player has a piece on the board of a running game. The Dialog closes by itself if a report ends that game. The level changes when a report says so. Undo is enabled when the host allows it, also after the end.
 
-A conversation or a system operation takes the display and closes the screen. The host keeps the game, and Games shows it again.
+A conversation or a system operation takes the display and closes the screen. The host keeps the game, and Caro shows it again.
 
 English and Vietnamese, dark and light. Check that the longest title fits in both languages.

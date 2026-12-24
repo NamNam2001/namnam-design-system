@@ -183,7 +183,7 @@ void nn_chat_footer(app_t *a)
     }
 }
 
-enum { PAGE_SIZE = 8, COLUMNS = 4 };
+enum { PAGE_SIZE = NN_CHAT_APPS_PER_PAGE, COLUMNS = 4 };
 static void launch_media(lv_event_t *event)
 {
     app_t *app = lv_event_get_user_data(event);
@@ -196,13 +196,27 @@ static void launch_caro(lv_event_t *event)
     app_t *app = lv_event_get_user_data(event);
     nn_caro_app_show(app->caro);
 }
+static void launch_game(lv_event_t *event) { nn_chat_game_launch(lv_event_get_user_data(event)); }
+static lv_event_cb_t launch(unsigned id)
+{
+    return id == NN_CHAT_APP_GAME ? launch_game : id == NN_CHAT_APP_GAMES ? launch_caro : launch_media;
+}
+
+static bool hidden(const app_t *a, nn_chat_app_id_t id) { return id == NN_CHAT_APP_GAME && !a->game.available; }
+
+unsigned nn_chat_app_count(const app_t *a)
+{
+    unsigned count = 0;
+    for (unsigned i = 0; i < a->config.app_count; i++) count += !hidden(a, a->apps[i]);
+    return count;
+}
 
 /* The apps that cover the assistant. They are not destinations of nn_chatbot, so their buttons open them directly. */
 static const char *cover_name(const app_t *a, unsigned id)
 {
     if (id == NN_CHAT_APP_YOUTUBE) return "YouTube";
     if (id == NN_CHAT_APP_TV) return a->model.vi ? u8"Truy\u1ec1n h\u00ecnh" : "TV";
-    return tr(a, DESK_GAMES);
+    return tr(a, id == NN_CHAT_APP_GAME ? DESK_GAME : DESK_GAMES);
 }
 
 void nn_chat_launcher(app_t *a)
@@ -225,9 +239,12 @@ void nn_chat_launcher(app_t *a)
         {BOT_CHAT, LV_SYMBOL_PLAY, NN_CHAT_BACK, 0},
         {BOT_CHAT, LV_SYMBOL_VIDEO, NN_CHAT_BACK, 0},
         {BOT_CHAT, u8"\uea28", NN_CHAT_BACK, 0},
+        {BOT_CHAT, u8"\ue338", NN_CHAT_BACK, 0},
     };
     const nn_tokens_t *t = nn_ui_tokens();
-    unsigned page = a->model.app_page, count = a->config.app_count;
+    unsigned page = a->model.app_page, count = 0;
+    nn_chat_app_id_t apps[NN_CHAT_APP_COUNT];
+    for (unsigned i = 0; i < a->config.app_count; i++) if (!hidden(a, a->apps[i])) apps[count++] = a->apps[i];
     lv_obj_t *h = nn_app_header_create(a->screen);
     bind(a, nn_app_header_button(h, NN_APP_ICON_BACK), NN_CHAT_BACK, 0);
     nn_app_header_title(h, tr(a, DESK_APPS));
@@ -246,14 +263,14 @@ void nn_chat_launcher(app_t *a)
             r = line(grid);
             lv_obj_set_style_pad_column(r, t->space_md, 0);
         }
-        unsigned id = a->apps[i];
+        unsigned id = apps[i];
         lv_obj_t *b;
         if (id >= NN_CHAT_APP_YOUTUBE) {
             b = nn_button_create(r);
             nn_button_set_variant(b, NN_BUTTON_VARIANT_SECONDARY);
             nn_button_set_text(b, cover_name(a, id));
             lv_obj_set_user_data(b, (void *)(uintptr_t)(id == NN_CHAT_APP_TV));
-            lv_obj_add_event_cb(b, id == NN_CHAT_APP_GAMES ? launch_caro : launch_media, LV_EVENT_CLICKED, a);
+            lv_obj_add_event_cb(b, launch(id), LV_EVENT_CLICKED, a);
         } else b = action(a, r, NULL, tr(a, items[id].key), items[id].event, items[id].index, true);
         /* A stacked icon leaves the full button width available for its label. */
         lv_obj_move_to_index(words(b, items[id].icon, id == NN_CHAT_APP_YOUTUBE || id == NN_CHAT_APP_TV ? TEXT : ICON), 0);
@@ -479,7 +496,7 @@ static void swipe(app_t *a, nn_swipe_action_t intent)
         post(a, NN_CHAT_MONTH, shift_month(a->dates_key, intent == NN_SWIPE_MONTH_NEXT ? 1 : -1));
         break;
     case NN_SWIPE_APPS_NEXT:
-        if ((s->app_page + 1) * PAGE_SIZE < a->config.app_count) post(a, NN_CHAT_APP_PAGE, s->app_page + 1);
+        if ((s->app_page + 1) * PAGE_SIZE < nn_chat_app_count(a)) post(a, NN_CHAT_APP_PAGE, s->app_page + 1);
         break;
     case NN_SWIPE_APPS_PREV: if (s->app_page) post(a, NN_CHAT_APP_PAGE, s->app_page - 1); break;
     default: break;

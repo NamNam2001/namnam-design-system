@@ -12,7 +12,8 @@ Use a Back Button, Apps heading and time/status line. Lay out two rows of four l
 | Settings | Cài đặt | Existing preferences |
 | Wi-Fi | Wi-Fi | T5d confirmation, then network scan |
 | Calendar | Lịch | Home page 2, current month |
-| Games | Trò chơi | [Caro](caro.spec.md), directly: there is one game, so there is no list |
+| Caro | Cờ caro | [Caro](caro.spec.md), directly |
+| Game | Game | [The game screen](game.spec.md), directly. Hidden until the host has a game |
 
 Network loss still permits local navigation. Operation locks prevent launch. An accepted voice turn leaves for Chat. Keep the connection interruption confirmation and cancellation behavior. The preview uses extra local shortcuts only in the paging stress case.
 

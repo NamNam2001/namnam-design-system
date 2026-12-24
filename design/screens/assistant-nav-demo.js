@@ -11,7 +11,7 @@
   const scenes = ['Home', 'Calendar', 'Apps', 'Controls', 'Chat controls', 'Muted', 'Offline',
     'Vietnamese content', 'Long SSID', 'Reconnecting', 'Fixed backlight', 'No reports', 'Saving',
     'Refused', 'Syncing', 'Unavailable', 'Stale', 'Midnight', 'Leap month', 'Six weeks',
-    'Month loading', 'Month failed', 'Nine apps', 'No apps', 'Chat', 'Settings', 'Networks',
+    'Month loading', 'Month failed', 'Nine apps', 'No apps', 'Game', 'Chat', 'Settings', 'Networks',
     'Keyboard', 'Upgrade'];
   const network = { wifi: 'connected', online: true, ssid: 'Studio', saved: 'Studio' };
   const clock = { state: 'valid', time: '09:41', local: '2026-12-30',
@@ -41,17 +41,27 @@
     ];
     if (name !== 'Nine apps' && window.NNMediaScreen) items.push(['yt', 'play_circle', 'YouTube'], ['tv', 'tv', NN.t('media.tv')]);
     if (name !== 'Nine apps' && window.NNCaroScreen) items.push(['games', 'sports_esports', t('games')]);
+    if (name !== 'Nine apps' && hasGame) items.push(['game', 'videogame_asset', t('game')]);
     if (name === 'Nine apps') items.push(['clock', 'schedule', t('clock')],
       ['controls', 'tune', DS.L({ en: 'Controls', vi: 'Điều khiển' })], ['volume', 'volume_up', bot('volume')],
       ['brightness', 'brightness_6', t('brightness')], ['mute', 'volume_off', t('mute')]);
     return items.map(([id, icon, label]) => ({ id, icon, label }));
   }
 
+  let hasGame = false, sceneName; // The host says whether it has the game.
   const legacy = document.body.dataset.study === 'chatbot';
   const media = window.NNMediaScreen?.mount(document.getElementById('media'), {
     videoBrightness: new URLSearchParams(location.search).has('videoBrightness'), onControls: () => send('controls') });
   const caro = window.NNCaroScreen?.mount(document.getElementById('caro'), { onControls: () => send('controls'),
     onLeave: () => { s.appsOpen = true; render(); }, device: { time: clock.time, online: true } });
+  const game = window.NNGameScreen?.mount(document.getElementById('game'), { panel: root,
+    onLeave: () => { s.panel = false; event('nav', { route: 'home' }); s.appsOpen = s.calendar = false; render(); } });
+  let refusal = null; // Why the host cannot open the game now.
+  function setGame(available) {
+    hasGame = available;
+    s.apps = registry(sceneName);
+    s.appPage = Math.max(0, Math.min(Math.ceil(s.apps.length / 8) - 1, s.appPage));
+  }
   const app = () => [media, caro].find((one) => one?.active); // The app that covers the assistant.
   let s, now;
   const event = (type, data = {}) => { s = M.reduce(s, { type, ...data }, now); };
@@ -70,10 +80,14 @@
   }
   function scene(name) {
     now = 0;
+    game?.hide();
+    sceneName = name;
+    hasGame = name === 'Game' && !!game;
+    refusal = null;
     s = { ...M.init(DS.locale()), clock, weather, forecast, months: months(), month: 1,
       config: { assistant_name: bot('assistant') }, bars: 4, apps: registry(name), appPage: 0,
       calendar: ['Calendar', 'Six weeks', 'Month loading', 'Month failed'].includes(name),
-      appsOpen: ['Apps', 'Nine apps', 'No apps'].includes(name),
+      appsOpen: ['Apps', 'Nine apps', 'No apps', 'Game'].includes(name),
       panel: ['Controls', 'Chat controls', 'Muted', 'Offline', 'Long SSID', 'Reconnecting',
         'Fixed backlight', 'No reports', 'Saving', 'Refused', 'Upgrade'].includes(name) };
     event('network', network);
@@ -134,6 +148,7 @@
       return;
     }
     if (caro && id === 'games') return caro.open();
+    if (id === 'game') return refusal ? game.failed(refusal) : game.show();
     if (id === 'home') s.calendar = false;
     s.appsOpen = s.panel = false;
     if (id === 'wifi') event('ask');
@@ -202,7 +217,7 @@
   root.addEventListener('pointerdown', e => {
     start = null;
     suppress = false;
-    if ((app() && !s.panel) || !e.isPrimary || e.button !== 0 || s.confirm || root.querySelector('input') ||
+    if (game?.active || (app() && !s.panel) || !e.isPrimary || e.button !== 0 || s.confirm || root.querySelector('input') ||
         e.target.closest('[role=slider],[role=switch],.bot-scroll')) return;
     const length = name => parseFloat(getComputedStyle(root).getPropertyValue('--nn-' + name));
     const bounds = root.getBoundingClientRect();
@@ -239,7 +254,7 @@
     if (suppress && e.detail) e.stopImmediatePropagation();
     suppress = false;
   }, true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !s.confirm) { if (app() && !s.panel) app().leave(); else send('back'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !s.confirm && !game?.active) { if (app() && !s.panel) app().leave(); else send('back'); } });
 
   if (legacy) return;
   window.mediaStudy = media;
@@ -260,6 +275,7 @@
     Joined: () => report('success', { ssid: s.setup.ssid, joined: true, saved: true }),
     'Wake / PLAY': () => {
       caro?.close(); // A conversation needs the display.
+      game?.hide();
       event('turn', { session: s.session + 1, turn: 1, phase: 'listening' });
       if (M.active(s)) s.panel = s.appsOpen = false;
     },
@@ -278,6 +294,11 @@
     add('events', 'Media still watching', () => media.mock.askStillWatching());
   }
   if (caro) for (const name of ['new', 'yours', 'thinking', 'won', 'lost', 'failed']) add('events', 'Caro ' + name, () => caro.mock.scene(name));
+  if (game) {
+    for (const [label, fn] of [['Game available', () => setGame(true)], ['Game gone', () => setGame(false)],
+      ...NNGameScreen.FAILURES.map((reason) => ['Game refuses: ' + reason, () => { refusal = reason; }]),
+      ['Game opens again', () => { refusal = null; }], ['Game stops', () => game.failed('stopped')]]) add('events', label, () => { fn(); render(); });
+  }
   const initial = new URLSearchParams(location.search).get('scene');
   scene(scenes.includes(initial) ? initial : 'Home');
 })();
