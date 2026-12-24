@@ -1,5 +1,5 @@
 #include "nn_nav_rail.h"
-#include "nn_ui.h"
+#include "nn_parts.h"
 
 static struct {
     lv_style_t rail, item, focus, indicator, selected, pressed, selected_pressed;
@@ -153,8 +153,7 @@ lv_obj_t * nn_nav_rail_create(lv_obj_t * parent, nn_nav_rail_select_t select, vo
     lv_obj_t * rail = lv_obj_create(parent);
     lv_obj_remove_style_all(rail);
     lv_obj_set_size(rail, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-    lv_obj_set_clickable(rail, false);
-    lv_obj_set_scroll_dir(rail, LV_DIR_VER);
+    nn_scrolls(rail, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(rail, LV_SCROLLBAR_MODE_OFF);
     lv_obj_set_flex_flow(rail, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(rail, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);

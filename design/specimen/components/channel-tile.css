@@ -1,34 +1,85 @@
+/*
+ * ChannelTile widget (BEM block: channel-tile). RFC 029 and 033.
+ *   Elements:  channel-tile__number, __image, __body, __title, __meta, __track, __mark
+ *   Modifier:  channel-tile--row (a flat row in the channel drawer; the default is a card)
+ *   States (never in class names): aria-current="true" (on air or last watched), :hover, :active, :focus-visible,
+ *   :disabled; data-state forces one in specimens.
+ */
 .nn-channel-tile {
-  position: relative; display: grid; align-content: start; min-width: 0;
-  min-height: var(--nn-channel-tile-hit-area); padding: 0; overflow: hidden;
+  position: relative; display: flex; align-items: center; gap: var(--nn-channel-tile-gap);
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--nn-channel-tile-hit-area);
+  padding: var(--nn-channel-tile-padding); overflow: hidden;
   border: var(--nn-stroke-border) solid var(--nn-channel-tile-border);
   border-radius: var(--nn-channel-tile-radius); background: var(--nn-channel-tile-bg);
   color: var(--nn-channel-tile-fg); font: inherit; text-align: start; cursor: pointer;
 }
-.nn-channel-tile__image {
-  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9;
-  object-fit: cover; overflow: hidden; background: var(--nn-channel-tile-image-bg);
-  color: var(--nn-channel-tile-meta);
+/* The outline is thicker than the border. The padding gives the difference back, so nothing moves. */
+.nn-channel-tile[aria-current='true'] {
+  border-width: var(--nn-stroke-focus); border-color: var(--nn-channel-tile-current-border);
+  padding: calc(var(--nn-channel-tile-padding) - var(--nn-stroke-focus) + var(--nn-stroke-border));
 }
-.nn-channel-tile__badge { position: absolute; bottom: var(--nn-space-xs); right: var(--nn-space-xs); }
-.nn-channel-tile__body { display: grid; gap: var(--nn-space-2xs); min-width: 0; padding: var(--nn-channel-tile-padding); }
+.nn-channel-tile__number {
+  flex: none; width: var(--nn-space-xl); text-align: center; color: var(--nn-channel-tile-meta);
+  font-size: var(--nn-type-caption-size); line-height: var(--nn-type-caption-line-height);
+}
+.nn-channel-tile__image {
+  display: grid; place-items: center; flex: none; box-sizing: border-box;
+  width: var(--nn-channel-tile-image-size); height: var(--nn-channel-tile-image-size);
+  object-fit: cover; overflow: hidden; border-radius: var(--nn-channel-tile-image-radius);
+  background: var(--nn-channel-tile-image-bg); color: var(--nn-channel-tile-meta);
+}
+.nn-channel-tile__body { display: grid; flex: 1; min-width: 0; }
 .nn-channel-tile__title {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1;
-  overflow: hidden; overflow-wrap: anywhere; font-weight: var(--nn-font-weight-medium);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: var(--nn-type-body-size); line-height: var(--nn-type-body-line-height);
+  font-weight: var(--nn-font-weight-medium);
 }
 .nn-channel-tile__meta {
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--nn-channel-tile-meta);
   font-size: var(--nn-type-caption-size); line-height: var(--nn-type-caption-line-height);
-  color: var(--nn-channel-tile-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.nn-channel-tile__track {
+  height: var(--nn-channel-tile-track-height); margin-top: var(--nn-space-2xs); overflow: hidden;
+  border-radius: var(--nn-radius-pill); background: var(--nn-channel-tile-track-bg);
+}
+.nn-channel-tile__track::before {
+  content: ''; display: block; width: var(--_progress); height: 100%;
+  border-radius: inherit; background: var(--nn-channel-tile-track-fill);
+}
+.nn-channel-tile__mark {
+  position: absolute; top: var(--nn-channel-tile-padding); right: var(--nn-channel-tile-padding);
+  color: var(--nn-channel-tile-favorite); font-size: var(--nn-type-body-size); line-height: 1;
+  font-variation-settings: 'FILL' 1;
+}
+.nn-channel-tile__mark ~ .nn-channel-tile__body .nn-channel-tile__title { padding-right: var(--nn-space-lg); }
+
+/* A row over video: no card of its own, a full plate for the channel on air. */
+.nn-channel-tile--row {
+  height: var(--nn-channel-tile-row-height); padding: 0 var(--nn-space-xs); border: 0; background: none;
+}
+.nn-channel-tile--row .nn-channel-tile__image {
+  width: var(--nn-channel-tile-row-image-size); height: var(--nn-channel-tile-row-image-size);
+}
+.nn-channel-tile--row .nn-channel-tile__mark { position: static; order: 1; }
+.nn-channel-tile--row .nn-channel-tile__mark ~ .nn-channel-tile__body .nn-channel-tile__title { padding-right: 0; }
+.nn-channel-tile--row[aria-current='true'] {
+  border: 0; padding: 0 var(--nn-space-xs); background: var(--nn-channel-tile-row-current-bg);
+  color: var(--nn-channel-tile-row-current-fg);
+}
+.nn-channel-tile--row[aria-current='true'] :is(.nn-channel-tile__number, .nn-channel-tile__meta, .nn-channel-tile__mark) {
+  color: inherit;
+}
+
 .nn-channel-tile:focus-visible, .nn-channel-tile[data-state='focused'] {
-  outline: var(--nn-stroke-focus) solid var(--nn-accent-text); outline-offset: calc(-1 * var(--nn-stroke-focus));
+  outline: var(--nn-stroke-focus) solid var(--nn-focus-ring); outline-offset: calc(-1 * var(--nn-stroke-focus));
 }
 .nn-channel-tile:disabled { opacity: var(--nn-opacity-state-disabled); cursor: default; }
 @media (hover: hover) {
-  .nn-channel-tile:hover:not(:disabled) { border-color: var(--nn-border-strong); }
+  .nn-channel-tile:hover:not(:disabled, [aria-current='true']) { border-color: var(--nn-border-strong); }
 }
 .nn-channel-tile[data-state='hover'] { border-color: var(--nn-border-strong); }
 .nn-channel-tile:active:not(:disabled)::after, .nn-channel-tile[data-state='pressed']::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: currentColor; opacity: var(--nn-opacity-state-pressed);
 }
+.nn-channel-tile--row[aria-current='true']::after { background: var(--nn-channel-tile-row-current-state-layer); }

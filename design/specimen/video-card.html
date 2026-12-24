@@ -29,6 +29,15 @@
         state, title: DS.L({ en: 'A morning walk through the city', vi: 'Một buổi sáng đi bộ qua thành phố' }), channel: 'City Walks', duration_s: 742, live: state === 'pressed'
       }));
     }
+    const title = DS.L({ en: 'A morning walk through the old quarter and along the lake of the city', vi: 'Điểm hẹn bản sắc: buổi sáng đi bộ qua phố cổ và quanh hồ của thành phố' });
+    for (const watched of [34, 100]) {
+      document.getElementById('samples').append(NN.videoCard({ title, channel: 'City Walks', duration_s: 742, watched }));
+    }
+    for (const state of ['default', 'hover', 'pressed', 'focused', 'disabled']) {
+      const plate = DS.el('div', { style: 'width: var(--nn-layout-drawer-width)' });
+      plate.append(NN.videoCard({ layout: 'row', state, title, duration_s: 742, live: state === 'pressed' }));
+      document.getElementById('samples').append(plate);
+    }
     document.getElementById('tokens').append(DS.tokenTable('component.video-card'));
   </script>
 </body>

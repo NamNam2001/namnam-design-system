@@ -46,14 +46,7 @@ typedef struct {
     lv_style_t spinner_error;   /* STATE_ERROR */
 } setpoint_styles_t;
 
-static setpoint_styles_t styles;
-static bool styles_ready;
-
-static void style_begin(lv_style_t * style)
-{
-    if(styles_ready) lv_style_reset(style);
-    else lv_style_init(style);
-}
+static setpoint_styles_t * styles;
 
 /** A text style on a CSS line: font, color and the half-leading as padding. */
 static void text_line(lv_style_t * st, const lv_font_t * font, int32_t line_height, uint32_t color)
@@ -69,26 +62,26 @@ static void text_line(lv_style_t * st, const lv_font_t * font, int32_t line_heig
 
 static void build_styles(const nn_tokens_t * t)
 {
+    styles = nn_style_table(styles, sizeof(*styles), sizeof(*styles) / sizeof(lv_style_t));
+    if(nn_style_table_blank(styles)) return;
+
     const lv_font_t * label_font = nn_ui_font(NN_FONT_TEXT, t->setpoint_label_size, t->font_weight_regular);
     const lv_font_t * number_font = nn_ui_font(NN_FONT_TEXT, t->setpoint_value_size, t->font_weight_semibold);
     const lv_font_t * unit_font = nn_ui_font(NN_FONT_TEXT, t->setpoint_unit_size, t->font_weight_regular);
     const lv_font_t * meta_font = nn_ui_font(NN_FONT_TEXT, t->setpoint_meta_size, t->font_weight_regular);
 
-    lv_style_t * st = &styles.root;
-    style_begin(st);
+    lv_style_t * st = &styles->root;
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_height(st, LV_SIZE_CONTENT);
     lv_style_set_layout(st, LV_LAYOUT_FLEX);
     lv_style_set_flex_flow(st, LV_FLEX_FLOW_COLUMN);
     lv_style_set_pad_row(st, t->setpoint_gap);
 
-    st = &styles.label;
-    style_begin(st);
+    st = &styles->label;
     lv_style_set_width(st, lv_pct(100));
     text_line(st, label_font, t->setpoint_label_line, t->text_secondary);
 
-    st = &styles.row;
-    style_begin(st);
+    st = &styles->row;
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_height(st, LV_SIZE_CONTENT);
     lv_style_set_layout(st, LV_LAYOUT_FLEX);
@@ -98,8 +91,7 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_flex_track_place(st, LV_FLEX_ALIGN_CENTER);
     lv_style_set_pad_column(st, t->setpoint_gap);
 
-    st = &styles.value;
-    style_begin(st);
+    st = &styles->value;
     lv_style_set_flex_grow(st, 1);
     lv_style_set_height(st, LV_SIZE_CONTENT);
     lv_style_set_layout(st, LV_LAYOUT_FLEX);
@@ -109,16 +101,13 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_flex_track_place(st, LV_FLEX_ALIGN_START);
     lv_style_set_pad_column(st, t->space_2xs);
 
-    st = &styles.number;
-    style_begin(st);
+    st = &styles->number;
     text_line(st, number_font, t->setpoint_value_line, t->text_primary);
 
-    st = &styles.number_pending;
-    style_begin(st);
+    st = &styles->number_pending;
     lv_style_set_text_color(st, nn_color(t->setpoint_pending_fg));
 
-    st = &styles.number_disabled;
-    style_begin(st);
+    st = &styles->number_disabled;
     lv_style_set_text_color(st, nn_color(t->text_secondary));
 
     /* The unit sits on the number's baseline (base_line counts up from the bottom of a font's line). */
@@ -127,14 +116,12 @@ static void build_styles(const nn_tokens_t * t)
     int32_t baseline = number_top + lv_font_get_line_height(number_font) - number_font->base_line;
     int32_t unit_ascent = lv_font_get_line_height(unit_font) - unit_font->base_line;
     int32_t unit_top = LV_MAX(baseline - unit_ascent, 0);
-    st = &styles.unit;
-    style_begin(st);
+    st = &styles->unit;
     lv_style_set_text_font(st, unit_font);
     lv_style_set_text_color(st, nn_color(t->text_secondary));
     lv_style_set_pad_top(st, unit_top);
 
-    st = &styles.meta;
-    style_begin(st);
+    st = &styles->meta;
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_height(st, LV_SIZE_CONTENT);
     lv_style_set_min_height(st, t->setpoint_meta_line);
@@ -144,34 +131,27 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_flex_track_place(st, LV_FLEX_ALIGN_CENTER);
     lv_style_set_pad_column(st, t->space_xs);
 
-    st = &styles.meta_text;
-    style_begin(st);
+    st = &styles->meta_text;
     lv_style_set_flex_grow(st, 1);
     text_line(st, meta_font, t->setpoint_meta_line, t->text_secondary);
 
-    st = &styles.meta_error;
-    style_begin(st);
+    st = &styles->meta_error;
     lv_style_set_text_color(st, nn_color(t->setpoint_error_fg));
 
     /* The web's ::before ring: setpoint.meta-size, stroke.focus wide, in the context line's color. */
-    st = &styles.spinner_box;
-    style_begin(st);
+    st = &styles->spinner_box;
     lv_style_set_width(st, nn_square_width(t, t->setpoint_meta_size));
     lv_style_set_height(st, t->setpoint_meta_size);
     lv_style_set_arc_opa(st, LV_OPA_TRANSP);
 
-    st = &styles.spinner_arc;
-    style_begin(st);
+    st = &styles->spinner_arc;
     lv_style_set_arc_width(st, t->stroke_focus);
     lv_style_set_arc_color(st, nn_color(t->text_secondary));
     lv_style_set_arc_opa(st, LV_OPA_COVER);
     lv_style_set_arc_rounded(st, false);
 
-    st = &styles.spinner_error;
-    style_begin(st);
+    st = &styles->spinner_error;
     lv_style_set_arc_color(st, nn_color(t->setpoint_error_fg));
-
-    styles_ready = true;
 }
 
 /* ---------------------------------------------------------------- per-setpoint data */
@@ -361,26 +341,26 @@ lv_obj_t * nn_setpoint_create(lv_obj_t * parent)
     d->max = DEFAULT_MAX;
     d->step = 1;
 
-    lv_obj_t * root = box_create(parent, &styles.root);
-    d->label = label_create(root, &styles.label);
+    lv_obj_t * root = box_create(parent, &styles->root);
+    d->label = label_create(root, &styles->label);
 
-    lv_obj_t * row = box_create(root, &styles.row);
+    lv_obj_t * row = box_create(root, &styles->row);
     d->dec = step_create(row, root, LV_SYMBOL_MINUS);
-    lv_obj_t * value = box_create(row, &styles.value);
-    d->number = label_create(value, &styles.number);
-    lv_obj_add_style(d->number, &styles.number_disabled, LV_STATE_DISABLED);
-    lv_obj_add_style(d->number, &styles.number_pending, STATE_PENDING);
-    d->unit = label_create(value, &styles.unit);
+    lv_obj_t * value = box_create(row, &styles->value);
+    d->number = label_create(value, &styles->number);
+    lv_obj_add_style(d->number, &styles->number_disabled, LV_STATE_DISABLED);
+    lv_obj_add_style(d->number, &styles->number_pending, STATE_PENDING);
+    d->unit = label_create(value, &styles->unit);
     lv_obj_set_hidden(d->unit, true);
     d->inc = step_create(row, root, LV_SYMBOL_PLUS);
 
-    lv_obj_t * meta = box_create(root, &styles.meta);
+    lv_obj_t * meta = box_create(root, &styles->meta);
     d->spinner = nn_spinner_create(meta);
-    lv_obj_add_style(d->spinner, &styles.spinner_box, LV_PART_MAIN);
-    lv_obj_add_style(d->spinner, &styles.spinner_arc, LV_PART_INDICATOR);
-    lv_obj_add_style(d->spinner, &styles.spinner_error, (lv_style_selector_t)LV_PART_INDICATOR | STATE_ERROR);
-    d->text = label_create(meta, &styles.meta_text);
-    lv_obj_add_style(d->text, &styles.meta_error, STATE_ERROR);
+    lv_obj_add_style(d->spinner, &styles->spinner_box, LV_PART_MAIN);
+    lv_obj_add_style(d->spinner, &styles->spinner_arc, LV_PART_INDICATOR);
+    lv_obj_add_style(d->spinner, &styles->spinner_error, (lv_style_selector_t)LV_PART_INDICATOR | STATE_ERROR);
+    d->text = label_create(meta, &styles->meta_text);
+    lv_obj_add_style(d->text, &styles->meta_error, STATE_ERROR);
 
     lv_obj_add_event_cb(root, setpoint_event_cb, LV_EVENT_ALL, d);
     render(root, d);

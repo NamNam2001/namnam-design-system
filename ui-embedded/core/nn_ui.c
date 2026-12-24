@@ -8,12 +8,23 @@
 #endif
 
 /** Widget families that can register a style builder (one per widget block). */
-#define NN_UI_MAX_BUILDERS 32
+#define NN_UI_MAX_BUILDERS 32 /* At most the bits of `incomplete`. */
 
 static const nn_tokens_t * active_tokens;
 static nn_style_builder_t builders[NN_UI_MAX_BUILDERS];
 static uint32_t builder_count;
 static nn_font_resolver_t font_resolver;
+static bool short_of_memory; /* Set by a builder that lacked something. */
+static uint32_t incomplete;  /* One bit per builder that lacked something. It runs again for the next widget. */
+
+/* Stands in for any style table, so it has as many styles as the largest one. */
+#if LV_USE_ASSERT_STYLE
+#define BLANK { .sentinel = LV_STYLE_SENTINEL_VALUE }
+#else
+#define BLANK { 0 }
+#endif
+#define BLANKS_8 BLANK, BLANK, BLANK, BLANK, BLANK, BLANK, BLANK, BLANK
+static const lv_style_t blank_styles[] = { BLANKS_8, BLANKS_8, BLANKS_8, BLANKS_8, BLANKS_8 };
 
 /* ---------------------------------------------------------------- placeholder fonts (PLAYBOOK §18 Q5) */
 
@@ -114,12 +125,20 @@ void nn_ui_init(const nn_tokens_t * tokens)
     nn_ui_set_tokens(tokens);
 }
 
+static void build(uint32_t index)
+{
+    short_of_memory = false;
+    builders[index](active_tokens);
+    if(short_of_memory) incomplete |= 1u << index;
+    else incomplete &= ~(1u << index);
+}
+
 void nn_ui_set_tokens(const nn_tokens_t * tokens)
 {
     LV_ASSERT_MSG(tokens != NULL, "nn_ui_set_tokens: tokens must not be NULL");
     if(font_resolver == NULL) font_resolver = nn_ui_builtin_font;
     active_tokens = tokens;
-    for(uint32_t i = 0; i < builder_count; i++) builders[i](tokens);
+    for(uint32_t i = 0; i < builder_count; i++) build(i);
     /* Shared styles changed in place: every object that uses them, on every display, re-reads them. */
     lv_obj_report_style_change(NULL);
 }
@@ -154,11 +173,42 @@ void nn_ui_register_styles(nn_style_builder_t builder)
 {
     LV_ASSERT_NULL(builder);
     for(uint32_t i = 0; i < builder_count; i++) {
-        if(builders[i] == builder) return;
+        if(builders[i] != builder) continue;
+        if(!(incomplete & 1u << i)) return;
+        build(i);
+        lv_obj_report_style_change(NULL); /* Widgets that show already may use these styles. */
+        return;
     }
     LV_ASSERT_MSG(builder_count < NN_UI_MAX_BUILDERS, "nn_ui_register_styles: raise NN_UI_MAX_BUILDERS");
-    builders[builder_count++] = builder;
-    builder(nn_ui_tokens());
+    builders[builder_count] = builder;
+    LV_ASSERT_MSG(active_tokens != NULL, "call nn_ui_init() before creating NamNam widgets");
+    build(builder_count++);
+}
+
+void nn_ui_short_of_memory(void)
+{
+    short_of_memory = true;
+}
+
+bool nn_style_table_blank(const void * table)
+{
+    return table == blank_styles;
+}
+
+void * nn_style_table(void * table, size_t size, size_t styles)
+{
+    LV_ASSERT_MSG(size <= sizeof(blank_styles), "nn_style_table: add rows to blank_styles");
+    if(table != NULL && !nn_style_table_blank(table)) {
+        for(size_t i = 0; i < styles; i++) lv_style_reset((lv_style_t *)table + i);
+        return table;
+    }
+    table = lv_malloc_zeroed(size);
+    if(table == NULL) {
+        short_of_memory = true;
+        return (void *)(uintptr_t)blank_styles;
+    }
+    for(size_t i = 0; i < styles; i++) lv_style_init((lv_style_t *)table + i);
+    return table;
 }
 
 /* ---------------------------------------------------------------- fonts, colors, motion */
@@ -198,6 +248,7 @@ void nn_line_box(const lv_font_t * font, int32_t line_height, int32_t * pad_top,
 
 #define SPINNER_ARC_DEGREES 270 /* three quarters: the web ring hides one border side */
 #define FULL_TURN_DEGREES 360
+#define SPINNER_STEP_DEGREES 90
 
 static void spin_exec(void * spinner, int32_t angle)
 {
@@ -216,22 +267,40 @@ lv_obj_t * nn_spinner_create(lv_obj_t * parent)
     return arc;
 }
 
-void nn_spinner_set_spinning(lv_obj_t * spinner, bool spinning)
+static void step_exec(void * spinner, int32_t angle)
+{
+    angle = angle / SPINNER_STEP_DEGREES * SPINNER_STEP_DEGREES % FULL_TURN_DEGREES;
+    /* lv_arc redraws even when the angle stays. */
+    if(lv_arc_get_rotation(spinner) != angle) lv_arc_set_rotation(spinner, angle);
+}
+
+static void spin(lv_obj_t * spinner, lv_anim_exec_xcb_t exec)
 {
     if(spinner == NULL) return;
     lv_anim_delete(spinner, spin_exec);
-    lv_obj_set_hidden(spinner, !spinning);
-    if(!spinning) return;
+    lv_anim_delete(spinner, step_exec);
+    lv_obj_set_hidden(spinner, exec == NULL);
+    if(exec == NULL) return;
     const nn_tokens_t * t = nn_ui_tokens();
     lv_anim_t a;
     lv_anim_init(&a);
     lv_anim_set_var(&a, spinner);
-    lv_anim_set_exec_cb(&a, spin_exec);
+    lv_anim_set_exec_cb(&a, exec);
     lv_anim_set_values(&a, 0, FULL_TURN_DEGREES);
     lv_anim_set_duration(&a, t->motion_duration_spin);
     lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
     lv_anim_set_path_cb(&a, nn_anim_path(&t->motion_easing_linear));
     lv_anim_start(&a);
+}
+
+void nn_spinner_set_spinning(lv_obj_t * spinner, bool spinning)
+{
+    spin(spinner, spinning ? spin_exec : NULL);
+}
+
+void nn_spinner_set_stepping(lv_obj_t * spinner)
+{
+    spin(spinner, step_exec);
 }
 
 /* ---------------------------------------------------------------- numbers */

@@ -36,6 +36,17 @@ static void check(bool value, const char *what)
 static void open_area(nn_model_id_t id, void *context) { (void)context; opened = id; }
 static void open_destination(nn_shell_destination_t next, void *context) { (void)context; destination = next; }
 
+/* A new object may get the address of the old one, so identity is counted and not compared. */
+static void count_delete(lv_event_t *event) { ++*(unsigned *)lv_event_get_user_data(event); }
+
+static bool has_text(lv_obj_t *object, const char *text)
+{
+    if(lv_obj_check_type(object, &lv_label_class) && strstr(lv_label_get_text(object), text)) return true;
+    for(uint32_t i = 0; i < lv_obj_get_child_count(object); i++)
+        if(has_text(lv_obj_get_child(object, (int32_t)i), text)) return true;
+    return false;
+}
+
 static void tap(nn_mock_hal_t *mock, lv_obj_t *object)
 {
     lv_obj_update_layout(object);
@@ -108,6 +119,19 @@ static void tests(int32_t width, int32_t height, const nn_tokens_t *tokens)
         check(last.y2 < height && bar.y1 == 0 && lv_obj_get_scroll_y(content) > 0,
               "the compact grid scrolls its last area into view while the status bar stays fixed");
         lv_obj_scroll_to_y(content, 0, LV_ANIM_OFF);
+        lv_area_t left, right;
+        lv_obj_get_coords(first, &left);
+        lv_obj_get_coords(second, &right);
+        const int32_t x = (left.x2 + right.x1) / 2, y = (left.y1 + left.y2) / 2;
+        for(int32_t step = 0; step <= 4; step++) {
+            mock.touch = (nn_hal_touch_t){ x, y - 15 * step, true };
+            wait_ms(50);
+        }
+        wait_ms(200);
+        mock.touch.pressed = false;
+        wait_ms(100);
+        check(right.x1 > left.x2 + 1 && lv_obj_get_scroll_y(content) > 20, "a drag from between two areas scrolls Home");
+        lv_obj_scroll_to_y(content, 0, LV_ANIM_OFF);
     }
     nn_mock_hal_emit(&mock, (nn_hal_event_t){ .kind = NN_HAL_DEVICE_REPORT, .data.report = {
         .type = NN_MODEL_DEVICE_REPORT_TYPE, .device_id = "server-room.temp",
@@ -141,6 +165,61 @@ static void tests(int32_t width, int32_t height, const nn_tokens_t *tokens)
     lv_obj_t *alarm_button = lv_obj_get_child(lv_obj_get_child(nn_panel_app_shell(app)->bar, 1), 0);
     tap(&mock, alarm_button);
     check(destination == NN_SHELL_ALARMS, "the status bar sends Alarms navigation intent while offline");
+
+    lv_obj_t *banner = nn_panel_app_shell(app)->alarm.banner;
+    unsigned deleted = 0;
+    lv_obj_add_event_cb(banner, count_delete, LV_EVENT_DELETE, &deleted);
+    nn_shell_renderer_t *shell = (nn_shell_renderer_t *)nn_panel_app_shell(app);
+    const size_t alarms_before = nn_panel_app_shell(app)->alarm.banner_count;
+    lv_area_t place;
+    lv_obj_update_layout(banner);
+    lv_obj_get_coords(banner, &place);
+    mock.touch = (nn_hal_touch_t){ (place.x1 + place.x2) / 2, (place.y1 + place.y2) / 2, true };
+    wait_ms(100);
+    nn_hal_event_t extra = { .kind = NN_HAL_ALARM, .data.alarm = {
+        .type = NN_MODEL_ALARM_EVENT_TYPE, .kind = NN_MODEL_ALARM_KIND_RAISE, .at = mock.now.at,
+        .has_id = true, .id = "filter", .has_level = true, .level = NN_MODEL_ALARM_LEVEL_WARNING,
+        .has_title = true, .title = { "Filter is due", NULL },
+    }};
+    nn_mock_hal_emit(&mock, extra);
+    nn_panel_app_poll(app, 30001);
+    check(nn_panel_app_shell(app)->alarm.banner && !deleted && nn_panel_app_shell(app)->alarm.count == alarms_before + 1,
+          "the banner outlives a press while another alarm arrives");
+    shell->vi = true;
+    nn_app_shell_render(shell, NULL);
+    nn_app_shell_render(shell, NULL); /* Nothing new here, but the banner still waits. */
+    check(!deleted, "the banner outlives a press while the language changes");
+    mock.touch.pressed = false;
+    wait_ms(100); /* Only LVGL runs: the host renders nothing. */
+    check(shell->alarm.banner_count == alarms_before + 1 && deleted == 1 && !shell->alarm.banner_late &&
+          has_text(shell->alarm.banner, u8"c\u1EA3nh b\u00E1o"), "the release alone paints the new alarm in the new language");
+
+    /* A finger that never lifts, and after it a new press, which counts from its own start. */
+    for(int round = 0; round < 2; round++) {
+        deleted = 0;
+        lv_obj_add_event_cb(shell->alarm.banner, count_delete, LV_EVENT_DELETE, &deleted);
+        mock.touch.pressed = true;
+        wait_ms(100);
+        shell->vi = !shell->vi;
+        nn_app_shell_render(shell, NULL);
+        nn_app_shell_render(shell, NULL); /* Only the language differs, and this render does not see it any more. */
+        wait_ms(NN_PRESS_HOLD_MS - 500);
+        check(!deleted, "the banner waits for a long press");
+        if(!round) wait_ms(1000);
+        else {
+            mock.touch.pressed = false;
+            wait_ms(100);
+        }
+        check(deleted == 1 && !shell->alarm.banner_late, "a stuck press holds the banner for a while only");
+        mock.touch.pressed = false;
+        wait_ms(100);
+    }
+    shell->vi = false;
+    nn_app_shell_render(shell, NULL);
+    extra.data.alarm.kind = NN_MODEL_ALARM_KIND_CLEAR;
+    extra.data.alarm.at = mock.now.at;
+    nn_mock_hal_emit(&mock, extra);
+
     nn_mock_hal_link(&mock, true);
     nn_panel_app_poll(app, 30001);
     check(nn_device_card_get_status(home->areas[1].card) == NN_DEVICE_CARD_STATUS_WARNING, "recovery reveals the live area status");

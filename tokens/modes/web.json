@@ -39,6 +39,11 @@
     "dialog-width":     { "$value": "480px", "$description": "Dialog width: about 50 characters of type.body per line." },
     "toast-width":      { "$value": "480px", "$description": "Widest a toast gets: one line of a short message in type.body." },
     "sheet-width":      { "$value": "420px", "$description": "Provisional width of an end-edge Sheet." },
+    "drawer-width": { "$value": "360px" },
+    "media-row": { "$value": "56px" },
+    "media-thumb": { "$value": "72px", "$description": "Height of a 16:9 picture in a row of videos. The width must be a multiple of 16 for the hardware decoder: 128." },
+    "media-row":   { "$value": "80px", "$description": "A row of videos: the picture and its gap." },
+    "board-cell":  { "$value": "36px", "$description": "Pitch of the 15 x 15 Caro board: the largest whole pixel that fits under the app header." },
     "sheet-max-height": { "$type": "number", "$value": 0.85, "$description": "Provisional max height of a bottom Sheet as a share of the screen." }
   },
   "display": {

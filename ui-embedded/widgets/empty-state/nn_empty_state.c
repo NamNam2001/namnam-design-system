@@ -2,13 +2,27 @@
 #include "nn_parts.h"
 
 #include "nn_button.h"
+#include "nn_content_font.h"
 #include "nn_spinner.h"
 enum { ROOT, ICON, FAULT, TITLE, BODY, COUNT };
-static lv_style_t st[COUNT];
-static bool ready;
+static lv_style_t *st;
+/* The words may be Vietnamese. Their taller line must not push the parts below. */
+static void content_font(lv_style_t *style, int32_t size, uint16_t weight, int32_t line)
+{
+    const lv_font_t *font = nn_content_font(size, weight);
+    const int32_t excess = LV_MAX(lv_font_get_line_height(font) - line, 0);
+    int32_t top, bottom;
+    nn_line_box(font, line, &top, &bottom);
+    lv_style_set_text_font(style, font);
+    lv_style_set_pad_top(style, top);
+    lv_style_set_pad_bottom(style, bottom);
+    lv_style_set_text_line_space(style, top + bottom - excess);
+    lv_style_set_margin_top(style, -excess);
+}
+
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, COUNT, &ready);
+    if (!nn_style_array(&st, COUNT)) return;
     lv_style_set_max_width(st + ROOT, t->empty_state_max_width);
     lv_style_set_pad_all(st + ROOT, t->empty_state_padding);
     lv_style_set_pad_row(st + ROOT, t->empty_state_gap);
@@ -19,8 +33,10 @@ static void styles(const nn_tokens_t *t)
     lv_style_set_text_color(st + FAULT, nn_color(t->empty_state_error_fg));
     nn_type(st + TITLE, t->empty_state_title_size, t->font_weight_semibold, t->empty_state_title_line,
             t->empty_state_title_fg);
+    content_font(st + TITLE, t->empty_state_title_size, t->font_weight_semibold, t->empty_state_title_line);
     nn_type(st + BODY, t->empty_state_body_size, t->font_weight_regular, t->empty_state_body_line,
             t->empty_state_body_fg);
+    content_font(st + BODY, t->empty_state_body_size, t->font_weight_regular, t->empty_state_body_line);
 }
 lv_obj_t *nn_empty_state_create(lv_obj_t *parent, nn_empty_state_kind_t kind, const char *icon, const char *title,
                                 const char *body, const char *action, lv_event_cb_t click, void *ctx)
@@ -45,6 +61,7 @@ lv_obj_t *nn_empty_state_create(lv_obj_t *parent, nn_empty_state_kind_t kind, co
         lv_obj_set_user_data(o, b);
         nn_button_set_variant(b, NN_BUTTON_VARIANT_SECONDARY);
         nn_button_set_text(b, action);
+        lv_obj_set_style_text_font(b, nn_content_font(nn_ui_tokens()->button_font_size, nn_ui_tokens()->button_font_weight), 0);
         if (click) lv_obj_add_event_cb(b, click, LV_EVENT_CLICKED, ctx);
     }
     return o;

@@ -51,6 +51,25 @@ const nn_tokens_t * nn_ui_tokens(void);
 void nn_ui_register_styles(nn_style_builder_t builder);
 
 /**
+ * The shared styles of one widget family, all empty: call it first in a style builder and keep the result in place of
+ * `table`, which is NULL at first. The table is `size` bytes long and starts with `styles` lv_style_t objects; the rest
+ * is zero. It comes from lv_malloc on first use, not from static RAM, and stays for the life of the program.
+ *
+ * When memory is short the result is a blank table in flash. Widgets may use it and show without their look, but the
+ * builder must not write to it (see nn_style_table_blank). The next widget of the family tries again.
+ */
+void * nn_style_table(void * table, size_t size, size_t styles);
+
+/**
+ * For what a style builder asks: something it needs could not be allocated, so its styles hold a stand-in. The builder
+ * runs again for the next widget of the family.
+ */
+void nn_ui_short_of_memory(void);
+
+/** True for the blank table that nn_style_table() returns when memory is short. */
+bool nn_style_table_blank(const void * table);
+
+/**
  * Replaces the font lookup. The default uses LVGL's built-in Montserrat, a placeholder until the
  * product font is chosen (PLAYBOOK §18 Q5): one weight only, and no Vietnamese glyphs.
  */
@@ -103,6 +122,12 @@ lv_obj_t * nn_spinner_create(lv_obj_t * parent);
 
 /** Shows the spinner and turns it, or stops and hides it. */
 void nn_spinner_set_spinning(lv_obj_t * spinner, bool spinning);
+
+/**
+ * Shows the spinner and turns it in four jumps per turn, at the same speed. It redraws once per jump instead of on every tick, for
+ * places where a redraw is expensive, such as controls over hardware video.
+ */
+void nn_spinner_set_stepping(lv_obj_t * spinner);
 
 /**
  * The decimal mark of the UI locale for nn_format_number(): '.' (default, English) or ',' (Vietnamese).

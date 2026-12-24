@@ -27,6 +27,8 @@
 #include "nn_hal_lvgl.h"
 #include "nn_mock_hal.h"
 #include "sim_home.h"
+#include "sim_caro.h"
+#include "sim_game.h"
 #include "sim_media.h"
 #include "sim_chatbot.h"
 #include "sim_parity.h"
@@ -61,9 +63,59 @@ static const page_t pages[] = {
 void nn_specimen_chat_parts(lv_obj_t *, const nn_specimen_config_t *);
 static const page_t compact_pages[] = {
     { "media-youtube", sim_media_youtube },
-    { "media-tv", sim_media_tv },
     { "media-player", sim_media_player },
+    { "media-youtube-vi", sim_media_youtube_vi },
+    { "media-youtube-topic", sim_media_youtube_topic },
+    { "media-youtube-recent", sim_media_youtube_recent },
+    { "media-youtube-error", sim_media_youtube_error },
+    { "media-player-vi", sim_media_player_vi },
+    { "media-player-paused", sim_media_player_paused },
+    { "media-next", sim_media_next },
+    { "media-next-vi", sim_media_next_vi },
+    { "media-next-loading", sim_media_next_loading },
+    { "media-next-error", sim_media_next_error },
+    { "media-player-more", sim_media_player_more },
+    { "media-notice-resumed", sim_media_notice_resumed },
+    { "media-notice-next", sim_media_notice_next },
+    { "media-notice-still", sim_media_notice_still },
+    { "media-tv", sim_media_tv },
+    { "media-tv-vi", sim_media_tv_vi },
+    { "media-favorites", sim_media_favorites },
     { "media-live", sim_media_live },
+    { "media-live-vi", sim_media_live_vi },
+    { "media-banner", sim_media_banner },
+    { "media-drawer", sim_media_drawer },
+    { "media-drawer-vi", sim_media_drawer_vi },
+    { "media-drawer-favorites", sim_media_drawer_favorites },
+    { "media-volume", sim_media_volume },
+    { "media-more", sim_media_more },
+    { "media-more-vi", sim_media_more_vi },
+    { "media-more-dimmer", sim_media_more_dimmer },
+    { "media-schedule", sim_media_schedule },
+    { "media-schedule-loading", sim_media_schedule_loading },
+    { "media-schedule-empty", sim_media_schedule_empty },
+    { "media-schedule-error", sim_media_schedule_error },
+    { "caro-new", sim_caro_new },
+    { "caro-aim", sim_caro_aim },
+    { "caro-thinking", sim_caro_thinking },
+    { "caro-won", sim_caro_won },
+    { "caro-lost", sim_caro_lost },
+    { "caro-loading", sim_caro_loading },
+    { "caro-failed", sim_caro_failed },
+    { "caro-aim-en", sim_caro_aim_en },
+    { "caro-won-en", sim_caro_won_en },
+    { "game-tile", sim_game_tile },
+    { "game-opening", sim_game_opening },
+    { "game-pressed", sim_game_pressed },
+    { "game-pressed-en", sim_game_pressed_en },
+    { "game-diagonal", sim_game_diagonal },
+    { "game-hold", sim_game_hold },
+    { "game-hold-en", sim_game_hold_en },
+    { "game-no-memory", sim_game_no_memory },
+    { "game-busy", sim_game_busy },
+    { "game-no-file", sim_game_no_file },
+    { "game-stopped", sim_game_stopped },
+    { "game-stopped-en", sim_game_stopped_en },
     { "chat-parts", nn_specimen_chat_parts },
     { "badge", nn_specimen_badge },
     { "status-dot", nn_specimen_status_dot },
@@ -248,7 +300,8 @@ static int run_headless(const char * out_dir, bool compact)
             lv_obj_t * screen = lv_obj_create(NULL);
             lv_screen_load(screen);
             if(previous != NULL) lv_obj_delete(previous);
-            const bool media = strncmp(page->name, "media-", 6) == 0;
+            const bool media = strncmp(page->name, "media-", 6) == 0 || strncmp(page->name, "caro-", 5) == 0 ||
+                               strncmp(page->name, "game-", 5) == 0;
             if(media) nn_ui_set_font_resolver(preview_resolver);
             page->build(screen, layout);
             render();

@@ -7,13 +7,18 @@
   "specimen": "video-card.html",
   "factory": "videoCard",
   "elements": {
-    "image": "Decorative thumbnail or logo.",
-    "badge": "Optional metadata badge.",
+    "image": "Decorative thumbnail, exactly 16:9. A plain plate until the picture is here.",
+    "badge": "Optional metadata badge. Card only.",
+    "track": "How much was watched, on the lower edge of the picture. Card only; absent at 0.",
     "body": "Text stack.",
-    "title": "Clamped primary text.",
-    "meta": "Truncated secondary text."
+    "title": "Primary text on at most two lines.",
+    "meta": "Truncated secondary text: the channel of a card, the duration of a row."
   },
-  "modifiers": {},
+  "modifiers": {
+    "layout": [
+      "row"
+    ]
+  },
   "defaults": {},
   "states": {
     "hover": ":hover",
@@ -31,6 +36,7 @@
   "lvgl": {
     "source": "ui-embedded/widgets/video-card/nn_video_card.c",
     "create": "nn_video_card_create",
+    "row": "nn_video_card_row_create",
     "states": {
       "pressed": "LV_STATE_PRESSED",
       "focused": "LV_STATE_FOCUS_KEY",

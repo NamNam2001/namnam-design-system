@@ -58,6 +58,7 @@ typedef struct {
     int32_t stroke_focus;
     int32_t stroke_focus_offset;
     int32_t stroke_icon;
+    int32_t stroke_piece;
     /* ---- font ---- */
     const char * font_family;
     uint16_t font_weight_regular;
@@ -73,6 +74,7 @@ typedef struct {
     float display_backlight_night;
     float display_backlight_off;
     /* ---- opacity ---- */
+    uint8_t opacity_aim;
     uint8_t opacity_state_hover;
     uint8_t opacity_state_pressed;
     /* ---- motion ---- */
@@ -80,6 +82,7 @@ typedef struct {
     uint32_t motion_duration_video_spinner;
     uint32_t motion_duration_video_controls;
     uint32_t motion_duration_video_label;
+    uint32_t motion_duration_video_banner;
     uint32_t motion_duration_micro;
     uint32_t motion_duration_exit;
     uint32_t motion_duration_enter;
@@ -98,6 +101,7 @@ typedef struct {
     uint32_t bg_surface_2;
     uint32_t bg_surface_3;
     uint32_t bg_scrim;
+    uint32_t bg_on_scrim;
     /* ---- text ---- */
     uint32_t text_primary;
     uint32_t text_secondary;
@@ -108,9 +112,13 @@ typedef struct {
     /* ---- accent ---- */
     uint32_t accent_default;
     uint32_t accent_text;
+    uint32_t accent_on_scrim;
     /* ---- on ---- */
     uint32_t on_accent;
     uint32_t on_critical;
+    /* ---- favorite ---- */
+    uint32_t favorite_default;
+    uint32_t favorite_on_scrim;
     /* ---- status ---- */
     uint32_t status_success;
     uint32_t status_warning;
@@ -171,6 +179,10 @@ typedef struct {
     int32_t layout_dialog_width;
     int32_t layout_toast_width;
     int32_t layout_sheet_width;
+    int32_t layout_drawer_width;
+    int32_t layout_media_row;
+    int32_t layout_media_thumb;
+    int32_t layout_board_cell;
     float layout_sheet_max_height;
     /* ---- display ---- */
     float display_pixel_aspect;
@@ -304,15 +316,46 @@ typedef struct {
     int32_t calendar_radius;
     uint32_t calendar_state_layer;
     uint8_t calendar_disabled_opacity;
+    /* ---- caro-board ---- */
+    uint32_t caro_board_bg;
+    uint32_t caro_board_grid;
+    int32_t caro_board_grid_width;
+    int32_t caro_board_cell;
+    int32_t caro_board_piece_inset;
+    int32_t caro_board_piece_width;
+    uint32_t caro_board_x;
+    uint32_t caro_board_o;
+    uint32_t caro_board_last_bg;
+    uint32_t caro_board_last_border;
+    int32_t caro_board_last_border_width;
+    uint32_t caro_board_aim_border;
+    uint32_t caro_board_aim_line;
+    int32_t caro_board_aim_line_width;
+    uint8_t caro_board_aim_opacity;
+    uint32_t caro_board_win_bg;
+    uint32_t caro_board_win_fg;
     /* ---- channel-tile ---- */
     uint32_t channel_tile_bg;
     uint32_t channel_tile_border;
+    uint32_t channel_tile_current_border;
     int32_t channel_tile_radius;
     uint32_t channel_tile_fg;
     uint32_t channel_tile_meta;
     int32_t channel_tile_padding;
+    int32_t channel_tile_gap;
     uint32_t channel_tile_image_bg;
+    int32_t channel_tile_image_radius;
+    int32_t channel_tile_image_size;
     int32_t channel_tile_hit_area;
+    uint32_t channel_tile_favorite;
+    uint32_t channel_tile_track_bg;
+    uint32_t channel_tile_track_fill;
+    int32_t channel_tile_track_height;
+    int32_t channel_tile_row_height;
+    int32_t channel_tile_row_image_size;
+    uint32_t channel_tile_row_current_bg;
+    uint32_t channel_tile_row_current_fg;
+    uint32_t channel_tile_row_current_state_layer;
     /* ---- checkbox ---- */
     int32_t checkbox_box_size;
     int32_t checkbox_hit_area;
@@ -328,6 +371,23 @@ typedef struct {
     uint32_t checkbox_checked_bg;
     uint32_t checkbox_checked_mark;
     uint8_t checkbox_disabled_opacity;
+    /* ---- chips ---- */
+    int32_t chips_hit_area;
+    int32_t chips_gap;
+    int32_t chips_padding_y;
+    int32_t chips_padding_x;
+    int32_t chips_icon_gap;
+    int32_t chips_icon_size;
+    int32_t chips_radius;
+    int32_t chips_font_size;
+    int32_t chips_line_height;
+    uint16_t chips_font_weight;
+    uint32_t chips_bg;
+    uint32_t chips_fg;
+    uint32_t chips_state_layer;
+    uint32_t chips_selected_bg;
+    uint32_t chips_selected_fg;
+    uint32_t chips_selected_state_layer;
     /* ---- device-card ---- */
     uint32_t device_card_bg;
     uint32_t device_card_border;
@@ -487,6 +547,25 @@ typedef struct {
     uint32_t list_item_status_critical;
     uint32_t list_item_status_info;
     uint32_t list_item_status_offline;
+    /* ---- media-action ---- */
+    int32_t media_action_height;
+    int32_t media_action_hit_area;
+    int32_t media_action_radius;
+    int32_t media_action_padding_x;
+    int32_t media_action_gap;
+    int32_t media_action_icon_size;
+    int32_t media_action_font_size;
+    int32_t media_action_line_height;
+    uint16_t media_action_font_weight;
+    uint32_t media_action_fg;
+    uint32_t media_action_state_layer;
+    uint32_t media_action_favorite;
+    uint32_t media_action_round_bg;
+    int32_t media_action_round_size;
+    int32_t media_action_round_lg_size;
+    int32_t media_action_round_icon_size;
+    uint32_t media_action_selected_bg;
+    uint32_t media_action_selected_fg;
     /* ---- nav-rail ---- */
     int32_t nav_rail_item_size;
     int32_t nav_rail_item_extra;
@@ -748,6 +827,12 @@ typedef struct {
     int32_t video_card_padding;
     uint32_t video_card_image_bg;
     int32_t video_card_hit_area;
+    uint32_t video_card_track_bg;
+    uint32_t video_card_track_fill;
+    int32_t video_card_track_height;
+    int32_t video_card_row_height;
+    int32_t video_card_row_image_height;
+    int32_t video_card_row_image_radius;
 } nn_tokens_t;
 
 extern const nn_tokens_t nn_tokens_dark_7in; /* theme dark, platform embedded-7in */

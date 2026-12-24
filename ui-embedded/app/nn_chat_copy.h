@@ -1,6 +1,15 @@
 /* Generated from widgets.js by tools/patterns/chatbot-copy.mjs --write. */
 #pragma once
 typedef enum {
+    DESK_GAMES,
+    DESK_GAME,
+    DESK_GAMEOPENING,
+    DESK_GAMEEXIT,
+    DESK_GAMEHOLD,
+    DESK_GAMEMEMORY,
+    DESK_GAMEBUSY,
+    DESK_GAMEFILE,
+    DESK_GAMESTOPPED,
     DESK_APPS,
     DESK_CONTROLS,
     DESK_CALENDAR,
@@ -126,6 +135,15 @@ typedef enum {
     BOT_MONTH,
 } bot_key_t;
 static const char *const bot_copy[][2] = {
+    {u8"Caro", u8"C\u1edd caro"},
+    {u8"Game", u8"Game"},
+    {u8"Opening...", u8"\u0110ang m\u1edf..."},
+    {u8"EXIT", u8"THO\u00c1T"},
+    {u8"HOLD TO EXIT", u8"GI\u1eee \u0110\u1ec2 THO\u00c1T"},
+    {u8"Not enough memory for the game. Try again later.", u8"Kh\u00f4ng \u0111\u1ee7 b\u1ed9 nh\u1edb \u0111\u1ec3 m\u1edf game. Th\u1eed l\u1ea1i sau."},
+    {u8"The device is busy. Try again later.", u8"M\u00e1y \u0111ang b\u1eadn. Th\u1eed l\u1ea1i sau."},
+    {u8"The game file is missing or damaged.", u8"T\u1ec7p game b\u1ecb thi\u1ebfu ho\u1eb7c b\u1ecb h\u1ecfng."},
+    {u8"The game stopped unexpectedly.", u8"Game \u0111\u00e3 d\u1eebng \u0111\u1ed9t ng\u1ed9t."},
     {u8"Apps", u8"\u1ee8ng d\u1ee5ng"},
     {u8"Quick controls", u8"\u0110i\u1ec1u khi\u1ec3n nhanh"},
     {u8"Calendar", u8"L\u1ecbch"},

@@ -1,0 +1,58 @@
+/*
+ * MediaAction widget (BEM block: media-action). RFC 032. An action on the dark scrim over video, in both themes.
+ *   Elements:  media-action__icon, media-action__label
+ *   Modifiers: media-action--favorite (a filled icon in the colour of the user's star)
+ *              media-action--round | --round-lg (a round plate in the middle of the picture, with a large filled icon)
+ *   States (never in class names): aria-expanded="true" (its panel is open), aria-pressed="true" (on), :hover, :active, :focus-visible,
+ *   :disabled; data-state forces one in specimens.
+ */
+.nn-media-action {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--nn-media-action-gap); flex: none; box-sizing: border-box; min-width: var(--nn-media-action-hit-area);
+  height: var(--nn-media-action-height); padding: 0 var(--nn-media-action-padding-x); overflow: hidden; border: 0;
+  border-radius: var(--nn-media-action-radius); background: none; color: var(--nn-media-action-fg);
+  font: inherit; cursor: pointer;
+}
+.nn-media-action__icon { font-size: var(--nn-media-action-icon-size); line-height: 1; }
+.nn-media-action__label {
+  font-size: var(--nn-media-action-font-size); line-height: var(--nn-media-action-line-height);
+  font-weight: var(--nn-media-action-font-weight); white-space: nowrap;
+}
+.nn-media-action--favorite .nn-media-action__icon {
+  color: var(--nn-media-action-favorite); font-variation-settings: 'FILL' 1;
+}
+.nn-media-action:is(.nn-media-action--round, .nn-media-action--round-lg) {
+  isolation: isolate; width: calc(var(--nn-media-action-round-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-media-action-round-size); padding: 0; border-radius: var(--nn-radius-pill);
+}
+.nn-media-action.nn-media-action--round-lg {
+  width: calc(var(--nn-media-action-round-lg-size) / var(--nn-display-pixel-aspect));
+  height: var(--nn-media-action-round-lg-size);
+}
+.nn-media-action:is(.nn-media-action--round, .nn-media-action--round-lg)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--nn-media-action-round-bg);
+  opacity: var(--nn-opacity-video-scrim);
+}
+.nn-media-action:is(.nn-media-action--round, .nn-media-action--round-lg) .nn-media-action__icon {
+  font-size: var(--nn-media-action-round-icon-size); font-variation-settings: 'FILL' 1;
+}
+.nn-media-action:is([aria-expanded='true'], [aria-pressed='true']:not(.nn-media-action--favorite)) {
+  background: var(--nn-media-action-selected-bg); color: var(--nn-media-action-selected-fg);
+}
+.nn-media-action::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: var(--nn-media-action-state-layer);
+}
+.nn-media-action:is([aria-expanded='true'], [aria-pressed='true']:not(.nn-media-action--favorite))::after { background: var(--nn-media-action-selected-fg); }
+@media (hover: hover) {
+  .nn-media-action:hover:not(:disabled)::after { opacity: var(--nn-opacity-state-hover); }
+}
+.nn-media-action[data-state='hover']::after { opacity: var(--nn-opacity-state-hover); }
+.nn-media-action:active:not(:disabled)::after, .nn-media-action[data-state='pressed']::after {
+  opacity: var(--nn-opacity-state-pressed);
+}
+.nn-media-action:focus-visible, .nn-media-action[data-state='focused'] {
+  outline: var(--nn-stroke-focus) solid var(--nn-media-action-fg); outline-offset: calc(-1 * var(--nn-stroke-focus));
+}
+.nn-media-action:disabled { cursor: default; }
+.nn-media-action:disabled > * { opacity: var(--nn-opacity-state-disabled); }

@@ -35,19 +35,11 @@ typedef struct {
     lv_style_transition_dsc_t layer;
 } toggle_styles_t;
 
-static toggle_styles_t styles;
-static bool styles_ready;
+static toggle_styles_t * styles;
 
 static const lv_style_prop_t track_props[] = { LV_STYLE_BG_COLOR, LV_STYLE_BORDER_COLOR, LV_STYLE_PROP_INV };
 static const lv_style_prop_t thumb_props[] = { LV_STYLE_BG_COLOR, LV_STYLE_TRANSLATE_X, LV_STYLE_PROP_INV };
 static const lv_style_prop_t layer_props[] = { LV_STYLE_BG_COLOR, LV_STYLE_PROP_INV };
-
-/** First build: init. Later builds (theme switch): reset in place, so objects keep pointing at the same style. */
-static void style_begin(lv_style_t * style)
-{
-    if(styles_ready) lv_style_reset(style);
-    else lv_style_init(style);
-}
 
 /** The thumb's width: round on the panel, where pixels may not be square (display.pixel-aspect). */
 static int32_t thumb_width(const nn_tokens_t * t)
@@ -69,20 +61,21 @@ static int32_t ring_reach(const nn_tokens_t * t)
 
 static void build_styles(const nn_tokens_t * t)
 {
+    styles = nn_style_table(styles, sizeof(*styles), offsetof(toggle_styles_t, track_move) / sizeof(lv_style_t));
+    if(nn_style_table_blank(styles)) return;
+
     lv_anim_path_cb_t move_path = nn_anim_path(&t->toggle_easing);
-    lv_style_transition_dsc_init(&styles.track_move, track_props, move_path, t->toggle_duration, 0, NULL);
-    lv_style_transition_dsc_init(&styles.thumb_move, thumb_props, move_path, t->toggle_duration, 0, NULL);
-    lv_style_transition_dsc_init(&styles.layer, layer_props, nn_anim_path(&t->motion_easing_standard),
+    lv_style_transition_dsc_init(&styles->track_move, track_props, move_path, t->toggle_duration, 0, NULL);
+    lv_style_transition_dsc_init(&styles->thumb_move, thumb_props, move_path, t->toggle_duration, 0, NULL);
+    lv_style_transition_dsc_init(&styles->layer, layer_props, nn_anim_path(&t->motion_easing_standard),
                                  t->motion_duration_micro, 0, NULL);
 
     /* A fixed box, not content size + minimum: LVGL's flex would not center the track in the minimum. */
-    lv_style_t * st = &styles.root;
-    style_begin(st);
+    lv_style_t * st = &styles->root;
     lv_style_set_width(st, LV_MAX(t->toggle_hit_area, t->toggle_width));
     lv_style_set_height(st, LV_MAX(t->toggle_hit_area, t->toggle_height));
 
-    st = &styles.track;
-    style_begin(st);
+    st = &styles->track;
     lv_style_set_align(st, LV_ALIGN_CENTER);
     lv_style_set_width(st, t->toggle_width);
     lv_style_set_height(st, t->toggle_height);
@@ -92,39 +85,33 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_border_color(st, nn_color(t->toggle_off_track_border));
     lv_style_set_bg_opa(st, LV_OPA_COVER);
     lv_style_set_bg_color(st, nn_color(t->toggle_off_track_bg));
-    lv_style_set_transition(st, &styles.track_move);
+    lv_style_set_transition(st, &styles->track_move);
 
-    st = &styles.track_on;
-    style_begin(st);
+    st = &styles->track_on;
     lv_style_set_border_color(st, nn_color(t->toggle_on_track_border));
     lv_style_set_bg_color(st, nn_color(t->toggle_on_track_bg));
 
     /* The web draws the layer in the thumb color inside the border; the border keeps its color. */
-    st = &styles.track_pressed;
-    style_begin(st);
+    st = &styles->track_pressed;
     lv_style_set_bg_color(st, nn_color_over(t->toggle_off_thumb, t->toggle_off_track_bg, t->opacity_state_pressed));
-    lv_style_set_transition(st, &styles.layer);
+    lv_style_set_transition(st, &styles->layer);
 
-    st = &styles.track_on_pressed;
-    style_begin(st);
+    st = &styles->track_on_pressed;
     lv_style_set_bg_color(st, nn_color_over(t->toggle_on_thumb, t->toggle_on_track_bg, t->opacity_state_pressed));
-    lv_style_set_transition(st, &styles.layer);
+    lv_style_set_transition(st, &styles->layer);
 
-    st = &styles.track_focus;
-    style_begin(st);
+    st = &styles->track_focus;
     lv_style_set_outline_width(st, t->stroke_focus);
     lv_style_set_outline_pad(st, t->stroke_focus_offset);
     lv_style_set_outline_color(st, nn_color(t->focus_ring));
     lv_style_set_outline_opa(st, LV_OPA_COVER);
 
-    st = &styles.track_disabled;
-    style_begin(st);
+    st = &styles->track_disabled;
     lv_style_set_opa_layered(st, t->toggle_disabled_opacity);
 
     /* Off: the thumb's gap to the track's border box is (height - thumb) / 2 on every side, as on the web. */
     int32_t gap = (t->toggle_height - t->toggle_thumb_size) / 2;
-    st = &styles.thumb;
-    style_begin(st);
+    st = &styles->thumb;
     lv_style_set_width(st, thumb_width(t));
     lv_style_set_height(st, t->toggle_thumb_size);
     lv_style_set_radius(st, t->toggle_radius);
@@ -132,33 +119,27 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_bg_color(st, nn_color(t->toggle_off_thumb));
     lv_style_set_align(st, LV_ALIGN_LEFT_MID);
     lv_style_set_x(st, gap - t->stroke_border);
-    lv_style_set_transition(st, &styles.thumb_move);
+    lv_style_set_transition(st, &styles->thumb_move);
 
-    st = &styles.thumb_on;
-    style_begin(st);
+    st = &styles->thumb_on;
     lv_style_set_bg_color(st, nn_color(t->toggle_on_thumb));
     lv_style_set_translate_x(st, thumb_travel(t));
 
     int32_t spinner = t->toggle_thumb_size - 2 * t->toggle_spinner_inset;
-    st = &styles.spinner_box;
-    style_begin(st);
+    st = &styles->spinner_box;
     lv_style_set_width(st, nn_square_width(t, spinner));
     lv_style_set_height(st, spinner);
     lv_style_set_align(st, LV_ALIGN_CENTER);
     lv_style_set_arc_opa(st, LV_OPA_TRANSP); /* no track: only the turning arc is visible */
 
-    st = &styles.spinner_arc;
-    style_begin(st);
+    st = &styles->spinner_arc;
     lv_style_set_arc_width(st, t->stroke_focus);
     lv_style_set_arc_color(st, nn_color(t->toggle_off_track_bg));
     lv_style_set_arc_opa(st, LV_OPA_COVER);
     lv_style_set_arc_rounded(st, false);
 
-    st = &styles.spinner_arc_on;
-    style_begin(st);
+    st = &styles->spinner_arc_on;
     lv_style_set_arc_color(st, nn_color(t->toggle_on_track_bg));
-
-    styles_ready = true;
 }
 
 /* ---------------------------------------------------------------- per-toggle data */
@@ -236,9 +217,9 @@ static void set_checked(lv_obj_t * root, toggle_data_t * d, bool checked)
 static lv_obj_t * spinner_create(lv_obj_t * thumb)
 {
     lv_obj_t * arc = nn_spinner_create(thumb);
-    lv_obj_add_style(arc, &styles.spinner_box, LV_PART_MAIN);
-    lv_obj_add_style(arc, &styles.spinner_arc, LV_PART_INDICATOR);
-    lv_obj_add_style(arc, &styles.spinner_arc_on, (lv_style_selector_t)LV_PART_INDICATOR | LV_STATE_CHECKED);
+    lv_obj_add_style(arc, &styles->spinner_box, LV_PART_MAIN);
+    lv_obj_add_style(arc, &styles->spinner_arc, LV_PART_INDICATOR);
+    lv_obj_add_style(arc, &styles->spinner_arc_on, (lv_style_selector_t)LV_PART_INDICATOR | LV_STATE_CHECKED);
     lv_obj_add_state(arc, lv_obj_get_state(thumb)); /* born after the toggle's states were passed down */
     return arc;
 }
@@ -313,19 +294,19 @@ lv_obj_t * nn_toggle_create(lv_obj_t * parent)
     lv_obj_set_scrollable(root, false);
     lv_obj_set_overflow_visible(root, true);    /* the focus ring reaches past the hit area's sides */
     lv_obj_set_state_trickle(root, true);
-    lv_obj_add_style(root, &styles.root, LV_PART_MAIN);
+    lv_obj_add_style(root, &styles->root, LV_PART_MAIN);
 
     d->track = part_create(root);
-    lv_obj_add_style(d->track, &styles.track, LV_PART_MAIN);
-    lv_obj_add_style(d->track, &styles.track_on, LV_STATE_CHECKED);
-    lv_obj_add_style(d->track, &styles.track_pressed, LV_STATE_PRESSED);
-    lv_obj_add_style(d->track, &styles.track_on_pressed, (lv_style_selector_t)LV_STATE_PRESSED | LV_STATE_CHECKED);
-    lv_obj_add_style(d->track, &styles.track_focus, LV_STATE_FOCUS_KEY);
-    lv_obj_add_style(d->track, &styles.track_disabled, LV_STATE_DISABLED);
+    lv_obj_add_style(d->track, &styles->track, LV_PART_MAIN);
+    lv_obj_add_style(d->track, &styles->track_on, LV_STATE_CHECKED);
+    lv_obj_add_style(d->track, &styles->track_pressed, LV_STATE_PRESSED);
+    lv_obj_add_style(d->track, &styles->track_on_pressed, (lv_style_selector_t)LV_STATE_PRESSED | LV_STATE_CHECKED);
+    lv_obj_add_style(d->track, &styles->track_focus, LV_STATE_FOCUS_KEY);
+    lv_obj_add_style(d->track, &styles->track_disabled, LV_STATE_DISABLED);
 
     d->thumb = part_create(d->track);
-    lv_obj_add_style(d->thumb, &styles.thumb, LV_PART_MAIN);
-    lv_obj_add_style(d->thumb, &styles.thumb_on, LV_STATE_CHECKED);
+    lv_obj_add_style(d->thumb, &styles->thumb, LV_PART_MAIN);
+    lv_obj_add_style(d->thumb, &styles->thumb_on, LV_STATE_CHECKED);
 
     lv_obj_add_event_cb(root, toggle_event_cb, LV_EVENT_ALL | LV_EVENT_PREPROCESS, d);
     apply_hit_area(root);

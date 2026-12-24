@@ -230,6 +230,48 @@ The queue callbacks and clock are host functions. Keep the screen and HAL alive 
 
 The Assistant device profile uses English chrome with Vietnamese transcript bodies. Set the boot flag and server address before creation. An unconfigured boot sends SCAN immediately. Copy the complete v3 command in the callback. Resize queued reports and commands to their current C types and rebuild both sides. Supply clock validity and HAL time for local lunar computation. Send volume, brightness and mute reports for supported controls. Register the primary touch pointer on this display before polling. See the adapter contract for ownership and acknowledgement rules.
 
+### YouTube and TV
+
+Pass an `nn_media_config_t` as `config.media` to add both apps to the launcher. `load` asks for a catalog, `send` carries player intents, `image` looks up a decoded picture and `left` says that the app released all borrowed data. The table at the top of `nn_media_app.h` says for each call what it borrows and what releases it; a catalog that returns `false` releases nothing, and the TV state must be sent again after each show or adopt. Answer with `nn_media_app_catalog`, `nn_media_app_report` and `nn_media_app_image_ready`, always on the LVGL task. Decode pictures to `nn_media_app_image_size` so LVGL does not scale them. A report repeats the ID of the session and changes only what the engine confirmed.
+
+To draw controls over hardware video, create a second LVGL display with an ARGB8888 buffer, keep its screen transparent and give that screen to `nn_chat_app_set_plane` when video takes the panel. LVGL then renders the plane only when a control changes, and the buffering spinner turns in steps, about five redraws per second. `nn_player_lvgl_blocks` returns the areas to blend, including open quick controls. Call it with NULL before the plane goes away. Bind a pointer device to the plane's display for touch. Set `reduced_motion` when the CPU cannot scale a thumbnail to full screen at the display rate.
+
+For TV, report `nn_model_tv_state_t` with `nn_media_app_set_tv` (favourites, last channel, sleep timer) and answer `NN_MEDIA_SCHEDULE` with `nn_media_app_schedule`. Persist the first two and run the timer in the firmware; the UI keeps no copy. The assistant app feeds clock, network, volume, mute and brightness to the media app and serves those intents through the usual commands, so `send` does not see them. Set `video_brightness` only when the panel can dim video; without it More has no brightness row. Handle `NN_MEDIA_TUNE`, `NN_MEDIA_LAST_CHANNEL` and `NN_MEDIA_CHANNEL_STEP` in every state of a session, the error state included. Offer a fresh TV catalog about once a minute, also while TV plays: the same channels update in place. While `nn_media_app_info().drawer` is set, `first_visible` is the first row of the drawer, so load the logos from there.
+
+For YouTube, set `load_topic` for the topic chips and `watched` for the bar on the cards, and name the topics with `nn_media_app_set_topics`. The host owns the queue, autoplay, resume positions and all timing. When it starts another video, call `nn_media_app_switch` first and report the new id after it. Tell the player about the queue with `nn_media_app_set_video`, answer `NN_MEDIA_NEXT_LIST` with `nn_media_app_next`, and decode row pictures to `nn_media_app_row_image_size` (128 × 72). `nn_media_app_notice` shows one notice; call it once a second to count down. While the next video counts down, report the old one as paused at its end, because ENDED closes the player. `NN_MEDIA_VIDEO_STEP`, `NN_MEDIA_PLAY`, `NN_MEDIA_AUTOPLAY`, `NN_MEDIA_CANCEL_NEXT` and `NN_MEDIA_STILL_WATCHING` are requests; the player shows only what is reported.
+
+Reports may come at any time, also while a finger is down. The UI holds a rebuild of the controls back until the release, for at most 5 seconds. Lists are taken over at once, and the pressed card stays; a tap on a drawer row that got another item meanwhile chooses nothing. The alarm banner and the player repaint by themselves after the release. Call `nn_chat_app_poll` often (every 50 ms or so): the held screen is painted there. Keep the pointer device of a hidden display released, because every pressed pointer counts.
+
+Media text uses faces that ship with the component, so the sizes of Montserrat that the firmware enables no longer change it. They need about 36 KiB more flash than before. A build that only uses the 4.3-inch profile can define `NN_CONTENT_FONT_16=0` and save about 17 KiB.
+
+### Caro
+
+Pass an `nn_caro_config_t` as `config.caro` to add Caro to the launcher. With your own `apps` list, add `NN_CHAT_APP_GAMES` to it. The firmware owns the rules, the opponent, the score and their storage. The UI sends intents and shows the last state it was given. `nn_chat_app_caro` returns the app for `nn_caro_app_set_state`.
+
+`send` runs on the LVGL task, so queue the work for the task that thinks. Answer `NN_CARO_OPENED` with the saved or a new game, and every `NN_CARO_PLACE` with a state, also when the move is refused, because the board takes no other move until then. Send THINKING with the player's piece on the board first and the answer of the machine as the next state. A new game asks for confirmation in the UI when it would throw a running one away. `NN_CARO_CLOSED` also comes when a conversation takes the display: keep the game and stop thinking or finish the move, as you like. States that arrive while the screen is hidden are kept.
+
+The screen exists only while it is visible. The texts follow `nn_caro_config_t.vi`, and Vietnamese needs no fonts from the firmware. The launcher keeps the language of the assistant.
+
+### Game
+
+Pass an `nn_chat_game_config_t` as `config.game` for a game that the firmware runs beside LVGL on an 800 × 480 panel. With your own `apps` list, add `NN_CHAT_APP_GAME` to it. The tile stays hidden until `nn_chat_app_set_game_available(app, true)`. `vi` chooses the language of the keys and messages, also in builds where the launcher is English. The pictures of the keys need `CONFIG_LV_USE_SNAPSHOT=y` and rows without padding (`LV_DRAW_BUF_STRIDE_ALIGN` 1, the default).
+
+All of this runs on the LVGL task:
+
+1. A tap on the tile calls `open`. Check first whether the game can start: memory, file, update or restart in progress, video. If not, call `nn_chat_app_game_failed` with the reason. The display stays as it is and shows one message. A second tap may come while you prepare; ignore it.
+2. `nn_chat_app_game_show` covers the display at once. False means that nothing changed: then free your memory and report a reason. It is also false when LVGL has no free block of 16 KB, although the screen takes less.
+3. `nn_chat_app_game_keys` gives the draw and touch areas. For each key and look call `nn_chat_app_game_picture`. A picture has width × height × 2 bytes of its draw area. Eight keys released and pressed and the hold hint of EXIT need 237,056 bytes together. The released picture equals what is on the screen.
+4. Refresh the display once, for example with `lv_refr_now`, and stop LVGL. Now the draw memory is yours.
+5. While the game runs, `nn_chat_app_poll` and `nn_chat_app_event` may go on. They draw nothing and start no idle time.
+6. A finger presses every key whose touch area holds it. In a corner of the direction pad these are two. The host holds EXIT: after a short tap it shows `NN_GAME_LOOK_HOLD` for a moment, and after a second it leaves.
+7. Give the draw memory back, let LVGL run and call `nn_chat_app_game_hide`. The next poll and refresh redraw Home as a whole. If the game ended by itself, call `nn_chat_app_game_failed` with `NN_CHAT_GAME_STOPPED` instead: it hides the screen too. A finger that is still down, as after holding EXIT, presses nothing until it is lifted.
+
+The user sees nothing but the game while it runs, so the host watches for what else needs the display. After every event that you pass on, and before you raise a video:
+
+- **A conversation or a system operation** (activation, update): `nn_chat_active(nn_chat_app_state(app))` is true, or `nn_chat_app_state(app)->operation` is not zero. Leave the game as in step 7. Hide then shows the conversation or the operation instead of Home.
+- **A cast, a video or a Caro session** that starts elsewhere: leave the game first, and raise the session after `nn_chat_app_game_hide`. Hide closes a session that is already up.
+- **Another LVGL screen:** leave the game before you load one or delete the assistant screen. Only the host does this, so there is no callback. If it happens anyway, the game screen is gone at once and `nn_chat_app_game_keys` returns NULL. Stop the game then. Hide does nothing any more, but it is safe while the assistant exists.
+
 Native review frames are under ui-embedded/sim/out/4in3 with locale and theme suffixes. Use the [Gate 2 frame index](../design/screens/review/t16/lvgl.md) to compare the two Home pages, controls, Apps, Chat, Settings and setup. The browser preview simulates touch input with local data. Use the native wifi-* frames for keyboard, connection and retry review.
 
 ## 6. Run it on the PC first

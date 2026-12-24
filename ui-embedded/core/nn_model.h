@@ -1,5 +1,5 @@
 /* Generated from design/contracts/panel-data.schema.json by tools/contracts/check.mjs.
- * Schema SHA-256: 06825d17db97e72a3cc4fa97dc0e1e67c6241167adf63798f8b4c51129cc791f
+ * Schema SHA-256: c0ae920a7613bcecda03f30ad51312c68b69c96ec46e5607101f448cca39ee78
  * Text and array storage are borrowed. Optional fields are read only when has_* is true.
  * Adapters enforce schema bounds and cross-field rules before handing records to consumers. */
 #ifndef NN_MODEL_H
@@ -223,6 +223,10 @@ typedef struct {
     nn_model_image_handle_t logo;
     bool has_now;
     const char *now;
+    bool has_now_start_s;
+    uint64_t now_start_s;
+    bool has_now_end_s;
+    uint64_t now_end_s;
 } nn_model_channel_t;
 
 typedef struct {
@@ -300,5 +304,172 @@ typedef struct {
 typedef struct {
     const char *type;
 } nn_model_media_retry_t;
+
+typedef struct {
+    const char *title;
+    uint64_t start_s;
+    bool has_end_s;
+    uint64_t end_s;
+} nn_model_tv_programme_t;
+
+typedef struct {
+    const char *id;
+    const nn_model_tv_programme_t *items;
+    size_t items_count;
+} nn_model_tv_schedule_t;
+
+typedef struct {
+    const char *const *favorites;
+    size_t favorites_count;
+    bool has_last_id;
+    const char *last_id;
+    uint64_t sleep_minutes;
+    bool has_sleep_end_s;
+    uint64_t sleep_end_s;
+} nn_model_tv_state_t;
+
+typedef struct {
+    bool ready;
+    uint64_t value;
+    uint64_t min;
+    uint64_t max;
+    uint64_t step;
+    bool pending;
+} nn_model_media_level_t;
+
+typedef struct {
+    bool has_now_s;
+    uint64_t now_s;
+    int64_t utc_offset_minutes;
+    bool online;
+    nn_model_media_level_t volume;
+    bool muted;
+    nn_model_media_level_t brightness;
+} nn_model_media_device_t;
+
+#define NN_MODEL_MEDIA_TUNE_TYPE "MEDIA_TUNE"
+typedef struct {
+    const char *type;
+    const char *id;
+} nn_model_media_tune_t;
+
+#define NN_MODEL_MEDIA_LAST_CHANNEL_TYPE "MEDIA_LAST_CHANNEL"
+typedef struct {
+    const char *type;
+    const char *id;
+} nn_model_media_last_channel_t;
+
+#define NN_MODEL_MEDIA_FAVORITE_TYPE "MEDIA_FAVORITE"
+typedef struct {
+    const char *type;
+    const char *id;
+    bool favorite;
+} nn_model_media_favorite_t;
+
+#define NN_MODEL_MEDIA_VOLUME_TYPE "MEDIA_VOLUME"
+typedef struct {
+    const char *type;
+    uint64_t value;
+} nn_model_media_volume_t;
+
+#define NN_MODEL_MEDIA_MUTE_TYPE "MEDIA_MUTE"
+typedef struct {
+    const char *type;
+    bool muted;
+} nn_model_media_mute_t;
+
+#define NN_MODEL_MEDIA_BRIGHTNESS_TYPE "MEDIA_BRIGHTNESS"
+typedef struct {
+    const char *type;
+    uint64_t value;
+} nn_model_media_brightness_t;
+
+#define NN_MODEL_MEDIA_SLEEP_TYPE "MEDIA_SLEEP"
+typedef struct {
+    const char *type;
+    uint64_t minutes;
+} nn_model_media_sleep_t;
+
+#define NN_MODEL_MEDIA_SCHEDULE_TYPE "MEDIA_SCHEDULE"
+typedef struct {
+    const char *type;
+    const char *id;
+} nn_model_media_schedule_t;
+
+#define NN_MODEL_MEDIA_QUICK_CONTROLS_TYPE "MEDIA_QUICK_CONTROLS"
+typedef struct {
+    const char *type;
+} nn_model_media_quick_controls_t;
+
+typedef struct {
+    const char *id;
+    const char *title;
+} nn_model_video_topic_t;
+
+typedef struct {
+    const nn_model_video_topic_t *topics;
+    size_t topics_count;
+} nn_model_video_topics_t;
+
+typedef struct {
+    bool autoplay;
+    bool previous;
+    bool next;
+} nn_model_video_state_t;
+
+typedef enum {
+    NN_MODEL_MEDIA_NOTICE_KIND_NONE,
+    NN_MODEL_MEDIA_NOTICE_KIND_RESUMED,
+    NN_MODEL_MEDIA_NOTICE_KIND_NEXT,
+    NN_MODEL_MEDIA_NOTICE_KIND_STILL_WATCHING,
+} nn_model_media_notice_kind_t;
+
+typedef struct {
+    nn_model_media_notice_kind_t kind;
+    bool has_title;
+    const char *title;
+    uint64_t position_ms;
+    uint64_t seconds;
+} nn_model_media_notice_t;
+
+#define NN_MODEL_MEDIA_TOPIC_TYPE "MEDIA_TOPIC"
+typedef struct {
+    const char *type;
+    const char *topic;
+} nn_model_media_topic_t;
+
+#define NN_MODEL_MEDIA_VIDEO_STEP_TYPE "MEDIA_VIDEO_STEP"
+typedef struct {
+    const char *type;
+    int64_t step;
+} nn_model_media_video_step_t;
+
+#define NN_MODEL_MEDIA_PLAY_TYPE "MEDIA_PLAY"
+typedef struct {
+    const char *type;
+    const char *id;
+} nn_model_media_play_t;
+
+#define NN_MODEL_MEDIA_NEXT_LIST_TYPE "MEDIA_NEXT_LIST"
+typedef struct {
+    const char *type;
+    const char *id;
+} nn_model_media_next_list_t;
+
+#define NN_MODEL_MEDIA_AUTOPLAY_TYPE "MEDIA_AUTOPLAY"
+typedef struct {
+    const char *type;
+    bool on;
+} nn_model_media_autoplay_t;
+
+#define NN_MODEL_MEDIA_CANCEL_NEXT_TYPE "MEDIA_CANCEL_NEXT"
+typedef struct {
+    const char *type;
+} nn_model_media_cancel_next_t;
+
+#define NN_MODEL_MEDIA_STILL_WATCHING_TYPE "MEDIA_STILL_WATCHING"
+typedef struct {
+    const char *type;
+} nn_model_media_still_watching_t;
 
 #endif /* NN_MODEL_H */

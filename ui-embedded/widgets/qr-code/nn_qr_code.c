@@ -6,11 +6,10 @@
 #include <string.h>
 
 enum { ROOT, PLATE, CAPTION, META, COUNT };
-static lv_style_t st[COUNT];
-static bool ready;
+static lv_style_t *st;
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, COUNT, &ready);
+    if (!nn_style_array(&st, COUNT)) return;
     lv_style_set_pad_row(st + ROOT, t->qr_code_gap);
     lv_style_set_text_align(st + ROOT, LV_TEXT_ALIGN_CENTER);
     lv_style_set_width(st + PLATE, nn_square_width(t, t->qr_code_size));

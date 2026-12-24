@@ -24,6 +24,26 @@
       },
       "hit-area": {
         "$value": "{hit-area.min}"
+      },
+      "track-bg": {
+        "$value": "{bg.surface-3}"
+      },
+      "track-fill": {
+        "$value": "{accent.text}"
+      },
+      "track-height": {
+        "$value": "{space.2xs}"
+      },
+      "row": {
+        "height": {
+          "$value": "{layout.media-row}"
+        },
+        "image-height": {
+          "$value": "{layout.media-thumb}"
+        },
+        "image-radius": {
+          "$value": "{radius.sm}"
+        }
       }
     }
   }

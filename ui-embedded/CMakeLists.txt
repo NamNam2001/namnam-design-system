@@ -11,11 +11,31 @@ get_filename_component(NN_TOKENS_DIR ${NN_UI_ROOT}/../build/embedded ABSOLUTE)
 file(GLOB NN_TOKEN_TABLES ${NN_TOKENS_DIR}/nn_tokens_*.c)
 
 set(NN_UI_SOURCES
+    ${NN_UI_ROOT}/widgets/nn_content_font.c
+    ${NN_UI_ROOT}/widgets/nn_font_content_16.c
+    ${NN_UI_ROOT}/widgets/nn_font_content_18.c
+    ${NN_UI_ROOT}/widgets/nn_font_content_28.c
     ${NN_UI_ROOT}/widgets/nn_media_card.c
     ${NN_UI_ROOT}/widgets/video-card/nn_video_card.c
+    ${NN_UI_ROOT}/widgets/video-card/nn_video_row.c
     ${NN_UI_ROOT}/widgets/channel-tile/nn_channel_tile.c
+    ${NN_UI_ROOT}/widgets/chips/nn_chips.c
+    ${NN_UI_ROOT}/widgets/media-action/nn_media_action.c
+    ${NN_UI_ROOT}/widgets/caro-board/nn_caro_board.c
+    ${NN_UI_ROOT}/widgets/nn_font_media_28.c
+    ${NN_UI_ROOT}/widgets/nn_font_media_fill_20.c
+    ${NN_UI_ROOT}/widgets/nn_font_media_fill_28.c
+    ${NN_UI_ROOT}/widgets/nn_font_media_fill_40.c
     ${NN_UI_ROOT}/modules/player/nn_player.c
     ${NN_UI_ROOT}/modules/player/nn_player_lvgl.c
+    ${NN_UI_ROOT}/modules/player/nn_player_tv.c
+    ${NN_UI_ROOT}/modules/player/nn_player_popover.c
+    ${NN_UI_ROOT}/modules/player/nn_player_video.c
+    ${NN_UI_ROOT}/modules/player/nn_channel_drawer.c
+    ${NN_UI_ROOT}/modules/player/nn_tv_guide.c
+    ${NN_UI_ROOT}/modules/player/nn_tv_parts.c
+    ${NN_UI_ROOT}/modules/caro/nn_caro_aim.c
+    ${NN_UI_ROOT}/app/nn_app_header.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chatbot.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chat_calendar.c
     ${NN_UI_ROOT}/modules/chatbot/nn_chat_gesture.c
@@ -23,11 +43,17 @@ set(NN_UI_SOURCES
     ${NN_UI_ROOT}/core/nn_ui.c
     ${NN_UI_ROOT}/core/nn_font_clock_88.c
     ${NN_UI_ROOT}/core/nn_audit.c
+    ${NN_UI_ROOT}/core/nn_press.c
     ${NN_UI_ROOT}/app/nn_hal_lvgl.c
     ${NN_UI_ROOT}/app/nn_chat_app.c
     ${NN_UI_ROOT}/app/nn_media_app.c
+    ${NN_UI_ROOT}/app/nn_caro_app.c
+    ${NN_UI_ROOT}/app/nn_chat_game.c
+    ${NN_UI_ROOT}/app/nn_game_pad.c
+    ${NN_UI_ROOT}/app/nn_content_words.c
     ${NN_UI_ROOT}/app/nn_chat_desk.c
     ${NN_UI_ROOT}/app/nn_font_desk_24.c
+    ${NN_UI_ROOT}/app/nn_font_game_44.c
     ${NN_UI_ROOT}/app/nn_font_chat_stop_24.c
     ${NN_UI_ROOT}/app/nn_font_lunar_vi_16.c
     ${NN_UI_ROOT}/app/nn_font_network_28.c
@@ -85,7 +111,11 @@ set(NN_UI_INCLUDES
     ${NN_UI_ROOT}/widgets
     ${NN_UI_ROOT}/widgets/video-card
     ${NN_UI_ROOT}/widgets/channel-tile
+    ${NN_UI_ROOT}/widgets/chips
+    ${NN_UI_ROOT}/widgets/media-action
     ${NN_UI_ROOT}/modules/player
+    ${NN_UI_ROOT}/widgets/caro-board
+    ${NN_UI_ROOT}/modules/caro
     ${NN_UI_ROOT}/modules/chatbot
     ${NN_UI_ROOT}/core
     ${NN_UI_ROOT}/app

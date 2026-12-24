@@ -1,14 +1,20 @@
 #include "nn_chat_keyboard.h"
+#include "nn_content_font.h"
 #include "nn_parts.h"
 #include <string.h>
 
 enum { FIELD, TEXT, CURSOR, BOARD, KEY, PRESS, FOCUS, DISABLED, STYLES };
-static lv_style_t st[STYLES];
-static bool ready;
+static lv_style_t *st;
+
+/* Centers one line of this font in the field. */
+static int32_t field_inset(const nn_tokens_t *t, const lv_font_t *font)
+{
+    return (t->input_height - lv_font_get_line_height(font)) / 2 - t->stroke_border;
+}
 
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, STYLES, &ready);
+    if (!nn_style_array(&st, STYLES)) return;
     nn_surface(st + FIELD, t->input_bg, t->input_radius);
     lv_style_set_border_width(st + FIELD, t->stroke_border);
     lv_style_set_border_color(st + FIELD, nn_color(t->input_border));
@@ -16,8 +22,7 @@ static void styles(const nn_tokens_t *t)
     lv_style_set_text_color(st + TEXT, nn_color(t->input_fg));
     lv_style_set_text_font(st + TEXT, font);
     lv_style_set_pad_hor(st + FIELD, t->input_padding_x);
-    int32_t inset = (t->input_height - lv_font_get_line_height(font)) / 2 - t->stroke_border;
-    lv_style_set_pad_ver(st + TEXT, inset);
+    lv_style_set_pad_ver(st + TEXT, field_inset(t, font));
     lv_style_set_pad_right(st + TEXT, t->stroke_focus);
     lv_style_set_border_side(st + CURSOR, LV_BORDER_SIDE_LEFT);
     lv_style_set_border_width(st + CURSOR, t->stroke_focus);
@@ -61,6 +66,14 @@ lv_obj_t *nn_chat_keyboard_field(lv_obj_t *parent, const char *initial, unsigned
     lv_textarea_set_text(field, initial);
     lv_obj_set_scrollbar_mode(field, LV_SCROLLBAR_MODE_OFF);
     return field;
+}
+
+void nn_chat_keyboard_field_content(lv_obj_t *field)
+{
+    const nn_tokens_t *t = nn_ui_tokens();
+    const lv_font_t *font = nn_content_font(t->input_font_size, t->font_weight_regular);
+    lv_obj_set_style_text_font(field, font, 0);
+    lv_obj_set_style_pad_ver(field, field_inset(t, font), 0);
 }
 
 #define END_ROW "\n"

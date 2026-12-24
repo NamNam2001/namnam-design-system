@@ -21,6 +21,7 @@
 #include "nn_toggle.h"
 #include "nn_channel_tile.h"
 #include "nn_video_card.h"
+#include "../widgets/nn_media_card.h"
 #include "nn_ui.h"
 #include "sim_png.h"
 
@@ -1062,6 +1063,9 @@ static void dialog_write(writer_t * w, const case_t * c)
 #include "nn_empty_state.h"
 #include "nn_segmented.h"
 #include "nn_bubble.h"
+#include "nn_chips.h"
+#include "nn_media_action.h"
+#include "nn_caro_board.h"
 
 static size_t chat_cases(case_t *cases)
 {
@@ -1128,38 +1132,139 @@ static size_t media_cases(case_t *cases)
     return 2;
 }
 
+static size_t tile_cases(case_t *cases)
+{
+    for (int i = 0; i < 4; i++) cases[i] = (case_t){ .value = i };
+    return 4;
+}
+
+/* channel-tile: a card, the current card, a row and the current row. video-card: a card, a live one, a partly watched one
+ * and a row. media-action: with a word, open, and the two round ones. chips: the second is selected in the last case. */
 static lv_obj_t *media_part(lv_obj_t *screen, const case_t *c)
 {
-    if(strcmp(c->title, "video-card") == 0) {
+    enum { WIDTH = 240 };
+    if (!strcmp(c->title, "video-card")) {
+        if (c->value == 3) {
+            lv_obj_t *row = nn_video_card_row_create(screen);
+            lv_obj_set_width(row, WIDTH);
+            nn_video_card_row_set(row, "Morning walk", "3:15");
+            return row;
+        }
         nn_model_video_item_t video = {
-            .title = "Morning walk", .channel = "NamNam", .has_duration_s = c->value == 0,
+            .title = "Morning walk", .channel = "NamNam", .has_duration_s = c->value != 1,
             .duration_s = 195, .live = c->value == 1,
         };
-        return nn_video_card_create(screen, 240, &video, NULL, false);
+        lv_obj_t *card = nn_video_card_create(screen, WIDTH, &video, NULL, false);
+        if (c->value == 2) nn_media_card_set_progress(card, 40);
+        return card;
     }
-    nn_model_channel_t channel = { .name = "Regional TV", .number = 3, .has_now = true, .now = "Morning news" };
-    return nn_channel_tile_create(screen, 240, &channel, NULL, c->value == 1, false);
+    if (!strcmp(c->title, "media-action")) {
+        if (c->value > 1) return nn_media_action_create_round(screen, u8"\ue034", c->value == 3);
+        lv_obj_t *action = nn_media_action_create(screen, u8"\ue896", c->value ? NULL : "Channels");
+        if (c->value) lv_obj_set_state(action, LV_STATE_CHECKED, true);
+        return action;
+    }
+    if (!strcmp(c->title, "chips")) {
+        lv_obj_t *chips = nn_chips_create(screen);
+        lv_obj_set_width(chips, WIDTH);
+        nn_chips_add(chips, "All", false);
+        nn_chips_add(chips, "Saved", true);
+        nn_chips_select(chips, (size_t)c->value);
+        return chips;
+    }
+    lv_obj_t *tile = nn_channel_tile_create(screen, c->value < 2 ? NN_CHANNEL_TILE_LAYOUT_CARD : NN_CHANNEL_TILE_LAYOUT_ROW);
+    lv_obj_set_width(tile, WIDTH);
+    nn_channel_tile_set(tile, &(nn_channel_tile_content_t){ .name = "Regional", .number = 3, .meta = "Morning news",
+        .progress = c->value == 1 ? 40 : -1, .favorite = c->value == 1, .current = c->value % 2 == 1 });
+    return tile;
 }
 
 static void media_write(writer_t *w, const case_t *c)
 {
-    lv_obj_t *plate = lv_obj_get_child(c->obj, 0);
+    const bool tile = !strcmp(c->title, "channel-tile"), chips = !strcmp(c->title, "chips");
+    const bool action = !strcmp(c->title, "media-action"), video = !strcmp(c->title, "video-card");
+    const bool row = video && c->value == 3, round = action && c->value > 1;
+    lv_area_t a;
     fprintf(w->f, "\"props\": { \"index\": %d }, \"parts\": {", (int)c->value);
     w->first = true;
-    part_measure(w, "root", c->obj, MEASURE_ALL | MEASURE_SKIP_HEIGHT);
-    part(w, "plate", plate, true);
+    part_measure(w, "root", c->obj, action && !round ? MEASURE_ALL & ~(unsigned)MEASURE_W :
+                 tile || chips || row || round ? MEASURE_ALL : MEASURE_ALL | MEASURE_SKIP_HEIGHT);
+    lv_obj_t *plate = chips ? lv_obj_get_child(lv_obj_get_child(c->obj, 0), 0) :
+        tile ? nn_channel_tile_image(c->obj) : lv_obj_get_child(c->obj, 0);
+    if (!action) part(w, "plate", plate, !chips);
     fprintf(w->f, "}, \"samples\": {");
     w->first = true;
-    lv_area_t a;
     lv_obj_get_coords(plate, &a);
-    sample(w, "image surface", true, a.x1 + 12, a.y1 + 12);
-    sample(w, "body surface", true, a.x1 + 4, a.y2 + 5);
+    if (!action) sample(w, "image surface", true, a.x1 + (tile ? 5 : 12), (a.y1 + a.y2) / 2);
+    if (video) sample(w, "watched", c->value == 2, a.x1 + 20, a.y2 - 1);
+    if (video) sample(w, "not watched", c->value == 2, a.x2 - 20, a.y2 - 1);
+    if (tile) sample(w, "body surface", true, a.x1 - 4, (a.y1 + a.y2) / 2);
+    else if (row) sample(w, "body surface", true, a.x2 + 4, (a.y1 + a.y2) / 2);
+    else if (!chips && !action) sample(w, "body surface", true, a.x1 + 4, a.y2 + 5);
+    lv_obj_get_coords(c->obj, &a);
+    /* Beside the glyph, which the web draws as a word while its icon font loads. */
+    if (action) sample(w, "surface", true, round ? (a.x1 + a.x2) / 2 : a.x1 + 5, round ? a.y1 + 5 : (a.y1 + a.y2) / 2);
+    fprintf(w->f, "}, \"inks\": {}");
+}
+
+static size_t one_case(case_t *cases)
+{
+    cases[0] = (case_t){ 0 };
+    return 1;
+}
+
+/* One board with everything a cell can show. */
+enum { BOARD_X = NN_CARO_CELL(2, 2), BOARD_O = NN_CARO_CELL(2, 5), BOARD_LAST = NN_CARO_CELL(5, 5), BOARD_WIN = NN_CARO_CELL(8, 3),
+       BOARD_AIM = NN_CARO_CELL(10, 9) };
+
+static lv_obj_t *board_create(lv_obj_t *screen, const case_t *c)
+{
+    LV_UNUSED(c);
+    nn_caro_state_t state = { .phase = NN_CARO_YOUR_TURN, .last = BOARD_LAST, .line = { BOARD_WIN }, .line_count = 1 };
+    state.cells[BOARD_X] = state.cells[BOARD_WIN] = NN_CARO_X;
+    state.cells[BOARD_O] = state.cells[BOARD_LAST] = NN_CARO_O;
+    lv_obj_t *board = nn_caro_board_create(screen);
+    nn_caro_board_set(board, &state);
+    nn_caro_board_aim(board, BOARD_AIM);
+    return board;
+}
+
+static void board_write(writer_t *w, const case_t *c)
+{
+    const nn_tokens_t *t = nn_ui_tokens();
+    lv_area_t a;
+    lv_obj_get_coords(c->obj, &a);
+    const int32_t pitch = t->caro_board_cell, middle = (pitch + t->caro_board_grid_width) / 2;
+    const int32_t inset = t->caro_board_piece_inset;
+    const struct {
+        const char *name;
+        int32_t cell, x, y;
+    } spots[] = {
+        { "board", 0, 5, 5 }, { "grid", 0, 0, 9 }, { "right edge", 14, pitch, 9 },
+        { "x", BOARD_X, middle, middle }, { "o", BOARD_O, inset + 1, middle }, { "inside o", BOARD_O, middle, middle },
+        { "last border", BOARD_LAST, t->caro_board_grid_width, middle }, { "last surface", BOARD_LAST, middle, middle },
+        { "win surface", BOARD_WIN, middle, 3 }, { "win piece", BOARD_WIN, middle, middle },
+        { "aim border", BOARD_AIM, 1, middle }, { "aim surface", BOARD_AIM, middle, 5 },
+        { "aim row", BOARD_AIM - 4, 6, middle }, { "aim column", BOARD_AIM - 2 * NN_CARO_SIZE, middle, 6 },
+    };
+    fprintf(w->f, "\"props\": { \"x\": %d, \"o\": %d, \"last\": %d, \"win\": %d, \"aim\": %d }, \"parts\": {",
+            BOARD_X, BOARD_O, BOARD_LAST, BOARD_WIN, BOARD_AIM);
+    w->first = true;
+    part(w, "root", c->obj, true);
+    fprintf(w->f, "}, \"samples\": {");
+    w->first = true;
+    for (size_t i = 0; i < sizeof(spots) / sizeof(*spots); i++)
+        sample(w, spots[i].name, true, a.x1 + spots[i].cell % NN_CARO_SIZE * pitch + spots[i].x,
+               a.y1 + spots[i].cell / NN_CARO_SIZE * pitch + spots[i].y);
     fprintf(w->f, "}, \"inks\": {}");
 }
 
 static const widget_t widgets[] = {
-    { "video-card", media_cases, media_part, media_write, 270, 220, 2, true },
-    { "channel-tile", media_cases, media_part, media_write, 270, 220, 2, true },
+    { "caro-board", one_case, board_create, board_write, 0, 0, 1, true },
+    { "video-card", tile_cases, media_part, media_write, 270, 220, 2, true },
+    { "channel-tile", tile_cases, media_part, media_write, 270, 130, 2, true },
+    { "chips", media_cases, media_part, media_write, 270, 100, 2, true },
+    { "media-action", tile_cases, media_part, media_write, 270, 100, 2, true },
     { "bubble", chat_cases, chat_part, chat_write, 370, 135, 2, true },
     { "progress", chat_cases, chat_part, chat_write, 370, 100, 2, true },
     { "empty-state", chat_cases, chat_part, chat_write, 370, 220, 2, true },

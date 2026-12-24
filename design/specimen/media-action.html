@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>MediaAction · NamNam</title>
+  <link rel="stylesheet" href="../../build/web/tokens.css">
+  <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="components/base.css">
+  <link rel="stylesheet" href="components/media-action.css">
+  <script src="../../build/web/tokens.js"></script>
+  <script src="specimen.js"></script>
+  <script src="components/widgets.js"></script>
+</head>
+<body>
+  <header class="ds-header">
+    <h1 class="ds-header__title">MediaAction <nav id="ds-nav" aria-label="Specimens"></nav></h1>
+    <div id="ds-toolbar"></div>
+  </header>
+  <main class="ds-main">
+    <section class="ds-section">
+      <div class="ds-grid" id="samples"></div>
+      <div id="tokens"></div>
+    </section>
+  </main>
+  <script>
+    for (const expanded of [false, true]) for (const state of ['default', 'hover', 'pressed', 'focused', 'disabled']) {
+      const plate = DS.el('div', { style: 'background: var(--nn-bg-scrim)' });
+      plate.append(
+        NN.mediaAction({ glyph: 'list', label: NN.t('media.channels'), expanded, state }));
+      document.getElementById('samples').append(plate);
+    }
+    for (const favorite of [false, true]) {
+      const plate = DS.el('div', { style: 'background: var(--nn-bg-scrim)' });
+      plate.append(NN.mediaAction({ glyph: 'star', ariaLabel: NN.t('media.favorite'), favorite }));
+      document.getElementById('samples').append(plate);
+    }
+    for (const on of [false, true]) {
+      const plate = DS.el('div', { style: 'background: var(--nn-bg-scrim)' });
+      plate.append(NN.mediaAction({ glyph: 'autoplay', label: NN.t('media.autoplay'), on }));
+      document.getElementById('samples').append(plate);
+    }
+    for (const state of ['default', 'hover', 'pressed', 'focused', 'disabled']) {
+      const plate = DS.el('div', { style: 'display: flex; align-items: center; gap: var(--nn-space-md); padding: var(--nn-space-sm); background: var(--nn-bg-surface-3)' });
+      plate.append(NN.mediaAction({ glyph: 'replay_10', ariaLabel: NN.t('media.rewind'), shape: 'round', state }),
+        NN.mediaAction({ glyph: 'pause', ariaLabel: NN.t('media.pause'), shape: 'round-lg', state }));
+      document.getElementById('samples').append(plate);
+    }
+    document.getElementById('tokens').append(DS.tokenTable('component.media-action'));
+  </script>
+</body>
+</html>

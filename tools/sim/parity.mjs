@@ -111,15 +111,39 @@ function parseCss(color) {
  * the block itself). The case lists come from the simulator (ui-embedded/sim/sim_parity.c).
  */
 const WIDGETS = {
+  'caro-board': {
+    page: 'caro-board.html',
+    create: ({ x, o, last, win, aim }) => {
+      const cells = Array(225).fill(null);
+      cells[x] = cells[win] = 'x';
+      cells[o] = cells[last] = 'o';
+      return NN.caroBoard({ cells, last, line: [win], aim });
+    },
+    parts: { root: '' },
+  },
   'video-card': {
     page: 'video-card.html', stretch: true,
-    create: ({ index }) => NN.videoCard({ title: 'Morning walk', channel: 'NamNam', duration_s: 195, live: index === 1 }),
+    create: ({ index }) => NN.videoCard({ title: 'Morning walk', channel: 'NamNam', duration_s: 195, live: index === 1,
+      watched: index === 2 ? 40 : 0, layout: index === 3 ? 'row' : 'card' }),
     parts: { root: '', plate: '.nn-video-card__image' },
   },
   'channel-tile': {
     page: 'channel-tile.html', stretch: true,
-    create: ({ index }) => NN.channelTile({ name: 'Regional TV', number: 3, now: 'Morning news', last: index === 1 }),
+    create: ({ index }) => NN.channelTile({ name: 'Regional', number: 3, meta: 'Morning news',
+      layout: index < 2 ? 'card' : 'row', progress: index === 1 ? 40 : null, favorite: index === 1, current: index % 2 === 1 }),
     parts: { root: '', plate: '.nn-channel-tile__image' },
+  },
+  chips: {
+    page: 'chips.html', stretch: true,
+    create: ({ index }) => NN.chips({ value: index, options: [{ label: 'All', value: 0 }, { label: 'Saved', value: 1, icon: 'star' }] }),
+    parts: { root: '', plate: '.nn-chips__pill' },
+  },
+  'media-action': {
+    page: 'media-action.html',
+    create: ({ index }) => NN.mediaAction(index > 1 ? { glyph: 'pause', ariaLabel: 'Pause', shape: index === 3 ? 'round-lg' : 'round' }
+      : index ? { glyph: 'list', ariaLabel: 'Channels', expanded: true }
+      : { glyph: 'list', label: 'Channels' }),
+    parts: { root: '' },
   },
   bubble: {
     page: 'bubble.html', stretch: true,
@@ -357,7 +381,7 @@ const runs = [
 ];
 const files = runs.flatMap((run) => existsSync(run.dir) ? readdirSync(run.dir)
   .filter((file) => /^parity-[a-z-]+-(dark|light)\.json$/.test(file)).sort().map((file) => ({ ...run, file })) : []);
-const compactWidgets = ['video-card', 'channel-tile', 'bubble', 'progress', 'empty-state', 'segmented', 'spinner', 'qr-code', 'badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
+const compactWidgets = ['caro-board', 'video-card', 'channel-tile', 'chips', 'media-action', 'bubble', 'progress', 'empty-state', 'segmented', 'spinner', 'qr-code', 'badge', 'status-dot', 'status-bar', 'nav-rail', 'banner', 'toast', 'dialog'];
 const missing = runs.flatMap(({ dir, platform }) => compactWidgets.flatMap((widget) => ['light', 'dark']
   .filter((theme) => !existsSync(join(dir, `parity-${widget}-${theme}.json`)))
   .map((theme) => `${platform}/${widget}-${theme}`)));

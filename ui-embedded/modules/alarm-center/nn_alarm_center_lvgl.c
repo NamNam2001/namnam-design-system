@@ -98,13 +98,34 @@ static void render_dialog(nn_alarm_renderer_t *ui, nn_alarm_view_t view, bool vi
     track(&ui->dialog, nn_dialog_create(ui->slots.owner, NULL, &config));
 }
 
+static void forget_banner(lv_event_t *event)
+{
+    nn_alarm_renderer_t *ui = lv_event_get_user_data(event);
+    ui->banner = NULL;
+    if(ui->banner_late) lv_timer_delete(ui->banner_late);
+    ui->banner_late = NULL;
+}
+
+static void retry_banner(lv_timer_t *timer);
+
+/* True: a finger is down, and the timer paints the banner after the release. It does not wait for another render. */
+static bool postpone_banner(nn_alarm_renderer_t *ui)
+{
+    if(!ui->banner_late) ui->hold = (nn_press_hold_t){0}; /* Nobody watched the finger since the last wait. */
+    if(!nn_press_hold(&ui->hold)) return false;
+    if(!ui->banner_late) ui->banner_late = lv_timer_create(retry_banner, LV_DEF_REFR_PERIOD, ui);
+    return ui->banner_late != NULL;
+}
+
 static void render_banner(nn_alarm_renderer_t *ui, nn_alarm_view_t view, bool vi, bool refresh)
 {
     if(!ui->slots.banner_slot) return;
     const nn_alarm_condition_t *alarm = view.banner;
+    refresh |= ui->banner_late != NULL;
     lv_obj_set_hidden(ui->slots.banner_slot, alarm == NULL);
-    if(alarm && ui->banner && !refresh && ui->count == view.count && same_condition(alarm, &ui->banner_snapshot, vi))
+    if(alarm && ui->banner && !refresh && ui->banner_count == view.count && same_condition(alarm, &ui->banner_snapshot, vi))
         return;
+    if(alarm && ui->banner && postpone_banner(ui)) return;
     if(ui->banner) lv_obj_delete(ui->banner);
     if(!alarm) return;
     const bool critical = alarm->record.level == NN_MODEL_ALARM_LEVEL_CRITICAL;
@@ -121,7 +142,15 @@ static void render_banner(nn_alarm_renderer_t *ui, nn_alarm_view_t view, bool vi
         .on_action = ui->slots.open_alarms, .context = ui->slots.context,
     };
     ui->banner_snapshot = *alarm;
-    track(&ui->banner, nn_banner_create(ui->slots.banner_slot, &config));
+    ui->banner_count = view.count;
+    ui->banner = nn_banner_create(ui->slots.banner_slot, &config);
+    if(ui->banner) lv_obj_add_event_cb(ui->banner, forget_banner, LV_EVENT_DELETE, ui);
+}
+
+static void retry_banner(lv_timer_t *timer)
+{
+    nn_alarm_renderer_t *ui = lv_timer_get_user_data(timer);
+    render_banner(ui, nn_alarm_center_view(ui->state), ui->vi, true); /* Waits on while the finger is down. */
 }
 
 static void render_history(const nn_alarm_renderer_t *ui, const nn_alarm_center_t *state, bool vi)
@@ -158,6 +187,7 @@ void nn_alarm_render(nn_alarm_renderer_t *ui, const nn_alarm_center_t *state,
 {
     const nn_alarm_view_t view = nn_alarm_center_view(state);
     const bool refresh = !ui->rendered || ui->vi != vi;
+    ui->state = state;
     if(view.dialog && ui->toast) lv_obj_delete(ui->toast);
     render_dialog(ui, view, vi, refresh);
     render_banner(ui, view, vi, refresh);

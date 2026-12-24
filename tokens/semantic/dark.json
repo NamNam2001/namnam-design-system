@@ -12,7 +12,8 @@
     "surface-1": { "$value": "{color.gray.900}" },
     "surface-2": { "$value": "{color.gray.850}" },
     "surface-3": { "$value": "{color.gray.800}" },
-    "scrim":     { "$value": "{color.gray.950}", "$description": "Covers the screen behind a modal surface (dialog), at opacity.scrim." }
+    "scrim":     { "$value": "{color.gray.950}", "$description": "Covers the screen behind a modal surface (dialog), at opacity.scrim." },
+    "on-scrim":  { "$value": "{color.gray.800}", "$description": "Plate of an active control on bg.scrim, the same in both themes." }
   },
   "text": {
     "$type": "color",
@@ -28,12 +29,19 @@
   "accent": {
     "$type": "color",
     "default": { "$value": "{color.blue.600}", "$description": "Fill for primary actions." },
-    "text":    { "$value": "{color.blue.400}", "$description": "Accent used as text/icon on surfaces." }
+    "text":    { "$value": "{color.blue.400}", "$description": "Accent used as text/icon on surfaces." },
+    "on-scrim": { "$value": "{color.blue.400}", "$description": "Accent text/icon on bg.on-scrim, the same in both themes." }
   },
   "on": {
     "$type": "color",
     "accent":   { "$value": "{color.white}" },
     "critical": { "$value": "{color.white}" }
+  },
+  "favorite": {
+    "$type": "color",
+    "$description": "The user's own mark on an item (a filled star). Not a status: always a star, never a fill or a border.",
+    "default":  { "$value": "{color.amber.400}" },
+    "on-scrim": { "$value": "{color.amber.400}", "$description": "Over video, on bg.scrim at opacity.video-scrim in both themes." }
   },
   "status": {
     "$type": "color",

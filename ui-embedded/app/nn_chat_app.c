@@ -21,8 +21,7 @@
 
 enum { CANVAS, BODY, CAPTION, LUNAR_VI, TITLE, CLOCK, TEMP, WEATHER_ICON, NETWORK_ICON, DIVIDER, HORIZONTAL,
        TODAY, FIRST, HEADER_RULE, STYLES };
-static lv_style_t st[STYLES];
-static bool styled;
+static lv_style_t *st;
 
 LV_FONT_DECLARE(nn_font_network_28);
 LV_FONT_DECLARE(nn_font_lunar_vi_16);
@@ -33,7 +32,7 @@ LV_FONT_DECLARE(nn_font_chat_stop_24);
 
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, STYLES, &styled);
+    if (!nn_style_array(&st, STYLES)) return;
     nn_surface(st + CANVAS, t->bg_canvas, 0);
     nn_type(st + BODY, t->type_body_size, t->font_weight_regular, t->type_body_line_height, t->text_primary);
     nn_type(st + CAPTION, t->type_caption_size, t->font_weight_regular, t->type_caption_line_height,
@@ -85,9 +84,7 @@ static lv_obj_t *scroll(lv_obj_t *p)
     lv_obj_t *o = column(p);
     lv_obj_set_flex_grow(o, 1);
     lv_obj_set_flex_align(o, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_scrollable(o, true);
-    lv_obj_set_clickable(o, true);
-    lv_obj_set_scroll_dir(o, LV_DIR_VER);
+    nn_scrolls(o, LV_DIR_VER);
     lv_obj_set_scrollbar_mode(o, LV_SCROLLBAR_MODE_AUTO);
     return o;
 }
@@ -878,20 +875,108 @@ static void compose(app_t *a, const struct tm *date)
     if (s->panel) nn_chat_panel(a);
     confirmation(a);
 }
+static bool media_visible(const app_t *a)
+{
+    return a->media && !lv_obj_has_flag(nn_media_app_root(a->media), LV_OBJ_FLAG_HIDDEN);
+}
+
+/* The media app and the game cover the assistant until something needs the display. */
+void nn_chat_uncover(app_t *a)
+{
+    nn_media_app_hide(a->media);
+    nn_caro_app_hide(a->caro);
+}
+
+/* A covered screen is not visible, so only the quick controls need an update. This saves the video a full rebuild. */
+static void compose_above(app_t *a)
+{
+    if (a->model.panel) nn_chat_panel(a);
+    else nn_chat_panel_close(a);
+    a->behind = true;
+}
+
+void nn_chat_app_set_plane(app_t *a, lv_obj_t *plane)
+{
+    if (!a->media) return;
+    const bool open = a->shade != NULL;
+    nn_chat_panel_close(a);
+    nn_chat_gesture_cancel(&a->gesture);
+    a->dragging = false;
+    nn_chat_detach_plane(a);
+    a->plane = plane;
+    nn_player_lvgl_set_plane(nn_media_app_player(a->media), plane);
+    if (open && a->model.panel) nn_chat_panel(a);
+}
+
 static void release(lv_event_t *e)
 {
     app_t *a = lv_event_get_user_data(e);
     nn_chat_detach_pointer(a);
     if (a->dialog) nn_dialog_close(a->dialog);
+    nn_chat_game_release(a);
     if (lv_event_get_code(e) == LV_EVENT_DELETE) {
         if (a->toast) lv_obj_delete(a->toast);
         nn_media_app_destroy(a->media);
+        nn_caro_app_destroy(a->caro);
         lv_free(a);
     } else {
-        nn_media_app_hide(a->media);
+        nn_chat_uncover(a);
         a->dirty = true;
     }
 }
+/* Volume, mute, brightness and the quick controls belong to this app, whoever asks. */
+static bool media_control(void *context, const nn_player_intent_t *intent)
+{
+    app_t *a = context;
+    nn_chat_event_t event = {.kind = NN_CHAT_SAVE};
+    event.data.preference.value = intent->value;
+    switch (intent->kind) {
+    case NN_MEDIA_VOLUME: event.data.preference.key = NN_CHAT_VOLUME; break;
+    case NN_MEDIA_MUTE: event.data.preference.key = NN_CHAT_SET_MUTE; break;
+    case NN_MEDIA_BRIGHTNESS: event.data.preference.key = NN_CHAT_SET_BRIGHTNESS; break;
+    case NN_MEDIA_QUICK_CONTROLS: event = (nn_chat_event_t){.kind = NN_CHAT_CONTROLS}; break;
+    default: return false;
+    }
+    nn_chat_app_event(a, &event, a->now);
+    return true;
+}
+
+static void caro_controls(void *context)
+{
+    app_t *a = context;
+    nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_CONTROLS}, a->now);
+}
+
+/* Tells the media app and the game what the header, the volume and the brightness show. The clock moves once a minute. */
+static void media_device(app_t *a, nn_hal_wall_time_t wall, bool clock)
+{
+    enum { MS_PER_MINUTE = 60000, SECONDS_PER_MINUTE = 60 };
+    const nn_chatbot_t *s = &a->model;
+    const nn_chat_pending_t *volume = &s->pending[NN_CHAT_VOLUME], *brightness = &s->brightness_pending;
+    nn_model_media_device_t next;
+    memset(&next, 0, sizeof next); /* Compared as bytes. */
+    next.has_now_s = clock;
+    next.now_s = clock ? wall.at / MS_PER_MINUTE * SECONDS_PER_MINUTE : 0;
+    next.utc_offset_minutes = wall.utc_offset_minutes;
+    next.online = s->wifi == NN_CHAT_CONNECTED;
+    next.volume.ready = s->volume_ready;
+    next.volume.value = (uint64_t)(volume->id ? volume->desired : s->volume);
+    next.volume.min = (uint64_t)s->min;
+    next.volume.max = (uint64_t)s->max;
+    next.volume.step = (uint64_t)s->step;
+    next.volume.pending = volume->id != 0;
+    next.muted = s->mute_pending.id ? s->mute_pending.desired != 0 : s->muted;
+    next.brightness.ready = s->brightness_ready;
+    next.brightness.value = (uint64_t)(brightness->id ? brightness->desired : s->brightness);
+    next.brightness.max = 100;
+    next.brightness.step = 1;
+    next.brightness.pending = brightness->id != 0;
+    if (!memcmp(&next, &a->media_device, sizeof next)) return;
+    memcpy(&a->media_device, &next, sizeof next);
+    if (a->media) nn_media_app_set_device(a->media, &next);
+    if (a->caro) nn_caro_app_set_device(a->caro, &next);
+}
+
 nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const nn_chat_config_t *config)
 {
     if (!screen || !hal || !hal->wall_clock || !config) return NULL;
@@ -901,21 +986,45 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
         NN_CHAT_APP_CHAT, NN_CHAT_APP_SETTINGS, NN_CHAT_APP_WIFI, NN_CHAT_APP_CALENDAR,
         NN_CHAT_APP_YOUTUBE, NN_CHAT_APP_TV
     };
-    unsigned count = config->apps ? config->app_count : config->media ? sizeof defaults / sizeof *defaults : 4;
-    const nn_chat_app_id_t *registry = config->apps ? config->apps : defaults;
-    if (count > NN_CHAT_APP_COUNT) return NULL;
+    enum { BASIC = 4, DEFAULTS = sizeof defaults / sizeof *defaults };
+    nn_chat_app_id_t standard[DEFAULTS + 2];
+    unsigned count = config->media ? DEFAULTS : BASIC;
+    memcpy(standard, defaults, count * sizeof *defaults);
+    if (config->caro) standard[count++] = NN_CHAT_APP_GAMES;
+    if (config->game) standard[count++] = NN_CHAT_APP_GAME;
+    if (config->apps) count = config->app_count;
+    const nn_chat_app_id_t *registry = config->apps ? config->apps : standard;
+    if (count > NN_CHAT_APP_COUNT || (config->game && !config->game->open)) return NULL;
     for (unsigned i = 0; i < count; i++) {
         if ((unsigned)registry[i] >= NN_CHAT_APP_COUNT) return NULL;
-        if (registry[i] >= NN_CHAT_APP_YOUTUBE && !config->media) return NULL;
+        if ((registry[i] == NN_CHAT_APP_YOUTUBE || registry[i] == NN_CHAT_APP_TV) && !config->media) return NULL;
+        if (registry[i] == NN_CHAT_APP_GAMES && !config->caro) return NULL;
+        if (registry[i] == NN_CHAT_APP_GAME && !config->game) return NULL;
         for (unsigned j = 0; j < i; j++) if (registry[i] == registry[j]) return NULL;
     }
     app_t *a = lv_malloc_zeroed(sizeof *a);
     if (!a) return NULL;
     a->screen = screen;
     if (config->media) {
-        a->media = nn_media_app_create(lv_display_get_layer_top(lv_obj_get_display(screen)), config->media);
+        nn_media_config_t media = *config->media;
+        if (!media.control) {
+            media.control_ctx = a;
+            media.control = media_control;
+        }
+        a->video_brightness = media.video_brightness;
+        a->media = nn_media_app_create(lv_display_get_layer_top(lv_obj_get_display(screen)), &media);
         if (!a->media) { lv_free(a); return NULL; }
     }
+    if (config->caro) {
+        nn_caro_config_t caro = *config->caro;
+        if (!caro.controls) {
+            caro.control_ctx = a;
+            caro.controls = caro_controls;
+        }
+        a->caro = nn_caro_app_create(lv_display_get_layer_top(lv_obj_get_display(screen)), &caro);
+        if (!a->caro) { nn_media_app_destroy(a->media); lv_free(a); return NULL; }
+    }
+    if (config->game) a->game.config = *config->game;
     a->hal = hal;
     a->config = *config;
     memcpy(a->apps, registry, count * sizeof *registry);
@@ -942,6 +1051,14 @@ nn_chat_app_t *nn_chat_app_create(lv_obj_t *screen, const nn_hal_t *hal, const n
     return a;
 }
 const nn_chatbot_t *nn_chat_app_state(const app_t *a) { return &a->model; }
+nn_media_app_t *nn_chat_app_media(app_t *a) { return a->media; }
+nn_caro_app_t *nn_chat_app_caro(app_t *a) { return a->caro; }
+/* What the user would see below the media app and the quick controls. */
+static unsigned view(const nn_chatbot_t *s)
+{
+    return (unsigned)s->route << 8 | (unsigned)s->operation << 4 | (unsigned)s->launcher << 2 |
+           (unsigned)s->calendar << 1 | (unsigned)s->confirm;
+}
 void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
 {
     a->now = now;
@@ -949,7 +1066,8 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
     if ((event->kind == NN_CHAT_REPORT || event->kind == NN_CHAT_SAVE) &&
         event->data.preference.key == NN_CHAT_LANGUAGE) return;
 #endif
-    if (event->kind == NN_CHAT_APP_PAGE && event->data.index > (a->config.app_count ? (a->config.app_count - 1) / 8 : 0)) return;
+    if (event->kind == NN_CHAT_APP_PAGE &&
+        event->data.index > (LV_MAX(nn_chat_app_count(a), 1u) - 1) / NN_CHAT_APPS_PER_PAGE) return;
     nn_chat_editor_t editing = a->model.setup.editor;
     nn_chat_source_t previous = a->model.lunar.state;
     bool theme_event = event->kind == NN_CHAT_THEME_REPORT ||
@@ -957,7 +1075,10 @@ void nn_chat_app_event(app_t *a, const nn_chat_event_t *event, uint32_t now)
         (event->kind == NN_CHAT_RESULT && event->data.result.id &&
          event->data.result.id == a->model.theme_pending.id);
     nn_chat_voice_t voice = a->model.voice;
+    const unsigned below = view(&a->model);
+    const bool talking = nn_chat_active(&a->model);
     nn_chat_request_t r = nn_chat_reduce(&a->model, event, now);
+    if (below != view(&a->model) || (!talking && nn_chat_active(&a->model))) nn_chat_uncover(a);
     if (event->kind == NN_CHAT_NETWORK && voice == a->model.voice) {
         a->network_dirty = true;
         return;
@@ -996,6 +1117,7 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
 {
     a->now = now;
     nn_chatbot_t *s = &a->model;
+    if (a->game.pad) return; /* The game has the display, and LVGL may be stopped. */
     if (lv_display_get_screen_active(lv_obj_get_display(a->screen)) != a->screen) return;
     nn_chat_attach_pointer(a);
     uint32_t pending[] = {s->pending[0].id, s->pending[1].id, s->pending[2].id};
@@ -1019,6 +1141,7 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
     }
     a->day = day;
     a->offset = wall.utc_offset_minutes;
+    if (a->media || a->caro) media_device(a, wall, day != 0);
     if (strcmp(hm, a->hm)) {
         memcpy(a->hm, hm, sizeof hm);
         if (!a->dirty && !a->field) {
@@ -1029,8 +1152,17 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
                 nn_status_bar_set_time(a->bar, hm);
         }
     }
+    /* A rebuild deletes the control under the finger, and its click with it. */
+    const bool held = nn_press_hold(&a->hold);
     if (a->dragging && !s->operation) return;
-    if (a->dirty)
+    const bool media = media_visible(a), covered = media || nn_caro_app_visible(a->caro);
+    if (a->behind && !covered) {
+        a->behind = false;
+        a->dirty = true;
+    }
+    if (a->dirty && covered)
+        compose_above(a);
+    else if (a->dirty && !held)
         compose(a, &date);
     else {
         if (a->network_dirty) refresh_network(a);
@@ -1038,7 +1170,15 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
             transcript(a, lv_obj_get_scroll_bottom(a->log) <= 1, lv_obj_get_scroll_y(a->log));
     }
     if (a->theme_dirty) nn_chat_refresh_theme(a);
-    bool place_toast = a->dirty || a->theme_dirty;
+    /* A session that starts elsewhere raises the media app, and the host may show the game. */
+    const lv_obj_t *covers[] = {nn_caro_app_visible(a->caro) ? nn_caro_app_root(a->caro) : NULL,
+                                media && !a->plane ? nn_media_app_root(a->media) : NULL};
+    for (unsigned i = 0; a->shade && i < 2; i++)
+        if (covers[i] && lv_obj_get_parent(a->shade) == lv_obj_get_parent(covers[i]) &&
+            lv_obj_get_index(a->shade) < lv_obj_get_index(covers[i])) lv_obj_move_foreground(a->shade);
+    nn_chat_game_poll(a);
+    const bool later = a->dirty && held && !covered;
+    bool place_toast = a->dirty || a->theme_dirty || a->place_toast;
     if (s->route == NN_CHAT_CHAT && s->stop_error && !a->stop_toast_shown) {
         a->stop_toast_shown = true;
         a->toast = nn_toast_show(a->screen, &(nn_toast_config_t){NN_TOAST_STATUS_ERROR, LV_SYMBOL_WARNING,
@@ -1051,5 +1191,6 @@ void nn_chat_app_poll(app_t *a, uint32_t now)
         int32_t nav_height = a->footer ? lv_obj_get_height(a->footer) : 0;
         lv_obj_set_y(a->toast, -(nav_height + nn_ui_tokens()->toast_margin));
     }
-    a->messages = a->dirty = a->theme_dirty = a->network_dirty = false;
+    a->messages = a->theme_dirty = a->network_dirty = a->place_toast = false;
+    a->dirty = later;
 }

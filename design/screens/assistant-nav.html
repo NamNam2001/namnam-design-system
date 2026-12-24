@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="../specimen/components/input.css">
   <link rel="stylesheet" href="../specimen/components/keyboard.css">
   <link rel="stylesheet" href="../specimen/components/dialog.css">
+  <link rel="stylesheet" href="../specimen/components/toast.css">
   <script src="../../build/web/tokens.js"></script>
   <script src="../specimen/specimen.js"></script>
   <script src="../specimen/components/widgets.js"></script>
@@ -31,10 +32,25 @@
 
   <link rel="stylesheet" href="../specimen/components/video-card.css">
   <link rel="stylesheet" href="../specimen/components/channel-tile.css">
+  <link rel="stylesheet" href="../specimen/components/chips.css">
+  <link rel="stylesheet" href="../specimen/components/media-action.css">
+  <link rel="stylesheet" href="app-header.css">
   <link rel="stylesheet" href="media.css">
+  <link rel="stylesheet" href="media-tv.css">
+  <link rel="stylesheet" href="../specimen/components/caro-board.css">
+  <link rel="stylesheet" href="caro.css">
+  <link rel="stylesheet" href="game.css">
+  <script src="app-header.js"></script>
   <script src="../contracts/media-mock.js"></script>
   <script src="../specimen/modules/player.js"></script>
+  <script src="../specimen/modules/tv-guide.js"></script>
+  <script src="media-tv.js"></script>
+  <script src="media-video.js"></script>
   <script src="media.js"></script>
+  <script src="../contracts/caro-mock.js"></script>
+  <script src="../specimen/modules/caro.js"></script>
+  <script src="caro.js"></script>
+  <script src="game.js"></script>
 </head>
 <body>
   <header class="ds-header">
@@ -48,8 +64,10 @@
         <div class="nn-desk" id="panel">
           <div class="nn-desk__page" id="route"></div>
           <div class="nn-desk__layer" id="launcher" hidden></div>
-          <div class="nn-desk__layer" id="controls" hidden></div>
           <div class="nn-media" id="media" hidden></div>
+          <div class="nn-caro" id="caro" hidden></div>
+          <div class="nn-desk__layer nn-desk__layer--top" id="controls" hidden></div>
+          <div class="nn-game" id="game" hidden></div>
         </div>
       </div>
       <p>Pull down from the top for controls. Swipe up from the bottom bar for apps.

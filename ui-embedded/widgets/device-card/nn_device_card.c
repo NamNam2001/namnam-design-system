@@ -64,17 +64,10 @@ typedef struct {
     lv_style_transition_dsc_t icon_transition;
 } card_styles_t;
 
-static card_styles_t styles;
-static bool styles_ready;
+static card_styles_t * styles;
 
 static const lv_style_prop_t card_transition_props[] = { LV_STYLE_BG_COLOR, LV_STYLE_PROP_INV };
 static const lv_style_prop_t icon_transition_props[] = { LV_STYLE_TEXT_COLOR, LV_STYLE_PROP_INV };
-
-static void style_begin(lv_style_t * style)
-{
-    if(styles_ready) lv_style_reset(style);
-    else lv_style_init(style);
-}
 
 /**
  * Text on CSS line boxes: the font, the half-leading as padding above and below (nn_line_box), and the whole leading
@@ -113,6 +106,9 @@ static int32_t unit_top(const lv_font_t * number_font, int32_t number_line, cons
 
 static void build_styles(const nn_tokens_t * t)
 {
+    styles = nn_style_table(styles, sizeof(*styles), offsetof(card_styles_t, card_transition) / sizeof(lv_style_t));
+    if(nn_style_table_blank(styles)) return;
+
     const lv_font_t * title_font = nn_ui_font(NN_FONT_TEXT, t->device_card_title_size, (uint16_t)t->font_weight_regular);
     const lv_font_t * value_font = nn_ui_font(NN_FONT_TEXT, t->device_card_value_size,
                                               (uint16_t)t->font_weight_semibold);
@@ -122,13 +118,12 @@ static void build_styles(const nn_tokens_t * t)
     const lv_font_t * meta_font = nn_ui_font(NN_FONT_TEXT, t->device_card_meta_size, (uint16_t)t->font_weight_regular);
     int32_t round_width = nn_square_width(t, t->device_card_dot_size); /* round shapes: height / pixel-aspect */
 
-    lv_style_transition_dsc_init(&styles.card_transition, card_transition_props,
+    lv_style_transition_dsc_init(&styles->card_transition, card_transition_props,
                                  nn_anim_path(&t->motion_easing_standard), t->motion_duration_micro, 0, NULL);
-    lv_style_transition_dsc_init(&styles.icon_transition, icon_transition_props,
+    lv_style_transition_dsc_init(&styles->icon_transition, icon_transition_props,
                                  nn_anim_path(&t->motion_easing_standard), t->motion_duration_micro, 0, NULL);
 
-    lv_style_t * st = &styles.card;
-    style_begin(st);
+    lv_style_t * st = &styles->card;
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_height(st, LV_SIZE_CONTENT);
     lv_style_set_bg_opa(st, LV_OPA_COVER);
@@ -142,19 +137,16 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_layout(st, LV_LAYOUT_FLEX);
     lv_style_set_flex_flow(st, LV_FLEX_FLOW_COLUMN);
     lv_style_set_text_color(st, nn_color(t->text_primary));
-    lv_style_set_transition(st, &styles.card_transition);
+    lv_style_set_transition(st, &styles->card_transition);
 
-    st = &styles.card_compact;
-    style_begin(st);
+    st = &styles->card_compact;
     lv_style_set_pad_all(st, t->device_card_compact_padding);
 
     /* The web's ::after layer: text.primary at the pressed opacity over the surface, inside the opaque border. */
-    st = &styles.card_pressed;
-    style_begin(st);
+    st = &styles->card_pressed;
     lv_style_set_bg_color(st, nn_color_over(t->text_primary, t->device_card_bg, (lv_opa_t)t->opacity_state_pressed));
 
-    st = &styles.card_focus;
-    style_begin(st);
+    st = &styles->card_focus;
     lv_style_set_outline_width(st, t->stroke_focus);
     lv_style_set_outline_pad(st, t->stroke_focus_offset);
     lv_style_set_outline_color(st, nn_color(t->focus_ring));
@@ -165,8 +157,7 @@ static void build_styles(const nn_tokens_t * t)
      * is a fixed height here: nothing in the header is taller (the toggle takes its track's room), and LVGL places
      * the track of a content-sized flex row at the top, which would leave a lone icon or chevron off center.
      */
-    st = &styles.header;
-    style_begin(st);
+    st = &styles->header;
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_height(st, LV_MAX(t->device_card_icon_size, t->device_card_control_height));
     lv_style_set_layout(st, LV_LAYOUT_FLEX);
@@ -176,50 +167,41 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_flex_track_place(st, LV_FLEX_ALIGN_CENTER);
     lv_style_set_pad_column(st, t->device_card_gap);
 
-    st = &styles.header_compact;
-    style_begin(st);
+    st = &styles->header_compact;
     lv_style_set_height(st, LV_MAX(t->device_card_compact_icon_size, t->device_card_control_height));
 
-    st = &styles.icon;
-    style_begin(st);
+    st = &styles->icon;
     icon_box(st, t, t->device_card_icon_size);
     lv_style_set_text_color(st, nn_color(t->device_card_icon_off));
-    lv_style_set_transition(st, &styles.icon_transition);
+    lv_style_set_transition(st, &styles->icon_transition);
 
-    st = &styles.icon_compact;
-    style_begin(st);
+    st = &styles->icon_compact;
     icon_box(st, t, t->device_card_compact_icon_size);
 
-    st = &styles.icon_on;
-    style_begin(st);
+    st = &styles->icon_on;
     lv_style_set_text_color(st, nn_color(t->device_card_icon_on));
 
-    st = &styles.dim;
-    style_begin(st);
+    st = &styles->dim;
     lv_style_set_text_color(st, nn_color(t->device_card_meta_fg));
 
     /* The toggle occupies exactly its track; only the hit area's surplus spills into the card padding. */
     int32_t spill_block = (t->device_card_control_height - t->device_card_control_hit_area) / 2;
     int32_t spill_end = (t->device_card_control_width - t->device_card_control_hit_area) / 2;
-    st = &styles.control;
-    style_begin(st);
+    st = &styles->control;
     lv_style_set_margin_top(st, spill_block);
     lv_style_set_margin_bottom(st, spill_block);
     lv_style_set_margin_right(st, spill_end);
 
-    st = &styles.chevron;
-    style_begin(st);
+    st = &styles->chevron;
     icon_box(st, t, t->device_card_chevron_size);
     lv_style_set_text_color(st, nn_color(t->device_card_meta_fg));
 
-    st = &styles.title;
-    style_begin(st);
+    st = &styles->title;
     text_lines(st, title_font, t->device_card_title_line);
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_height(st, t->device_card_title_line);
 
-    st = &styles.value;
-    style_begin(st);
+    st = &styles->value;
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_height(st, LV_SIZE_CONTENT);
     lv_style_set_layout(st, LV_LAYOUT_FLEX);
@@ -227,27 +209,22 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_flex_cross_place(st, LV_FLEX_ALIGN_START);
     lv_style_set_pad_column(st, t->space_2xs);
 
-    st = &styles.number;
-    style_begin(st);
+    st = &styles->number;
     text_lines(st, value_font, t->device_card_value_line);
 
-    st = &styles.number_compact;
-    style_begin(st);
+    st = &styles->number_compact;
     text_lines(st, compact_font, t->device_card_compact_value_line);
 
     /* line-height: 1 on the web: the unit sits on the number's baseline and never grows the value's line */
-    st = &styles.unit;
-    style_begin(st);
+    st = &styles->unit;
     lv_style_set_text_font(st, unit_font);
     lv_style_set_text_color(st, nn_color(t->device_card_meta_fg));
     lv_style_set_pad_top(st, unit_top(value_font, t->device_card_value_line, unit_font));
 
-    st = &styles.unit_compact;
-    style_begin(st);
+    st = &styles->unit_compact;
     lv_style_set_pad_top(st, unit_top(compact_font, t->device_card_compact_value_line, unit_font));
 
-    st = &styles.status;
-    style_begin(st);
+    st = &styles->status;
     lv_style_set_width(st, lv_pct(100));
     lv_style_set_height(st, LV_SIZE_CONTENT);
     lv_style_set_layout(st, LV_LAYOUT_FLEX);
@@ -255,8 +232,7 @@ static void build_styles(const nn_tokens_t * t)
     lv_style_set_flex_cross_place(st, LV_FLEX_ALIGN_CENTER);
     lv_style_set_pad_column(st, t->space_xs);
 
-    st = &styles.dot;
-    style_begin(st);
+    st = &styles->dot;
     lv_style_set_width(st, round_width);
     lv_style_set_height(st, t->device_card_dot_size);
     lv_style_set_radius(st, LV_RADIUS_CIRCLE);
@@ -270,41 +246,33 @@ static void build_styles(const nn_tokens_t * t)
         [NN_DEVICE_CARD_STATUS_OFFLINE] = t->device_card_status_offline,
     };
     for(int s = 0; s < NN_DEVICE_CARD_STATUS_COUNT; s++) {
-        st = &styles.dot_tone[s];
-        style_begin(st);
+        st = &styles->dot_tone[s];
         lv_style_set_bg_color(st, nn_color(dot_colors[s]));
     }
 
-    st = &styles.text;
-    style_begin(st);
+    st = &styles->text;
     text_lines(st, meta_font, t->device_card_meta_line);
     lv_style_set_text_color(st, nn_color(t->device_card_meta_fg));
 
     /* Abnormal: the text takes the status color (dot + color + text, never color alone); the spinner follows it. */
-    st = &styles.tone_warning;
-    style_begin(st);
+    st = &styles->tone_warning;
     lv_style_set_text_color(st, nn_color(t->device_card_status_warning));
     lv_style_set_arc_color(st, nn_color(t->device_card_status_warning));
 
-    st = &styles.tone_critical;
-    style_begin(st);
+    st = &styles->tone_critical;
     lv_style_set_text_color(st, nn_color(t->device_card_status_critical));
     lv_style_set_arc_color(st, nn_color(t->device_card_status_critical));
 
-    st = &styles.spinner_box;
-    style_begin(st);
+    st = &styles->spinner_box;
     lv_style_set_width(st, round_width);
     lv_style_set_height(st, t->device_card_dot_size);
     lv_style_set_arc_opa(st, LV_OPA_TRANSP);
 
-    st = &styles.spinner_arc;
-    style_begin(st);
+    st = &styles->spinner_arc;
     lv_style_set_arc_width(st, t->stroke_focus);
     lv_style_set_arc_color(st, nn_color(t->device_card_meta_fg));
     lv_style_set_arc_opa(st, LV_OPA_COVER);
     lv_style_set_arc_rounded(st, false);
-
-    styles_ready = true;
 }
 
 /* ---------------------------------------------------------------- per-card data */
@@ -414,12 +382,12 @@ static void render_status(card_data_t * d)
     lv_label_set_text(d->text, text != NULL ? text : "");
 
     bool critical = d->error_text != NULL || d->status == NN_DEVICE_CARD_STATUS_CRITICAL;
-    lv_style_t * dot = &styles.dot_tone[d->error_text != NULL ? NN_DEVICE_CARD_STATUS_CRITICAL : d->status];
+    lv_style_t * dot = &styles->dot_tone[d->error_text != NULL ? NN_DEVICE_CARD_STATUS_CRITICAL : d->status];
     wear(d->dot, d->dot_tone, dot, LV_PART_MAIN);
     d->dot_tone = dot;
 
-    lv_style_t * tone = critical ? &styles.tone_critical
-                        : d->status == NN_DEVICE_CARD_STATUS_WARNING ? &styles.tone_warning : NULL;
+    lv_style_t * tone = critical ? &styles->tone_critical
+                        : d->status == NN_DEVICE_CARD_STATUS_WARNING ? &styles->tone_warning : NULL;
     wear(d->text, d->text_tone, tone, LV_PART_MAIN);
     wear(d->spinner, d->text_tone, tone, LV_PART_INDICATOR);
     d->text_tone = tone;
@@ -529,44 +497,44 @@ lv_obj_t * nn_device_card_create(lv_obj_t * parent, nn_device_card_behavior_t be
     lv_obj_remove_style_all(card); /* NamNam styles only: drop whatever the LVGL theme added */
     lv_obj_set_scrollable(card, false);
     lv_obj_set_clickable(card, interactive);
-    lv_obj_add_style(card, &styles.card, LV_PART_MAIN);
+    lv_obj_add_style(card, &styles->card, LV_PART_MAIN);
     if(interactive) {
-        lv_obj_add_style(card, &styles.card_pressed, LV_STATE_PRESSED);
-        lv_obj_add_style(card, &styles.card_focus, LV_STATE_FOCUS_KEY);
+        lv_obj_add_style(card, &styles->card_pressed, LV_STATE_PRESSED);
+        lv_obj_add_style(card, &styles->card_focus, LV_STATE_FOCUS_KEY);
     }
 
-    d->header = box_create(card, &styles.header);
-    d->icon = label_create(d->header, &styles.icon);
-    lv_obj_add_style(d->icon, &styles.icon_on, LV_STATE_CHECKED);
-    lv_obj_add_style(d->icon, &styles.dim, LV_STATE_DISABLED);
+    d->header = box_create(card, &styles->header);
+    d->icon = label_create(d->header, &styles->icon);
+    lv_obj_add_style(d->icon, &styles->icon_on, LV_STATE_CHECKED);
+    lv_obj_add_style(d->icon, &styles->dim, LV_STATE_DISABLED);
     if(behavior == NN_DEVICE_CARD_BEHAVIOR_TOGGLE) {
         d->toggle = nn_toggle_create(d->header);
-        lv_obj_add_style(d->toggle, &styles.control, LV_PART_MAIN);
+        lv_obj_add_style(d->toggle, &styles->control, LV_PART_MAIN);
         lv_obj_add_event_cb(d->toggle, toggle_event_cb, LV_EVENT_VALUE_CHANGED, NULL);
         lv_obj_set_overflow_visible(d->header, true);
         lv_obj_add_event_cb(d->header, header_event_cb, LV_EVENT_REFR_EXT_DRAW_SIZE, NULL);
         lv_obj_refresh_ext_draw_size(d->header);
     }
     else if(interactive) {
-        lv_obj_t * chevron = label_create(d->header, &styles.chevron);
+        lv_obj_t * chevron = label_create(d->header, &styles->chevron);
         lv_label_set_text(chevron, LV_SYMBOL_RIGHT); /* chevron_right until the icon font exists */
     }
 
-    d->title = label_create(card, &styles.title);
+    d->title = label_create(card, &styles->title);
     lv_label_set_long_mode(d->title, LV_LABEL_LONG_MODE_DOTS);
 
-    d->value = box_create(card, &styles.value);
-    d->number = label_create(d->value, &styles.number);
-    lv_obj_add_style(d->number, &styles.dim, LV_STATE_DISABLED);
-    d->unit = label_create(d->value, &styles.unit);
+    d->value = box_create(card, &styles->value);
+    d->number = label_create(d->value, &styles->number);
+    lv_obj_add_style(d->number, &styles->dim, LV_STATE_DISABLED);
+    d->unit = label_create(d->value, &styles->unit);
     lv_obj_set_hidden(d->unit, true);
 
-    d->status_row = box_create(card, &styles.status);
-    d->dot = box_create(d->status_row, &styles.dot);
-    d->text = label_create(d->status_row, &styles.text);
+    d->status_row = box_create(card, &styles->status);
+    d->dot = box_create(d->status_row, &styles->dot);
+    d->text = label_create(d->status_row, &styles->text);
     d->spinner = nn_spinner_create(d->status_row);
-    lv_obj_add_style(d->spinner, &styles.spinner_box, LV_PART_MAIN);
-    lv_obj_add_style(d->spinner, &styles.spinner_arc, LV_PART_INDICATOR);
+    lv_obj_add_style(d->spinner, &styles->spinner_box, LV_PART_MAIN);
+    lv_obj_add_style(d->spinner, &styles->spinner_arc, LV_PART_INDICATOR);
 
     lv_obj_add_event_cb(card, card_event_cb, LV_EVENT_DELETE, d);
     lv_obj_add_event_cb(d->value, value_event_cb, LV_EVENT_SIZE_CHANGED, NULL);
@@ -585,11 +553,11 @@ void nn_device_card_set_density(lv_obj_t * card, nn_device_card_density_t densit
     card_data_t * d = checked(card);
     if(d == NULL) return;
     bool compact = density == NN_DEVICE_CARD_DENSITY_COMPACT;
-    use_style(card, &styles.card_compact, compact);
-    use_style(d->header, &styles.header_compact, compact);
-    use_style(d->icon, &styles.icon_compact, compact);
-    use_style(d->number, &styles.number_compact, compact);
-    use_style(d->unit, &styles.unit_compact, compact);
+    use_style(card, &styles->card_compact, compact);
+    use_style(d->header, &styles->header_compact, compact);
+    use_style(d->icon, &styles->icon_compact, compact);
+    use_style(d->number, &styles->number_compact, compact);
+    use_style(d->unit, &styles->unit_compact, compact);
     if(d->no_reading) lv_label_set_text(d->number, no_reading_text(d->number));
 }
 

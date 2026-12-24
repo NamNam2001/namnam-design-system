@@ -2,14 +2,13 @@
 #include "nn_parts.h"
 
 enum { BASE, SPEAKER, BODY, COUNT };
-static lv_style_t st[COUNT];
-static bool ready;
+static lv_style_t *st;
 LV_FONT_DECLARE(nn_font_chat_20);
 LV_FONT_DECLARE(nn_font_chat_22);
 static lv_font_t message_font;
 static void styles(const nn_tokens_t *t)
 {
-    nn_styles(st, COUNT, &ready);
+    if (!nn_style_array(&st, COUNT)) return;
     nn_surface(st + BASE, t->bubble_bg, t->bubble_radius);
     lv_style_set_pad_all(st + BASE, t->bubble_padding);
     lv_style_set_pad_row(st + BASE, t->bubble_gap);
