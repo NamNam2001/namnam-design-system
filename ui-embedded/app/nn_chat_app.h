@@ -19,6 +19,7 @@ typedef enum {
  * Tap: open. The host checks whether the game can start. If not, it calls nn_chat_app_game_failed and the display stays as
  * it is. If so: nn_chat_app_game_show, nn_chat_app_game_keys, nn_chat_app_game_picture for each look, one refresh, and then it
  * may stop LVGL. While the game runs, nn_chat_app_poll and nn_chat_app_event may still be called. They draw nothing.
+ * The host leaves the game when a conversation, a system operation or a cast starts, and before it loads another screen.
  * At the end LVGL runs again and the host calls nn_chat_app_game_hide. */
 typedef struct {
     void *ctx;
@@ -74,12 +75,14 @@ void nn_chat_app_game_failed(nn_chat_app_t *app, nn_chat_game_failure_t reason);
  * changes nothing: no memory, another screen is active, a conversation, a question or the Wi-Fi setup is open, or the
  * panel is too small. */
 bool nn_chat_app_game_show(nn_chat_app_t *app);
-/* Valid until the game is hidden. NULL and 0 while it is not shown. */
+/* Valid until the game is hidden or the assistant screen unloads. NULL and 0 while it is not shown. */
 const nn_game_pad_key_t *nn_chat_app_game_keys(const nn_chat_app_t *app, size_t *count);
 /* Draws a key as large as its draw area: RGB565 in the byte order of LVGL, opaque, rows of width x 2 bytes. False when bytes is too
  * small, the key has no such look, LV_USE_SNAPSHOT is off, or LV_DRAW_BUF_STRIDE_ALIGN pads the rows. The display does not change. */
 bool nn_chat_app_game_picture(nn_chat_app_t *app, nn_game_key_t key, nn_game_look_t look, uint16_t *pixels, size_t bytes);
-/* Back to Home, which is redrawn whole at the next poll and refresh. Nothing happens if the game is not shown. */
+/* Back to Home, which is redrawn whole at the next poll and refresh, or to a conversation or an operation that started
+ * meanwhile. Media and Caro close. A finger that is still down presses nothing until it is lifted. Nothing happens if the
+ * game is not shown. */
 void nn_chat_app_game_hide(nn_chat_app_t *app);
 /* Moves the player and open quick controls onto a video plane, or back with NULL. Use this instead of
  * nn_player_lvgl_set_plane, which it calls. Blend the areas of nn_player_lvgl_blocks: they include the quick

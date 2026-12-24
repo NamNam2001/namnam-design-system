@@ -3,6 +3,7 @@
 #include "nn_dialog.h"
 #include "nn_toast.h"
 #include "../app/nn_chat_internal.h"
+#include "../app/nn_chat_copy.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -304,6 +305,133 @@ static void test_refusals(const nn_hal_t *hal, const nn_chat_game_config_t *game
     stop(screen);
 }
 
+/* EXIT is held to leave, so a finger is often still down when the screen goes. It must not press what is behind. */
+static void test_held_finger(const nn_hal_t *hal, const nn_chat_game_config_t *game)
+{
+    enum { HIDE, FAILED, LEFT, WAYS };
+    static const lv_point_t behind[] = { { 760, 32 }, { 690, 240 }, { 110, 172 } }; /* Clock, calendar and a tile. */
+    for (unsigned i = 0; i < 3 * WAYS * 2; i++) {
+        const lv_point_t at = behind[i % 3];
+        const unsigned way = i / 3 % WAYS;
+        const bool seen = i >= 3 * WAYS; /* LVGL may have read the finger before it stopped. */
+        lv_obj_t *screen = start(hal, game, NULL);
+        if (i % 2) event(NN_CHAT_NAV);
+        CHECK(nn_chat_app_game_show(host.chat));
+        if (seen) test_finger(at.x, at.y, true);
+        lv_obj_t *other = NULL;
+        if (way == HIDE) nn_chat_app_game_hide(host.chat);
+        else if (way == FAILED) nn_chat_app_game_failed(host.chat, NN_CHAT_GAME_STOPPED);
+        else {
+            other = lv_obj_create(NULL);
+            lv_screen_load(other);
+            lv_screen_load(screen);
+        }
+        const bool launcher = host.chat->model.launcher;
+        test_finger(at.x, at.y, true); /* LVGL reads the touch before the next poll. */
+        poll();
+        test_finger(at.x, at.y, true);
+        test_finger(at.x, at.y, false);
+        poll();
+        const nn_chatbot_t *s = nn_chat_app_state(host.chat);
+        CHECK(s->route == NN_CHAT_HOME && s->launcher == launcher && !s->panel && !s->calendar && !host.opens);
+        /* The next contact counts. */
+        no_toast();
+        event(NN_CHAT_APPS);
+        host.show_inside = false;
+        test_tap(button(screen, "Game"));
+        CHECK(host.opens == 1);
+        if (other) lv_obj_delete(other);
+        stop(screen);
+    }
+}
+
+/* What starts while the game runs. The host watches for it, and hide decides who gets the display. */
+static void test_started_meanwhile(const nn_hal_t *hal, const nn_chat_game_config_t *game)
+{
+    const nn_media_config_t media = { .reduced_motion = true };
+    lv_obj_t *screen = start(hal, game, &media);
+    event(NN_CHAT_NAV);
+    CHECK(!host.chat->model.launcher && nn_chat_app_game_show(host.chat));
+    nn_media_app_show(host.chat->media, NN_MODEL_MEDIA_KIND_TV);
+    poll();
+    CHECK(nn_media_app_info(host.chat->media).visible);
+    nn_chat_app_game_hide(host.chat);
+    CHECK(!nn_media_app_info(host.chat->media).visible);
+    poll();
+
+    CHECK(nn_chat_app_game_show(host.chat));
+    nn_chat_event_t turn = { .kind = NN_CHAT_PHASE, .data.phase = { 1, 1, NN_CHAT_LISTENING } };
+    nn_chat_app_event(host.chat, &turn, lv_tick_get());
+    poll();
+    CHECK(nn_chat_app_game_keys(host.chat, NULL) && nn_chat_active(nn_chat_app_state(host.chat)));
+    nn_chat_app_game_hide(host.chat);
+    poll();
+    CHECK(host.chat->model.route == NN_CHAT_CHAT && nn_chat_active(nn_chat_app_state(host.chat)));
+    turn.data.phase.voice = NN_CHAT_IDLE;
+    nn_chat_app_event(host.chat, &turn, lv_tick_get());
+
+    event(NN_CHAT_NAV);
+    event(NN_CHAT_APPS);
+    CHECK(nn_chat_app_game_show(host.chat));
+    const nn_chat_event_t update = { .kind = NN_CHAT_OPERATION, .data.operation = NN_CHAT_UPGRADING };
+    nn_chat_app_event(host.chat, &update, lv_tick_get());
+    poll();
+    CHECK(nn_chat_app_game_keys(host.chat, NULL) && nn_chat_app_state(host.chat)->operation);
+    nn_chat_app_game_hide(host.chat);
+    poll();
+    CHECK(host.chat->model.operation && find(screen, bot_copy[BOT_UPGRADE][0]) && !tile());
+    stop(screen);
+}
+
+static size_t allocations(void)
+{
+    lv_mem_monitor_t memory;
+    lv_mem_monitor(&memory);
+    return memory.used_cnt;
+}
+
+/* From no memory at all to enough: no screen and nothing left behind, or a whole screen. */
+static void test_little_memory(void)
+{
+    enum { HOLE = 64 * 1024, STEP = 256, LARGEST = 4096, SMALLEST = 8, BLOCKS = 20000 };
+    static void *blocks[BLOCKS];
+    lv_obj_t *root = lv_obj_create(lv_layer_top());
+    nn_game_pad_t *pad = nn_game_pad_create(root, false);
+    CHECK(pad);
+    const uint32_t whole = lv_obj_get_child_count(nn_game_pad_root(pad));
+    lv_mem_monitor_t before, after;
+    lv_mem_monitor(&before);
+    lv_obj_delete(nn_game_pad_root(pad)); /* The root keeps its list of children. */
+    lv_mem_monitor(&after);
+    const unsigned taken = (unsigned)(after.free_size - before.free_size);
+
+    void *hole = lv_malloc(HOLE);
+    size_t count = 0;
+    CHECK(hole);
+    for (size_t size = LARGEST; size >= SMALLEST; size /= 2)
+        while (count < BLOCKS && (blocks[count] = lv_malloc(size)) != NULL) count++;
+    CHECK(count < BLOCKS);
+    lv_free(hole);
+    size_t enough = 0;
+    for (size_t room = 0; room < HOLE; room += STEP) {
+        void *plug = lv_malloc(HOLE - room);
+        CHECK(plug);
+        const size_t used = allocations();
+        pad = nn_game_pad_create(root, false);
+        if (pad) {
+            CHECK(lv_obj_get_child_count(nn_game_pad_root(pad)) == whole && find(nn_game_pad_root(pad), "EXIT"));
+            lv_obj_delete(nn_game_pad_root(pad));
+            if (!enough) enough = room;
+        }
+        CHECK(allocations() == used && !lv_obj_get_child_count(root));
+        lv_free(plug);
+    }
+    while (count) lv_free(blocks[--count]);
+    lv_obj_delete(root);
+    CHECK(pad && taken * 3 / 2 < enough); /* It is refused long before LVGL itself would fail. */
+    printf("ok   Game screen: takes %u bytes, refused below %u\n", taken, (unsigned)enough);
+}
+
 static void test_reasons(const nn_hal_t *hal, nn_chat_game_config_t game)
 {
     static const char *const texts[NN_CHAT_GAME_FAILURE_COUNT][2] = {
@@ -358,6 +486,10 @@ void test_game(void)
     test_screen(&hal, &game);
     nn_ui_set_tokens(&nn_tokens_dark_4in3);
     test_refusals(&hal, &game);
+    test_held_finger(&hal, &game);
+    test_started_meanwhile(&hal, &game);
+    test_little_memory();
+    test_game_memory();
     test_reasons(&hal, game);
     lv_indev_delete(input);
     puts("ok   Game: tile, areas, pictures equal to the screen, polls while it runs, back to Home, every reason");

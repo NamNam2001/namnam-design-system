@@ -24,3 +24,4 @@ void test_press(void);
 void test_scroll(void);
 void test_caro(void);
 void test_game(void);
+void test_game_memory(void);

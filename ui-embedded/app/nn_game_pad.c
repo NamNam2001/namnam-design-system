@@ -14,6 +14,7 @@ struct nn_game_pad {
 };
 
 enum { SIDE, PICTURE, OPENING, CAP, CAP_ROUND, CAP_DOWN, SYMBOL, OK, WORDS, N_STYLES };
+enum { BUILD_BYTES = 16 * 1024 }; /* More than all objects of the screen take. */
 static lv_style_t *st;
 
 static void styles(const nn_tokens_t *t)
@@ -81,6 +82,7 @@ static bool layout(nn_game_pad_t *pad, int32_t width, int32_t height)
 static lv_obj_t *plain(lv_obj_t *parent, lv_area_t area, int style)
 {
     lv_obj_t *obj = lv_obj_create(parent);
+    if (!obj) return NULL;
     lv_obj_remove_style_all(obj);
     lv_obj_set_clickable(obj, false);
     lv_obj_set_scrollable(obj, false);
@@ -92,15 +94,18 @@ static lv_obj_t *plain(lv_obj_t *parent, lv_area_t area, int style)
 
 static lv_obj_t *face(lv_obj_t *cap, const char *text, int style)
 {
-    lv_obj_t *label = nn_words(cap, text, st + style);
-    lv_obj_set_width(label, LV_SIZE_CONTENT);
+    lv_obj_t *label = lv_label_create(cap);
+    if (!label) return NULL;
+    lv_obj_remove_style_all(label);
+    lv_obj_add_style(label, st + style, 0);
+    lv_label_set_text_static(label, text);
     lv_obj_center(label);
     if (style != SYMBOL)
         lv_obj_set_style_translate_y(label, nn_content_font_center_shift(lv_obj_get_style_text_font(label, 0)), 0);
     return label;
 }
 
-static void build_key(nn_game_pad_t *pad, nn_game_key_t key)
+static bool build_key(nn_game_pad_t *pad, nn_game_key_t key)
 {
     static const char *const symbols[NN_GAME_KEY_COUNT] = {
         [NN_GAME_KEY_UP] = u8"\ue316", [NN_GAME_KEY_DOWN] = u8"\ue313",
@@ -110,13 +115,32 @@ static void build_key(nn_game_pad_t *pad, nn_game_key_t key)
     const lv_area_t draw = pad->keys[key].draw;
     /* The background of the side is part of the key, so that its picture has opaque corners. */
     lv_obj_t *base = plain(pad->root, draw, SIDE);
-    lv_obj_t *cap = plain(base, box(0, 0, lv_area_get_width(&draw), lv_area_get_height(&draw)), CAP);
+    lv_obj_t *cap = base ? plain(base, box(0, 0, lv_area_get_width(&draw), lv_area_get_height(&draw)), CAP) : NULL;
+    if (!cap) return false;
     if (key == NN_GAME_KEY_FIRE) lv_obj_add_style(cap, st + CAP_ROUND, 0);
     lv_obj_add_style(cap, st + CAP_DOWN, LV_STATE_PRESSED);
     pad->caps[key] = cap;
-    if (symbols[key]) face(cap, symbols[key], SYMBOL);
-    else if (key == NN_GAME_KEY_FIRE) face(cap, "OK", OK);
-    else pad->exit_label = face(cap, bot_copy[DESK_GAMEEXIT][pad->vi], WORDS);
+    if (symbols[key]) return face(cap, symbols[key], SYMBOL);
+    if (key == NN_GAME_KEY_FIRE) return face(cap, "OK", OK);
+    pad->exit_label = face(cap, bot_copy[DESK_GAMEEXIT][pad->vi], WORDS);
+    return pad->exit_label;
+}
+
+static bool build(nn_game_pad_t *pad, int32_t width, int32_t height)
+{
+    lv_obj_t *picture = plain(pad->root, box((width - NN_GAME_PICTURE_WIDTH) / 2, 0, NN_GAME_PICTURE_WIDTH, height), PICTURE);
+    if (!picture || !face(picture, bot_copy[DESK_GAMEOPENING][pad->vi], OPENING)) return false;
+    for (int key = 0; key < NN_GAME_KEY_COUNT; key++)
+        if (!build_key(pad, (nn_game_key_t)key)) return false;
+    return true;
+}
+
+/* LVGL stops or fails inside when it has no memory for a style of an object, so the memory must be there before. */
+static bool has_memory(void)
+{
+    void *room = lv_malloc(BUILD_BYTES);
+    lv_free(room);
+    return room != NULL;
 }
 
 static void release(lv_event_t *event) { lv_free(lv_event_get_user_data(event)); }
@@ -128,18 +152,21 @@ nn_game_pad_t *nn_game_pad_create(lv_obj_t *parent, bool vi)
     nn_game_pad_t *pad = lv_malloc_zeroed(sizeof(*pad));
     if (!pad) return NULL;
     nn_ui_register_styles(styles);
-    if (nn_style_table_blank(st) || !layout(pad, width, height)) {
+    if (nn_style_table_blank(st) || !layout(pad, width, height) || !has_memory()) {
         lv_free(pad);
         return NULL;
     }
     pad->vi = vi;
     pad->root = plain(parent, box(0, 0, width, height), SIDE);
-    lv_obj_add_event_cb(pad->root, release, LV_EVENT_DELETE, pad);
+    if (!pad->root || !lv_obj_add_event_cb(pad->root, release, LV_EVENT_DELETE, pad)) {
+        if (pad->root) lv_obj_delete(pad->root);
+        lv_free(pad);
+        return NULL;
+    }
     lv_obj_add_flag(pad->root, LV_OBJ_FLAG_FLOATING | LV_OBJ_FLAG_CLICKABLE); /* Takes what LVGL still sees of the touch. */
-    lv_obj_t *picture = plain(pad->root, box((width - NN_GAME_PICTURE_WIDTH) / 2, 0, NN_GAME_PICTURE_WIDTH, height), PICTURE);
-    face(picture, bot_copy[DESK_GAMEOPENING][vi], OPENING);
-    for (int key = 0; key < NN_GAME_KEY_COUNT; key++) build_key(pad, (nn_game_key_t)key);
-    return pad;
+    if (build(pad, width, height)) return pad;
+    lv_obj_delete(pad->root); /* This releases the pad. */
+    return NULL;
 }
 
 lv_obj_t *nn_game_pad_root(const nn_game_pad_t *pad) { return pad->root; }

@@ -28,10 +28,22 @@ void nn_chat_game_launch(app_t *a)
     if (a->game.available && !a->game.pad) a->game.config.open(a->game.config.ctx);
 }
 
+/* EXIT is held to leave, so a finger is often still down. It must not press what comes into view under it. */
+static void ignore_held_fingers(const lv_display_t *display)
+{
+    for (lv_indev_t *input = lv_indev_get_next(NULL); input; input = lv_indev_get_next(input))
+        if (lv_indev_get_type(input) == LV_INDEV_TYPE_POINTER && lv_indev_get_display(input) == display)
+            lv_indev_wait_release(input);
+}
+
 void nn_chat_game_release(app_t *a)
 {
-    if (a->game.pad) lv_obj_delete(nn_game_pad_root(a->game.pad));
+    if (!a->game.pad) return;
+    lv_obj_t *root = nn_game_pad_root(a->game.pad);
+    const lv_display_t *display = lv_obj_get_display(root);
+    lv_obj_delete(root);
     a->game.pad = NULL;
+    ignore_held_fingers(display);
 }
 
 void nn_chat_game_poll(app_t *a)
@@ -85,6 +97,7 @@ void nn_chat_app_game_hide(app_t *a)
 {
     if (!a->game.pad) return;
     nn_chat_game_release(a);
+    nn_chat_uncover(a); /* Media or Caro may have come up behind the game, also over Home. */
     /* Playing counts as use, so the idle time starts now. A conversation that began meanwhile keeps the display. */
     a->model.panel = false;
     nn_chat_app_event(a, &(nn_chat_event_t){.kind = NN_CHAT_ACTIVITY}, a->now);
