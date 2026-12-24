@@ -11,7 +11,7 @@
     "test:figma": "node tools/figma-plugin/test-sync.mjs",
     "test:contract": "node tools/contracts/check.mjs",
     "test:browser": "node tools/design-lint/browser-audit.mjs",
-    "test:patterns": "node tools/patterns/alarm-center.test.mjs && node tools/patterns/app-shell.test.mjs && node tools/patterns/panel.test.mjs && node tools/patterns/idle.test.mjs && node tools/patterns/chatbot-model.test.mjs && node tools/patterns/chatbot-copy.mjs && node tools/patterns/chatbot.test.mjs && node tools/patterns/assistant-nav.test.mjs && node tools/patterns/player.test.mjs && node tools/patterns/caro.test.mjs",
+    "test:patterns": "node tools/patterns/alarm-center.test.mjs && node tools/patterns/app-shell.test.mjs && node tools/patterns/panel.test.mjs && node tools/patterns/idle.test.mjs && node tools/patterns/chatbot-model.test.mjs && node tools/patterns/chatbot-copy.mjs && node tools/patterns/chatbot.test.mjs && node tools/patterns/assistant-nav.test.mjs && node tools/patterns/player.test.mjs && node tools/patterns/caro.test.mjs && node tools/patterns/game.test.mjs",
     "sim": "node tools/sim/sim.mjs",
     "test:parity": "node tools/sim/parity.mjs",
     "test:qr": "node tools/sim/qr-check.mjs",

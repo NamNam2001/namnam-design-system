@@ -1,0 +1,24 @@
+/* The game screen, for the 4.3-inch panel. The picture is 360 of its 800 px wide, because its source has 240 x 320 pixels. */
+.nn-game { position:absolute; inset:0; z-index:4; display:grid; grid-template-columns:1fr 45% 1fr; background:var(--nn-bg-canvas); color:var(--nn-text-primary); touch-action:none; --_cap:calc(var(--nn-control-height-sm) + var(--nn-space-2xs)); }
+.nn-game[hidden] { display:none; }
+.nn-game__side { position:relative; }
+.nn-game__picture { display:grid; place-content:center; background:var(--nn-bg-scrim); color:var(--nn-on-accent); font-size:var(--nn-type-body-size); }
+.nn-game__pad, .nn-game__key[data-key='fire'] { position:absolute; inset:0; margin:auto; }
+.nn-game__pad { display:grid; grid-template:repeat(3,var(--_cap)) / repeat(3,var(--_cap)); width:calc(3 * var(--_cap)); height:calc(3 * var(--_cap)); }
+.nn-game__key {
+  display:grid; place-content:center; box-sizing:border-box; background:var(--nn-bg-surface-2);
+  border:var(--nn-stroke-border) solid var(--nn-border-strong); border-radius:var(--nn-radius-md);
+  font-size:var(--nn-type-caption-size); font-weight:var(--nn-font-weight-medium); white-space:nowrap;
+}
+.nn-game__key[data-pressed] { background:var(--nn-accent-default); border-color:var(--nn-accent-default); color:var(--nn-on-accent); }
+.nn-game__key[data-key='up'] { grid-area:1 / 2; }
+.nn-game__key[data-key='left'] { grid-area:2 / 1; }
+.nn-game__key[data-key='right'] { grid-area:2 / 3; }
+.nn-game__key[data-key='down'] { grid-area:3 / 2; }
+.nn-game__key[data-key='fire'] { width:calc(2 * var(--_cap)); height:calc(2 * var(--_cap)); border-radius:var(--nn-radius-pill); font-size:var(--nn-type-title-size); font-weight:var(--nn-font-weight-semibold); }
+.nn-game__key[data-key='soft-left'], .nn-game__key[data-key='soft-right'], .nn-game__key[data-key='exit'] {
+  position:absolute; inset-inline:0; margin-inline:auto; height:var(--nn-space-2xl);
+  width:calc(var(--nn-control-height-lg) + var(--nn-space-xl)); bottom:var(--nn-space-xs);
+}
+.nn-game__key[data-key='exit'] { top:var(--nn-space-xs); bottom:auto; width:calc(2 * var(--nn-control-height-lg)); }
+.nn-game__symbol { font-size:var(--nn-icon-size-xl); }

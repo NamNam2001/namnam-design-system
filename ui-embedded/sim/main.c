@@ -28,6 +28,7 @@
 #include "nn_mock_hal.h"
 #include "sim_home.h"
 #include "sim_caro.h"
+#include "sim_game.h"
 #include "sim_media.h"
 #include "sim_chatbot.h"
 #include "sim_parity.h"
@@ -103,6 +104,18 @@ static const page_t compact_pages[] = {
     { "caro-failed", sim_caro_failed },
     { "caro-aim-en", sim_caro_aim_en },
     { "caro-won-en", sim_caro_won_en },
+    { "game-tile", sim_game_tile },
+    { "game-opening", sim_game_opening },
+    { "game-pressed", sim_game_pressed },
+    { "game-pressed-en", sim_game_pressed_en },
+    { "game-diagonal", sim_game_diagonal },
+    { "game-hold", sim_game_hold },
+    { "game-hold-en", sim_game_hold_en },
+    { "game-no-memory", sim_game_no_memory },
+    { "game-busy", sim_game_busy },
+    { "game-no-file", sim_game_no_file },
+    { "game-stopped", sim_game_stopped },
+    { "game-stopped-en", sim_game_stopped_en },
     { "chat-parts", nn_specimen_chat_parts },
     { "badge", nn_specimen_badge },
     { "status-dot", nn_specimen_status_dot },
@@ -287,7 +300,8 @@ static int run_headless(const char * out_dir, bool compact)
             lv_obj_t * screen = lv_obj_create(NULL);
             lv_screen_load(screen);
             if(previous != NULL) lv_obj_delete(previous);
-            const bool media = strncmp(page->name, "media-", 6) == 0 || strncmp(page->name, "caro-", 5) == 0;
+            const bool media = strncmp(page->name, "media-", 6) == 0 || strncmp(page->name, "caro-", 5) == 0 ||
+                               strncmp(page->name, "game-", 5) == 0;
             if(media) nn_ui_set_font_resolver(preview_resolver);
             page->build(screen, layout);
             render();

@@ -246,11 +246,25 @@ Media text uses faces that ship with the component, so the sizes of Montserrat t
 
 ### Caro
 
-Pass an `nn_caro_config_t` as `config.caro` to add Games to the launcher. With your own `apps` list, add `NN_CHAT_APP_GAMES` to it. The firmware owns the rules, the opponent, the score and their storage. The UI sends intents and shows the last state it was given. `nn_chat_app_caro` returns the app for `nn_caro_app_set_state`.
+Pass an `nn_caro_config_t` as `config.caro` to add Caro to the launcher. With your own `apps` list, add `NN_CHAT_APP_GAMES` to it. The firmware owns the rules, the opponent, the score and their storage. The UI sends intents and shows the last state it was given. `nn_chat_app_caro` returns the app for `nn_caro_app_set_state`.
 
 `send` runs on the LVGL task, so queue the work for the task that thinks. Answer `NN_CARO_OPENED` with the saved or a new game, and every `NN_CARO_PLACE` with a state, also when the move is refused, because the board takes no other move until then. Send THINKING with the player's piece on the board first and the answer of the machine as the next state. A new game asks for confirmation in the UI when it would throw a running one away. `NN_CARO_CLOSED` also comes when a conversation takes the display: keep the game and stop thinking or finish the move, as you like. States that arrive while the screen is hidden are kept.
 
 The screen exists only while it is visible. The texts follow `nn_caro_config_t.vi`, and Vietnamese needs no fonts from the firmware. The launcher keeps the language of the assistant.
+
+### Game
+
+Pass an `nn_chat_game_config_t` as `config.game` for a game that the firmware runs beside LVGL on an 800 × 480 panel. With your own `apps` list, add `NN_CHAT_APP_GAME` to it. The tile stays hidden until `nn_chat_app_set_game_available(app, true)`. `vi` chooses the language of the keys and messages, also in builds where the launcher is English. The pictures of the keys need `CONFIG_LV_USE_SNAPSHOT=y` and rows without padding (`LV_DRAW_BUF_STRIDE_ALIGN` 1, the default).
+
+All of this runs on the LVGL task:
+
+1. A tap on the tile calls `open`. Check first whether the game can start: memory, file, update or restart in progress, video. If not, call `nn_chat_app_game_failed` with the reason. The display stays as it is and shows one message. A second tap may come while you prepare; ignore it.
+2. `nn_chat_app_game_show` covers the display at once. False means that nothing changed: then free your memory and report a reason.
+3. `nn_chat_app_game_keys` gives the draw and touch areas. For each key and look call `nn_chat_app_game_picture`. A picture has width × height × 2 bytes of its draw area. Eight keys released and pressed and the hold hint of EXIT need 237,056 bytes together. The released picture equals what is on the screen.
+4. Refresh the display once, for example with `lv_refr_now`, and stop LVGL. Now the draw memory is yours.
+5. While the game runs, `nn_chat_app_poll` and `nn_chat_app_event` may go on. They draw nothing and start no idle time.
+6. A finger presses every key whose touch area holds it. In a corner of the direction pad these are two. The host holds EXIT: after a short tap it shows `NN_GAME_LOOK_HOLD` for a moment, and after a second it leaves.
+7. Give the draw memory back, let LVGL run and call `nn_chat_app_game_hide`. The next poll and refresh redraw Home as a whole. If the game ended by itself, call `nn_chat_app_game_failed` with `NN_CHAT_GAME_STOPPED` instead: it hides the screen too.
 
 Native review frames are under ui-embedded/sim/out/4in3 with locale and theme suffixes. Use the [Gate 2 frame index](../design/screens/review/t16/lvgl.md) to compare the two Home pages, controls, Apps, Chat, Settings and setup. The browser preview simulates touch input with local data. Use the native wifi-* frames for keyboard, connection and retry review.
 

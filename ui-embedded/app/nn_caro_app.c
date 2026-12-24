@@ -5,6 +5,7 @@
 #include "nn_caro_aim.h"
 #include "nn_caro_board.h"
 #include "nn_content_font.h"
+#include "nn_content_words.h"
 #include "nn_dialog.h"
 #include "nn_parts.h"
 #include "nn_segmented.h"
@@ -199,30 +200,6 @@ static void answered(nn_dialog_result_t result, void *context)
     if (result == NN_DIALOG_RESULT_CONFIRMED) change_game(app, NN_CARO_NEW_GAME);
 }
 
-static lv_obj_t *label_of(lv_obj_t *button)
-{
-    for (int32_t i = 0; i < (int32_t)lv_obj_get_child_count(button); i++) {
-        lv_obj_t *child = lv_obj_get_child(button, i);
-        if (lv_obj_check_type(child, &lv_label_class) && *lv_label_get_text(child)) return child;
-    }
-    return NULL;
-}
-
-/* The words of a control, in the faces that have every Vietnamese letter. */
-static void content_words(lv_obj_t *label, int32_t size, uint16_t weight)
-{
-    if (!label) return;
-    const lv_font_t *font = nn_content_font(size, weight);
-    lv_obj_set_style_text_font(label, font, 0);
-    lv_obj_set_style_translate_y(label, nn_content_font_center_shift(font), 0);
-}
-
-static void button_words(const nn_caro_app_t *app, lv_obj_t *button)
-{
-    const nn_tokens_t *t = nn_ui_tokens();
-    if (app->config.vi) content_words(label_of(button), t->button_font_size, t->button_font_weight);
-}
-
 static void ask_new(nn_caro_app_t *app)
 {
     const nn_dialog_config_t config = {
@@ -236,13 +213,7 @@ static void ask_new(nn_caro_app_t *app)
     app->dialog = nn_dialog_create(app->root, app->fresh, &config);
     if (!app->dialog) return;
     lv_obj_null_on_delete(&app->dialog);
-    if (!app->config.vi) return;
-    const nn_tokens_t *t = nn_ui_tokens();
-    lv_obj_t *panel = lv_obj_get_child(app->dialog, 0), *actions = lv_obj_get_child(panel, -1);
-    lv_obj_t *title = lv_obj_get_child(lv_obj_get_child(panel, 0), 1), *body = lv_obj_get_child(panel, 1);
-    lv_obj_set_style_text_font(title, nn_content_font(t->dialog_title_size, t->font_weight_semibold), 0);
-    lv_obj_set_style_text_font(body, nn_content_font(t->dialog_body_size, t->font_weight_regular), 0);
-    for (int i = 0; i < 2; i++) button_words(app, lv_obj_get_child(actions, i));
+    if (app->config.vi) nn_content_dialog(app->dialog);
 }
 
 static void clicked(lv_event_t *event)
@@ -289,7 +260,7 @@ static lv_obj_t *control(nn_caro_app_t *app, lv_obj_t *parent, const char *text,
     nn_button_set_size(button, size);
     nn_button_set_text(button, text);
     lv_obj_set_flex_grow(button, 1);
-    button_words(app, button);
+    if (app->config.vi) nn_content_button(button);
     lv_obj_add_event_cb(button, clicked, LV_EVENT_CLICKED, app);
     return button;
 }
@@ -343,7 +314,7 @@ static void build_levels(nn_caro_app_t *app, lv_obj_t *side)
     for (int i = 0; i < NN_CARO_LEVEL_COUNT; i++) {
         lv_obj_t *option = nn_segmented_add(app->levels, names[i][app->config.vi], NULL);
         lv_obj_set_style_pad_hor(option, t->space_2xs, 0);
-        if (app->config.vi) content_words(label_of(option), t->segmented_font_size, t->segmented_font_weight);
+        if (app->config.vi) nn_content_words(nn_content_label(option), t->segmented_font_size, t->segmented_font_weight);
         lv_obj_add_event_cb(option, choose_level, LV_EVENT_CLICKED, app);
     }
 }

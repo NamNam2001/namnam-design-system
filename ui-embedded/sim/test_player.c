@@ -379,10 +379,17 @@ static uint32_t tick_ms;
 
 static uint32_t tick(void) { return tick_ms; }
 
+static uint16_t *copied_frame;
+static unsigned flushes;
+void test_frame(uint16_t *frame) { copied_frame = frame; }
+unsigned test_flushes(void) { return flushes; }
+
 static void flush(lv_display_t *display, const lv_area_t *area, uint8_t *pixels)
 {
-    LV_UNUSED(area);
-    LV_UNUSED(pixels);
+    const size_t row = (size_t)lv_area_get_width(area) * 2;
+    flushes++;
+    for (int32_t y = area->y1; copied_frame && y <= area->y2; y++, pixels += row)
+        memcpy(copied_frame + y * TEST_WIDTH + area->x1, pixels, row);
     lv_display_flush_ready(display);
 }
 
@@ -1976,6 +1983,7 @@ int main(void)
     test_press();
     test_scroll();
     test_caro();
+    test_game();
     test_kept_popover();
     test_long_texts();
     test_late_title();
